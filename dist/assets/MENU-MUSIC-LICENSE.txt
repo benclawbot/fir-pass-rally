@@ -1,0 +1,8 @@
+Nightly Build Sprint, track 7 on Contribution Run — Neon Husky
+Produced by Kristian Arvidsson with Mureka.
+Creator's release and license: https://neonhusky.dev/tracks/nightly-build-sprint/
+Source: https://neonhusky.dev/audio/07-nightly-build-sprint.mp3
+Creative Commons Attribution 4.0 International — https://creativecommons.org/licenses/by/4.0/
+Original download SHA-256: dcf8e5362251b4083e2877c821320d748b1039576047254d36ed6af1accd13fb
+Game asset SHA-256: 7b55dc3ddca6999b091d661b38ab2d387f8c9c7910c93213d6fe4d62e5486b19
+Changes: removed embedded artwork and metadata via audio-only remux, no audio re-encoding; level set in game.

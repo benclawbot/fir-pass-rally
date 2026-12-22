@@ -1,0 +1,152 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#0b1013">
+<link rel="icon" href="data:,"><title>Fir Pass • Rally Stage 01</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-user-select:none;user-select:none}
+:root{color-scheme:dark;--gold:#ffd255;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--edge:clamp(17px,2.55vw,52px)}
+body{background:#090e11;color:#f3f6f5;font:14px/1.4 Arial,Helvetica,sans-serif;margin:0;overflow:hidden}
+canvas,main,#boot,#menu,#finish{position:fixed;inset:0;width:100%;height:100%;height:100dvh}
+canvas{display:block;z-index:0}
+[hidden]{display:none!important}
+button{color:inherit;cursor:pointer;font:inherit;background:none;border:0;display:inline-flex;align-items:center;justify-content:center;gap:.65em;padding:0}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button[data-pad-focus="true"]{outline:3px solid #fff !important;outline-offset:3px;box-shadow:0 0 0 6px #b88a32,0 0 18px #ffd25577;position:relative;z-index:1}
+#stage-list button[data-pad-focus="true"]{outline-offset:-3px;box-shadow:inset 0 0 0 5px #b88a32}
+.pad-guide{font:600 11px var(--mono);color:var(--gold);margin:6px 0}
+@media(pointer:coarse),(max-width:800px){body:has([data-pad-focus]) #hints{display:flex;flex-wrap:wrap;gap:5px;font-size:10px}body:has([data-pad-focus]) #hints kbd{font-size:9px;padding:2px}}
+
+main{pointer-events:none;background:linear-gradient(180deg,#06090c77 0%,transparent 16%,transparent 72%,#02030485 100%)}
+button,#menu,#finish{pointer-events:auto}
+header,footer,#instruments,#demo,.actions,.stat,.row,.tools{display:flex;align-items:center}
+header,footer{position:absolute;left:var(--edge);right:var(--edge);justify-content:space-between}
+header{top:clamp(12px,3vh,34px)}footer{bottom:clamp(14px,4vh,42px);align-items:end}
+.mono,#demo label,kbd,.stat,.tag,#toast,.readout{font:600 12px var(--mono);letter-spacing:.08em;font-variant-numeric:tabular-nums;text-transform:uppercase}
+.brand{font-size:17px;line-height:1.24;letter-spacing:.015em;display:flex;align-items:center;gap:13px;text-shadow:0 1px 4px #000}
+.brand b{font-weight:750}.brand .mono{color:var(--gold);font-size:11px}.brand:before,.stamp:before{content:"";display:block;background:repeating-linear-gradient(90deg,var(--gold) 0px 6px,transparent 6px 9px);width:24px;height:22px;transform:skewX(-22deg);margin-left:4px}
+#demo,.actions,.tools,.row{gap:10px}
+.tools{gap:5px}
+.icon,#mode{height:38px;min-width:38px;color:#e0e6e8;background:#0b10149c;border:1px solid #ffffff20;border-radius:7px;font-size:13px;backdrop-filter:blur(8px)}
+.icon svg,svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.icon:hover,#mode:hover,.secondary:hover{border-color:#ffffff80;color:#fff;background:#252e32}
+#mode{padding:0 13px;font:700 11px var(--mono);letter-spacing:.08em;margin-right:6px}
+#demo{flex-direction:column;align-items:start;gap:12px}
+button.primary,.secondary{height:44px;min-width:142px;padding:0 20px;border-radius:6px;font-weight:700}
+button.primary{background:var(--gold);color:#101314}.primary:hover{background:#ffe288}
+button.primary svg{margin-left:12px}
+.secondary{background:#ffffff0f;border:1px solid #ffffff29}
+#demo label,.tag{display:flex;align-items:center;gap:9px;font:600 11px var(--mono);letter-spacing:.115em;text-shadow:0 1px 4px #000}
+.dot{height:6px;width:6px;border-radius:100%;display:inline-block;background:var(--gold)}
+#hints{display:flex;gap:22px;color:#d3d8db;font-size:12px;align-items:center;margin-bottom:6px}
+#hints span{display:flex;align-items:center;gap:7px}
+kbd{font-size:11px;letter-spacing:0;border-radius:4px;border:1px solid #efefef50;color:white;padding:4px 6px;min-width:22px;text-align:center}
+#instruments{gap:20px}
+.readout{color:#d4dbdd;font-size:11px;line-height:1.3;display:flex;gap:6px;align-items:baseline}
+.readout b{font:600 28px var(--mono);color:white;letter-spacing:-.02em}
+#gear{font:700 23px var(--mono);color:var(--gold);border:1px solid #ffffff70;border-radius:6px;padding:3px 10px;display:inline-block}
+#progress{height:2px;background:#ffffff33;position:absolute;bottom:0;left:0;width:100%}
+#progress i,#load i{height:100%;display:block;background:var(--gold);width:0}
+#menu,#finish,#boot{background:#05090dc7;backdrop-filter:blur(14px);display:grid;place-items:center;z-index:2;overflow:auto;touch-action:pan-y}
+article{width:min(90vw,600px);padding:24px 0}
+h1{font-size:clamp(32px,5vw,54px);font-weight:700;line-height:1;letter-spacing:-.05em;margin:.32em 0 .46em}
+.stamp{display:flex;gap:13px;align-items:center;color:var(--gold);font:700 12px var(--mono);letter-spacing:.14em}
+.stamp:before{height:17px}
+#load{margin-top:25px;background:#334044;width:min(290px,70vw);height:2px}#load i{transition:width .24s}
+#boot{background:#091013;z-index:10;text-align:left}
+#boot section{max-width:82vw}
+p{color:#bcc6c9;font-size:14px}
+article,article *{touch-action:pan-y}table{border-collapse:collapse;width:100%;margin:.9em 0 1.2em}
+td,th{padding:8px 1px;border-bottom:1px solid #ffffff1f;text-align:left}
+td:not(:first-child),th{font:600 12px var(--mono)}th{color:#a4b4bb;font-size:11px;text-transform:uppercase;letter-spacing:.09em}
+td:last-child,#pad{color:var(--gold)}
+.actions{flex-wrap:wrap}.actions button{min-width:100px}
+#toast{position:absolute;left:50%;transform:translateX(-50%);bottom:15%;background:#0a0f12db;padding:9px 16px;border-radius:4px;white-space:nowrap;font-size:11px}
+#roadside{position:absolute;bottom:22%;left:50%;transform:translateX(-50%);font:600 12px var(--mono);padding:10px 16px;background:#080c12cc;border:1px solid #ffffff35;border-radius:6px;white-space:nowrap}
+#stat{color:#c1c9cc;display:flex;gap:12px;flex-direction:column;text-align:right}
+#clock{font:600 22px var(--mono);color:white}
+#touch{position:absolute;bottom:14px;left:14px;right:14px;display:flex;justify-content:space-between}
+#touch button{border-radius:12px;border:1px solid #ffffff5e;height:60px;min-width:60px;background:#0e161aaa;font:700 15px var(--mono)}
+#touch button[data-key=KeyW]{background:#ffd255dc;color:#161617}
+#touch button.down{background:white;color:#191b1c}
+#touch .row{gap:6px}
+#touch .pedals button{height:78px}
+#touch button.shift{height:46px}
+#touch .stack{display:flex;flex-direction:column;gap:6px}
+@media(pointer:coarse),(max-width:800px){#hints{display:none}#touch:not([hidden])+footer{bottom:122px}#touch:not([hidden])+footer #stat{display:none}#touch:not([hidden])+footer .readout b{font-size:18px}#touch:not([hidden])+footer #gear{font-size:17px}#touch:not([hidden])+footer{gap:10px}}
+@media(max-width:680px){.brand .mono,#full{display:none}#mode{padding:0 7px;margin:0}.icon,#mode{min-width:34px;height:34px}#stat{font-size:10px}.brand{font-size:14px;gap:8px}#touch button{min-width:46px;height:54px;font-size:12px}td:not(:first-child){font-size:11px}td{font-size:12px}article{width:94vw}}
+@media(max-height:580px){header{top:11px}.icon,#mode{height:32px;min-width:32px}td,th{padding:3px}h1{font-size:26px}article{padding:8px 0}.actions button{height:32px}#menu .stamp{display:none}p{margin:5px 0;font-size:12px}#menu table{margin:0 0 7px}#touch:not([hidden])+footer{bottom:111px}}
+/* STAGE_TOUR_CSS */
+#stage-open{height:32px;padding:0 13px;border:1px solid #ffffff55;background:#101619c7;border-radius:5px;font:700 10px var(--mono);letter-spacing:.07em}
+#demo .stage-actions{display:flex;align-items:center;gap:9px}
+#stage-tour{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#070e11ee;backdrop-filter:blur(14px);overflow:auto;touch-action:pan-y}
+#stage-tour,#stage-tour *{touch-action:pan-y}
+.stage-box{width:min(860px,94vw);padding:clamp(15px,3.1vh,35px) 0;max-height:96dvh;overflow:auto}
+.stage-head,.stage-chooser{display:flex;gap:22px}.stage-head{align-items:center;justify-content:space-between;border-bottom:1px solid #acb8b840;margin-bottom:12px}
+.stage-head h1{font-size:clamp(24px,4vw,37px);margin:4px 0 10px}.stage-head small,.stage-card small{font:700 10px var(--mono);letter-spacing:.14em;color:#f2ce72;text-transform:uppercase}
+#stage-back{align-self:start;width:38px;height:38px;border:1px solid #88939365;border-radius:5px;font-size:17px}
+#stage-list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;flex:1.42;align-content:start}
+#stage-list button{padding:8px 7px;justify-content:flex-start;text-align:left;min-height:62px;border:1px solid #9caeae35;border-radius:5px;background:#131c20;gap:7px}
+#stage-list button[aria-pressed=true]{background:#252622;border-color:#e2b953}#stage-list b,#stage-list small,#stage-list em{display:block}#stage-list b{font-size:clamp(12px,1.25vw,15px);line-height:1.18}
+#stage-list small,#stage-list em,#stage-pb{font:600 9px var(--mono);color:#bdc6c5;line-height:1.4}#stage-list small{text-transform:uppercase;letter-spacing:.04em}#stage-list em{font-size:8.5px}
+.route-thumb{width:40px;flex:none;display:grid;place-items:center}.route-thumb svg,#stage-map svg{width:100%;height:auto;color:#c7d5d1}
+.stage-card{flex:1;min-width:0;padding:11px 13px;border-left:2px solid #c7ad66;background:linear-gradient(135deg,#1a252a,#171d20)}
+#stage-map{height:80px;display:grid;place-items:center;color:#dce7e1;overflow:hidden;background-image:linear-gradient(#a3bbbf12 1px,transparent 1px),linear-gradient(90deg,#a3bbbf12 1px,transparent 1px);background-size:15px 15px;margin:6px 0 8px}#stage-map svg{height:100%}
+.stage-card h2{margin:.12em 0 .3em;font-size:clamp(20px,2.4vw,29px);letter-spacing:-.035em;line-height:1}.stage-card p{margin:9px 0;font-size:12px}.stage-card b{font:600 11px var(--mono);color:#cfddd9}.stage-card button{margin-top:10px;min-height:38px;height:auto}
+.route-note{font-size:11px;color:#a5b1ae;margin:11px 0 0}
+@media(max-width:710px){.stage-chooser{gap:7px}.route-thumb{width:28px}.stage-card{padding:8px}#stage-list button{padding:5px 4px;min-height:54px;gap:4px}}
+@media(max-width:540px) and (orientation:portrait){.stage-box{width:92vw}.stage-chooser{display:block}#stage-list{margin-bottom:10px}#stage-map{float:right;width:38%;height:70px;margin-left:8px}.stage-card{min-height:140px}#stage-pb{display:inline-block;margin-right:8px}}
+@media(max-height:490px) and (orientation:landscape){.stage-box{max-height:98dvh;padding:5px 0}.stage-head small{font-size:8px}.stage-head h1{font-size:22px;margin:2px 0 6px}.stage-head{margin-bottom:6px}#stage-map{height:45px;margin:3px 0}.stage-card p{font-size:11px;margin:4px 0}.stage-card{padding:5px 8px}.stage-card button{margin-top:5px;min-height:30px}#stage-list button{min-height:41px;padding:3px 4px}.route-note{font-size:9px;margin:4px 0}}
+/* END_STAGE_TOUR_CSS */
+#menu-music-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:min(90vw,360px);font-size:11px;color:#e8e8e8;text-shadow:0 1px 4px #000}
+#menu-music-line a{pointer-events:auto;color:#e8e8e8;text-decoration:underline;text-underline-offset:2px}
+#menu-music-enable{border:1px solid #ffffff65;border-radius:5px;background:#091013a0;padding:6px 10px;pointer-events:auto;color:#ffd255;font-weight:700;font-size:12px}
+#menu-music-enable[data-entry="true"]{height:44px;min-width:142px;padding:0 20px;border:0;background:var(--gold);color:#101314;font-size:14px}
+</style></head>
+<body><audio id="menu-track" preload="auto" loop src="assets/nightly-build-sprint-7b55dc3ddca6999b.mp3"></audio><canvas id="road" aria-label="Fir Pass 3D rally stage"></canvas>
+<div id="boot"><section><div class="stamp">SS 01 &nbsp; / &nbsp; FOREST RALLY</div><h1>Fir Pass</h1><div id="load"><i></i></div><p id="message">Loading the stage…</p></section></div>
+<main id="hud" hidden>
+<header><div class="brand"><b>Fir Pass</b><span class="mono">SS 01 &nbsp; / &nbsp; 1.85 KM</span></div>
+<div class="tools">
+<button id="mode" title="Gearbox (G)">AUTO</button>
+<button class="icon" id="camera" title="Change view (C)" aria-label="Change view"><svg viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
+<button class="icon" id="sound" title="Mute driving sound (M)" aria-label="Mute driving sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/><path id="mute" style="display:none" d="m16 9 6 6m0-6-6 6"/></svg></button>
+<button class="icon" id="full" title="Fullscreen (F)" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+<button class="icon" id="pause" title="Pause and controls (Esc)" aria-label="Pause and controls"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3.5"/></svg></button>
+</div></header>
+<div id="touch" hidden><div class="row"><button data-key="KeyA">◀</button><button data-key="KeyD">▶</button><button class="shift" data-key="KeyQ">−</button></div>
+<div class="row pedals"><div class="stack"><button class="shift" data-key="KeyE">+</button><button class="shift" data-key="Space">HB</button></div><div class="stack"><button class="shift" data-key="KeyZ">REV</button><button class="shift" data-key="KeyS">BRK</button></div><button data-key="KeyW">GAS</button></div></div>
+<footer>
+<div id="demo"><label><i class="dot"></i>Stage preview</label><div class="stage-actions"><button class="primary" id="drive">Drive stage <svg viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button><button id="menu-music-enable" hidden>Enter rally</button><button id="stage-open">STAGES</button></div><div id="menu-music-line"><span>Music: <a href="https://neonhusky.dev/tracks/nightly-build-sprint/" target="_blank" rel="noopener noreferrer">Nightly Build Sprint · Neon Husky</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span></div></div>
+<div id="instruments" hidden><div id="gear">1</div><div class="readout"><b id="speed">0</b>km/h</div></div>
+<div id="hints"><span><kbd>WASD</kbd> Drive</span><span><kbd>Q</kbd><kbd>E</kbd> Shift</span><span><kbd>C</kbd> View</span><span><kbd>Esc</kbd> Controls</span></div>
+<div id="stat" hidden><span id="clock">00:00.00</span><span id="distance" class="mono"></span></div>
+</footer>
+<div id="progress" hidden><i></i></div>
+<button id="roadside" hidden>Recover car</button><div id="toast" hidden></div></main>
+<div id="menu" hidden><article>
+<div class="stamp">SS 01 &nbsp; / &nbsp; FIR PASS</div><h1>Stage paused</h1>
+<table><thead><tr><th>Control</th><th>Keyboard</th><th>Joypad</th></tr></thead><tbody>
+<tr><td>Steer</td><td>A / D or ← / →</td><td>Left stick</td></tr>
+<tr><td>Throttle / brake</td><td>W / S or ↑ / ↓</td><td>RT / LT</td></tr>
+<tr><td>Paddles − / +</td><td>Q / E</td><td>LB / RB</td></tr>
+<tr><td>Handbrake</td><td>Space</td><td>B / ○</td></tr>
+<tr><td>Change view</td><td>C</td><td>Y / △</td></tr>
+<tr><td>Auto / manual</td><td>G</td><td>X / □</td></tr>
+<tr><td>Hold to reverse</td><td>Z</td><td>Right stick click</td></tr>
+<tr><td>Recover car</td><td>Backspace</td><td>D-pad down</td></tr>
+<tr><td>Restart</td><td>R</td><td>View / Share</td></tr>
+<tr><td>Pause / resume</td><td>Esc</td><td>Menu</td></tr>
+<tr><td>Hide controls</td><td>H</td><td>D-pad up</td></tr>
+</tbody></table>
+<p>Auto lets you override a gear with the paddles. Hold the brake at a stop to reverse. In manual, shift down from first and use the throttle. Recovery keeps your stage time.</p><p id="pad">Press a joypad button to connect.</p>
+<div class="actions"><button class="primary" id="resume">Resume</button><button class="secondary" id="recover">Recover</button><button class="secondary" id="restart">Restart</button><button class="secondary" id="watch">Replay film</button><button class="secondary" id="stage-pause">Stages</button></div>
+</article></div>
+<div id="finish" hidden><article><div class="stamp">FIR PASS &nbsp; / &nbsp; FINISH</div><h1 id="result"></h1><p id="best"></p><p class="pad-guide">Joypad: stick / D-pad to move · A / ✕ to select · B / ○ to replay</p><div class="actions"><button class="primary" id="again">Drive again</button><button class="secondary" id="replay">Replay film</button><button class="secondary" id="stage-finish">Stages</button></div></article></div>
+<!-- STAGE_TOUR --><div id="stage-tour" role="dialog" aria-modal="true" aria-labelledby="stage-chooser-title" hidden>
+<section class="stage-box">
+<div class="stage-head"><div><small>FIR PASS RALLY  /  ROUTE BOOK</small><h1 id="stage-chooser-title">Select a stage</h1></div><button id="stage-back" aria-label="Close stage selection">✕</button></div>
+<div class="stage-chooser"><div id="stage-list" aria-label="Available stages"></div>
+<div class="stage-card"><small id="stage-ranking"></small><div id="stage-map"></div><small id="stage-region"></small><h2 id="stage-title"></h2><b id="stage-surface"></b><p id="stage-summary"></p><div id="stage-pb"></div><button id="stage-confirm" class="primary">Load stage</button></div></div>
+<p class="pad-guide">Joypad: left stick / D-pad to move · A / ✕ to select · B / ○ to go back</p><p class="route-note">The seven World Tour routes are compact, original interpretations, not full-length replicas. Loading another stage restarts the run.</p>
+</section></div>
+<!-- END_STAGE_TOUR --><script src="rally-15fc0fff4739cec8.js"></script>
+</body></html>
