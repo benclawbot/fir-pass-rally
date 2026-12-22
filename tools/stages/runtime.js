@@ -32,26 +32,46 @@ var RallyStage=(()=>{
  // Vertical speed is integrated in world space; only sufficient speed over convex relief can lift the car.
  // Recovery/reset wipes every extra degree of freedom; an ordinary slow crest stays grounded.
  function suspension(car,dt){
-  if(!car.c.stage||!dt)return;
+  if(!dt)return;
   const road=car.c.road,at=d=>{const i=Math.max(0,Math.min(road.length-2,Math.floor(d+50))),f=Math.max(0,Math.min(1,d+50-i));return road[i][2]+(road[i+1][2]-road[i][2])*f};
-  const y=at(car.d),ym=at(car.d-2),yp=at(car.d+2),slope=(yp-ym)/4,curve=(yp+ym-2*y)/4,groundV=car.vel*slope,g=9.81;
-  car.bump=(car.bump||0)*Math.exp(-dt*12);car.airTrim=(car.airTrim||0)*Math.exp(-dt*7);
+  const y=at(car.d),ym=at(car.d-2),yp=at(car.d+2),slope=(yp-ym)/4,curve=(yp+ym-2*y)/4,g=9.81;
+  const groundV=car.vel*slope,previousGround=car.lastGroundY??y,basePitch=Math.atan((at(car.d+1.24)-at(car.d-1.24))/2.48)+car.grade+car.pitch*.62;
+  car.lastGroundY=y;
+  // Sprung-mass compression and damped rebound, separate from a collision.
+  car.bumpV=(car.bumpV||0)+dt*(-208*(car.bump||0)-16*(car.bumpV||0));
+  car.bump=Math.max(-.045,Math.min(.23,(car.bump||0)+car.bumpV*dt));
+  if(car.bump>=.23&&car.bumpV>0)car.bumpV=0;
+  car.landingShake=(car.landingShake||0)*Math.exp(-dt*12);
   if(car.airWorld==null){car.airWorld=y;car.airV=groundV;car.air=0;car.airborne=false;return}
-  const load=g+car.vel*car.vel*curve;
-  if(!car.airborne && car.vel>8 && car.off<.6 && load<-.95){
-   car.airborne=true;car.airTime=0;car.airV=groundV+.11;car.airWorld=y+.003;
+  if(!car.airborne){
+   car.airTrim=(car.airTrim||0)*Math.exp(-dt*10);
+   // No positive road reaction is possible once normal acceleration requires
+   // more than gravity. A slow car follows the same crest with all wheels down.
+   const load=g+car.vel*car.vel*curve;
+   if(car.vel>8&&car.off<.6&&load<-.95){
+    car.airborne=true;car.airTime=0;car.airV=groundV;car.airWorld=y;car.air=0;
+    car.airPitch=basePitch;
+    car.airPitchV=Math.max(-.32,Math.min(.18,curve*car.vel*.65));
+   }else{car.airWorld=y;car.airV=groundV;car.air=0}
+   return;
   }
-  if(car.airborne){
-   car.airTime+=dt;const next=car.airWorld+car.airV*dt-.5*g*dt*dt;car.airV-=g*dt;
-   if((next<=y+.006&&car.airV<groundV-.06&&car.airTime>.045)||car.off>.87){
-    const impact=Math.max(0,groundV-car.airV);car.bump=Math.min(.14,.019*impact);
-    car.airborne=false;car.air=0;car.airWorld=y;car.airV=groundV;car.lastLanding=impact;
-   }else{car.airWorld=Math.min(y+5.5,next);car.air=Math.max(0,car.airWorld-y);
-    const trim=Math.max(-.18,Math.min(.18,Math.atan2(car.airV,Math.max(6,car.vel))-Math.atan(slope)));
-    car.airTrim+= (trim-car.airTrim)*(1-Math.exp(-dt*9));
-   }
-  }else{car.air=0;car.airWorld=y;car.airV=groundV}
-
+  // The flight trajectory is world-space ballistic, not glued to a moving road
+  // height or capped in metres. The body preserves its launch pitch/momentum.
+  const oldY=car.airWorld,oldV=car.airV,next=oldY+oldV*dt-.5*g*dt*dt;
+  car.airV=oldV-g*dt;car.airTime+=dt;
+  car.airPitch+=car.airPitchV*dt;car.airPitchV*=Math.exp(-dt*.35);
+  car.airTrim=Math.max(-.7,Math.min(.7,car.airPitch-basePitch));
+  const roadVelocity=(y-previousGround)/dt;
+  if(next<=y&&car.airV<roadVelocity&&car.airTime>.025){
+   // Solve for the first road intersection within the simulation step.
+   const gap=Math.max(0,oldY-previousGround),rel=oldV-roadVelocity;
+   const touch=Math.max(0,Math.min(dt,(rel+Math.sqrt(Math.max(0,rel*rel+2*g*gap)))/g));
+   const impact=Math.max(0,roadVelocity-(oldV-g*touch));
+   car.lastLanding=impact;car.lastLandingTime=car.t;
+   if(impact>.55&&car.airTime>.065){car.landingCount=(car.landingCount||0)+1;car.landingShake=Math.min(1,.14*impact);}
+   car.bump=Math.min(.14,.016*impact);car.bumpV=Math.min(2.1,.36*impact);
+   car.airborne=false;car.air=0;car.airWorld=y;car.airV=groundV;
+  }else{car.airWorld=next;car.air=Math.max(0,next-y)}
  }
  function inSight(row,x,reach){if(row.length<8)return Math.abs(row[0]-x.s)<reach;
   // Keep visible adjacent hillside/switchback terrain even when it is far along the road.

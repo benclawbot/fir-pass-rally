@@ -26,6 +26,7 @@ class RallySynth{
   this.rate=rate;this.dt=1/rate;const pole=k=>1-Math.exp(-k/rate);
   this.ctrl=pole(25);this.noiseSlow=pole(1150);this.noiseFast=pole(7600);this.noiseAir=pole(3300);
   this.noiseRoad=pole(285);this.bodyLP=pole(2800);this.toneLP=pole(10500);this.fastLP=pole(7600);
+  this.ground=this.groundGoal=1;this.groundLP=pole(38);this.landingAge=1;this.landingLevel=0;this.landingPhase=0;this.landingSerial=0;
   this.impactAttack=pole(132);this.impactDecay=Math.exp(-23/rate);this.impactLP=pole(1100);this.hitPhase=0;
   this.wet=this.wetGoal=1;this.rough=this.roughGoal=this.soft=this.softGoal=0;this.materialLP=pole(10);
   this.material=false;
@@ -51,13 +52,19 @@ class RallySynth{
   this.taps=[.0077,.0121,.0189,.0267,.0383,.0461].map(x=>Math.round(x*rate));
   this.compEnv=0;this.compAttack=pole(170);this.compRelease=pole(11);
   this.debugBedOnly=false;this.debugMuteWhine=false;this.debugMuteLift=false;this.debugMuteCabin=false;
-  this.eventCounts={shift:0,lift:0,anti:0,impact:0};this.rpm=this.rev=1250;this.speed=this.gas=this.velocity=this.pedal=0;this.gear=null;this.serial=0;this.seed=72;
+  this.eventCounts={shift:0,lift:0,anti:0,impact:0,landing:0};this.rpm=this.rev=1250;this.speed=this.gas=this.velocity=this.pedal=0;this.gear=null;this.serial=0;this.seed=72;
  }
  set(data){
   this.rev=bounded(data.rpm,450,9200,1250);this.velocity=bounded(Math.abs(data.vel)*.029,0,2.2,0);
   const oldPed=this.pedal;this.pedal=data.shift>.04?.08:bounded(data.gas,0,1,0);
   let gear=bounded(data.gear,-1,9,1),serial=bounded(data.hitSerial,0,1e12,0);
   const changing=this.gear!==null&&gear!==this.gear;
+  const landingSerial=bounded(data.landingSerial,0,1e12,0);
+  if(this.gear!==null&&landingSerial>this.landingSerial&&data.active!==false){
+   this.landingLevel=bounded(data.landingImpact/7,.09,1,.22);this.landingAge=0;this.landingPhase=0;
+   this.duckRaw=Math.max(this.duckRaw,.75*this.landingLevel);this.eventCounts.landing++;
+  }
+  this.landingSerial=landingSerial;this.groundGoal=data.airborne?.055:1;
   if(this.gear!==null){
    const hit=serial>this.serial;
    const impact=hit?.87:changing?.35:0;
@@ -161,13 +168,24 @@ class RallySynth{
     air-= (1-this.wet)*((.135+.075*this.speed+.067*wiper*wiper)*this.air+(.047+.025*this.speed)*this.fast);
     air*=1-.62*this.soft;
    }
+   this.ground+=(this.groundGoal-this.ground)*this.groundLP;roll*=this.ground;
+   let landing=0;
+   if(this.landingAge<.34){
+    const age=this.landingAge,attack=Math.min(1,age/.007),env=attack*attack*(3-2*attack);
+    this.landingPhase=step(this.landingPhase,dt*(43+24*Math.exp(-age*16)));
+    const sub=.72*look(SINE,this.landingPhase)*Math.exp(-age*12);
+    const tyre=.37*this.hitNoise*Math.exp(-age*26);
+    const cabin=.18*(this.fast-this.road)*Math.exp(-age*35)+.11*metal*Math.exp(-age*10);
+    const rebound=.18*look(SINE,this.hitPhase)*Math.exp(-Math.pow((age-.105)/.038,2));
+    landing=this.landingLevel*env*(sub+tyre+cabin+rebound);this.landingAge+=dt;
+   }
    this.impact*=this.impactDecay;this.envelope+=(this.impact-this.envelope)*this.impactAttack;
    this.hitNoise+=(noise-this.hitNoise)*this.impactLP;this.hitPhase=step(this.hitPhase,dt*(41+20*this.envelope));
    const thud=this.envelope*(.51*look(SINE,this.hitPhase)+.28*this.hitNoise);
    this.sideSeed=(Math.imul(1664525,this.sideSeed)+1013904223)>>>0;
    const other=this.sideSeed/2147483648-1;this.wideHi+=(other-this.wideHi)*this.roadHi;this.wideLo+=(other-this.wideLo)*this.roadLo;
    const gravel=this.rough*Math.min(this.speed,1.55)*(1-.74*this.soft)*(.67+.33*look(SINE,this.gritPhase));
-   const stones=gravel*(this.wideHi-this.wideLo);
+   const stones=gravel*(this.wideHi-this.wideLo)*this.ground;
    const top=Math.min(1,Math.max(0,(this.rpm-4600)/3700));
    const high=top*top*(3-2*top);
    const intakeWave=look(INTAKE,this.phase)*(.80+.08*shaft);
@@ -187,14 +205,14 @@ class RallySynth{
    if(this.debugMuteTurbo)turbo=0;
    const release=this.debugMuteLift?0:(this.debugMuteTurbo?0:flutter)+pop;
    const drive=engine+whine+turbo+release;
-   const originalBed=roll*.61+air+thud;
-   const mixed=this.debugBedOnly?originalBed:((drive+roll*.61+air)*(1-.125*this.duck)+thud+clack);
+   const originalBed=roll*.61+air+thud+landing;
+   const mixed=this.debugBedOnly?originalBed:((drive+roll*.61+air)*(1-.125*this.duck)+thud+clack+landing);
    const target=clip(1.22*mixed);
    this.out+=(target-this.out)*this.toneLP;
    const baseSide=this.air*.028;
    if(this.debugBedOnly){l[i]=this.out*.88-baseSide;r[i]=this.out*.88+baseSide;continue;}
    // Early, damped steel/glass returns only; single taps, no feedback, all gone in <50 ms.
-   const roomIn=drive+clack+thud+stones*.13;
+   const roomIn=drive+clack+thud+stones*.13+landing;
    this.caseHP+=(roomIn-this.caseHP)*this.caseLP;this.roomPrev+=((roomIn-this.caseHP)-this.roomPrev)*this.roomLP;
    const j=this.roomPos,m=this.roomMask,D=this.room,U=this.taps;D[j]=this.roomPrev;
    const leftTap=.095*D[(j-U[0])&m]-.050*D[(j-U[3])&m]+.031*D[(j-U[4])&m];
