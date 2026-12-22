@@ -1,0 +1,68 @@
+/* Offline rendering QA: record the released renderer's real GLES-compatible draw
+   stream in Node. No website, no browser emulation, and no fake scene geometry.
+   replay_stage.py executes the stream in a native EGL pbuffer. */
+'use strict';
+const fs=require('fs'),path=require('path'),vm=require('vm'),zlib=require('zlib');
+const scene=Number(process.argv[2]||0),out=process.argv[3]||'/tmp/rally-frame';
+const srcPath=process.argv[4]||'dist/rally.js',src=fs.readFileSync(srcPath,'utf8');
+const words='ACTIVE_UNIFORMS 8B86 ARRAY_BUFFER 8892 CLAMP_TO_EDGE 812F COLOR_ATTACHMENT0 8CE0 COLOR_BUFFER_BIT 4000 COMPILE_STATUS 8B81 DEPTH_ATTACHMENT 8D00 DEPTH_BUFFER_BIT 0100 DEPTH_COMPONENT24 81A6 DEPTH_TEST 0B71 DYNAMIC_DRAW 88E8 ELEMENT_ARRAY_BUFFER 8893 FLOAT 1406 FRAGMENT_SHADER 8B30 FRAMEBUFFER 8D40 FRAMEBUFFER_COMPLETE 8CD5 LINEAR 2601 LINEAR_MIPMAP_LINEAR 2703 LINK_STATUS 8B82 MAX_TEXTURE_SIZE 0D33 RENDERBUFFER 8D41 REPEAT 2901 RGBA 1908 RGBA8 8058 SCISSOR_TEST 0C11 STATIC_DRAW 88E4 TEXTURE0 84C0 TEXTURE_2D 0DE1 TEXTURE_MAG_FILTER 2800 TEXTURE_MIN_FILTER 2801 TEXTURE_WRAP_S 2802 TEXTURE_WRAP_T 2803 TRIANGLES 0004 TRIANGLE_STRIP 0005 UNSIGNED_BYTE 1401 UNSIGNED_INT 1405 VERTEX_SHADER 8B31'.split(' ');
+const constants={};for(let i=0;i<words.length;i+=2)constants[words[i]]=parseInt(words[i+1],16);
+const commands=[],fd=fs.openSync(out+'.bin','w');let written=0,id=0;const obj=(kind)=>({i:++id,k:kind});
+const bin=data=>{const b=ArrayBuffer.isView(data)?Buffer.from(data.buffer,data.byteOffset,data.byteLength):Buffer.from(data);let o=written;written+=b.length;fs.writeSync(fd,b);return{b:o,n:b.length};};
+const rec=(name,args)=>commands.push([name,...args]);const typed=a=>Array.from(a),wrappers={};
+const gl=new Proxy(constants,{get(t,k){
+ if(k in t)return t[k];if(k in wrappers)return wrappers[k];
+ if(/^[A-Z_0-9]+$/.test(k))throw Error('unknown constant '+k);
+ return wrappers[k]=(...a)=>{
+  if(k==='getExtension')return k==='WEBGL_debug_renderer_info'?{UNMASKED_RENDERER_WEBGL:0x9246}:null;
+  if(k==='getParameter')return a[0]===0x9246?'llvmpipe':16384;
+  if(k==='getShaderParameter')return true;
+  if(k==='getProgramParameter')return a[1]===constants.ACTIVE_UNIFORMS?a[0].names.length:true;
+  if(k==='getShaderInfoLog'||k==='getProgramInfoLog')return '';
+  if(k==='getActiveUniform')return{name:a[0].names[a[1]]};
+  if(k==='checkFramebufferStatus')return constants.FRAMEBUFFER_COMPLETE;
+  if(k==='getError')return 0;
+  if(k.startsWith('create')){const h=obj(k.slice(6));rec(k,[h.i,...a]);return h;}
+  if(k==='shaderSource')a[0].src=a[1];
+  if(k==='attachShader')(a[0].sh??=[]).push(a[1]);
+  if(k==='linkProgram'){const uniforms=new Set();for(const sh of a[0].sh){for(const m of sh.src.matchAll(/\buniform\s+(?:highp\s+|mediump\s+|lowp\s+)?\w+\s+([\w\s,]+);/g))for(let n of m[1].split(','))uniforms.add(n.trim());}a[0].names=Array.from(uniforms);}
+  if(k==='getUniformLocation')return {loc:a[0].i,s:a[1]};
+  if(k==='bufferData'&&typeof a[1]!=='number')a[1]=bin(a[1]);
+  if(k==='bufferSubData'){const v=a[2];a[2]=bin(a.length>=5?v.subarray(a[3],a[3]+a[4]):v);a.length=3;}
+  if(k==='texImage2D'&&a.length===6)a[5]={image:a[5].file||'dash'};
+  if(k==='uniformMatrix4fv')a[2]=typed(a[2]);if(k==='uniform4fv')a[1]=typed(a[1]);
+  rec(k,a.map(x=>x?.i?{i:x.i}:x??null));
+ };
+}});
+const dummy2d={fillRect(){},fillText(){},strokeText(){}};
+const sweep=process.env.RALLY_SWEEP==='1',touch=process.env.RALLY_DEVICE==='touch';
+const ctx={console,TextDecoder,URLSearchParams,matchMedia:()=>({matches:touch}),innerWidth:1000,innerHeight:360,devicePixelRatio:1,addEventListener(){},document:{createElement:()=>({getContext:()=>dummy2d})}};
+vm.createContext(ctx);let cut=src.indexOf('var Cn=');if(cut==-1)throw Error('Renderer boundary changed.');
+vm.runInContext(src.slice(0,cut)+';globalThis.qa={Hs,Sn,Ri,RallyStage};})();',ctx);
+const assets={},base='dist/assets/';
+const aliases=JSON.parse(src.match(/const leaves=(\{[^}]+\});/)?.[1]||'{}');
+for(const file of ctx.qa.Ri){
+ if(file.endsWith('.json'))assets[file]=JSON.parse(fs.readFileSync(base+file));
+ else if(file.endsWith('.raw')){const b=zlib.gunzipSync(fs.readFileSync(base+file+'.gz'));assets[file]=b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);}
+ else assets[file]={file:aliases[file]||file,close(){}};
+}
+const selected=process.argv[5];
+if(selected&&selected!=='fir-pass'){
+ const descriptor=ctx.qa.RallyStage.find(selected);
+ if(descriptor.id!==selected)throw Error("Unknown stage: "+selected);
+ const b=zlib.gunzipSync(fs.readFileSync(base+'stage-tour/'+descriptor.pack));
+ Object.assign(assets,ctx.qa.RallyStage.parse(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),descriptor));
+}
+const game=new ctx.qa.Sn(assets['course.json']);game.reset(false);game.d=scene;game.yaw=Number(process.env.RALLY_YAW||0);game.steer=.08;game.t=1;game.vel=10;
+const canvas={getContext:()=>gl},renderer=ctx.qa.Hs(canvas,assets),frame=game.frame(1000/360,false);
+if(sweep){
+ const len=assets['course.json'].length,step=Number(process.env.RALLY_SWEEP_STEP||150);
+ for(let d=0;d<=len;d+=step){
+  game.reset(false);game.d=d;game.t=d/20+1;game.vel=15;game.yaw=0;renderer.paint(game.frame(1000/360,false));commands.push(['qaStageFrame',d,'ahead']);
+  // At every fourth station, inspect the other side of the scenery as well.
+  if(d%(step*4)===0){game.yaw=1.15;renderer.paint(game.frame(1000/360,false));commands.push(['qaStageFrame',d,'turn']);}
+ }
+ game.reset(false);game.d=len-1;game.t=len/20+1;renderer.paint(game.frame(1000/360,false));commands.push(['qaStageFrame',len-1,'finish']);
+}else renderer.paint(frame);
+fs.closeSync(fd);fs.writeFileSync(out+'.json',JSON.stringify({commands,width:canvas.width,height:canvas.height,eye:frame.eye,d:scene,probeOrigin:frame.probeOrigin||null}));
+console.log(commands.length,'actual draw/state commands;',Math.ceil(written/1024/1024),'MiB buffers;',canvas.width,canvas.height);

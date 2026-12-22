@@ -1,0 +1,136 @@
+"""Run a trace_stage.cjs stream through a native EGL GLES3 pbuffer. CPU/Mesa suffices.
+This is the actual stage/cockpit draw stream, not Chrome/device/FPS validation.
+Usage: python tools/replay_stage.py /tmp/trace-prefix [normal|mask|external-test]
+"""
+import os,sys,json,mmap,ctypes as C,ctypes.util
+from pathlib import Path
+import numpy as np
+from PIL import Image,ImageDraw
+prefix=sys.argv[1];mode=sys.argv[2] if len(sys.argv)>2 else 'normal'
+trace=json.loads(Path(prefix+'.json').read_text());W,H=trace['width'],trace['height']
+data=open(prefix+'.bin','rb');stream=mmap.mmap(data.fileno(),0,access=mmap.ACCESS_COPY)
+os.environ.setdefault('EGL_PLATFORM','surfaceless');os.environ.setdefault('MESA_SHADER_CACHE_DISABLE','true')
+egl=C.CDLL(ctypes.util.find_library('EGL'));gl=C.CDLL(ctypes.util.find_library('GLESv2'))
+I=C.c_int;U=C.c_uint;P=C.c_void_p;B=C.c_ubyte;F=C.c_float;L=C.c_ssize_t;S=C.c_char_p;classes={'i':I,'u':U,'p':P,'b':B,'f':F,'l':L,'s':S}
+def sig(lib,name,ret,types):
+ fn=getattr(lib,name);fn.restype=ret;fn.argtypes=[classes[t] for t in types];return fn
+def eg(n,r,args):return sig(egl,'egl'+n,r,args)
+ints=lambda a:(I*len(a))(*a)
+d=eg('GetPlatformDisplay',P,'upp')(0x31DD,None,None);assert d
+assert eg('Initialize',I,'ppp')(d,None,None);assert eg('BindAPI',I,'u')(0x30a0)
+cfg=P();ct=I()
+assert eg('ChooseConfig',I,'pppip')(d,ints([0x3033,1,0x3040,64,0x3024,8,0x3023,8,0x3022,8,0x3021,8,0x3025,24,0x3038]),C.byref(cfg),1,C.byref(ct)) and ct.value
+surf=eg('CreatePbufferSurface',P,'ppp')(d,cfg,ints([0x3057,W,0x3056,H,0x3038]))
+ctx=eg('CreateContext',P,'pppp')(d,cfg,None,ints([0x3098,3,0x3038]))
+assert surf and ctx and eg('MakeCurrent',I,'pppp')(d,surf,surf,ctx)
+def gf(name,args,ret=None):return sig(gl,'gl'+name,ret,args)
+print('Native GLES:',gf('GetString','u',S)(0x1f01).decode(),gf('GetString','u',S)(0x1f02).decode(),flush=True)
+desc={'ActiveTexture':'u','AttachShader':'uu','BindBuffer':'uu','BindFramebuffer':'uu','BindRenderbuffer':'uu','BindTexture':'uu','BindVertexArray':'u','BufferData':'ulpu','BufferSubData':'ullp','Clear':'u','ClearColor':'ffff','CompileShader':'u','DeleteShader':'u','Disable':'u','DrawArrays':'uii','DrawArraysInstanced':'uiii','DrawElements':'uiup','Enable':'u','EnableVertexAttribArray':'u','FramebufferRenderbuffer':'uuuu','FramebufferTexture2D':'uuuui','GenerateMipmap':'u','LinkProgram':'u','RenderbufferStorage':'uuii','Scissor':'iiii','TexImage2D':'uiiiiiuup','TexParameterf':'uuf','TexParameteri':'uui','Uniform1i':'ii','Uniform4f':'iffff','Uniform4fv':'iip','UniformMatrix4fv':'iibp','UseProgram':'u','VertexAttribDivisor':'uu','VertexAttribPointer':'uiubip','Viewport':'iiii'}
+fn={n.lower()[0]+n[1:]:gf(n,t) for n,t in desc.items()};gens={k:gf('Gen'+k+'s','ip') for k in ('Texture','Buffer','VertexArray','Renderbuffer','Framebuffer')}
+shaderSource=gf('ShaderSource','uipp');getloc=gf('GetUniformLocation','us',I);geterr=gf('GetError','',U);read=gf('ReadPixels','iiiiuup')
+binary=lambda d:P(C.addressof(C.c_char.from_buffer(stream,d['b'])))
+handles={};locs={};txref={};fbref={};sizes={};texture=0;fbo=0;unit=0;links=0
+def img_for(x):
+ name=x['image']
+ if name=='dash':
+  im=Image.new('RGB',(384,192),(32,39,47));g=ImageDraw.Draw(im);g.text((28,44),'1',fill=(190,205,213),font_size=112);g.text((190,18),'H2O  88',font_size=22,fill=(190,205,213));g.text((190,90),'OIL 103',font_size=22,fill=(190,205,213))
+ else:im=Image.open(Path('dist/assets')/name)
+ return np.ascontiguousarray(np.array(im.convert('RGBA')))
+frames=[];env_key=[];current_program=0;sampler_locations={};used_samplers={};active_attachments={};feedback_checks=0
+def registered_samplers(pr):
+ n=I();gf('GetProgramiv','uup')(pr,0x8b86,C.byref(n))
+ result={}
+ for j in range(n.value):
+  name=C.create_string_buffer(192);length=I();number=I();typ=U()
+  gf('GetActiveUniform','uuipppp')(pr,j,192,C.byref(length),C.byref(number),C.byref(typ),name)
+  if typ.value in (0x8B5E,0x8B60,0x8DC1):
+   loc=getloc(pr,name.value);result[loc]=0
+ return result
+for step,cmd in enumerate(trace['commands']):
+ name,*aa=cmd
+ if name=='qaStageFrame':
+  d,label=aa;canvasTex=txref[13];w,h=sizes[canvasTex];pixels=np.empty((h,w,4),'u1')
+  fn['bindFramebuffer'](0x8d40,fbref[canvasTex]);read(0,0,w,h,0x1908,0x1401,pixels.ctypes.data)
+  Image.fromarray(pixels[::-1].copy()).convert('RGB').save(f'{prefix}-{d:04d}-{label}.jpg',quality=89)
+  fn['bindFramebuffer'](0x8d40,fbo);assert geterr()==0
+  continue
+ if name=='qaFrame':
+  idx,label,samplers=aa;canvasTex=txref[13];w,h=sizes[canvasTex];pixels=np.empty((h,w,4),'u1')
+  fn['bindFramebuffer'](0x8d40,fbref[canvasTex]);read(0,0,w,h,0x1908,0x1401,pixels.ctypes.data)
+  # Parked chase camera is constant in body space throughout this fixture.
+  # Include entire projected helmet and a small windshield/road reference area.
+  frames.append(pixels[::-1, :int(.65*w), :3].copy())
+  # A capture's checksum cannot change while serving as a completed display source.
+  for key in ('curr','prev'):
+   slot=samplers.get(key,12);tex=txref[slot];w,h=sizes[tex];pixels=np.empty((h,w,4),'u1')
+   fn['bindFramebuffer'](0x8d40,fbref[tex]);read(0,0,w,h,0x1908,0x1401,pixels.ctypes.data)
+   import zlib;env_key.append((idx,key,slot,zlib.crc32(pixels)))
+  fn['bindFramebuffer'](0x8d40,fbo)
+  assert geterr()==0
+  continue
+ def unwrap(x):
+  if x is None:return 0
+  if isinstance(x,dict) and 'i' in x:return handles[x['i']]
+  if isinstance(x,dict) and 'loc' in x:
+   key=(x['loc'],x['s'])
+   if key not in locs:locs[key]=getloc(handles[key[0]],key[1].encode())
+   return locs[key]
+  return x
+ a=[unwrap(x) for x in aa]
+ if name.startswith('create'):
+  kind=name[6:];idx=a.pop(0)
+  if kind=='Shader':h=gf('CreateShader','u',U)(a[0])
+  elif kind=='Program':h=gf('CreateProgram','',U)()
+  else:q=U();gens[kind](1,C.byref(q));h=q.value
+  handles[idx]=h;continue
+ if name=='shaderSource':
+  shader,text=a
+  if 'float enamelSeed' in text and 'out vec4 pixel' in text:
+   if mode=='mask':
+    text=text.replace('pixel=vec4(c,1.);','pixel=(groupID==2 && tag==3)?vec4(1.,0.,1.,1.):vec4(c,1.);')
+   if mode=='external-test':
+    needle='textureLod(probe,location,level).rgb';assert needle in text;text=text.replace(needle,'vec3(.98,.02,.85)')
+  content=S(text.encode());shaderSource(shader,1,C.byref(content),None);continue
+ if name in ('compileShader','linkProgram'):
+  ret=fn[name](*a);typ='Shader' if name=='compileShader' else 'Program';key=0x8b81 if typ=='Shader' else 0x8b82
+  ok=I();gf('Get'+typ+'iv','uup')(a[0],key,C.byref(ok))
+  if not ok.value:
+   msg=C.create_string_buffer(4096);gf('Get'+typ+'InfoLog','uipp')(a[0],4096,None,msg);raise RuntimeError((name,msg.value))
+  if typ=='Program':
+   links+=1;used_samplers[a[0]]=registered_samplers(a[0])
+  continue
+ if name=='useProgram':current_program=a[0]
+ if name=='uniform1i' and a[0] in used_samplers.get(current_program,{}):used_samplers[current_program][a[0]]=a[1]
+ if name.startswith('draw') and fbo and current_program:
+  sampler_units=set(used_samplers[current_program].values())
+  readings={txref.get(i) for i in sampler_units}
+  assert not (readings & active_attachments.get(fbo,set())),('framebuffer sampler feedback',step,name,fbo,sampler_units)
+  feedback_checks+=1
+ if name=='activeTexture':unit=a[0]-0x84c0
+ if name=='bindTexture':texture=a[1];txref[unit]=texture
+ if name=='bindFramebuffer':fbo=a[1]
+ if name=='framebufferTexture2D':fbref[a[3]]=fbo;active_attachments.setdefault(fbo,set()).add(a[3])
+ if name=='texImage2D':
+  if len(a)==6:
+   target,lev,internal,fmt,typ,x=a;img=img_for(x);a=[target,lev,internal,img.shape[1],img.shape[0],0,fmt,typ,img.ctypes.data]
+  sizes[txref[unit]]=(a[3],a[4])
+ if name=='bufferData':
+  target,value,usage=a;a=[target,value['n'],binary(value),usage] if isinstance(value,dict) else [target,value,None,usage]
+ if name=='bufferSubData':
+  target,pos,value=a;a=[target,pos,value['n'],binary(value)]
+ if name=='uniformMatrix4fv':v=np.asarray(a[2],'<f4');a=[a[0],1,a[1],v.ctypes.data]
+ if name=='uniform4fv':v=np.asarray(a[1],'<f4');a=[a[0],1,v.ctypes.data]
+ fn[name](*a)
+ er=geterr()
+ if er:raise AssertionError(('native GL error',hex(er),step,name,aa[:2]))
+if frames:
+ np.savez_compressed(prefix+'-'+mode+'-sequence.npz',frames=np.array(frames),atlas=np.array(env_key))
+ print('Stored',len(frames),'actual native frames;',feedback_checks,'active framebuffer/sampler checks',flush=True)
+print('linked',links,'programs;',step+1,'commands without GL errors',flush=True)
+def save(target,w,h,label):
+ fn['bindFramebuffer'](0x8d40,target);pixels=np.empty((h,w,4),'u1');read(0,0,w,h,0x1908,0x1401,pixels.ctypes.data);assert geterr()==0
+ if w and h:Image.fromarray(pixels[::-1].copy()).save(prefix+'-'+mode+'-'+label+'.png')
+save(0,W,H,'scene')
+for unit,label in [(12,'environment'),(13,'colour'),(16,'cabin')]:
+ if unit in txref:
+  tx=txref[unit];save(fbref[tx],*sizes[tx],label)

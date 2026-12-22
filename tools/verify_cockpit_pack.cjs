@@ -1,0 +1,50 @@
+// Feed the actual shipped decoder mixed/corrupted variants and the real pack.
+const assert=require('node:assert/strict'),fs=require('fs'),path=require('path'),zlib=require('node:zlib'),vm=require('node:vm'),crypto=require('node:crypto');
+const dist=path.resolve(__dirname,'../dist'),html=fs.readFileSync(path.join(dist,'index.html'),'utf8'),script=html.match(/<script src="(rally-[^"]+\.js)"/)[1],src=fs.readFileSync(path.join(dist,script),'utf8'),name=src.match(/cockpit-[a-f0-9]{16}\.bin\.gz/)[0];
+const compressed=fs.readFileSync(path.join(dist,'assets',name)),bytes=zlib.gunzipSync(compressed);
+assert.ok(name.includes(crypto.createHash('sha256').update(compressed).digest('hex').slice(0,16)));
+assert.ok(script.includes(crypto.createHash('sha256').update(src).digest('hex').slice(0,16)));
+const start=src.indexOf('function checkCockpitMesh('),end=src.indexOf('async function loadCockpitPack(',start);
+const parse=vm.runInThisContext('(function(){'+src.slice(start,end)+';return parseCockpitPack})()');
+const buf=b=>b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
+const data=parse(buf(bytes)),v=Buffer.from(data['cabin.raw']),i=Buffer.from(data['indices.raw']),g=Array.from(data['cabin.json']);
+assert.deepEqual(v,zlib.gunzipSync(fs.readFileSync(path.join(dist,'assets','cabin.raw.gz'))));
+assert.deepEqual(i,zlib.gunzipSync(fs.readFileSync(path.join(dist,'assets','indices.raw.gz'))));
+assert.deepEqual(g,JSON.parse(fs.readFileSync(path.join(dist,'assets','cabin.json'))));
+const mutate=(offset,value)=>{let b=Buffer.from(bytes);b.writeUInt32LE(value,offset);return b};
+assert.throws(()=>parse(buf(mutate(24, g[0]-3))),/mesh index counts/);
+// Actual pre-hood cabin.json mixed with post-hood indices: 21,912 rotating body indices.
+const legacy=[229173,61200,169224,648,3438,3462,84600,84600,60840,65700,46632,1056];
+let mixed=Buffer.from(bytes);legacy.forEach((n,j)=>mixed.writeUInt32LE(n,24+j*4));
+assert.throws(()=>parse(buf(mixed)),/mesh index counts/);
+const newWheel=new Uint32Array(i.buffer,i.byteOffset,i.length/4).slice(g[0],g[0]+g[1]);
+const staleWheel=new Uint32Array(i.buffer,i.byteOffset,i.length/4).slice(legacy[0],legacy[0]+legacy[1]);
+assert.equal(newWheel.filter(x=>x>=190430).length,0);
+assert.equal(staleWheel.filter(x=>x>=190430).length,21912);
+assert.throws(()=>parse(buf(mutate(12,1))),/mesh size/);
+assert.throws(()=>parse(buf(bytes.subarray(0,bytes.length-4))),/mesh size/);
+assert.throws(()=>parse(buf(mutate(72+v.length,0xffffffff))),/index out of range/);
+assert.throws(()=>parse(buf(mutate(0,0))),/mesh version/);
+let wrongSkin=Buffer.from(bytes),firstGlove=g.slice(0,6).reduce((a,b)=>a+b,0),bodyIndex=i.readUInt32LE(0);
+assert.notEqual(v.readFloatLE(bodyIndex*64+44),7);
+wrongSkin.writeUInt32LE(bodyIndex,72+v.length+firstGlove*4);
+assert.throws(()=>parse(buf(wrongSkin)),/skinned group/);
+console.log('Exact pack parity, content-addressed names, 7 corrupt or incompatible cases rejected; mixed-cache steering regression reproduced.');
+(async()=>{
+ const stop=src.indexOf('function Hs(',end);
+ const calls=[];
+ const Ri=['cabin.raw','indices.raw','cabin.json','earth.raw','course.json'];
+ const kl=async n=>{calls.push(n);return {fixture:n}};
+ const fakeFetch=async url=>{calls.push(url);assert.equal(url,'assets/'+name);return new Response(compressed)};
+ const RallyStage={active:()=>({id:'fir-pass'}),files:new Set()};
+ const code='(function(Ri,kl,fetch,crypto,RallyStage){'+src.slice(start,stop)+';return Vs})';
+ const load=vm.runInThisContext(code)(Ri,kl,fakeFetch,crypto.webcrypto,RallyStage);
+ const progress=[];const loaded=await load(x=>progress.push(x));
+ assert.deepEqual(calls.sort(),['assets/'+name,'course.json','earth.raw'].sort());
+ assert.equal(progress.at(-1),1);assert.equal(progress.length,3);
+ assert.deepEqual(Buffer.from(loaded['cabin.raw']),v);
+ // Actual integrated loader rejects tampered compressed bytes before decompress.
+ const invalid=vm.runInThisContext(code)(Ri,kl,async()=>new Response(Buffer.from(compressed).map((x,i)=>i===50?x^1:x)),crypto.webcrypto,RallyStage);
+ await assert.rejects(invalid(()=>{}),/integrity check/);
+ console.log('Production startup fetches one cockpit file, validates SHA-256, decompresses exact mesh, reports progress and rejects tampering.');
+})().catch(e=>{console.error(e);process.exitCode=1});
