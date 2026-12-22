@@ -62,7 +62,7 @@ function context(slug){const log=[],sels={},controls={},draws={n:0};let id=0,nav
   press(15);expect('stage-open');press(15);expect('mode');const auto=c.stageTest.data.auto;press(0);assert.notEqual(c.stageTest.data.auto,auto);press(0);assert.equal(c.stageTest.data.auto,auto);
   press(14);expect('stage-open');press(14);expect('drive');press(0);assert.equal(c.stageTest.run.demo,false);assert.ok(track.paused);
   // Normal driving controls remain analog and triggers are untouched.
-  pad.axes[0]=.8;pad.buttons[7].value=.85;const controls=poll();assert.ok(controls.turn>.6&&controls.gas===.85);release();
+  pad.axes[0]=.8;pad.buttons[7].value=.85;pad.buttons[1].value=1;const controls=poll();assert.ok(controls.turn>.6&&controls.gas===.85&&controls.slide===1,'B/Circle is handbrake during live driving');release();
   press(9);assert.ok(c.stageTest.data.paused);expect('resume');stick(1,0);expect('recover');stick(1,0);expect('restart');stick(1,0);expect('watch');stick(1,0);expect('stage-pause');press(0);assert.ok(!node('#stage-tour').hidden);press(1);assert.ok(c.stageTest.data.paused);press(1);assert.equal(c.stageTest.data.paused,false);
   const g=c.stageTest.run;g.d=g.c.length-.005;g.vel=16;g.running=true;g.clock=85;c.nextFrame(c.performance.now()+40);assert.ok(g.done);poll();expect('again');press(15);expect('replay');press(15);expect('stage-finish');press(0);assert.ok(!node('#stage-tour').hidden);press(1);assert.ok(g.done);press(1);assert.ok(g.demo);await Promise.resolve();assert.equal(track.paused,false);
   sys.disconnect();poll();assert.equal(node('#drive').getAttribute('data-pad-focus'),undefined);

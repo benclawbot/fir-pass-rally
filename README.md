@@ -2,13 +2,13 @@
 
 ![Fir Pass Rally — V18 gameplay hero](docs/hero.jpg)
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V18 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V19 · Desktop and mobile
 
 A cockpit-focused, browser-native rally simulator. Eight playable routes, distinct surface grip and suspension response, sprint gearing, live synthesized engine sound and a separate menu soundtrack.
 
 ## World Tour — all eight stages
 
-Each screenshot is a native render of the shipped V18 game renderer and assets, not a concept illustration. Route maps come directly from the playable course geometry and show local metric coordinates and elevation; the real-world-inspired routes are compact interpretations, not exact historical replicas.
+Each screenshot is a native render of the V18 game renderer and assets (visuals unchanged in V19), not a concept illustration. Route maps come directly from the playable course geometry and show local metric coordinates and elevation; the real-world-inspired routes are compact interpretations, not exact historical replicas.
 
 | Stage | Surface | Length |
 |---|---|---:|
@@ -159,7 +159,7 @@ Open http://localhost:8080/. The authoritative readable game runtime is `dist/ra
 
 ## Development & verification
 
-V18 source snapshot corresponds to the published release, with source commit `04d50ce45e02b8744e9ff20d79d49ace9f7e9bbd`. The hosting-specific manifest and generated Python cache are omitted. All runtime assets are included.
+V19 source snapshot corresponds to the published release, with source commit `883651bff74d2000e660d054b0bfe7de49a29db7`. V19 adds rear-only handbrake lock, improved drift and countersteer, with normal handling unchanged. The hosting-specific manifest and generated Python cache are omitted. All runtime assets are included.
 
 ```sh
 node tools/test_stage_entry.cjs
@@ -167,6 +167,7 @@ node tools/test_stage_entry.cjs --gamepad
 node tools/test_stage_entry.cjs --early-music
 node tools/test_pad_menu_geometry.cjs
 node tools/test_stage_tour.cjs
+node tools/test_handbrake_drift.cjs
 node tools/verify_200kmh_gearing.cjs
 ```
 
