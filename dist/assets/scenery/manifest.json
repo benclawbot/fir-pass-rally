@@ -1,0 +1,50 @@
+{
+  "common": {
+    "peopleMap": "scenery/fans-add49c8d852fa6.webp",
+    "vergeMap": "scenery/tufts-bd35abdda3d6f0.webp",
+    "rockMap": "scenery/stone-6a65085fccd80e.webp",
+    "shingleMap": "scenery/shingle-3f5f5cf461f030.webp"
+  },
+  "stages": {
+    "fir": {
+      "skyMap": "scenery/sky-fir-50f8ffaddf42a7.jpg",
+      "roadScan": "scenery/worn_asphalt-b3806a37d4c7cd.jpg",
+      "groundMap": "scenery/leaves_forest_ground-93e26a4cdb258c.webp"
+    },
+    "fin": {
+      "skyMap": "scenery/sky-fin-1fdccfc7c45db0.jpg",
+      "roadScan": "scenery/gravel_road-3876f62cee93e7.jpg",
+      "groundMap": "scenery/aerial_grass_rock-dd6e57b77ce3d2.webp"
+    },
+    "por": {
+      "skyMap": "scenery/sky-por-445ff3f44f3e83.jpg",
+      "roadScan": "scenery/gravelly_sand-76adbb7f6c2122.jpg",
+      "groundMap": "scenery/aerial_grass_rock-dd6e57b77ce3d2.webp"
+    },
+    "sar": {
+      "skyMap": "scenery/sky-sar-b9f97342922448.jpg",
+      "roadScan": "scenery/rocky_trail_02-9ccf4592ef94ac.jpg",
+      "groundMap": "scenery/dry_ground_rocks-93b2e436351d10.webp"
+    },
+    "alp": {
+      "skyMap": "scenery/sky-alp-bb16ae47408209.jpg",
+      "roadScan": "scenery/worn_asphalt-b3806a37d4c7cd.jpg",
+      "groundMap": "scenery/stone-6a65085fccd80e.webp"
+    },
+    "swe": {
+      "skyMap": "scenery/sky-swe-9995ec58883e95.jpg",
+      "roadScan": "scenery/snow_04-8961135a63822c.jpg",
+      "groundMap": "scenery/snow_03-32f93f1a0835c1.webp"
+    },
+    "ger": {
+      "skyMap": "scenery/sky-ger-b1f4138add7307.jpg",
+      "roadScan": "scenery/gravel_concrete_02-66e536756ea077.jpg",
+      "groundMap": "scenery/aerial_grass_rock-dd6e57b77ce3d2.webp"
+    },
+    "wal": {
+      "skyMap": "scenery/sky-wal-badf11ae6e2392.jpg",
+      "roadScan": "scenery/brown_mud_rocks_01-c45abe0b8ceddc.jpg",
+      "groundMap": "scenery/aerial_grass_rock-dd6e57b77ce3d2.webp"
+    }
+  }
+}

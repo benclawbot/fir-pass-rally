@@ -10,6 +10,14 @@ sx=max(xx)-min(xx);sy=max(yy)-min(yy);scale=min(102/max(1,sx),47/max(1,sy));rout
 def replace(main,old,new):
  assert main.count(old)==1, ('anchor occurrence',old[:150],main.count(old));return main.replace(old,new)
 data=(src/'runtime.js').read_text().replace('__STAGE_LIST__',json.dumps(manifest,separators=(',',':'),ensure_ascii=False)).replace('__FIR_PATH__',route)
+textures=json.loads((r/'dist/assets/scenery/manifest.json').read_text(encoding='utf-8'))
+materials='\n'.join((src/name).read_text(encoding='utf-8') for name in ('lighting.js','groundcover.js','road.js','materials.js','optics.js'))
+materials=materials.replace('__SCENERY_TEXTURES__',json.dumps(textures,separators=(',',':')))
+materials=materials.replace('__BUILDINGS__',(src/'buildings.glsl').read_text(encoding='utf-8'))
+car=r/'tools/car'
+vehicle='\n'.join((car/name).read_text(encoding='utf-8') for name in ('chase.js','finish.js','marks.js','trail.js'))
+vehicle=replace(vehicle,'__WORKS_CAR__',(car/'current.json').read_text(encoding='utf-8').strip())
+data=replace(data,'__ENVIRONMENT__',materials+'\n'+vehicle)
 if '/* TOUR_MODULE */' in s:s=s[:s.index('/* TOUR_MODULE */')]+data.join(['/* TOUR_MODULE */\n','/* END_TOUR_MODULE */'])+s[s.index('/* END_TOUR_MODULE */')+len('/* END_TOUR_MODULE */'):]
 else:
  s=replace(s,'function ie(r,e){','/* TOUR_MODULE */\n'+data+'/* END_TOUR_MODULE */function ie(r,e){')
@@ -62,4 +70,4 @@ if '<!-- STAGE_TOUR -->' not in h:
 else:
  h=h[:h.index('/* STAGE_TOUR_CSS */')]+'/* STAGE_TOUR_CSS */\n'+(src/'selector.css').read_text()+'/* END_STAGE_TOUR_CSS */'+h[h.index('/* END_STAGE_TOUR_CSS */')+len('/* END_STAGE_TOUR_CSS */'):]
  h=h[:h.index('<!-- STAGE_TOUR -->')]+'<!-- STAGE_TOUR -->'+(src/'selector.html').read_text()+'<!-- END_STAGE_TOUR -->'+h[h.index('<!-- END_STAGE_TOUR -->')+len('<!-- END_STAGE_TOUR -->'):]
-f.write_text(s);html.write_text(h);print('Tour code and selector installed; hash the runtime with tools/install_atomic_cockpit.py.')
+f.write_text(s,encoding='utf-8',newline='\n');html.write_text(h,encoding='utf-8',newline='\n');print('Tour code and selector installed; hash the runtime with tools/install_atomic_cockpit.py.')

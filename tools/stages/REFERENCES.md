@@ -1,6 +1,6 @@
 # World Tour: reference and design notes
 
-These are seven **original, compact, playable interpretations**, not GPS recordings, official WRC products, or 1:1 course replicas. The route book always reports the **in-game distance**. We studied historical maps and visual material to distinguish the geography; all road centerlines, profiles, props and terrain here are independently generated/authored. No third-party maps, route files, photography, logos, or footage are embedded.
+The seven historical stages are compact interpretations with original road geometry. Fir Pass is fictional. The route book reports in-game distances. The reference videos and press photographs informed the art direction. The game uses its own props, [scanned materials and landscape panoramas](SCENERY.md).
 
 | In-game stage | What the reference informed | Historical map and visual reference |
 |---|---|---|
@@ -11,6 +11,21 @@ These are seven **original, compact, playable interpretations**, not GPS recordi
 | Vargåsen · Sweden · 2.24 km | Historical Värmland snow stage: sweeping lines between ploughed banks and snowy firs, ruts, and an open spectator glade beside Colin’s Crest. Not a modern Umeå route. | [Rally Sweden 2019 stage map](https://rallysweden.com/wp-content/uploads/2019/01/safety-map-ss11.pdf#page=1) · [WRC winter onboard](https://www.youtube.com/watch?v=-fr4oBuHuqI) · [Colin’s Crest photograph](https://commons.wikimedia.org/wiki/File:2014_rally_sweden_by_2eight_dsc0943.jpg) |
 | Panzerplatte · Germany · 2.00 km | **Rallye Deutschland**, not the Central European Rally. Jointed pale concrete vs dark tarmac, angular junctions, irregular rough roadside hinkelsteins, some with pale markings. | [2019 long-course map](https://www.rally-maps.com/Rallye-Deutschland-2019/Panzerplatte) · [ADAC surface/landmark notes](https://media.adac-motorsport.de/dl.php?dID=135%2C136%2C1867&fID=44768#page=1) · [roadside marker photo](https://commons.wikimedia.org/wiki/File:Hinkelstein.JPG) |
 | Sweet Lamb · Wales · 1.80 km | Open damp Welsh bowl, descending gravel into a water splash, fencing, wet heather, mist, and a climb back towards the conifers. | [2019 Sweet Lamb Hafren map/profile](https://www.rally-maps.com/Wales-Rally-GB-2019/Sweet-Lamb-Hafren) · [Guy Caris’s Sweet Lamb stage photos](https://www.rallyespot.com/rallies/wales-gb/sweet-lamb-hafren/) |
+
+## V21 visual study
+
+The comparisons used sampled published video frames and stills. The time links identify useful reference sections. The station numbers below refer to the game.
+
+| Stage | Footage and photos | What to look for |
+|---|---|---|
+| Fir Pass | [Toyota Rally Japan team footage](https://www.youtube.com/watch?v=htuKoWmdK9w&t=24s) · [Team photos](https://toyotagazooracing.com/wrc/release/2023/rd13-day2/) | A wet forest analogue for the fictional stage. Slate light, leaf litter, dense dark undergrowth and pools interrupting the wet tarmac. |
+| Ouninpohja | [WRC onboard near 6m30s](https://www.youtube.com/watch?v=ZRA6ySltVI0&t=390s) · [Škoda photographs](https://www.skoda-storyboard.com/en/lifestyle/motorsport/ouninpohja-finlands-roller-coaster-stage/) | Mottled light, a yellow house among trees and white wrapped bales by the 1,207 m junction. |
+| Fafe | [Ridge footage](https://www.youtube.com/watch?v=AYdvzOiHkzc&t=245s) · [Confurco](https://www.youtube.com/watch?v=C6UIswkfHpQ&t=54s) · [McKlein photos](https://dirtfish.com/rally/wrc/mcklein-gallery-the-top-10-views-from-fafes-famed-jump/) | Steel rail and painted tarmac link, moving turbines, green spectator fencing and 15–40 m landing boards beyond the 1,763 m jump. |
+| Monte Lerno | [Jump footage](https://www.youtube.com/watch?v=_sDmA15dZI0&t=20s) · [WRC SS15](https://www.youtube.com/watch?v=wCUE-fDCRV0&t=250s) · [Guide p. 24](https://2017.rallyitaliasardegna.com/wp-content/uploads/2017/Gold_guida_area.pdf#page=24) · [Forestry photos](https://www.sardegnasentieri.it/index.php/en/sentiero/bilotze-mickys-jump-ponte-sa-rughe-g-302) | Buff lookout and rounded tree on the left of Micky’s Jump, dry-stone wall on the right, broken sandy gravel and silvery scrub. |
+| Turini / Entrevaux | [Night climb](https://www.youtube.com/watch?v=lN6uQfynFtA&t=50s) · [Turini photos](https://es.motorsport.com/wrc/news/espectacular-foto-video-turini-rally-montecarlo-2023/10422987/) · [Separate icy road](https://www.youtube.com/watch?v=m8309nMacSA&t=145s) · [Daylight photo](https://www.flickr.com/photos/154284489%40N08/54329155270/) | Night lights, rail reflectors, amber windows and red spectator flares on a composite climb. Twin tracks, broken edge markings and slush in ice patches. |
+| Vargåsen | [Østberg onboard](https://www.youtube.com/watch?v=-fr4oBuHuqI&t=360s) · [Colin’s Crest photos](https://www.fotosidan.se/blogs/garden/bilder-fran-lordag-vid-colins-crest.htm) | Low winter sun, dark firs, undulating dirty plough banks, widening grey tracks and a crowd near 985 m. |
+| Panzerplatte | [Ogier SS11](https://www.youtube.com/watch?v=QxvbSJPB4go&t=200s) · [Stone closeups](https://www.rallye-magazin.de/wrc/artikel/die-panzerplatte-im-zeichen-des-hinkelsteins/) · [2019 junction](https://www.flickr.com/photos/fromzeotherside/48652097047/) | Warm concrete slab seams, short tarmac stretches, truncated stones, short light barriers and red chevrons. |
+| Sweet Lamb | [Wales Rally GB](https://www.youtube.com/watch?v=wnvPwfgu-UY&t=18s) · [Solberg footage](https://www.youtube.com/watch?v=ivSDJKOmvPA&t=40s) · [Wet stage](https://www.flickr.com/photos/ljmarch/albums/72157622545955029) · [2019 photos](https://www.rallyespot.com/rallies/wales-gb/sweet-lamb-hafren/) | Wet ruts and tawny rushes, timber footbridge alongside the 831–847 m ford, concrete sill and striped poles. |
 
 ## Rebuild and verify
 

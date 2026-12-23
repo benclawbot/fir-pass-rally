@@ -7,6 +7,7 @@ from scipy.interpolate import PchipInterpolator
 from scipy.spatial import cKDTree
 import math,sys,json,struct,gzip,hashlib,collections
 from definitions import stages,variants
+from trackside import decorate,spectators_card
 base=Path(__file__).resolve().parents[2];out=base/'dist/assets/stage-tour';out.mkdir(exist_ok=True,parents=True)
 PI=np.pi
 def smooth(x):
@@ -63,7 +64,10 @@ def build(spec):
   else:slope=.04+.105*fft+.061*swell
   ht=rh+b*np.clip(t,-ww-6,ww+6)+smooth(off/7)*rough+off*slope*smooth(off/12)
   # Scalloped cut banks and ploughed snowbanks.
-  if typ=='swe':ht+=(.48+.23*np.sin(s*.17)+.12*np.sin(s*.47))*np.exp(-.5*((off-1.12)/.79)**2)
+  if typ=='swe':
+   drift=.70+.176*np.sin(s*.169+v*2)+.171*np.sin(s*.51+v)+.08*np.sin(s*2.33+v)+.056*np.sin(s*3.11+xx)
+   ht+=drift*np.exp(-.5*((off-1.08-.14*np.sin(s*1.44))/.694)**2)*smooth(off/.629)
+   ht+=.072*np.sin(s*2.69+t*1.26)*np.sin(t*2.76)*smooth(off/.465)*np.exp(-off*.275)
   elif typ=='alp':ht+=v*.90*smooth(off/2.4)
   elif typ=='sar':ht+=v*.3*smooth(off/3.8)
   return ht
@@ -100,7 +104,9 @@ def build(spec):
   blend=smooth(field)[...,None];return base[0]*(1-blend)+base[1]*blend
  cgrid=tint(sgrid,tgrid,xx,yy)
  gp=np.stack([world[i][keep] for i in shift],axis=1);gc=np.stack([cgrid[i][keep] for i in shift],axis=1);gs=np.mean([sgrid[i][keep]for i in shift],axis=0)
- push(qmake(gp,gc,2),buckets,gs)
+ # Distinguish the open hillside from the shoulder at an offset of zero.
+ worlduv=np.stack([np.maximum(8.,np.abs(tgrid)),sgrid],axis=-1)
+ push(qmake(gp,gc,2,np.stack([worlduv[i][keep] for i in shift],axis=1)),buckets,gs)
  # Road quads at one-metre stations: local uv and exported shoulder/grip blend all align in metres.
  st=np.arange(start,end,dtype=float);rw=center(st)[5];rw1=center(st+1)[5]
  for frac0,frac1 in [(-1,0),(0,1)]:
@@ -109,11 +115,19 @@ def build(spec):
   col=np.stack([.94+.045*np.sin(S/14)+.03*np.sin(S/36),mix,.84+.075*np.cos(S*.09+phase)],axis=-1)
   push(qmake(p,col,1,np.stack([F,S],axis=-1)),asph,st)
  for side in [-1,1]:
-  for a,b0 in [(0,.55),(.55,1.35),(1.35,2.45),(2.45,4.65),(4.65,7.7)]:
+  steps=[0,.29,.525,.78,1.05,1.357,1.7,2.145,2.69,4.65,7.7] if typ=='swe' else [0,.55,1.35,2.45,4.65,7.7]
+  for a,b0 in zip(steps,steps[1:]):
    S=np.stack([st,st,st+1,st+1],axis=1);ds=np.broadcast_to([a,b0,b0,a],S.shape);T=side*(np.stack([rw,rw,rw1,rw1],axis=1)+ds)
    p=point(S,T);p[...,2]-=.40*smooth((ds-5.8)/1.9);tc=tint(S,T,p[...,0],p[...,1]);rd=np.array(d['palette'][0])*(.89+.045*np.sin(S*.15)[...,None])
    fade=smooth(ds/(1.4 if typ!='swe' else .58))[...,None];col=rd*(1-fade)+tc*fade
-   push(qmake(p,col,2,np.stack([ds,S],axis=-1)),buckets,st)
+   shoulder=qmake(p,col,2,np.stack([ds,S],axis=-1))
+   if typ=='swe':
+    # Smooth ploughed snow without smoothing the road camber.
+    lateral=point(S,T+.16)-point(S,T-.16)
+    longitudinal=point(S+.53,T)-point(S-.53,T)
+    norm=np.cross(lateral,longitudinal)
+    shoulder[...,3:6]=(norm/np.maximum(.0001,mn(norm)[...,None])).round(3)
+   push(shoulder,buckets,st)
  # Props are joined to culled, static terrain batches so crowds/rocks never cost one draw per prop.
  solids=[];counts=collections.Counter()
  def prop_quad(s,pts,col,tag=20,uv=None):
@@ -129,8 +143,14 @@ def build(spec):
    q=a+2*PI*i/n;rr=r*rng.uniform(.82,1.17);verts.append(np.array([rr*np.sin(q),rr*np.cos(q),0.]))
   c=np.array(([.47,.43,.37] if typ in ('sar','por') else [.48,.48,.44]))*rng.uniform(.8,1.15)
   low=[p+v for v in verts];hi=[p+v*rng.uniform(.52,.77)+[.11*r,-.06*r,z*rng.uniform(.81,1.11)] for v in verts]
+  if typ=='ger':
+   # The range stones have a roughly level, broken top and a tapered foot.
+   hi=[q.copy() for q in hi]
+   for q in hi:q[2]=p[2]+r*.953+(q[2]-p[2]-z)*.193
+   c*=np.array([.86,.872,.82])
+  crown=p+[.11*r,-.06*r,r*.976 if typ=='ger' else z*1.12]
   for i in range(n):
-   j=(i+1)%n;prop_quad(s,[low[i],low[j],hi[j],hi[i]],c*rng.uniform(.82,1.05),21);prop_quad(s,[hi[i],hi[j],p+[.11*r,-.06*r,z*1.12],p+[.11*r,-.06*r,z*1.12]],c*rng.uniform(.95,1.08),21)
+   j=(i+1)%n;prop_quad(s,[low[i],low[j],hi[j],hi[i]],c*rng.uniform(.82,1.05),21);prop_quad(s,[hi[i],hi[j],crown,crown],c*rng.uniform(.95,1.08),21)
   if typ=='ger' and large and rng.random()<.32:
    # White survey mark on the roadside face; no embedded photo or borrowed signage.
    j=min(range(n),key=lambda i:np.linalg.norm((hi[i]+hi[(i+1)%n])*.5-point(s,0,.42)))
@@ -199,38 +219,19 @@ def build(spec):
   ch+=.09;quad([(cx-ch,cy-ch,ztop),(cx+ch,cy-ch,ztop),(cx+ch,cy+ch,ztop),(cx-ch,cy+ch,ztop)],[.31,.31,.29],28)
   counts['buildings']+=1
  def spectators(s0,s1,side,n,startOffset=6.3):
-  palette=[[.72,.18,.12],[.88,.65,.17],[.19,.34,.49],[.27,.37,.25],[.71,.69,.59],[.40,.18,.22]]
+  # Keep the original RNG draw order. Vegetation and physical obstacles
+  # downstream must not move when the spectator rendering changes.
   for idx in range(n):
-   s=rng.uniform(s0,s1);t=(startOffset+rng.uniform(0,4.8))*side;size=rng.uniform(.80,1.1);co=palette[rng.integers(len(palette))]
-   # Six-sided tapered meshes with head, bent arms, trouser legs and cap/hair. Crowd stays in one static batch.
-   baseP=point(s,t);facing=center(s)[3]+side*PI/2+rng.uniform(-.6,.6);ex=np.array([np.cos(facing),-np.sin(facing),0]);ey=np.array([np.sin(facing),np.cos(facing),0]);up=np.array([0.,0.,1.])
-   def world(v):return baseP+size*(v[0]*ex+v[1]*ey+v[2]*up)
-   def rings(parts,c0):
-    vs=[];cs=[];last=None
-    for v,rx,ry in parts:
-     mid=world(v);ring=np.array([mid+size*(np.cos(PI*i/3)*rx*ex+np.sin(PI*i/3)*ry*ey) for i in range(6)])
-     if last is not None:
-      for i in range(6):
-       j=(i+1)%6;vs.append([last[i],last[j],ring[j],ring[i]]);cs.append(np.array(c0)*(.89+.10*np.cos(i*PI/3)))
-     last=ring
-    mid=np.mean(last,axis=0)
-    for i in range(6):vs.append([last[i],last[(i+1)%6],mid,mid]);cs.append(c0)
-    buckets[int(cid(s))].append(qmake(np.asarray(vs),np.asarray(cs)[:,None,:],20))
-   skin=np.array([[.77,.57,.44],[.60,.42,.32],[.45,.30,.23],[.72,.50,.36]])[rng.integers(4)]
-   pants=np.array([.19,.21,.24])*rng.uniform(.65,1.3)
-   for sideArm in [-1,1]:
-    offset=.10*sideArm;rings([([offset,.018,.025],.085,.1),([offset,0,.31],.068,.076),([offset*.85,0,.72],.09,.095)],pants)
-   rings([([0,0,.68],.18,.12),([0,.012,1.08],.21,.145),([0,0,1.30],.225,.14),([0,0,1.35],.14,.105)],co)
-   for q in (-1,1):
-    lift=.34 if idx%6==1 and q==1 else 0;lean=rng.uniform(.055,.19)
-    rings([([q*.19,0,1.27],.082,.083),([q*(.24+lean*.4),.035,1.03+lift],.066,.067),([q*(.25+lean),.06,.86+lift*1.65],.052,.049)],co)
-   rings([([0,.014,1.33],.071,.069),([0,.019,1.39],.105,.096),([0,.005,1.52],.112,.106),([0,-.005,1.59],.071,.075)],skin)
-   rings([([0,-.012,1.515],.115,.105),([0,-.010,1.585],.098,.10),([0,-.01,1.605],.065,.06)],co if idx%3==0 else [.17,.145,.122])
-   counts['spectators']+=1
+   s=rng.uniform(s0,s1);t=(startOffset+rng.uniform(0,4.8))*side;size=rng.uniform(.80,1.1)
+   color=rng.integers(6);azimuth=rng.uniform(-.6,.6);variant=rng.integers(4)
+   rng.uniform(.65,1.3);rng.uniform(.055,.19,2)
+   number=(color+variant+idx)%7 if idx%23!=0 else 7
+   card=spectators_card(s,t,size,azimuth,number,typ,point,qmake,counts)
+   buckets[int(cid(s))].append(card)
   # Intermittent marshal tape with posts, a visible setback from the road.
   for s in np.arange(s0,s1,6):
    t=side*(startOffset-.55);p=point(s,t,.72);q=point(min(s+6,s1),t,.72);up=np.array([0,0,.038])
-   box(s,t,.065,.065,.85,[.52,.43,.32]);prop_quad(s,[p,q,q+up,p+up],[.94,.54,.10],20)
+   box(s,t,.065,.065,.85,[.52,.43,.32]);prop_quad(s,[p,q,q+up,p+up],[.95,.18,.096],32,[[0,0],[6,0],[6,.038],[0,.038]])
  def flag(s,t,cs):
   p=point(s,t);box(s,t,.055,.055,4.0,[.54,.56,.52]);a=center(s)[3];ex=np.array([np.cos(a),-np.sin(a),0]);up=np.array([0,0,1.]);outv=np.array([np.sin(a),np.cos(a),0])
   def panel(x0,y0,x1,y1,c,lev=0):
@@ -245,14 +246,21 @@ def build(spec):
    for x0,x1,c in stripes:panel(x0,0,x1,1,c)
  def turbine(s,t,H):
   p=point(s,t);up=np.array([0,0,1.]);a=center(s)[3]+.16;ex=np.array([np.cos(a),-np.sin(a),0]);ey=np.array([np.sin(a),np.cos(a),0])
-  n=6;radius=H*.026
+  n=8;radius=H*.021
   circle=[np.cos(2*PI*i/n)*ex+np.sin(2*PI*i/n)*ey for i in range(n)]
   for i in range(n):
    v=circle[i];w=circle[(i+1)%n];prop_quad(s,[p+radius*v,p+radius*w,p+radius*.45*w+up*H,p+radius*.45*v+up*H],[.74,.76,.73])
   hub=p+up*H+ey*.25
+  box(s,t,1.472,2.328,1.224,[.78,.79,.754],H-.792)
   for n0 in range(3):
-   th=2*PI*n0/3+s*.04;v=np.cos(th)*up+np.sin(th)*ex;ac=np.cos(th)*ex-np.sin(th)*up;prop_quad(s,[hub+ac*.18,hub+v*H*.16+ac*(H*.027),hub+v*H*.46,hub+v*H*.13-ac*.12],[.79,.81,.79])
+   th=2*PI*n0/3+s*.04
+   blade=qmake(np.tile(hub,(4,1)),[.793,.818,.815],43)
+   blade[0,:,3:6]=ex
+   for j,(d0,x0) in enumerate([(0,.014),(.16,.024),(.465,-.005),(.14,-.012)]):
+    blade[0,j,6:8]=[H*(x0*np.cos(th)+d0*np.sin(th)),H*(d0*np.cos(th)-x0*np.sin(th))]
+   buckets[int(cid(s))].append(blade)
   counts['ridge turbines']+=1
+ decorate(spec,center,point,prop_quad,box,turbine,flag,buckets,cid,qmake,counts)
  counts['gates']=2
  for station in [2,lg-2]:
   for side in [-1,1]:
@@ -319,7 +327,16 @@ def build(spec):
   if tree:
    for st0,lat,scale in zip(s,t,sz):
     if abs(lat)<10.5:solids.append([round(st0,2),round(lat,2),round(.23*scale,2)])
-  ins=np.column_stack([p,s,wide*np.cos(a),wide*np.sin(a),hgt,wind,c,np.ones(nn)]).astype('<f4');groups.append(ins[np.argsort(s)]);groveCounts.append(nn)
+  ins=np.column_stack([p,s,wide*np.cos(a),wide*np.sin(a),hgt,wind,c,np.ones(nn)]).astype('<f4')
+  # Established tree lines and the distinctive lone tree at the jump.
+  species={('sar',6):[(821,-12.55,.92,.768),(836,-14.27,.791,.752),(155,-7.12,.79,.855)],
+           ('fin',5):[(547,7.94,.65,1.214),(543,8.9,.574,.99),(559,9.53,.605,1.103),(1194,-13,.61,1.061)],
+           ('por',7):[(1691,14.91,.641,.768),(1723,-20.481,.673,.726),(1732,-21.735,.508,.628)],
+           ('ger',5):[(362,14.881,.889,1.05),(802,-15.3,.744,.868)]}.get((typ,gi))
+  if species:
+   entries=[[ *point(a,b,-.146),a,r*np.cos(a),r*np.sin(a),z,.927,.945,1.007,.909,1.] for a,b,r,z in species]
+   ins=np.vstack([ins,np.asarray(entries,dtype='<f4')])
+  groups.append(ins[np.argsort(ins[:,3])]);groveCounts.append(len(ins))
  foliage=np.concatenate(groups);geo=[];ranges=[];nv=0
  for i in range(num):
   rq=np.concatenate(asph[i]) if asph[i] else np.empty((0,4,12),'<f4');gq=np.concatenate(buckets[i]) if buckets[i] else np.empty((0,4,12),'<f4');q=np.concatenate([rq,gq]).reshape(-1,12)
@@ -341,7 +358,7 @@ def build(spec):
  item={k:d[k] for k in ['id','name','event','country','surface','condition','summary','length','typ','grip','rain','marks','preview','palette']};item.update(pack=name,sha=digest,path=' '.join(f'{x:.1f},{y:.1f}' for x,y in route),zones=variants[typ],geometryVertices=len(geom),instances=len(foliage),props=dict(counts))
  print(d['id'],round(len(blob)/1048576,2),'MiB',len(geom),'terrain/prop vertices',len(foliage),'instances',dict(counts),flush=True);return item
 if __name__=='__main__':
- previous=out/'manifest.json';allitems={c['id']:c for c in json.loads(previous.read_text())} if previous.exists() else {}
+ previous=out/'manifest.json';allitems={c['id']:c for c in json.loads(previous.read_text(encoding='utf-8'))} if previous.exists() else {}
  for stage in stages:
   if len(sys.argv)==1 or stage['id'] in sys.argv[1:]:allitems[stage['id']]=build(stage)
- previous.write_text(json.dumps([allitems[s['id']]for s in stages if s['id'] in allitems],indent=2,ensure_ascii=False)+'\n')
+ previous.write_text(json.dumps([allitems[s['id']]for s in stages if s['id'] in allitems],indent=2,ensure_ascii=False)+'\n',encoding='utf-8',newline='\n')

@@ -64,11 +64,11 @@ else:
     # Repack after a later cabin edit, while preserving the loader code.
     s=re.sub(r'cockpit-[a-f0-9]{16}\.bin\.gz',name,s)
     s=re.sub(r'(if\(actual!==")[a-f0-9]{64}(")',lambda m:m[1]+sha+m[2],s)
-p.write_text(s)
+p.write_text(s,encoding='utf-8',newline='\n')
 # New immutable script URL; old filename stays for open tabs and older releases.
 script='rally-'+hashlib.sha256(s.encode()).hexdigest()[:16]+'.js'
-(root/script).write_text(s)
+(root/script).write_text(s,encoding='utf-8',newline='\n')
 html=root/'index.html';h=html.read_text()
 assert re.search(r'<script src="rally(?:\.js\?b=\d+|-[a-f0-9]{16}\.js)">',h)
-html.write_text(re.sub(r'<script src="rally(?:\.js\?b=\d+|-[a-f0-9]{16}\.js)">','<script src="'+script+'">',h))
+html.write_text(re.sub(r'<script src="rally(?:\.js\?b=\d+|-[a-f0-9]{16}\.js)">','<script src="'+script+'">',h),encoding='utf-8',newline='\n')
 print('Runtime:',script,'mesh:',name)

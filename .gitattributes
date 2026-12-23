@@ -1,0 +1,3 @@
+dist/rally*.js text eol=lf
+dist/index.html text eol=lf
+*.gz binary

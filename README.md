@@ -1,14 +1,22 @@
 # Fir Pass Rally
 
-![Fir Pass Rally — V18 gameplay hero](docs/hero.jpg)
+![Fir Pass Rally — Monte Lerno in chase view](docs/hero.jpg)
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V20 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V21 · Desktop and mobile
 
-A cockpit-focused, browser-native rally simulator. Eight playable routes, distinct surface grip and suspension response, sprint gearing, live synthesized engine sound and a separate menu soundtrack.
+Race eight short stages in a browser, from Welsh mud to Swedish snow. The red rally sedan steers, slides and settles on its suspension in response to your inputs. Watch the rear tyres kick up gravel or spray, then switch to either hood-free cockpit view.
+
+**[Chase at Monte Lerno](https://fir-pass-rally.benclawbot.chatgpt.site/?stage=monte-lerno&view=chase)** · [Driver](https://fir-pass-rally.benclawbot.chatgpt.site/?view=driver) · [Behind the driver](https://fir-pass-rally.benclawbot.chatgpt.site/?view=behind)
+
+Press **C**, tap the camera button or press **Y / Triangle** to change views. Chase is the default for new players. The game remembers your choice.
+
+| Driver | Behind the driver |
+|---|---|
+| ![Driver in the rain](docs/driver.jpg) | ![Looking past the driver on Fir Pass](docs/behind.jpg) |
 
 ## World Tour — all eight stages
 
-Each screenshot is a native render of the V18 game renderer and assets (visuals unchanged in V19–V20), not a concept illustration. Route maps come directly from the playable course geometry and show local metric coordinates and elevation; the real-world-inspired routes are compact interpretations, not exact historical replicas.
+The gallery shows the V21 game running in Chrome. The header captures a staged slide in the same WebGL renderer. The maps use the playable road geometry and elevation. Seven courses interpret real rally locations, including a combined Turini and Entrevaux route. Fictional Fir Pass draws on Japanese forest roads. See the [footage and photographs](tools/stages/REFERENCES.md) behind the scenery.
 
 | Stage | Surface | Length |
 |---|---|---:|
@@ -155,11 +163,26 @@ Requires a current browser with WebGL 2 and Web Audio. No npm build or server-si
 python3 -m http.server 8080 --directory dist
 ```
 
-Open http://localhost:8080/. The authoritative readable game runtime is `dist/rally.js`; index.html references the content-hashed V18 runtime. Physics, shaders, asset packing, QA and stage generation tools are included.
+Open http://localhost:8080/. The readable runtime is `dist/rally.js`. The page loads its identical, content-hashed copy `dist/rally-86cf3683221bef78.js`.
+
+## How it works
+
+```mermaid
+flowchart LR
+    Blender[Blender car and wheel rig] --> Mesh[Packed model]
+    Mesh --> Renderer[WebGL 2]
+    Packs[Stage geometry and scanned materials] --> Renderer
+    Controls[Keyboard, touch or gamepad] --> Physics[Vehicle physics]
+    Physics --> Motion[Steering, suspension, camera and tyre effects]
+    Motion --> Renderer
+    Physics --> Sound[Web Audio]
+```
+
+The browser animates the Blender model from live vehicle physics. The Blender script also builds a separate keyframed scene for Cycles. See [scenery, car and rebuild instructions](tools/stages/SCENERY.md) for the source assets and workflow.
 
 ## Development & verification
 
-V20 source snapshot corresponds to the published release, with source commit `aa475a45e865c35be41898aaa0d3d92fb15b20fb`. V19 adds rear-only handbrake lock and countersteer; V20 adds ballistic jumps, damped touchdown suspension, and landing-speed-dependent impact audio. The hosting-specific manifest and generated Python cache are omitted. All runtime assets are included.
+The V21 game files correspond to Sites source commit `bcf443bce6f021c989e08443725cdb530f2c78f4`. The release retains the rear-wheel handbrake, countersteer, ballistic jumps, damped landings and impact audio. GitHub includes the gallery and browser checks alongside the static game.
 
 ```sh
 node tools/test_stage_entry.cjs
@@ -172,8 +195,10 @@ node tools/test_jump_landing.cjs
 node tools/verify_200kmh_gearing.cjs
 ```
 
-See [technical documentation](tools/README.md) and [stage reference research](tools/stages/REFERENCES.md). Native screenshots were rendered using `tools/trace_stage.cjs` and `tools/replay_stage.py`; maps were generated with `tools/export_stage_gallery.py`. Native rendering does not establish physical mobile FPS or playback.
+With Playwright and Chrome installed, run `node tools/test_views_browser.cjs` for desktop and touch viewport checks. Supply a deployed URL as the first argument to check a hosted copy. Set `RALLY_SCREENSHOTS` to a directory to capture the gallery. The stage maps were generated with `tools/export_stage_gallery.py`. See [technical documentation](tools/README.md) for additional tools.
 
 ## Credits
+
+[Poly Haven](https://polyhaven.com/license) supplied CC0 sky panoramas and scanned terrain materials. See the [per-stage asset list](tools/stages/SCENERY.md).
 
 Menu music: **Nightly Build Sprint** by Neon Husky, produced by Kristian Arvidsson with Mureka, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Track and license](https://neonhusky.dev/tracks/nightly-build-sprint/) · [Asset attribution](dist/assets/MENU-MUSIC-LICENSE.txt). Game code and assets are published here by their owner; no blanket third-party license is implied.

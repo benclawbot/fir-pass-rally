@@ -36,12 +36,18 @@ console.log('Exact pack parity, content-addressed names, 7 corrupt or incompatib
  const Ri=['cabin.raw','indices.raw','cabin.json','earth.raw','course.json'];
  const kl=async n=>{calls.push(n);return {fixture:n}};
  const fakeFetch=async url=>{calls.push(url);assert.equal(url,'assets/'+name);return new Response(compressed)};
- const RallyStage={active:()=>({id:'fir-pass'}),files:new Set()};
+ const RallyStage={active:()=>({id:'fir-pass'}),files:new Set(),maps:()=>({}),sedan:{file:"test-car.bin.gz"}};
+ const cabinView=vm.runInThisContext('('+src.slice(src.indexOf('function cabinView('),stop).trim()+')');
+ const visible=cabinView(data),vert=new Float32Array(data['cabin.raw']);
+ assert.equal(visible.groups[0],g[0]-6792*3);
+ assert.equal(visible.indices.some(k=>vert[k*16+11]===14),false);
+ assert.deepEqual(visible.indices.subarray(visible.groups[0]),new Uint32Array(data['indices.raw']).subarray(g[0]));
+ assert.deepEqual(visible.groups.slice(1),g.slice(1));
  const code='(function(Ri,kl,fetch,crypto,RallyStage){'+src.slice(start,stop)+';return Vs})';
  const load=vm.runInThisContext(code)(Ri,kl,fakeFetch,crypto.webcrypto,RallyStage);
  const progress=[];const loaded=await load(x=>progress.push(x));
- assert.deepEqual(calls.sort(),['assets/'+name,'course.json','earth.raw'].sort());
- assert.equal(progress.at(-1),1);assert.equal(progress.length,3);
+ assert.deepEqual(calls.sort(),['assets/'+name,'course.json','earth.raw','test-car.bin.gz'].sort());
+ assert.equal(progress.at(-1),1);assert.equal(progress.length,4);
  assert.deepEqual(Buffer.from(loaded['cabin.raw']),v);
  // Actual integrated loader rejects tampered compressed bytes before decompress.
  const invalid=vm.runInThisContext(code)(Ri,kl,async()=>new Response(Buffer.from(compressed).map((x,i)=>i===50?x^1:x)),crypto.webcrypto,RallyStage);

@@ -25,7 +25,7 @@ ctx=eg('CreateContext',P,'pppp')(d,cfg,None,ints([0x3098,3,0x3038]))
 assert surf and ctx and eg('MakeCurrent',I,'pppp')(d,surf,surf,ctx)
 def gf(name,args,ret=None):return sig(gl,'gl'+name,ret,args)
 print('Native GLES:',gf('GetString','u',S)(0x1f01).decode(),gf('GetString','u',S)(0x1f02).decode(),flush=True)
-desc={'ActiveTexture':'u','AttachShader':'uu','BindBuffer':'uu','BindFramebuffer':'uu','BindRenderbuffer':'uu','BindTexture':'uu','BindVertexArray':'u','BufferData':'ulpu','BufferSubData':'ullp','Clear':'u','ClearColor':'ffff','CompileShader':'u','DeleteShader':'u','Disable':'u','DrawArrays':'uii','DrawArraysInstanced':'uiii','DrawElements':'uiup','Enable':'u','EnableVertexAttribArray':'u','FramebufferRenderbuffer':'uuuu','FramebufferTexture2D':'uuuui','GenerateMipmap':'u','LinkProgram':'u','RenderbufferStorage':'uuii','Scissor':'iiii','TexImage2D':'uiiiiiuup','TexParameterf':'uuf','TexParameteri':'uui','Uniform1i':'ii','Uniform4f':'iffff','Uniform4fv':'iip','UniformMatrix4fv':'iibp','UseProgram':'u','VertexAttribDivisor':'uu','VertexAttribPointer':'uiubip','Viewport':'iiii'}
+desc={'DrawBuffers':'ip','ReadBuffer':'u','BlendFunc':'uu','DepthMask':'b','ActiveTexture':'u','AttachShader':'uu','BindBuffer':'uu','BindFramebuffer':'uu','BindRenderbuffer':'uu','BindTexture':'uu','BindVertexArray':'u','BufferData':'ulpu','BufferSubData':'ullp','Clear':'u','ClearColor':'ffff','CompileShader':'u','DeleteShader':'u','Disable':'u','DrawArrays':'uii','DrawArraysInstanced':'uiii','DrawElements':'uiup','Enable':'u','EnableVertexAttribArray':'u','FramebufferRenderbuffer':'uuuu','FramebufferTexture2D':'uuuui','GenerateMipmap':'u','LinkProgram':'u','RenderbufferStorage':'uuii','Scissor':'iiii','TexImage2D':'uiiiiiuup','TexParameterf':'uuf','TexParameteri':'uui','Uniform1i':'ii','Uniform4f':'iffff','Uniform4fv':'iip','UniformMatrix4fv':'iibp','UseProgram':'u','VertexAttribDivisor':'uu','VertexAttribPointer':'uiubip','Viewport':'iiii'}
 fn={n.lower()[0]+n[1:]:gf(n,t) for n,t in desc.items()};gens={k:gf('Gen'+k+'s','ip') for k in ('Texture','Buffer','VertexArray','Renderbuffer','Framebuffer')}
 shaderSource=gf('ShaderSource','uipp');getloc=gf('GetUniformLocation','us',I);geterr=gf('GetError','',U);read=gf('ReadPixels','iiiiuup')
 binary=lambda d:P(C.addressof(C.c_char.from_buffer(stream,d['b'])))
@@ -43,7 +43,7 @@ def registered_samplers(pr):
  for j in range(n.value):
   name=C.create_string_buffer(192);length=I();number=I();typ=U()
   gf('GetActiveUniform','uuipppp')(pr,j,192,C.byref(length),C.byref(number),C.byref(typ),name)
-  if typ.value in (0x8B5E,0x8B60,0x8DC1):
+  if typ.value in (0x8B5E,0x8B60,0x8DC1,0x8B62):
    loc=getloc(pr,name.value);result[loc]=0
  return result
 for step,cmd in enumerate(trace['commands']):
@@ -118,6 +118,7 @@ for step,cmd in enumerate(trace['commands']):
   target,value,usage=a;a=[target,value['n'],binary(value),usage] if isinstance(value,dict) else [target,value,None,usage]
  if name=='bufferSubData':
   target,pos,value=a;a=[target,pos,value['n'],binary(value)]
+ if name=='drawBuffers':v=np.asarray(a[0],'<u4');a=[len(v),v.ctypes.data]
  if name=='uniformMatrix4fv':v=np.asarray(a[2],'<f4');a=[a[0],1,a[1],v.ctypes.data]
  if name=='uniform4fv':v=np.asarray(a[1],'<f4');a=[a[0],1,v.ctypes.data]
  fn[name](*a)

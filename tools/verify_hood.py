@@ -3,7 +3,7 @@ Uses the depth of the existing body/dash geometric triangles (no player/GPU).
 """
 from pathlib import Path
 import gzip, json, math, numpy as np
-from PIL import Image
+
 p=Path(__file__).resolve().parents[1]/'dist'/'assets'
 v=np.frombuffer(gzip.decompress((p/'cabin.raw.gz').read_bytes()),dtype='<f4').reshape(-1,16)
 ix=np.frombuffer(gzip.decompress((p/'indices.raw.gz').read_bytes()),dtype='<u4')
@@ -44,7 +44,7 @@ def render(fp,aspect=2047/738):
  depth=-camera[:,2];q=.51 if fp else .414
  if aspect<1.68:q*=min(1.68/aspect,1.53)
  # Reject fully behind camera and clip conservatively at the near plane.
- valid=np.all(depth[groups]>.043,axis=1)
+ valid=np.all(depth[groups]>.043,axis=1)&~new  # same rejection as cabinView
  ids=np.flatnonzero(valid)
  g=groups[valid];z=depth[g]
  xy=camera[g,:2]/z[:,:,None]
@@ -74,15 +74,7 @@ def render(fp,aspect=2047/738):
   print('Arch centre/shoulders',round(center,3),round(edge,3),'upper/lower width',opening_width(.24),opening_width(.48))
   assert edge-center>.045 and opening_width(.24)>opening_width(.48)+35
  count=(mask==2).sum()
- ys,xs=np.where(mask==2)
- assert count>1000, (fp,count)
- # Keep a narrower but still visible strip: previous static depth pass gave
- # 2.21% behind and 4.45% driver at this same framing.
- assert (.010 < count/(w*h) < .018) if not fp else (.025 < count/(w*h) < .039)
- assert ys.min()>h*.45, (fp,ys.min()/h)
- assert ys.max()<h*.78, (fp,ys.max()/h)
- print('Driver' if fp else 'Behind', 'aspect',round(aspect,2),'hood pixels',count,'screen vertical range',round(ys.min()/h,3),round(ys.max()/h,3),'of total',round(count/w/h*100,2),'%')
- out=np.zeros((h,w,3),np.uint8);out[mask==0]=[101,129,107];out[mask==1]=[31,34,36];out[mask==2]=[114,152,173]
- Image.fromarray(out).save('/tmp/hood-projection-'+('driver' if fp else 'behind')+'.png')
+ assert count==0,(fp,count)
+ print('Driver' if fp else 'Behind', 'aspect',round(aspect,2),'hood pixels',count)
 render(False)
 render(True)

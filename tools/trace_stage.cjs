@@ -7,6 +7,8 @@ const scene=Number(process.argv[2]||0),out=process.argv[3]||'/tmp/rally-frame';
 const srcPath=process.argv[4]||'dist/rally.js',src=fs.readFileSync(srcPath,'utf8');
 const words='ACTIVE_UNIFORMS 8B86 ARRAY_BUFFER 8892 CLAMP_TO_EDGE 812F COLOR_ATTACHMENT0 8CE0 COLOR_BUFFER_BIT 4000 COMPILE_STATUS 8B81 DEPTH_ATTACHMENT 8D00 DEPTH_BUFFER_BIT 0100 DEPTH_COMPONENT24 81A6 DEPTH_TEST 0B71 DYNAMIC_DRAW 88E8 ELEMENT_ARRAY_BUFFER 8893 FLOAT 1406 FRAGMENT_SHADER 8B30 FRAMEBUFFER 8D40 FRAMEBUFFER_COMPLETE 8CD5 LINEAR 2601 LINEAR_MIPMAP_LINEAR 2703 LINK_STATUS 8B82 MAX_TEXTURE_SIZE 0D33 RENDERBUFFER 8D41 REPEAT 2901 RGBA 1908 RGBA8 8058 SCISSOR_TEST 0C11 STATIC_DRAW 88E4 TEXTURE0 84C0 TEXTURE_2D 0DE1 TEXTURE_MAG_FILTER 2800 TEXTURE_MIN_FILTER 2801 TEXTURE_WRAP_S 2802 TEXTURE_WRAP_T 2803 TRIANGLES 0004 TRIANGLE_STRIP 0005 UNSIGNED_BYTE 1401 UNSIGNED_INT 1405 VERTEX_SHADER 8B31'.split(' ');
 const constants={};for(let i=0;i<words.length;i+=2)constants[words[i]]=parseInt(words[i+1],16);
+Object.assign(constants,{DEPTH_COMPONENT:0x1902,TEXTURE_COMPARE_MODE:0x884c,COMPARE_REF_TO_TEXTURE:0x884e,TEXTURE_COMPARE_FUNC:0x884d,LEQUAL:0x203,
+ NONE:0,BLEND:0x0be2,SRC_ALPHA:0x0302,ONE_MINUS_SRC_ALPHA:0x0303,SHORT:0x1402,NEAREST:0x2600});
 const commands=[],fd=fs.openSync(out+'.bin','w');let written=0,id=0;const obj=(kind)=>({i:++id,k:kind});
 const bin=data=>{const b=ArrayBuffer.isView(data)?Buffer.from(data.buffer,data.byteOffset,data.byteLength):Buffer.from(data);let o=written;written+=b.length;fs.writeSync(fd,b);return{b:o,n:b.length};};
 const rec=(name,args)=>commands.push([name,...args]);const typed=a=>Array.from(a),wrappers={};
@@ -53,16 +55,21 @@ if(selected&&selected!=='fir-pass'){
  const b=zlib.gunzipSync(fs.readFileSync(base+'stage-tour/'+descriptor.pack));
  Object.assign(assets,ctx.qa.RallyStage.parse(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),descriptor));
 }
+if(ctx.qa.RallyStage?.sedan){
+ for(const file of Object.values(ctx.qa.RallyStage.maps(assets['course.json'].stage)))assets[file]={file,close(){}};
+ const f=ctx.qa.RallyStage.sedan.file,b=zlib.gunzipSync(fs.readFileSync(base+f));
+ assets[f]=b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
+}
 const game=new ctx.qa.Sn(assets['course.json']);game.reset(false);game.d=scene;game.yaw=Number(process.env.RALLY_YAW||0);game.steer=.08;game.t=1;game.vel=10;
-const canvas={getContext:()=>gl},renderer=ctx.qa.Hs(canvas,assets),frame=game.frame(1000/360,false);
+const canvas={getContext:()=>gl},renderer=ctx.qa.Hs(canvas,assets),frame=game.frame(1000/360,process.env.RALLY_SEAT==="chase"?"chase":false);
 if(sweep){
  const len=assets['course.json'].length,step=Number(process.env.RALLY_SWEEP_STEP||150);
  for(let d=0;d<=len;d+=step){
-  game.reset(false);game.d=d;game.t=d/20+1;game.vel=15;game.yaw=0;renderer.paint(game.frame(1000/360,false));commands.push(['qaStageFrame',d,'ahead']);
+  game.reset(false);game.d=d;game.t=d/20+1;game.vel=15;game.yaw=0;renderer.paint(game.frame(1000/360,process.env.RALLY_SEAT==="chase"?"chase":false));commands.push(['qaStageFrame',d,'ahead']);
   // At every fourth station, inspect the other side of the scenery as well.
-  if(d%(step*4)===0){game.yaw=1.15;renderer.paint(game.frame(1000/360,false));commands.push(['qaStageFrame',d,'turn']);}
+  if(d%(step*4)===0){game.yaw=1.15;renderer.paint(game.frame(1000/360,process.env.RALLY_SEAT==="chase"?"chase":false));commands.push(['qaStageFrame',d,'turn']);}
  }
- game.reset(false);game.d=len-1;game.t=len/20+1;renderer.paint(game.frame(1000/360,false));commands.push(['qaStageFrame',len-1,'finish']);
+ game.reset(false);game.d=len-1;game.t=len/20+1;renderer.paint(game.frame(1000/360,process.env.RALLY_SEAT==="chase"?"chase":false));commands.push(['qaStageFrame',len-1,'finish']);
 }else renderer.paint(frame);
 fs.closeSync(fd);fs.writeFileSync(out+'.json',JSON.stringify({commands,width:canvas.width,height:canvas.height,eye:frame.eye,d:scene,probeOrigin:frame.probeOrigin||null}));
 console.log(commands.length,'actual draw/state commands;',Math.ceil(written/1024/1024),'MiB buffers;',canvas.width,canvas.height);

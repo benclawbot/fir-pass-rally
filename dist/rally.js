@@ -3558,7 +3558,7 @@ void main() {
 /* Fir Pass: world tour. Only the selected original course pack is requested.
    This source is embedded in the content-addressed game script by install_stage_tour.py. */
 var RallyStage=(()=>{
- const catalogue=[{"id":"ouninpohja","name":"Ouninpohja","event":"Rally Finland","country":"Finland","surface":"Fast gravel","condition":"Summer daylight","summary":"Thread a chain of blind crests in the Finnish forest, pass a yellow farmhouse and brake for the farm junction.","length":2160,"typ":"fin","grip":0.78,"rain":false,"marks":[[170,"First flying crest"],[565,"Yellow house crest"],[1207,"Farm junction"]],"preview":415,"palette":[[0.86,0.8,0.64],[0.43,0.53,0.26],[0.7,0.79,0.82],[0.28,0.49,0.68],[0.87,0.88,0.76]],"pack":"ouninpohja-ccd14c209e7811.bin.gz","sha":"ccd14c209e7811efbb3c7d69e6450e5c24cce911d488343bbca13c22c69b7b97","path":"59.4,52.5 59.4,52.1 59.4,51.6 59.4,51.2 59.4,50.8 59.4,50.4 59.5,49.9 59.7,49.5 59.8,49.1 60.0,48.7 60.2,48.3 60.3,47.9 60.4,47.5 60.5,47.1 60.5,46.7 60.4,46.2 60.3,45.8 60.3,45.4 60.2,45.0 60.2,44.5 60.3,44.1 60.4,43.7 60.6,43.3 60.7,42.9 60.8,42.5 60.9,42.0 60.8,41.6 60.7,41.2 60.5,40.8 60.3,40.5 60.1,40.1 59.9,39.7 59.7,39.3 59.6,38.9 59.6,38.5 59.6,38.0 59.6,37.6 59.6,37.2 59.7,36.7 59.9,36.3 60.1,36.0 60.4,35.7 60.7,35.4 61.1,35.2 61.4,34.9 61.8,34.6 62.1,34.4 62.4,34.0 62.6,33.6 62.7,33.2 62.8,32.8 62.9,32.4 63.0,32.0 63.1,31.6 63.1,31.1 63.0,30.7 62.9,30.3 62.7,29.9 62.5,29.5 62.3,29.1 62.2,28.7 62.2,28.3 62.2,27.9 62.4,27.5 62.6,27.1 62.8,26.7 63.0,26.3 63.1,25.9 63.0,25.5 62.7,25.2 62.4,24.8 62.2,24.5 61.9,24.2 61.6,23.9 61.4,23.5 61.3,23.1 61.2,22.7 61.2,22.2 61.3,21.8 61.3,21.4 61.3,20.9 61.4,20.5 61.4,20.1 61.3,19.7 61.1,19.3 60.9,18.9 60.6,18.6 60.2,18.3 59.9,18.1 59.6,17.8 59.3,17.5 59.0,17.2 58.8,16.8 58.7,16.4 58.6,16.0 58.6,15.5 58.7,15.1 58.9,14.7 59.1,14.3 59.2,13.9 59.3,13.5 59.4,13.1 59.4,12.6 59.3,12.2 59.2,11.8 59.0,11.4 58.8,11.1 58.5,10.7 58.3,10.3 58.1,10.0 57.8,9.6 57.6,9.3 57.4,8.9 57.2,8.5 57.1,8.1 57.0,7.6 57.0,7.2 57.0,6.8 56.9,6.4 56.9,5.9 56.9,5.5","zones":[],"geometryVertices":261256,"instances":26478,"props":{"gates":2,"buildings":2,"spectators":19}},{"id":"fafe","name":"Fafe","event":"Rally de Portugal","country":"Portugal","surface":"Gravel / tarmac link","condition":"Sunny and dry","summary":"Drop from open scrubland onto the dark tarmac link at Confurco, then crest into the crowd-lined Fafe finish.","length":1880,"typ":"por","grip":0.73,"rain":false,"marks":[[786,"Confurco tarmac link"],[1763,"Pedra Sentada finish jump"]],"preview":1600,"palette":[[0.75,0.53,0.33],[0.52,0.48,0.23],[0.8,0.78,0.65],[0.28,0.54,0.77],[0.94,0.86,0.64]],"pack":"fafe-89441db538794d.bin.gz","sha":"89441db538794dd9ccc47d0d0e1acce854de9504d4c59b07443e8d763e5413ac","path":"62.4,52.5 62.4,52.0 62.4,51.5 62.4,51.0 62.4,50.5 62.4,49.9 62.4,49.4 62.2,48.9 62.0,48.5 61.7,48.1 61.4,47.7 61.1,47.3 60.7,46.9 60.5,46.4 60.3,46.0 60.2,45.4 60.3,44.9 60.3,44.4 60.4,43.9 60.5,43.4 60.5,42.9 60.6,42.4 60.8,41.9 61.0,41.5 61.4,41.1 61.8,40.8 62.2,40.5 62.6,40.2 63.1,39.9 63.4,39.6 63.6,39.1 63.8,38.6 63.8,38.1 63.8,37.6 63.7,37.1 63.7,36.6 63.7,36.1 63.6,35.6 63.3,35.1 63.0,34.7 62.7,34.3 62.3,34.0 62.0,33.6 61.8,33.1 61.7,32.6 61.9,32.1 62.1,31.7 62.3,31.2 62.5,30.7 62.6,30.2 62.7,29.7 62.8,29.2 62.8,28.7 62.8,28.2 62.8,27.7 62.8,27.2 62.6,26.7 62.3,26.3 61.9,26.0 61.4,25.8 60.9,25.6 60.5,25.4 60.0,25.2 59.5,25.0 59.1,24.8 58.7,24.4 58.4,24.0 58.2,23.5 58.0,23.1 57.8,22.6 57.7,22.1 57.6,21.6 57.6,21.1 57.7,20.6 57.9,20.1 58.1,19.6 58.3,19.2 58.5,18.7 58.6,18.2 58.7,17.7 58.6,17.2 58.4,16.7 58.2,16.3 57.9,15.8 57.6,15.4 57.3,15.0 57.1,14.5 56.8,14.1 56.7,13.6 56.6,13.1 56.6,12.6 56.6,12.1 56.6,11.6 56.7,11.1 56.8,10.6 56.9,10.0 56.9,9.5 56.8,9.0 56.7,8.5 56.6,8.0 56.5,7.5 56.4,7.0 56.4,6.5 56.3,6.0 56.2,5.5","zones":[[735,856,6]],"geometryVertices":378820,"instances":25384,"props":{"gates":2,"ridge turbines":5,"spectators":274,"boulders":125}},{"id":"monte-lerno","name":"Monte Lerno","event":"Rally d’Italia Sardegna","country":"Italy","surface":"Rocky gravel","condition":"Dry and dusty","summary":"Pick a line through jagged granite and low Mediterranean scrub. Micky’s Jump hides its landing beyond the brow.","length":2050,"typ":"sar","grip":0.68,"rain":false,"marks":[[825,"Micky’s Jump"],[1508,"Rock-cut hairpin"]],"preview":655,"palette":[[0.72,0.53,0.41],[0.47,0.43,0.26],[0.8,0.72,0.6],[0.34,0.61,0.77],[0.93,0.81,0.6]],"pack":"monte-lerno-586be6daaf006d.bin.gz","sha":"586be6daaf006d3f890c92128594131d7b68ce68450611645e399a6c091309eb","path":"56.0,52.5 56.0,52.0 56.0,51.5 56.0,51.0 56.0,50.4 56.0,49.9 56.2,49.4 56.4,49.0 56.7,48.6 57.0,48.2 57.3,47.7 57.6,47.3 57.8,46.9 57.9,46.3 57.8,45.8 57.6,45.4 57.4,44.9 57.3,44.4 57.2,43.9 57.3,43.4 57.6,43.0 57.9,42.5 58.2,42.1 58.5,41.7 58.8,41.3 59.3,41.1 59.8,41.0 60.3,41.0 60.8,41.0 61.3,41.0 61.8,40.8 62.1,40.4 62.2,39.9 62.2,39.4 62.3,38.8 62.3,38.3 62.3,37.8 62.4,37.3 62.7,36.9 63.1,36.6 63.6,36.3 63.9,35.9 64.0,35.4 64.0,34.9 63.9,34.4 63.9,33.9 63.8,33.4 63.8,32.9 63.8,32.4 63.7,31.9 63.7,31.4 63.5,30.9 63.2,30.4 62.8,30.1 62.4,29.9 61.9,29.6 61.5,29.4 61.1,29.0 60.9,28.6 60.8,28.1 60.9,27.6 61.1,27.1 61.2,26.6 61.3,26.1 61.5,25.6 61.8,25.1 62.1,24.8 62.5,24.5 62.9,24.2 63.4,23.9 63.7,23.5 63.9,23.0 63.8,22.5 63.7,22.0 63.5,21.5 63.4,21.1 63.2,20.6 63.0,20.1 62.7,19.7 62.3,19.4 61.8,19.2 61.4,18.9 60.9,18.7 60.5,18.4 60.3,17.9 60.5,17.5 60.8,17.1 61.1,16.7 61.4,16.3 61.7,15.9 62.1,15.4 62.2,15.0 62.1,14.5 61.8,14.1 61.5,13.7 61.1,13.4 60.7,13.0 60.4,12.6 60.1,12.2 60.0,11.7 59.9,11.2 59.9,10.7 60.0,10.1 60.0,9.6 60.0,9.1 60.0,8.6 60.0,8.1 59.9,7.6 59.7,7.1 59.4,6.7 59.0,6.4 58.6,6.1 58.2,5.8 57.8,5.5","zones":[],"geometryVertices":280208,"instances":27298,"props":{"gates":2,"boulders":560,"spectators":37}},{"id":"turini-entrevaux","name":"Col de Turini / Entrevaux","event":"Rallye Monte-Carlo","country":"France","surface":"Tarmac / patchy ice","condition":"Alpine night","summary":"Climb stacked switchbacks in the headlights. Long shaded strips of ice cut the grip between clear asphalt stretches.","length":1960,"typ":"alp","grip":0.94,"rain":false,"marks":[[284,"First switchback"],[735,"Shaded ice"],[1555,"Summit approach"]],"preview":175,"palette":[[0.57,0.58,0.59],[0.39,0.47,0.42],[0.14,0.18,0.25],[0.055,0.09,0.17],[0.25,0.3,0.37]],"pack":"turini-entrevaux-bb20f3f11fc13f.bin.gz","sha":"bb20f3f11fc13f70b0bf65df821a0088a0f189a7507b594037a128a5daaaa044","path":"39.3,52.5 39.2,51.4 39.2,50.4 39.2,49.3 39.3,48.3 39.4,47.3 39.7,46.2 40.1,45.3 40.6,44.4 41.2,43.5 41.7,42.6 42.3,41.7 42.8,40.8 43.3,39.8 43.8,38.9 44.5,38.1 45.5,38.0 46.1,38.8 46.3,39.8 46.4,40.9 46.5,41.9 46.6,43.0 46.8,44.0 46.9,45.0 47.0,46.1 47.1,47.1 47.2,48.2 47.4,49.2 48.2,49.8 49.2,49.6 49.8,48.7 50.3,47.8 50.8,46.8 51.2,45.9 51.7,45.0 52.2,44.0 52.7,43.1 53.2,42.2 53.7,41.3 54.2,40.3 54.9,39.5 55.9,39.4 56.6,40.1 57.0,41.1 57.2,42.1 57.5,43.1 57.9,44.1 58.2,45.1 58.5,46.1 58.7,47.1 59.0,48.1 59.4,49.1 60.0,49.9 61.0,50.2 62.0,50.0 62.9,49.5 63.8,48.9 64.7,48.3 65.5,47.7 66.3,47.0 67.0,46.2 67.4,45.2 67.7,44.2 68.0,43.2 68.3,42.2 68.6,41.2 68.9,40.2 69.2,39.2 69.7,38.2 70.4,37.5 71.4,37.1 72.4,37.0 73.5,36.9 74.5,36.9 75.6,36.8 76.6,36.7 77.7,36.5 78.6,36.0 79.3,35.2 79.6,34.2 79.8,33.2 80.0,32.1 80.1,31.1 80.2,30.1 80.3,29.0 80.4,28.0 80.4,26.9 80.2,25.9 79.8,24.9 79.3,24.0 78.7,23.1 78.1,22.2 77.6,21.3 77.3,20.3 77.3,19.3 77.5,18.2 78.0,17.3 78.5,16.4 79.0,15.5 79.5,14.6 80.0,13.6 80.5,12.7 80.7,11.7 80.8,10.6 80.6,9.6 80.4,8.5 80.1,7.5 79.8,6.5 79.6,5.5","zones":[[122,170,6],[425,489,8],[660,815,10],[1100,1200,12],[1482,1559,10],[1735,1842,10]],"geometryVertices":226652,"instances":10483,"props":{"gates":2,"buildings":6}},{"id":"vargasen","name":"Vargåsen","event":"Rally Sweden","country":"Sweden","surface":"Packed snow / ice","condition":"Winter daylight","summary":"Follow the dark studded ruts between ploughed banks and snow-dusted spruce. Colin’s Crest rises over an open glade.","length":2240,"typ":"swe","grip":0.57,"rain":false,"marks":[[360,"Winter sweep"],[985,"Colin’s Crest"],[1815,"Last rise"]],"preview":812,"palette":[[0.89,0.92,0.95],[0.76,0.83,0.87],[0.73,0.81,0.88],[0.35,0.54,0.7],[0.88,0.92,0.96]],"pack":"vargasen-f12b0b38d22033.bin.gz","sha":"f12b0b38d2203378d8883a7f70824021b551ef254e2d6897bb5c888f36adb0fc","path":"64.4,52.5 64.5,52.1 64.5,51.7 64.5,51.2 64.5,50.8 64.4,50.4 64.3,50.0 64.2,49.6 64.0,49.2 63.8,48.8 63.6,48.5 63.3,48.2 63.0,47.9 62.7,47.6 62.4,47.3 62.1,47.0 61.8,46.6 61.6,46.3 61.3,45.9 61.2,45.6 61.0,45.2 60.9,44.7 60.9,44.3 60.8,43.9 60.8,43.5 60.7,43.1 60.6,42.7 60.6,42.2 60.6,41.8 60.7,41.4 60.8,41.0 61.0,40.6 61.1,40.2 61.3,39.8 61.6,39.5 61.8,39.1 61.9,38.7 62.1,38.3 62.3,37.9 62.3,37.5 62.3,37.1 62.3,36.7 62.2,36.3 62.0,35.9 61.9,35.5 61.7,35.1 61.5,34.7 61.4,34.3 61.2,33.9 61.0,33.5 60.9,33.1 60.8,32.7 60.7,32.3 60.8,31.9 60.9,31.5 61.0,31.1 61.1,30.7 61.2,30.2 61.4,29.8 61.5,29.4 61.6,29.0 61.7,28.6 61.8,28.2 61.8,27.8 61.7,27.4 61.7,27.0 61.5,26.6 61.4,26.1 61.3,25.7 61.2,25.3 61.0,24.9 60.8,24.6 60.6,24.2 60.3,23.9 60.0,23.7 59.6,23.4 59.2,23.2 58.9,23.0 58.5,22.8 58.1,22.6 57.7,22.4 57.4,22.2 57.1,21.9 56.8,21.6 56.5,21.3 56.4,20.9 56.2,20.5 56.0,20.1 55.9,19.7 55.7,19.3 55.6,18.9 55.5,18.5 55.5,18.1 55.6,17.6 55.8,17.3 56.0,16.9 56.2,16.5 56.5,16.2 56.7,15.9 57.0,15.5 57.2,15.2 57.4,14.8 57.6,14.4 57.7,14.0 57.7,13.6 57.7,13.2 57.7,12.7 57.6,12.3 57.5,11.9 57.5,11.5 57.4,11.1 57.3,10.7 57.3,10.2 57.3,9.8 57.4,9.4 57.5,9.0 57.6,8.6 57.8,8.2 57.9,7.8 58.1,7.4 58.3,7.0 58.5,6.7 58.6,6.3 58.8,5.9 59.0,5.5","zones":[[398,477,8],[1134,1225,10]],"geometryVertices":304392,"instances":13950,"props":{"gates":2,"spectators":79}},{"id":"panzerplatte","name":"Panzerplatte","event":"Rallye Deutschland","country":"Germany","surface":"Concrete / tarmac","condition":"Overcast","summary":"Brake from a slab-road straight for square junctions. Rough hinkelsteins mark the edges and blacktop links change the grip.","length":2000,"typ":"ger","grip":0.84,"rain":false,"marks":[[360,"Slab junction"],[817,"Concrete right"],[1380,"Stone-lined cut"]],"preview":220,"palette":[[0.57,0.55,0.48],[0.44,0.48,0.29],[0.61,0.68,0.71],[0.43,0.53,0.61],[0.75,0.76,0.73]],"pack":"panzerplatte-af20beafcbfa90.bin.gz","sha":"af20beafcbfa90dfa10c6ca3cfd6987301bafeb65a22418bed9391541de3390f","path":"54.3,52.5 54.2,51.8 54.2,51.1 54.1,50.4 54.1,49.8 54.1,49.1 54.1,48.4 54.1,47.7 54.1,47.0 54.4,46.4 54.7,45.8 55.0,45.1 55.3,44.5 55.6,43.9 55.9,43.3 56.2,42.7 56.5,42.1 56.8,41.4 57.1,40.8 57.4,40.2 57.4,39.5 57.0,39.0 56.4,38.7 55.7,38.4 55.1,38.1 54.5,37.8 53.9,37.4 53.3,37.1 52.7,36.8 52.1,36.5 51.4,36.2 50.8,35.9 50.2,35.6 49.6,35.4 49.0,35.0 48.6,34.5 48.7,33.8 49.0,33.2 49.3,32.5 49.5,31.9 49.8,31.3 50.1,30.6 50.4,30.0 50.7,29.4 51.0,28.8 51.4,28.3 52.1,28.1 52.7,28.3 53.4,28.5 54.0,28.8 54.6,29.1 55.2,29.4 55.9,29.7 56.5,30.0 57.1,30.3 57.8,30.5 58.4,30.3 58.8,29.7 59.1,29.1 59.4,28.5 59.8,27.9 60.1,27.3 60.4,26.7 60.7,26.1 61.0,25.4 61.5,24.9 62.1,24.7 62.8,24.8 63.5,24.9 64.1,25.0 64.8,25.2 65.5,25.3 66.1,25.5 66.8,25.6 67.5,25.8 68.2,26.0 68.8,26.1 69.4,25.8 69.8,25.2 70.0,24.6 70.2,23.9 70.4,23.3 70.6,22.6 70.8,21.9 71.0,21.3 71.1,20.6 71.3,19.9 71.4,19.3 71.2,18.6 70.7,18.1 70.1,17.7 69.6,17.3 69.0,16.9 68.4,16.5 67.9,16.1 67.3,15.7 66.8,15.3 66.6,14.6 66.7,14.0 67.1,13.3 67.4,12.7 67.7,12.1 68.0,11.5 68.3,10.9 68.6,10.3 68.7,9.6 68.7,8.9 68.7,8.2 68.6,7.5 68.5,6.9 68.4,6.2 68.3,5.5","zones":[[562,736,7],[1272,1360,6],[1683,1814,9]],"geometryVertices":241256,"instances":16275,"props":{"gates":2,"hinkelsteins":229}},{"id":"sweet-lamb","name":"Sweet Lamb","event":"Rally GB","country":"Wales","surface":"Wet gravel","condition":"Rain and low cloud","summary":"Dive into the open bowl, cross a shallow splash and climb back through a wet, heather-lined Welsh hillside.","length":1800,"typ":"wal","grip":0.64,"rain":true,"marks":[[620,"Bowl jump"],[840,"Water splash"],[1254,"Moorland climb"]],"preview":525,"palette":[[0.49,0.4,0.32],[0.46,0.47,0.28],[0.51,0.59,0.63],[0.41,0.49,0.55],[0.66,0.69,0.69]],"pack":"sweet-lamb-972480baf98c1f.bin.gz","sha":"972480baf98c1f28a34a8cd9f8e0447a18e524aef6b9092714b89980a83dff5b","path":"58.5,52.5 58.5,51.9 58.6,51.4 58.6,50.8 58.6,50.2 58.5,49.7 58.4,49.1 58.1,48.6 57.8,48.1 57.6,47.6 57.3,47.1 57.0,46.6 56.8,46.1 56.7,45.6 56.8,45.0 57.0,44.5 57.2,44.0 57.5,43.5 57.7,42.9 57.9,42.4 57.9,41.8 57.7,41.3 57.5,40.8 57.2,40.3 56.9,39.8 56.7,39.3 56.6,38.7 56.6,38.1 56.7,37.6 57.0,37.1 57.3,36.6 57.7,36.2 58.0,35.7 58.4,35.3 58.8,34.9 59.3,34.6 59.8,34.4 60.4,34.3 60.9,34.1 61.5,33.9 62.0,33.7 62.4,33.3 62.5,32.8 62.4,32.2 62.1,31.7 61.9,31.2 61.7,30.7 61.5,30.1 61.5,29.6 61.7,29.0 61.9,28.5 62.3,28.1 62.7,27.6 63.0,27.2 63.3,26.7 63.5,26.2 63.4,25.6 63.1,25.1 62.8,24.6 62.5,24.2 62.2,23.7 61.9,23.2 61.4,22.9 61.0,22.5 60.4,22.3 59.9,22.2 59.3,22.1 58.8,21.9 58.3,21.7 57.8,21.4 57.4,21.0 57.1,20.5 56.9,20.0 56.8,19.4 56.7,18.9 56.6,18.3 56.5,17.8 56.5,17.2 56.6,16.6 56.8,16.1 57.2,15.7 57.5,15.2 57.9,14.8 58.4,14.4 58.8,14.0 59.1,13.6 59.3,13.0 59.3,12.5 59.2,11.9 58.9,11.4 58.7,10.9 58.4,10.4 58.2,9.9 57.9,9.4 57.7,8.8 57.7,8.3 57.7,7.7 57.8,7.2 57.9,6.6 58.0,6.0 58.2,5.5","zones":[[814,858,7]],"geometryVertices":247088,"instances":25028,"props":{"gates":2,"spectators":57,"buildings":1}}];
+ const catalogue=[{"id":"ouninpohja","name":"Ouninpohja","event":"Rally Finland","country":"Finland","surface":"Fast gravel","condition":"Summer daylight","summary":"Thread a chain of blind crests in the Finnish forest, pass a yellow farmhouse and brake for the farm junction.","length":2160,"typ":"fin","grip":0.78,"rain":false,"marks":[[170,"First flying crest"],[565,"Yellow house crest"],[1207,"Farm junction"]],"preview":415,"palette":[[0.86,0.8,0.64],[0.43,0.53,0.26],[0.7,0.79,0.82],[0.28,0.49,0.68],[0.87,0.88,0.76]],"pack":"ouninpohja-4cee7e26c815a4.bin.gz","sha":"4cee7e26c815a40b4e4cd2d15d870f674d24dde834a39e4f6c0ca7088d0237b9","path":"59.4,52.5 59.4,52.1 59.4,51.6 59.4,51.2 59.4,50.8 59.4,50.4 59.5,49.9 59.7,49.5 59.8,49.1 60.0,48.7 60.2,48.3 60.3,47.9 60.4,47.5 60.5,47.1 60.5,46.7 60.4,46.2 60.3,45.8 60.3,45.4 60.2,45.0 60.2,44.5 60.3,44.1 60.4,43.7 60.6,43.3 60.7,42.9 60.8,42.5 60.9,42.0 60.8,41.6 60.7,41.2 60.5,40.8 60.3,40.5 60.1,40.1 59.9,39.7 59.7,39.3 59.6,38.9 59.6,38.5 59.6,38.0 59.6,37.6 59.6,37.2 59.7,36.7 59.9,36.3 60.1,36.0 60.4,35.7 60.7,35.4 61.1,35.2 61.4,34.9 61.8,34.6 62.1,34.4 62.4,34.0 62.6,33.6 62.7,33.2 62.8,32.8 62.9,32.4 63.0,32.0 63.1,31.6 63.1,31.1 63.0,30.7 62.9,30.3 62.7,29.9 62.5,29.5 62.3,29.1 62.2,28.7 62.2,28.3 62.2,27.9 62.4,27.5 62.6,27.1 62.8,26.7 63.0,26.3 63.1,25.9 63.0,25.5 62.7,25.2 62.4,24.8 62.2,24.5 61.9,24.2 61.6,23.9 61.4,23.5 61.3,23.1 61.2,22.7 61.2,22.2 61.3,21.8 61.3,21.4 61.3,20.9 61.4,20.5 61.4,20.1 61.3,19.7 61.1,19.3 60.9,18.9 60.6,18.6 60.2,18.3 59.9,18.1 59.6,17.8 59.3,17.5 59.0,17.2 58.8,16.8 58.7,16.4 58.6,16.0 58.6,15.5 58.7,15.1 58.9,14.7 59.1,14.3 59.2,13.9 59.3,13.5 59.4,13.1 59.4,12.6 59.3,12.2 59.2,11.8 59.0,11.4 58.8,11.1 58.5,10.7 58.3,10.3 58.1,10.0 57.8,9.6 57.6,9.3 57.4,8.9 57.2,8.5 57.1,8.1 57.0,7.6 57.0,7.2 57.0,6.8 56.9,6.4 56.9,5.9 56.9,5.5","zones":[],"geometryVertices":255068,"instances":26482,"props":{"wrapped bales":7,"chevrons":1,"spectators":55,"gates":2,"buildings":2}},{"id":"fafe","name":"Fafe","event":"Rally de Portugal","country":"Portugal","surface":"Gravel / tarmac link","condition":"Sunny and dry","summary":"Drop from open scrubland onto the dark tarmac link at Confurco, then crest into the crowd-lined Fafe finish.","length":1880,"typ":"por","grip":0.73,"rain":false,"marks":[[786,"Confurco tarmac link"],[1763,"Pedra Sentada finish jump"]],"preview":1600,"palette":[[0.75,0.53,0.33],[0.52,0.48,0.23],[0.8,0.78,0.65],[0.28,0.54,0.77],[0.94,0.86,0.64]],"pack":"fafe-6882c63a6800fc.bin.gz","sha":"6882c63a6800fc3f78269ec79652ef3fc632aa21c8fec4bea272686f05f622e4","path":"62.4,52.5 62.4,52.0 62.4,51.5 62.4,51.0 62.4,50.5 62.4,49.9 62.4,49.4 62.2,48.9 62.0,48.5 61.7,48.1 61.4,47.7 61.1,47.3 60.7,46.9 60.5,46.4 60.3,46.0 60.2,45.4 60.3,44.9 60.3,44.4 60.4,43.9 60.5,43.4 60.5,42.9 60.6,42.4 60.8,41.9 61.0,41.5 61.4,41.1 61.8,40.8 62.2,40.5 62.6,40.2 63.1,39.9 63.4,39.6 63.6,39.1 63.8,38.6 63.8,38.1 63.8,37.6 63.7,37.1 63.7,36.6 63.7,36.1 63.6,35.6 63.3,35.1 63.0,34.7 62.7,34.3 62.3,34.0 62.0,33.6 61.8,33.1 61.7,32.6 61.9,32.1 62.1,31.7 62.3,31.2 62.5,30.7 62.6,30.2 62.7,29.7 62.8,29.2 62.8,28.7 62.8,28.2 62.8,27.7 62.8,27.2 62.6,26.7 62.3,26.3 61.9,26.0 61.4,25.8 60.9,25.6 60.5,25.4 60.0,25.2 59.5,25.0 59.1,24.8 58.7,24.4 58.4,24.0 58.2,23.5 58.0,23.1 57.8,22.6 57.7,22.1 57.6,21.6 57.6,21.1 57.7,20.6 57.9,20.1 58.1,19.6 58.3,19.2 58.5,18.7 58.6,18.2 58.7,17.7 58.6,17.2 58.4,16.7 58.2,16.3 57.9,15.8 57.6,15.4 57.3,15.0 57.1,14.5 56.8,14.1 56.7,13.6 56.6,13.1 56.6,12.6 56.6,12.1 56.6,11.6 56.7,11.1 56.8,10.6 56.9,10.0 56.9,9.5 56.8,9.0 56.7,8.5 56.6,8.0 56.5,7.5 56.4,7.0 56.4,6.5 56.3,6.0 56.2,5.5","zones":[[735,856,6]],"geometryVertices":236484,"instances":25387,"props":{"guardrail metres":68,"chevrons":1,"ridge turbines":9,"spectators":1236,"jump boards":12,"gates":2,"boulders":125}},{"id":"monte-lerno","name":"Monte Lerno","event":"Rally d’Italia Sardegna","country":"Italy","surface":"Rocky gravel","condition":"Dry and dusty","summary":"Pick a line through jagged granite and low Mediterranean scrub. Micky’s Jump hides its landing beyond the brow.","length":2050,"typ":"sar","grip":0.68,"rain":false,"marks":[[825,"Micky’s Jump"],[1508,"Rock-cut hairpin"]],"preview":655,"palette":[[0.72,0.53,0.41],[0.47,0.43,0.26],[0.8,0.72,0.6],[0.34,0.61,0.77],[0.93,0.81,0.6]],"pack":"monte-lerno-39f21f107bbe7f.bin.gz","sha":"39f21f107bbe7f9f65ee6758e9ba9c87c1437783edfdafb04060cfb900f59e1e","path":"56.0,52.5 56.0,52.0 56.0,51.5 56.0,51.0 56.0,50.4 56.0,49.9 56.2,49.4 56.4,49.0 56.7,48.6 57.0,48.2 57.3,47.7 57.6,47.3 57.8,46.9 57.9,46.3 57.8,45.8 57.6,45.4 57.4,44.9 57.3,44.4 57.2,43.9 57.3,43.4 57.6,43.0 57.9,42.5 58.2,42.1 58.5,41.7 58.8,41.3 59.3,41.1 59.8,41.0 60.3,41.0 60.8,41.0 61.3,41.0 61.8,40.8 62.1,40.4 62.2,39.9 62.2,39.4 62.3,38.8 62.3,38.3 62.3,37.8 62.4,37.3 62.7,36.9 63.1,36.6 63.6,36.3 63.9,35.9 64.0,35.4 64.0,34.9 63.9,34.4 63.9,33.9 63.8,33.4 63.8,32.9 63.8,32.4 63.7,31.9 63.7,31.4 63.5,30.9 63.2,30.4 62.8,30.1 62.4,29.9 61.9,29.6 61.5,29.4 61.1,29.0 60.9,28.6 60.8,28.1 60.9,27.6 61.1,27.1 61.2,26.6 61.3,26.1 61.5,25.6 61.8,25.1 62.1,24.8 62.5,24.5 62.9,24.2 63.4,23.9 63.7,23.5 63.9,23.0 63.8,22.5 63.7,22.0 63.5,21.5 63.4,21.1 63.2,20.6 63.0,20.1 62.7,19.7 62.3,19.4 61.8,19.2 61.4,18.9 60.9,18.7 60.5,18.4 60.3,17.9 60.5,17.5 60.8,17.1 61.1,16.7 61.4,16.3 61.7,15.9 62.1,15.4 62.2,15.0 62.1,14.5 61.8,14.1 61.5,13.7 61.1,13.4 60.7,13.0 60.4,12.6 60.1,12.2 60.0,11.7 59.9,11.2 59.9,10.7 60.0,10.1 60.0,9.6 60.0,9.1 60.0,8.6 60.0,8.1 59.9,7.6 59.7,7.1 59.4,6.7 59.0,6.4 58.6,6.1 58.2,5.8 57.8,5.5","zones":[],"geometryVertices":263336,"instances":27301,"props":{"fire lookout":1,"dry wall metres":120,"spectators":88,"chevrons":1,"gates":2,"boulders":560}},{"id":"turini-entrevaux","name":"Col de Turini / Entrevaux","event":"Rallye Monte-Carlo","country":"France","surface":"Tarmac / patchy ice","condition":"Alpine night","summary":"Climb stacked switchbacks in the headlights. Long shaded strips of ice cut the grip between clear asphalt stretches.","length":1960,"typ":"alp","grip":0.94,"rain":false,"marks":[[284,"First switchback"],[735,"Shaded ice"],[1555,"Summit approach"]],"preview":175,"palette":[[0.57,0.58,0.59],[0.39,0.47,0.42],[0.14,0.18,0.25],[0.055,0.09,0.17],[0.25,0.3,0.37]],"pack":"turini-entrevaux-bcf95e17a9a9ef.bin.gz","sha":"bcf95e17a9a9efb4ec843ab41e4e8de808c36eca4d9509f484cf16bba3b8b20e","path":"39.3,52.5 39.2,51.4 39.2,50.4 39.2,49.3 39.3,48.3 39.4,47.3 39.7,46.2 40.1,45.3 40.6,44.4 41.2,43.5 41.7,42.6 42.3,41.7 42.8,40.8 43.3,39.8 43.8,38.9 44.5,38.1 45.5,38.0 46.1,38.8 46.3,39.8 46.4,40.9 46.5,41.9 46.6,43.0 46.8,44.0 46.9,45.0 47.0,46.1 47.1,47.1 47.2,48.2 47.4,49.2 48.2,49.8 49.2,49.6 49.8,48.7 50.3,47.8 50.8,46.8 51.2,45.9 51.7,45.0 52.2,44.0 52.7,43.1 53.2,42.2 53.7,41.3 54.2,40.3 54.9,39.5 55.9,39.4 56.6,40.1 57.0,41.1 57.2,42.1 57.5,43.1 57.9,44.1 58.2,45.1 58.5,46.1 58.7,47.1 59.0,48.1 59.4,49.1 60.0,49.9 61.0,50.2 62.0,50.0 62.9,49.5 63.8,48.9 64.7,48.3 65.5,47.7 66.3,47.0 67.0,46.2 67.4,45.2 67.7,44.2 68.0,43.2 68.3,42.2 68.6,41.2 68.9,40.2 69.2,39.2 69.7,38.2 70.4,37.5 71.4,37.1 72.4,37.0 73.5,36.9 74.5,36.9 75.6,36.8 76.6,36.7 77.7,36.5 78.6,36.0 79.3,35.2 79.6,34.2 79.8,33.2 80.0,32.1 80.1,31.1 80.2,30.1 80.3,29.0 80.4,28.0 80.4,26.9 80.2,25.9 79.8,24.9 79.3,24.0 78.7,23.1 78.1,22.2 77.6,21.3 77.3,20.3 77.3,19.3 77.5,18.2 78.0,17.3 78.5,16.4 79.0,15.5 79.5,14.6 80.0,13.6 80.5,12.7 80.7,11.7 80.8,10.6 80.6,9.6 80.4,8.5 80.1,7.5 79.8,6.5 79.6,5.5","zones":[[122,170,6],[425,489,8],[660,815,10],[1100,1200,12],[1482,1559,10],[1735,1842,10]],"geometryVertices":248368,"instances":10483,"props":{"guardrail metres":1336,"dry wall metres":348,"spectators":130,"flares":3,"gates":2,"buildings":6}},{"id":"vargasen","name":"Vargåsen","event":"Rally Sweden","country":"Sweden","surface":"Packed snow / ice","condition":"Winter daylight","summary":"Follow the dark studded ruts between ploughed banks and snow-dusted spruce. Colin’s Crest rises over an open glade.","length":2240,"typ":"swe","grip":0.57,"rain":false,"marks":[[360,"Winter sweep"],[985,"Colin’s Crest"],[1815,"Last rise"]],"preview":812,"palette":[[0.89,0.92,0.95],[0.76,0.83,0.87],[0.73,0.81,0.88],[0.35,0.54,0.7],[0.88,0.92,0.96]],"pack":"vargasen-7bf9a75311c966.bin.gz","sha":"7bf9a75311c966decc412b0b8756be190690c933d33ec9eab5c987d3ddb02310","path":"64.4,52.5 64.5,52.1 64.5,51.7 64.5,51.2 64.5,50.8 64.4,50.4 64.3,50.0 64.2,49.6 64.0,49.2 63.8,48.8 63.6,48.5 63.3,48.2 63.0,47.9 62.7,47.6 62.4,47.3 62.1,47.0 61.8,46.6 61.6,46.3 61.3,45.9 61.2,45.6 61.0,45.2 60.9,44.7 60.9,44.3 60.8,43.9 60.8,43.5 60.7,43.1 60.6,42.7 60.6,42.2 60.6,41.8 60.7,41.4 60.8,41.0 61.0,40.6 61.1,40.2 61.3,39.8 61.6,39.5 61.8,39.1 61.9,38.7 62.1,38.3 62.3,37.9 62.3,37.5 62.3,37.1 62.3,36.7 62.2,36.3 62.0,35.9 61.9,35.5 61.7,35.1 61.5,34.7 61.4,34.3 61.2,33.9 61.0,33.5 60.9,33.1 60.8,32.7 60.7,32.3 60.8,31.9 60.9,31.5 61.0,31.1 61.1,30.7 61.2,30.2 61.4,29.8 61.5,29.4 61.6,29.0 61.7,28.6 61.8,28.2 61.8,27.8 61.7,27.4 61.7,27.0 61.5,26.6 61.4,26.1 61.3,25.7 61.2,25.3 61.0,24.9 60.8,24.6 60.6,24.2 60.3,23.9 60.0,23.7 59.6,23.4 59.2,23.2 58.9,23.0 58.5,22.8 58.1,22.6 57.7,22.4 57.4,22.2 57.1,21.9 56.8,21.6 56.5,21.3 56.4,20.9 56.2,20.5 56.0,20.1 55.9,19.7 55.7,19.3 55.6,18.9 55.5,18.5 55.5,18.1 55.6,17.6 55.8,17.3 56.0,16.9 56.2,16.5 56.5,16.2 56.7,15.9 57.0,15.5 57.2,15.2 57.4,14.8 57.6,14.4 57.7,14.0 57.7,13.6 57.7,13.2 57.7,12.7 57.6,12.3 57.5,11.9 57.5,11.5 57.4,11.1 57.3,10.7 57.3,10.2 57.3,9.8 57.4,9.4 57.5,9.0 57.6,8.6 57.8,8.2 57.9,7.8 58.1,7.4 58.3,7.0 58.5,6.7 58.6,6.3 58.8,5.9 59.0,5.5","zones":[[398,477,8],[1134,1225,10]],"geometryVertices":359352,"instances":13950,"props":{"spectators":387,"gates":2}},{"id":"panzerplatte","name":"Panzerplatte","event":"Rallye Deutschland","country":"Germany","surface":"Concrete / tarmac","condition":"Overcast","summary":"Brake from a slab-road straight for square junctions. Rough hinkelsteins mark the edges and blacktop links change the grip.","length":2000,"typ":"ger","grip":0.84,"rain":false,"marks":[[360,"Slab junction"],[817,"Concrete right"],[1380,"Stone-lined cut"]],"preview":220,"palette":[[0.57,0.55,0.48],[0.44,0.48,0.29],[0.61,0.68,0.71],[0.43,0.53,0.61],[0.75,0.76,0.73]],"pack":"panzerplatte-0f7188b598981b.bin.gz","sha":"0f7188b598981bccaeb1108201de81975a2f99e6e64021deb2098b244180eb5c","path":"54.3,52.5 54.2,51.8 54.2,51.1 54.1,50.4 54.1,49.8 54.1,49.1 54.1,48.4 54.1,47.7 54.1,47.0 54.4,46.4 54.7,45.8 55.0,45.1 55.3,44.5 55.6,43.9 55.9,43.3 56.2,42.7 56.5,42.1 56.8,41.4 57.1,40.8 57.4,40.2 57.4,39.5 57.0,39.0 56.4,38.7 55.7,38.4 55.1,38.1 54.5,37.8 53.9,37.4 53.3,37.1 52.7,36.8 52.1,36.5 51.4,36.2 50.8,35.9 50.2,35.6 49.6,35.4 49.0,35.0 48.6,34.5 48.7,33.8 49.0,33.2 49.3,32.5 49.5,31.9 49.8,31.3 50.1,30.6 50.4,30.0 50.7,29.4 51.0,28.8 51.4,28.3 52.1,28.1 52.7,28.3 53.4,28.5 54.0,28.8 54.6,29.1 55.2,29.4 55.9,29.7 56.5,30.0 57.1,30.3 57.8,30.5 58.4,30.3 58.8,29.7 59.1,29.1 59.4,28.5 59.8,27.9 60.1,27.3 60.4,26.7 60.7,26.1 61.0,25.4 61.5,24.9 62.1,24.7 62.8,24.8 63.5,24.9 64.1,25.0 64.8,25.2 65.5,25.3 66.1,25.5 66.8,25.6 67.5,25.8 68.2,26.0 68.8,26.1 69.4,25.8 69.8,25.2 70.0,24.6 70.2,23.9 70.4,23.3 70.6,22.6 70.8,21.9 71.0,21.3 71.1,20.6 71.3,19.9 71.4,19.3 71.2,18.6 70.7,18.1 70.1,17.7 69.6,17.3 69.0,16.9 68.4,16.5 67.9,16.1 67.3,15.7 66.8,15.3 66.6,14.6 66.7,14.0 67.1,13.3 67.4,12.7 67.7,12.1 68.0,11.5 68.3,10.9 68.6,10.3 68.7,9.6 68.7,8.9 68.7,8.2 68.6,7.5 68.5,6.9 68.4,6.2 68.3,5.5","zones":[[562,736,7],[1272,1360,6],[1683,1814,9]],"geometryVertices":244320,"instances":16277,"props":{"chevrons":9,"gates":2,"hinkelsteins":229}},{"id":"sweet-lamb","name":"Sweet Lamb","event":"Rally GB","country":"Wales","surface":"Wet gravel","condition":"Rain and low cloud","summary":"Dive into the open bowl, cross a shallow splash and climb back through a wet, heather-lined Welsh hillside.","length":1800,"typ":"wal","grip":0.64,"rain":true,"marks":[[620,"Bowl jump"],[840,"Water splash"],[1254,"Moorland climb"]],"preview":525,"palette":[[0.49,0.4,0.32],[0.46,0.47,0.28],[0.51,0.59,0.63],[0.41,0.49,0.55],[0.66,0.69,0.69]],"pack":"sweet-lamb-1759553098b038.bin.gz","sha":"1759553098b0388566d243bd8db04e1c4021ca392784f8a6e5d9b0832469af5c","path":"58.5,52.5 58.5,51.9 58.6,51.4 58.6,50.8 58.6,50.2 58.5,49.7 58.4,49.1 58.1,48.6 57.8,48.1 57.6,47.6 57.3,47.1 57.0,46.6 56.8,46.1 56.7,45.6 56.8,45.0 57.0,44.5 57.2,44.0 57.5,43.5 57.7,42.9 57.9,42.4 57.9,41.8 57.7,41.3 57.5,40.8 57.2,40.3 56.9,39.8 56.7,39.3 56.6,38.7 56.6,38.1 56.7,37.6 57.0,37.1 57.3,36.6 57.7,36.2 58.0,35.7 58.4,35.3 58.8,34.9 59.3,34.6 59.8,34.4 60.4,34.3 60.9,34.1 61.5,33.9 62.0,33.7 62.4,33.3 62.5,32.8 62.4,32.2 62.1,31.7 61.9,31.2 61.7,30.7 61.5,30.1 61.5,29.6 61.7,29.0 61.9,28.5 62.3,28.1 62.7,27.6 63.0,27.2 63.3,26.7 63.5,26.2 63.4,25.6 63.1,25.1 62.8,24.6 62.5,24.2 62.2,23.7 61.9,23.2 61.4,22.9 61.0,22.5 60.4,22.3 59.9,22.2 59.3,22.1 58.8,21.9 58.3,21.7 57.8,21.4 57.4,21.0 57.1,20.5 56.9,20.0 56.8,19.4 56.7,18.9 56.6,18.3 56.5,17.8 56.5,17.2 56.6,16.6 56.8,16.1 57.2,15.7 57.5,15.2 57.9,14.8 58.4,14.4 58.8,14.0 59.1,13.6 59.3,13.0 59.3,12.5 59.2,11.9 58.9,11.4 58.7,10.9 58.4,10.4 58.2,9.9 57.9,9.4 57.7,8.8 57.7,8.3 57.7,7.7 57.8,7.2 57.9,6.6 58.0,6.0 58.2,5.5","zones":[[814,858,7]],"geometryVertices":219336,"instances":25028,"props":{"spectators":144,"footbridge":1,"gates":2,"buildings":1}}];
  const fir={id:"fir-pass",name:"Fir Pass",event:"Original forest stage",country:"Fir Pass",condition:"Rain",surface:"Wet tarmac",summary:"The original wet forest run. Thread the narrow switchbacks in one uninterrupted stage.",length:1850,typ:"fir",path:"56.8,52.5 56.7,52.0 56.7,51.5 56.6,51.0 56.5,50.5 56.5,50.0 56.5,49.5 56.5,49.0 56.5,48.5 56.7,48.0 57.0,47.5 57.2,47.1 57.3,46.6 57.4,46.1 57.5,45.6 57.5,45.0 57.4,44.5 57.5,44.0 57.6,43.5 57.7,43.0 57.8,42.5 57.9,42.0 58.1,41.5 58.3,41.1 58.5,40.6 58.7,40.2 59.0,39.7 59.1,39.2 59.2,38.7 59.3,38.2 59.3,37.7 59.3,37.2 59.4,36.7 59.5,36.2 59.5,35.7 59.6,35.2 59.6,34.7 59.6,34.2 59.7,33.7 59.9,33.2 60.2,32.8 60.5,32.4 60.9,32.1 61.4,31.8 61.7,31.5 62.0,31.0 62.2,30.6 62.2,30.0 62.1,29.5 61.9,29.1 61.6,28.7 61.3,28.3 61.0,27.9 60.7,27.5 60.4,27.0 60.3,26.5 60.3,26.0 60.4,25.5 60.5,25.0 60.6,24.5 60.7,24.0 60.8,23.5 60.9,23.0 61.1,22.5 61.3,22.1 61.7,21.7 62.1,21.5 62.6,21.2 63.0,20.9 63.3,20.6 63.5,20.1 63.5,19.6 63.4,19.1 63.2,18.6 62.9,18.2 62.6,17.8 62.2,17.5 61.9,17.1 61.7,16.6 61.6,16.1 61.7,15.6 61.9,15.1 62.1,14.7 62.3,14.2 62.4,13.7 62.5,13.2 62.4,12.7 62.3,12.2 62.1,11.7 61.9,11.2 61.6,10.8 61.4,10.3 61.1,9.9 61.0,9.4 60.8,8.9 60.8,8.4 61.0,7.9 61.2,7.5 61.6,7.1 62.0,6.8 62.3,6.4 62.6,6.0 62.8,5.5"};
  const all=[fir,...catalogue], files=new Set(["earth.raw","grove.raw","course.json","ranges.json","grove.json"]);
  function find(id){return all.find(x=>x.id===id)||fir}
@@ -3634,113 +3634,433 @@ var RallyStage=(()=>{
   // Keep visible adjacent hillside/switchback terrain even when it is far along the road.
   let px=x.eye[0],py=x.eye[1];if(Math.abs(row[0]-x.s)<reach)return true;
   let dx=Math.max(0,row[4]-px,px-row[6]),dy=Math.max(0,row[5]-py,py-row[7]);return dx*dx+dy*dy<(reach+8)*(reach+8)}
- const vec=a=>"vec3("+a.map(n=>Number(n).toFixed(4)).join(",")+")";
- function shade(program,src,st){
-  if(!st)return src;const k=st.typ,[earth,land,haze,zenith,horizon]=st.palette,sky=vec(haze),zen=vec(zenith),hor=vec(horizon),night=k==="alp",wet=k==="wal";
-  const ridges={fin:[.018,.017],por:[.062,.055],sar:[.091,.061],alp:[.114,.077],swe:[.025,.029],ger:[.023,.02],wal:[.083,.058]}[k];
-  const weather=wet?.82:(k==="ger"?.54:.29);
-  // Shared distant landscape: a true angular environment, mip-filtered texture
-  // on several relief bands, with the same colour at the terrain's fog boundary.
-  // Sampling in direction-space avoids a seam at the azimuth wrap.
-  const hill=vec(land),backdrop=`
-vec3 tourLandscape(vec3 r){
- vec2 az=normalize(r.xy+vec2(.000001));
- float phi=atan(az.y,az.x);
- float a=smoothstep(-.023,.69,r.z);vec3 c=mix(${hor},${zen},a);
- vec3 sun=normalize(vec3(-.61,.42,${night?".24":".43"}));c+=vec3(${night?".060,.071,.095":".080,.063,.037"})*pow(max(0.,dot(sun,r)),24.);
- float cloud=.58*textureLod(grit,r.xy/(abs(r.z)+.31)*.20+vec2(.19,.12),2.).r+.42*textureLod(grit,r.xy/(abs(r.z)+.31)*.62,2.8).g;
- c=mix(c,${night?"vec3(.15,.18,.24)":"vec3(.93,.91,.86)"},smoothstep(.35,.68,cloud)*${weather.toFixed(2)}*(.5+.5*a));
- float coarse=textureLod(grit,az*2.7+vec2(.31,.71),2.2).r-.5;
- float fine=textureLod(grit,az*8.3+vec2(.47,.18),2.).g-.5;
- float farLine=${ridges[0].toFixed(3)}+.031*sin(5.*phi+.3)+.014*sin(11.*phi)+.008*cos(17.*phi)+.023*coarse+.012*fine;
- float nearLine=${ridges[1].toFixed(3)}+.029*sin(4.*phi-.7)+.021*cos(7.*phi+.1)+.009*cos(13.*phi)+.034*coarse+.010*fine;
- // Broad sunlit slopes separated by dark gullies, then fine aerial texture.
- vec2 v=vec2(az.x*.73+az.y*.47,r.z*4.8);
- float field=textureLod(grit,v*vec2(2.1,.76)+az.yx*.41,1.8).r;
- float gullies=textureLod(grit,v*vec2(6.4,1.7)+vec2(.13,.8),1.9).g;
- float crags=textureLod(grit,v*vec2(13.,4.7)+az*.6,2.1).b;
- float relief=clamp(.46+.72*(field-.5)+.46*(gullies-.5)+.27*(crags-.5)+.13*sin(phi*18.+r.z*21.),.08,.92);
- float folds=.5+.5*sin(phi*26.+r.z*27.+4.*field);
- vec3 farCol=mix(${sky}*.81,${sky}*1.04,relief);
- vec3 nearCol=mix(${hill}*${night?".25":".83"},${sky}*.96, .43+.39*relief);
- nearCol*=.86+.20*relief+.065*folds;
- ${k==="swe"||k==="alp"?`nearCol=mix(nearCol,${sky}*1.04,smoothstep(.37,.65,relief)*.34);`:""}
- c=mix(c,farCol,1.-smoothstep(farLine-.005,farLine+.005,r.z));
- c=mix(c,nearCol,1.-smoothstep(nearLine-.006,nearLine+.006,r.z));
- return c;
-}`;
-  if(program==="Clouds")return `#version 300 es
-precision highp float;in vec3 ray;out vec4 pixel;uniform sampler2D grit;uniform vec4 info,drive;
-${backdrop}
-void main(){pixel=vec4(tourLandscape(normalize(ray)),1.);}`;
-  if(program==="Asphalt"){
-   const probeAlpha=src.includes("passKind==1?d/(d+6.):1.")?"(passKind==1?d/(d+6.):1.)":"1.";
-   const variant= k==="swe"?`
-    vec3 packedSnow=mix(vec3(.77,.835,.88),vec3(.96,.975,.974),aggregate);c=mix(packedSnow,vec3(.57,.66,.73),rut*(.27+.32*edgeNoise));c=mix(c,vec3(.54,.68,.75),C.g*.42);
-    c+=vec3(.03,.038,.045)*glance*max(0.,C.g+smoothstep(.53,.76,n.g)*.3);`:
-    k==="alp"?`
-    vec3 dark=vec3(.24,.25,.27)*(.78+.43*aggregate);float ice=smoothstep(.22,.82,C.g+.20*(n.b-.5)+.08*sin(uv.y*.55));float shoulder=smoothstep(.75,.99,abs(uv.x))*(.35+.65*n.g);
-    c=mix(dark,vec3(.51,.60,.68)*(.83+.24*aggregate),ice*.79);c=mix(c,vec3(.71,.77,.81),shoulder*.76);c+=vec3(.12,.14,.17)*(ice*.50+.12)*glance;
-    vec2 fw=normalize(stageAim.xy+vec2(.00001));float reach=dot(ray.xy,fw),sideBeam=dot(ray.xy,vec2(fw.y,-fw.x));float spread=2.8+.174*max(.0,reach);
-    float cones=(1.-smoothstep(.12,1.22,min(abs(sideBeam-.70),abs(sideBeam+.70))/spread))*(1.-smoothstep(18.,84.,reach))*smoothstep(-3.,1.,reach);
-    c*=.23+.87*cones;c+=vec3(.085,.069,.039)*cones*(.38+.62*ice);`:
-    k==="ger"?`
-    float joints=min(mod(uv.y+8.,5.8),5.8-mod(uv.y+8.,5.8));float seam=1.-smoothstep(.022+fwidth(uv.y)*.24,.095+fwidth(uv.y)*.9,joints);
-    float axis=1.-smoothstep(.004+fwidth(uv.x)*.4,.022+fwidth(uv.x),abs(uv.x-.026*sin(floor((uv.y+8.)/5.8))));
-    vec3 slab=vec3(.56,.54,.49)*(.81+.34*aggregate+.061*fract(sin(floor((uv.y+8.)/5.8)*.124)*327.));
-    slab*=1.-.38*seam-.19*axis;c=mix(slab,vec3(.28,.28,.275)*(.8+.44*aggregate),C.g);c*=1.-.068*rut;`:
-   `
-    vec3 loose=${vec(earth)}*(.59+.42*aggregate+.13*n.r+.08*q.g);
-    float wheel=rut*(.64+.36*edgeNoise);c=loose*(1.-${(wet?.25:.15).toFixed(2)}*wheel);
-    c+=vec3(.04,.032,.022)*(smoothstep(.52,.66,grain.r)-.5)*(1.-rut*.42);
-    c=mix(c,c*vec3(.81,.82,.80),smoothstep(.67,.95,abs(uv.x))*(.23+.4*n.g));
-    ${k==="por"?"c=mix(c,vec3(.25,.26,.27)*(.83+.39*aggregate),C.g);":""}
-    ${wet?"float water=clamp(C.g*.91+rut*.24+.35*smoothstep(.44,.76,n.b)*smoothstep(.42,.7,q.g),.0,1.);c=mix(c,vec3(.45,.52,.54)*(.88+.1*aggregate),water*(.28+.54*glance));c+=vec3(.08,.087,.083)*glance*water;":""}`;
-   return `#version 300 es
-precision highp float;in vec3 P,N,C;in vec2 uv;uniform vec4 eye,info,drive;uniform sampler2D asphalt,grit,soil;uniform int passKind;uniform vec4 stageAim;uniform sampler2D mirrorTex;uniform mat4 mirror;out vec4 pixel;
-${backdrop}
-void main(){if(passKind==2)discard;vec3 ray=P-eye.xyz;float d=max(.001,length(ray));vec3 n=texture(grit,vec2(uv.x*.74,uv.y*.041)).rgb;vec3 q=texture(soil,P.xy*.18).rgb;
- vec3 grain=texture(asphalt,P.xy*.65+vec2(.025*n.z,.017*n.x)).rgb;float aggregate=clamp(.50+.94*(grain.g-.46)+.47*(q.r-.52)+.30*(n.r-.5),.0,1.);
- float lateral=abs(uv.x-.027*(n.r-.5)-.014*sin(uv.y*.14)),rut=1.-smoothstep(.043,.25,abs(lateral-.36));float edgeNoise=clamp(.5+1.6*(q.g-.5),0.,1.);
- float glance=pow(1.-abs(dot(normalize(N),ray/d)),4.);vec3 c=vec3(.4);${variant}
- ${(night||wet)?`if(passKind==0){vec4 mir=mirror*vec4(P,1.);if(mir.w>.03){
- vec2 mu=clamp(mir.xy/mir.w*.5+.5+vec2((n.r-.5)*.003,(q.b-.5)*.006),.002,.998);
- vec3 surround=textureLod(mirrorTex,mu,2.6).rgb;float amount=clamp(${night?"ice*.33":"water*.41+C.g*.10"},0.,.50);
- c=mix(c,surround,amount*(.26+.67*glance));}} `:""}
- float chips=texture(grit,P.xy*2.6+grain.rg*.17).r;
- c*=C.r*(.95+.04*abs(normalize(N).z))*(.88+.23*chips+.12*(grain.r-.5));
- float fog=1.-exp(-.0012*d-.000014*d*d);c=mix(c,${sky},fog);if(d>62.)c=mix(c,tourLandscape(normalize(ray)),smoothstep(62.,97.,d));pixel=vec4(c,${probeAlpha});}`
-  }
-  const lampScale=night?"(.23+.56*(1.-smoothstep(5.,79.,d))*(1.-smoothstep(.80,1.0,abs(dot(ray.xy/max(.01,length(ray.xy)),vec2(stageAim.y,-stageAim.x))))))":"1.";
-  if((program==="Forest floor"||program==="Foliage"||program==="Forest edge")&&night)src=src.replace("uniform int passKind;","uniform int passKind;uniform vec4 stageAim;");
-  if(program==="Forest floor"||program==="Foliage"){
-   const start=src.indexOf(" }else if(tag==2){"),end=src.indexOf(" }else if(tag==5){",start);
-   if(start<0||end<0)throw Error("Stage terrain shader is incompatible");
-   src=src.replace("void main(){",backdrop+`
-vec3 tourTri(sampler2D tex,vec3 p,vec3 n,float scale){
- vec3 w=pow(abs(n)+vec3(.02),vec3(5.));w/=max(.001,w.x+w.y+w.z);
- return texture(tex,p.yz*scale).rgb*w.x+texture(tex,p.xz*scale).rgb*w.y+texture(tex,p.xy*scale).rgb*w.z;
+ // Assembled from the authoring modules by install_stage_tour.py.
+ // This module lives inside RallyStage. All new maps are selected per stage.
+// Satnav, physics and replay retain their original course JSON.
+const textureSets={"common":{"peopleMap":"scenery/fans-add49c8d852fa6.webp","vergeMap":"scenery/tufts-bd35abdda3d6f0.webp","rockMap":"scenery/stone-6a65085fccd80e.webp","shingleMap":"scenery/shingle-3f5f5cf461f030.webp"},"stages":{"fir":{"skyMap":"scenery/sky-fir-50f8ffaddf42a7.jpg","roadScan":"scenery/worn_asphalt-b3806a37d4c7cd.jpg","groundMap":"scenery/leaves_forest_ground-93e26a4cdb258c.webp"},"fin":{"skyMap":"scenery/sky-fin-1fdccfc7c45db0.jpg","roadScan":"scenery/gravel_road-3876f62cee93e7.jpg","groundMap":"scenery/aerial_grass_rock-dd6e57b77ce3d2.webp"},"por":{"skyMap":"scenery/sky-por-445ff3f44f3e83.jpg","roadScan":"scenery/gravelly_sand-76adbb7f6c2122.jpg","groundMap":"scenery/aerial_grass_rock-dd6e57b77ce3d2.webp"},"sar":{"skyMap":"scenery/sky-sar-b9f97342922448.jpg","roadScan":"scenery/rocky_trail_02-9ccf4592ef94ac.jpg","groundMap":"scenery/dry_ground_rocks-93b2e436351d10.webp"},"alp":{"skyMap":"scenery/sky-alp-bb16ae47408209.jpg","roadScan":"scenery/worn_asphalt-b3806a37d4c7cd.jpg","groundMap":"scenery/stone-6a65085fccd80e.webp"},"swe":{"skyMap":"scenery/sky-swe-9995ec58883e95.jpg","roadScan":"scenery/snow_04-8961135a63822c.jpg","groundMap":"scenery/snow_03-32f93f1a0835c1.webp"},"ger":{"skyMap":"scenery/sky-ger-b1f4138add7307.jpg","roadScan":"scenery/gravel_concrete_02-66e536756ea077.jpg","groundMap":"scenery/aerial_grass_rock-dd6e57b77ce3d2.webp"},"wal":{"skyMap":"scenery/sky-wal-badf11ae6e2392.jpg","roadScan":"scenery/brown_mud_rocks_01-c45abe0b8ceddc.jpg","groundMap":"scenery/aerial_grass_rock-dd6e57b77ce3d2.webp"}}};
+function maps(stage){
+ const k=stage?.typ||"fir";
+ return {...textureSets.common,...textureSets.stages[k]};
 }
-void main(){`);
-   // The insertion shifts the original material offsets.
-   const start2=src.indexOf(" }else if(tag==2){"),end2=src.indexOf(" }else if(tag==5){",start2);
-   src=src.slice(0,start2)+` }else if(tag==2){
-    vec3 normal=abs(n);vec3 soilSample=texture(soil,P.xy*.37).rgb,gr=texture(grit,P.xy*.062).rgb;
-    vec3 fleck=texture(grit,P.xy*1.57+gr.xy*.25).rgb;
-    float patches=smoothstep(.25,.74,gr.g+.19*(soilSample.r-.5));
-    float gritTone=clamp(.86+.66*(soilSample.r-.5)+.48*(fleck.g-.5)+.42*(gr.r-.5),.43,1.37);
-    vec3 rockColor=${vec(earth)}*(.49+.61*soilSample.r+.39*fleck.r);
-    c=mix(C*gritTone,rockColor,patches*${k==="sar"?".65":k==="por"?".49":k==="swe"?".09":".32"});
-    // Texture steep road cuts on their vertical faces rather than stretching a planar map.
-    if(normal.z<.78){vec3 face=tourTri(grit,P,n,.67);c=mix(c,rockColor*(.68+.66*face.r),(1.-smoothstep(.30,.78,normal.z))*.68);}
-    c*=.82+.20*normal.z+.12*n.x;
-    ${k==="swe"?"c=mix(c,vec3(.88,.91,.94),smoothstep(.41,.72,gr.r)*.30);c*=.94+.13*fleck.r;":""}
-   }else if(tag==21){
-    vec3 grain=tourTri(grit,P,n,1.29),veins=tourTri(soil,P,n,.53);
-    c=C*(.63+.58*grain.r+.22*veins.g)*( .83+.23*abs(n.z)+.12*n.x);
-    c=mix(c,c*vec3(.77,.83,.69),smoothstep(.39,.68,veins.g)*.43);
+// Sun vector in game space, skylight in shadow, direct gain, aerial tint,
+// extinction, panorama rotation. The overcast stages use a broad high light.
+const climates={
+ fir:[[-.22,.24,.95],[.70,.77,.85],[.26,.25,.22],[.58,.66,.72],.0070,.16],
+ fin:[[-.79,.18,.59],[.48,.55,.63],[.73,.64,.52],[.64,.73,.84],.0013,.30],
+ por:[[-.31,-.51,.80],[.52,.59,.72],[.68,.59,.48],[.64,.73,.84],.0014,.755],
+ sar:[[-.87,.04,.536],[.498,.518,.592],[.792,.639,.48],[.755,.753,.735],.0029,.95],
+ alp:[[-.35,.22,.91],[.10,.136,.205],[.08,.093,.126],[.055,.083,.135],.0048,.23],
+ swe:[[-.88,.25,.41],[.52,.626,.765],[.61,.488,.297],[.71,.794,.89],.0019,.30],
+ ger:[[-.38,.25,.89],[.69,.735,.785],[.34,.314,.278],[.687,.731,.775],.0024,.37],
+ wal:[[.16,.35,.925],[.61,.675,.75],[.34,.32,.266],[.565,.624,.685],.0052,.32]
+};
+const glFloat=n=>Number(n).toFixed(6),vec=a=>"vec3("+a.map(glFloat).join(",")+")";
+function sceneryLight(k){
+ const [s,a,b,haze,ext,rot]=climates[k];
+ const night=k==="alp";
+ return `
+uniform sampler2D skyMap;
+uniform highp sampler2DShadow sunDepth;
+uniform mat4 vSun;
+uniform vec4 stageAim,beamOrigin;
+${night?"uniform vec4 flare;":""}
+const vec3 sunlight=normalize(${vec(s)});
+const vec3 air=${vec(haze)};
+const vec3 ambientLight=${vec(a)};
+const vec3 keyLight=${vec(b)};
+float luminance(vec3 q){return dot(q,vec3(.24,.64,.12));}
+vec3 tourLandscape(vec3 r){
+ // Yaw wraps. Clamp latitude to the captured elevation band. Explicit
+ // gradients prevent the horizontal seam from selecting the coarsest mip.
+ float phi=atan(r.y,r.x);
+ float el=asin(clamp(r.z,-1.,1.));
+ vec2 uv=vec2(${glFloat(rot)}+phi*.15915494, .7142857-(el-${k==="wal"?".061":k==="por"?".033":k==="sar"?".038":k==="swe"?".024":".014"})*.72756545);
+ uv.y=clamp(uv.y,.004,.992);
+ vec3 c=textureLod(skyMap,uv,.20).rgb;
+ ${k==="fir"?`c=mix(c*vec3(.72,.785,.83),air,.45);`:
+    k==="wal"?`c=mix(c*vec3(.84,.884,.951),air,.22);`:
+    k==="ger"?`c=mix(c*vec3(.86,.91,.936),air,.17);`:
+    night?`float dusk=smoothstep(.082,.51,r.z);
+    float sky=smoothstep(.68,.98,c.b);
+    c=mix(vec3(.014,.023,.044)+vec3(.042,.076,.128)*c.b*c.b,vec3(.062,.112,.19),sky*.58);
+    c*=1.-.66*dusk;`:
+    k==="swe"?`c=mix(c,c*vec3(1.,.98,.953),.68);c=mix(c,air,.09);`:
+    `c=mix(c,air,.095);`}
+ // Fade the bottom of the projection out to our continuous haze colour.
+ return mix(c,air,1.-smoothstep(-.26,-.052,r.z));
+}
+float shelter(vec3 P,vec3 n){
+ vec3 uv=(vSun*vec4(P+n*.044,1.)).xyz*.5+.5;
+ float edge=max(abs(uv.x-.5),abs(uv.y-.5));
+ if(edge>=.496)return 1.;
+ vec2 off=vec2(${k==="swe"?"1.32":k==="fir"||k==="ger"||k==="wal"?"2.12":"1.02"})/vec2(textureSize(sunDepth,0));
+ float bias=.00038+.00035*(1.-abs(dot(n,sunlight)));
+ uv.z-=bias;
+ float v=texture(sunDepth,uv+vec3(off*vec2(-.68,.21),0.))+
+         texture(sunDepth,uv+vec3(off*vec2(.21,.68),0.))+
+         texture(sunDepth,uv+vec3(off*vec2(-.21,-.68),0.))+
+         texture(sunDepth,uv+vec3(off*vec2(.68,-.21),0.));
+ return mix(.25*v,1.,smoothstep(.386,.496,edge));
+}
+vec3 headlamps(vec3 point){
+ ${night?`vec3 p=point-beamOrigin.xyz;
+  vec2 f=normalize(stageAim.xy);
+  float z=dot(p.xy,f),x=abs(dot(p.xy,vec2(f.y,-f.x))),range=max(z,0.);
+  float y=p.z-z*stageAim.z;
+  float spill=1.-smoothstep(.16,1.,length(vec2(x/(2.9+.34*range),y/(1.95+.139*range))));
+  float hot=1.-smoothstep(.15,1.,length(vec2((x-.65)/(2.28+.131*range),(y+.019*range)/(1.6+.096*range))));
+  float falloff=smoothstep(-2.,2.,z)*(1.-smoothstep(29.,95.,z));
+  float cut=1.-.63*smoothstep(.034,.088,(y-.8)/max(range,4.));
+  return (vec3(.68,.755,.865)*spill+vec3(.72,.7,.625)*hot)*falloff*cut;`:"return vec3(0.);"}
+}
+vec3 incident(vec3 p,vec3 n,float sun,float softness){
+ float direct=clamp(dot(n,sunlight)/max(sunlight.z,.56),.0,1.42);
+ vec3 fill=ambientLight*(.78+.22*max(n.z,0.));
+ ${night?`vec3 flame=flare.xyz-p;
+ float fuzz=1./(1.+.56*dot(flame,flame));
+ fill+=vec3(4.02,.302,.093)*fuzz*flare.w*(.55+.45*max(.0,dot(normalize(flame),n)));`:""}
+ return fill+keyLight*mix(direct,1.,softness)*sun+headlamps(p);
+}
+vec3 atmosphere(vec3 c,vec3 ray,float dist){
+ float f=1.-exp(-${glFloat(ext)}*dist-${k==="fir"||k==="wal"?".000077":".000010"}*dist*dist);
+ ${k==="sar"?`float dust=sin((ray.x+eye.x)*.14+(ray.y+eye.y)*.063-info.x*.42);
+  c=mix(c,vec3(.81,.697,.545),(.057+.038*dust)*smoothstep(8.,53.,dist)*exp(-.16*abs(ray.z)));`:""}
+ c=mix(c,air,f);
+ if(dist>71.) c=mix(c,tourLandscape(ray/max(dist,.001)),smoothstep(71.,101.,dist));
+ ${night?`if(flare.w>0.){
+  vec3 origin=flare.xyz-eye.xyz;
+  vec3 r=ray/max(dist,.01);
+  float at=clamp(dot(origin,r),0.,dist);
+  vec3 delta=origin-r*at;
+  float field=dot(delta,delta);
+  float cloud=.65+.24*sin(ray.z*.48+info.x*.95+ray.x*.27);
+  c+=vec3(.95,.065,.013)*(1.25*exp(-field*22.)+.39*exp(-field*1.72)+cloud*.162*exp(-field*.135))*flare.w;
+ }`:""}
+ return c;
+}
+`;
+}
+// A snapped orthographic depth texture shared by the road, roadside, front
+// camera, wet mirror and moving environment probes. Trees are alpha-tested
+// using the same boughs as the visible meshes. No photogrammetry at runtime.
+function makeSun(gl,stage,small,bind,compile,terrainVS,plantVS,batches,terrainVAO,
+                 plantVAO,groups,plantInfo,setInstances){
+ const k=stage?.typ||'fir',axis=climates[k][0],size=small?1024:2048;
+ const depth=gl.createTexture(),target=gl.createFramebuffer();
+ bind('sunDepth');gl.bindTexture(gl.TEXTURE_2D,depth);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,size,size,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+ for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE);
+ for(const filter of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,filter,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+ gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depth,0);
+ gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
+ if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Incompatible WebGL shadow framebuffer');
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ const solid=compile("Terrain depth",terrainVS,`#version 300 es
+ precision highp float;
+ flat in int tag;in vec2 uv;
+ uniform sampler2D peopleMap;
+ void main(){
+  if(tag==30&&texture(peopleMap,uv).a<.46)discard;
+  if(tag==33||tag==38||tag==39||tag==43)discard;
+ }`);
+ const leaf=compile("Canopy depth",plantVS,`#version 300 es
+ precision highp float;
+ flat in int tag;in vec2 uv;
+ uniform sampler2D trees;
+ void main(){if(tag==3&&texture(trees,uv).a<.38)discard;}`);
+ const [sx,sy,sz]=axis.map(a=>a/Math.hypot(...axis)),r=Math.hypot(sx,sy);
+ const x=[sy/r,-sx/r,0],y=[sz*sx/r,sz*sy/r,-r],z=[-sx,-sy,-sz];
+ const matrix=new Float32Array(16);
+ matrix[15]=1;
+ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ let center=null;
+ function update(frame){
+  const eye=frame.eye;
+  if(center&&Math.hypot(eye[0]-center[0],eye[1]-center[1],eye[2]-center[2])<14)return;
+  center=eye.slice(0,3);
+  // Quantise the two transverse axes to whole shadow texels. Refreshes do
+  // not slide the edges of shadows across the road, even on steep hills.
+  for(const [i,a] of [x,y,z].entries()){
+   const extent=i===2?156:72;
+   for(let j=0;j<3;j++)matrix[4*j+i]=a[j]/extent;
+   matrix[12+i]=-Math.round(dot(a,center)*size/(2*extent))*2/size;
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER,target);gl.viewport(0,0,size,size);
+  gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(solid.p);gl.uniformMatrix4fv(solid.u.vp,false,matrix);
+  if(solid.u.eye)gl.uniform4fv(solid.u.eye,eye);
+  gl.bindVertexArray(terrainVAO);
+  for(const row of batches)if(inSight(row,frame,110)){
+   gl.drawElements(gl.TRIANGLES,row[3]*1.5,gl.UNSIGNED_INT,row[1]*6);
+  }
+  gl.useProgram(leaf.p);gl.uniformMatrix4fv(leaf.u.vp,false,matrix);
+  gl.uniform4f(leaf.u.info,0,0,0,0);
+  gl.bindVertexArray(plantVAO);
+  for(let g=0;g<15;g++){
+   const src=groups[g],start=lower(src,frame.s-126),end=lower(src,frame.s+126);
+   if(end===start)continue;
+   setInstances(src.subarray(start*12,end*12));
+   const [base,n]=plantInfo[g];
+   gl.drawArraysInstanced(gl.TRIANGLES,base,n,end-start);
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ }
+ function lower(src,d){
+  let l=0,h=src.length/12;
+  while(l<h){const m=(l+h)>>1;if(src[m*12+3]<d)l=m+1;else h=m}
+  return l;
+ }
+ return {update,matrix};
+}
 
-   }else if(tag==22||tag==27){
+// Ground cover uses the actual two triangles of the verge ribbons, including
+// the bank angle and the uneven edges of the original Fir Pass mesh. Derive
+// it once per load, without extra bytes in each route or physics obstacles.
+function groundCover(assets,groups){
+ const k=assets["course.json"].stage?.typ||"fir";
+ const profile={
+  fir:[3.5,.42,[0,1,1,3,3,6,13]],fin:[6.8,.46,[0,0,0,1,2,2,3,4]],
+  por:[7.1,.51,[0,0,2,4,4,4,8,9,10,12]],sar:[4.89,.57,[4,4,5,10,11,11,12,12,14,15]],
+  ger:[5.3,.364,[0,0,2,4,4,4,5,12]],wal:[7.9,.56,[4,4,4,5,5,6,7,7,13]],
+  swe:[.27,.306,[4,5,13]],alp:[1.83,.39,[4,5,6,10,12,13]]
+ }[k];
+ let state=73597+profile[2].length;
+ function rnd(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296}
+ const [density,scale,cells]=profile,q=new Float32Array(assets["earth.raw"]);
+ const instances=[];
+ for(let i=0;i<q.length;i+=48){
+  if(q[i+11]!==2)continue;
+  const edge=q[i+6],r=q[i+18];
+  if(r<=edge||r>5.2||q[i+31]-q[i+7]>1.1)continue;
+  const near=edge<.35, station=q[i+7];
+  if(k==="wal"&&station>824&&station<854)continue;
+  if(k==="ger"&&station>330&&station<389&&edge<1.35)continue;
+  if(k==="por"&&station>730&&station<865&&near)continue;
+  const patch=Math.max(.08,.65+.32*Math.sin(station*.231+q[i+1])+.37*Math.sin(q[i]*1.33)+.28*Math.cos(station*.87));
+  const num=Math.floor(density*(near?.46:edge<1.4?.72:.527)*patch+rnd());
+  for(let j=0;j<num;j++){
+   let a=rnd(),b=rnd();
+   if(edge+(r-edge)*a<(k==="swe"?.81:k==="sar"||k==="por"?.305:.155))continue;
+   // The shared diagonal is vertices 0-2, not a bilinear approximation.
+   const weights=a>b?[1-a,a-b,b,0]:[1-b,0,a,b-a];
+   const sample=id=>q[i+id]*weights[0]+q[i+12+id]*weights[1]+q[i+24+id]*weights[2]+q[i+36+id]*weights[3];
+   const s=sample(7),h=scale*(near?.46:.97)*(.43+1.06*rnd())*(.71+.43*patch);
+   const cell=cells[Math.floor(rnd()*cells.length)];
+   let v=.72+rnd()*.31;
+   const col=k==="wal"?[v*.84,v*.829,v*.791]:k==="fir"?[v*.66,v*.705,v*.71]:[v,v,v];
+   const width=h*(.83+.78*rnd()),rot=rnd()*6.283;
+   instances.push([sample(0),sample(1),sample(2)-.119*h,s,width*Math.cos(rot),width*Math.sin(rot),h,rnd(),...col,cell]);
+  }
+ }
+ // Make room for land-specific undergrowth while retaining full-size tree
+ // trunks and their authored collision positions.
+ for(let i=10;i<19;i++){
+  const g=groups[i],shrub=i<15;
+  const ratio=({fir:.91,fin:.78,por:.64,sar:.712,alp:.68,swe:.47,ger:.61,wal:.41})[k];
+  for(let j=0;j<g.length;j+=12){
+   const factor=(shrub?ratio:Math.min(1,ratio+.085))*(.88+rnd()*.21);
+   // Replace the older broad four-card weeds with distinct isolated plants.
+   // Keep the original trunks and the larger shrubs for parallax.
+   if(i>=15&&k!=="fir"){
+    const height=(.11+Math.pow(rnd(),1.48)*.44)*ratio;
+    const size=height*(1.07+.71*rnd()),angle=rnd()*Math.PI*2;
+    let v=.79+rnd()*.263;
+    if(k==="swe"||k==="alp")v*=.78;
+    if(k!=="swe"||rnd()>.82)instances.push([g[j],g[j+1],g[j+2]-.105*height,g[j+3],size*Math.cos(angle),size*Math.sin(angle),height,rnd(),v,v,v,cells[Math.floor(rnd()*cells.length)]]);
+   }
+   g[j+4]*=factor;g[j+5]*=factor;g[j+6]*=factor;
+  }
+  if(i>=15&&k!=="fir")groups[i]=new Float32Array(0);
+ }
+ instances.sort((a,b)=>a[3]-b[3]);
+ const out=new Float32Array(instances.length*12);
+ for(let i=0;i<instances.length;i++)out.set(instances[i],i*12);
+ return out;
+}
+
+// Surface zones are the tyre model's zones. Only wear, exposed aggregate
+// and micro-reflections move across their boundaries.
+function roadShader(k){
+ const tints={fir:[.209,.218,.23],fin:[.70,.625,.536],por:[.77,.661,.512],sar:[.746,.594,.413],
+  ger:[.586,.573,.533],swe:[.84,.885,.92],wal:[.354,.317,.27],alp:[.297,.301,.309]};
+ const gravel=['por','fin','sar','wal'].includes(k);
+ const wet=['fir','wal','alp','swe'].includes(k);
+ const width={fin:2.83,por:2.93,sar:2.72,ger:3.52,swe:3.09,wal:2.91,alp:3.07,fir:2.32}[k];
+ const scale={fin:.418,por:.369,sar:.428,ger:.392,swe:.295,wal:.58,alp:.41,fir:.52}[k];
+ const rutWeight={fin:'.135',por:'.094',sar:'.145',wal:'.24'}[k];
+ const material={
+ fir:`
+  // Rain through a canopy. Little ridges of gravel and leaf litter interrupt
+  // the reflection along the edges, while smooth pools reveal the tree line.
+  float spill=smoothstep(.827,1.04,edge+.115*(rough.r-.48)+.098*(chippings.r-.5));
+  c*=.88+.18*variation+.33*(grain-.5)+.17*(rough.b-.5)-.12*swept;
+  float layerMask=broken+.07*rut+.043*swept+.042*(grain-.5);
+  float pools=smoothstep(.519,.712,layerMask);
+  water=clamp(.385+.44*pools+.21*layerMask+.12*(scan.g-.5)-.45*spill,.08,.96);
+  smoothFilm=pools;
+  vec3 leaves=texture(groundMap,P.xy*.468).rgb;
+  c=mix(c,leaves*vec3(.72,.646,.55),spill*.82);
+  c*=.95+.086*C.r;
+ `,
+ ger:`
+  float block=floor((p.y+8.)/5.8);
+  float left=step(.0,p.x);
+  float offset=.012*sin(block*4.7);
+  vec2 gap=abs(vec2(p.x+offset,p.y+8.-5.8*floor((p.y+8.)/5.8+.5)));
+  float line=min(gap.x,gap.y)+.012*(grain-.5);
+  float fw=clamp(min(fwidth(p.x),fwidth(p.y)),.006,.12);
+  float seam=1.-smoothstep(.012,.032+fw*.42,line);
+  float crack=1.-smoothstep(.024,.058+.057*rough.g,line);
+  float id=fract(sin(block*11.147+left*3.142)*4262.38);
+  c*=.93+.102*id+.075*variation-.051*swept-.057*rut;
+  c*=1.-.46*seam-.16*crack;
+  c=mix(c,c*vec3(.68,.674,.63),smoothstep(.74,.985,edge)*(.26+.62*rough.g));
+  float groundIn=smoothstep(.65,.98,edge+.12*(scatter-.5))*.52;
+  c=mix(c,chippings*vec3(1.03,1.,.94),groundIn);
+  vec3 blacktop=vec3(.255,.25,.248)*(.72+.49*grain+.12*rough.g-.128*swept);
+  c=mix(c,blacktop,smoothstep(.38,.63,C.g+.15*(rough.g-.49)));
+ `,
+ swe:`
+  // White ridges remain between dirty, compacted tracks. Rut depth varies
+  // along the course and a separate transferred ice mask controls gloss.
+  float groove=clamp(.77*rut+.42*swept+.24*threads+.22*(rough.b-.5),0.,1.);
+  float scour=smoothstep(.15,.83,.28+.58*variation+.24*large.g);
+  float dirty=groove*(.55+.56*scour)+.25*C.g;
+  vec3 crust=vec3(.865,.906,.954)*(.895+.132*rough.r+.072*grain+.043*(broken-.5));
+  vec3 polish=mix(vec3(.516,.569,.629),vec3(.293,.29,.273),scour*.90);
+  c=mix(crust,polish*(.85+.26*grain+.16*(fine.g-.5)),clamp(dirty,.0,.93));
+  c*=1.-.17*threads-.125*stripes;
+  c=mix(c,crust,smoothstep(.72,1.,edge+.068*(grain-.5)));
+  water=.025+.164*groove+.18*C.g;
+  smoothFilm=.43+.35*C.g;
+ `,
+ alp:`
+  float ice=smoothstep(.13,.76,C.g+.24*(large.g-.5)+.19*(rough.g-.49));
+  float rim=smoothstep(.74,.978,edge+.13*(rough.b-.5));
+  float layerMask=clamp(rim*(.52+.69*variation)+ice*(.54+.68*broken),.0,1.);
+  float dirty=smoothstep(.30,.92,.72*rut+.52*swept+.38*threads+.21*(rough.g-.49));
+  float crust=clamp(layerMask*(1.-.79*dirty),0.,1.);
+  vec3 base=vec3(.237,.244,.263)*(.91+.24*(grain-.5)+.155*variation-.23*rut);
+  float mark=(1.-smoothstep(.031,.053+fwidth(uv.x),abs(edge-.881)))*
+     (1.-smoothstep(.88,1.01,abs(mod(p.y,4.)-2.)));
+  base=mix(base,vec3(.812,.813,.77),mark*(.48+.41*grain));
+  c=mix(base,vec3(.56,.649,.767)*(.76+.34*grain+.16*rough.g),crust);
+  water=.045+.192*ice+.122*dirty*layerMask;
+  smoothFilm=.26+.48*ice;
+ `};
+ return `#version 300 es
+precision highp float;
+in vec3 P,N,C;
+in vec2 uv;
+uniform vec4 eye,info,drive;
+uniform sampler2D mirrorTex,asphalt,grit,soil,shingleMap,roadScan,groundMap;
+uniform mat4 mirror;
+uniform int passKind;
+out vec4 pixel;
+${sceneryLight(k)}
+${carShadowGLSL}
+void main(){
+ vec3 ray=P-eye.xyz;
+ float d=max(.001,length(ray));
+ vec3 V=ray/d,n=normalize(N);
+ if(n.z<.0)n=-n;
+ if(passKind==1){
+  vec3 cheap=${vec(tints[k])}*incident(P,n,1.,.54);
+  pixel=vec4(atmosphere(cheap,ray,d),d/(d+6.));return;
+ }
+ vec2 p=vec2(uv.x*${glFloat(width)},uv.y);
+ vec3 large=texture(grit,p*vec2(.106,.029)).rgb;
+ vec3 rough=texture(grit,p*vec2(.53,.136)+.497).rgb;
+ vec3 streak=texture(grit,p*vec2(1.1,.023)+.2).rgb;
+ vec3 fine=texture(grit,p*vec2(3.82,.174)+.03*large.rg).rgb;
+ float variation=clamp(.5+(large.r-.48)*1.73+(large.b-.47)*.73,.0,1.);
+ float broken=.63*large.g+.37*rough.r;
+ vec2 st=P.xy*${glFloat(scale)}+.15*large.rb;
+ vec3 scan=texture(roadScan,st,-.32).rgb;
+ vec3 chips=texture(roadScan,mat2(.481,.873,-.873,.481)*st*.472+.076*rough.rg,-.41).rgb;
+ float grain=.71*scan.g+.29*chips.g;
+ vec3 chippings=texture(shingleMap,P.xy*.294+.041*rough.rg,-.3).rgb;
+ float scatter=luminance(chippings)*1.32;
+ // The compaction follows a pair of swept lines with satellite ruts from
+ // cars taking a different line. Small displacements are anchored in metres.
+ float path=.32*sin(uv.y*.059)+.091*sin(uv.y*.124)+.074*(large.b-.5);
+ float lateral=p.x-path;
+ float track=abs(lateral)-(.813+.082*sin(uv.y*.151));
+ float band=abs(track+.113*(streak.g-.48)+.037*(fine.b-.5));
+ float rut=1.-smoothstep(.099,.37,band);
+ float swept=1.-smoothstep(.25,.80,band);
+ float stripe=abs(abs(p.x+.24*path+.18)-1.19+.091*(streak.r-.5));
+ float stripes=1.-smoothstep(.008,.098+fwidth(p.x),stripe);
+ float threads=clamp((.64-fine.g)*2.5*(rut*.68+.3*swept+.19*stripes),0.,1.);
+ float edge=abs(uv.x+.042*(large.g-.5)+.017*(rough.r-.5));
+ vec3 c=${vec(tints[k])}*(.968+.98*(grain-.5)+.178*(rough.r-.5));
+ float water=.0,smoothFilm=.0;
+ ${gravel?`
+  float wear=${rutWeight}*(.564+1.35*variation);
+  float hard=clamp(.52*rut+.57*swept+.33*stripes+.30*threads,0.,1.);
+  float deposits=smoothstep(.596,1.02,edge+.21*(rough.g-.49)+.083*(scan.g-.5));
+  float loose=clamp(.205*(1.-hard)+deposits*.803+.192*variation,.0,1.);
+  c*=.94+.151*variation+.16*(large.b-.48)+.21*(streak.g-.5);
+  float comb=1.-smoothstep(.008,.053+fwidth(p.x)*.68,abs(abs(track+.063*(streak.g-.5))-.121));
+  float sand=rut*.039+.07*swept;
+  float scuff=.089*comb*(.3+variation)*(.31+.803*rough.g);
+  c*=1.-wear*hard-.171*threads-.122*stripes-scuff;
+  c*=.953+(.21+sand)*(.57*streak.b+.43*rough.g-.465)+.147*(chippings.r-.38);
+  c*=1.-smoothstep(.75,.986,edge)*(.074+.151*variation);
+  c+=vec3(.044,.037,.026)*smoothstep(.53,.78,grain)*(1.-hard);
+  c=mix(c,chippings*${k==="wal"?"vec3(.90,.843,.813)":k==="fin"?"vec3(1.42,1.39,1.34)":"vec3(1.61,1.45,1.206)"},loose*${k==="sar"?".84":k==="wal"?".70":".548"});
+  ${k==="por"?`
+  float black=smoothstep(.34,.66,C.g+.16*(rough.g-.5)+.097*(grain-.5));
+  vec3 tar=vec3(.391,.382,.379)*(.826+.34*grain+.10*variation-.173*hard);
+  float paint=max((1.-smoothstep(.019,.028,abs(uv.x)))*(1.-smoothstep(1.4,1.53,abs(mod(p.y,7.)-3.5))),
+               (1.-smoothstep(.013,.027,abs(abs(uv.x)-.902))));
+  tar=mix(tar,vec3(.88,.877,.824),paint*(.56+.44*grain));
+  c=mix(c,tar,black*(1.-deposits*.206));
+  `:k==="wal"?`
+  float ford=smoothstep(829.,833.,p.y)*(1.-smoothstep(846.,849.,p.y));
+  float film=smoothstep(.49,.644,.47*large.b+.34*rough.g+.21*streak.r+.089*hard);
+  water=clamp(.169+.18*hard+.57*film+.33*C.g+.56*ford-.35*deposits,.05,.97);
+  smoothFilm=clamp(.10+.843*film+.9*ford,0.,1.);
+  c*=1.-.23*film;
+  float sill=1.-smoothstep(.16,.34,min(abs(p.y-831.),abs(p.y-847.)));
+  c=mix(c,vec3(.526,.498,.446)*(.75+.5*grain),sill);
+  c=mix(c,vec3(.501,.431,.337)*(.94+.1*broken),ford*.93);
+  `:""}
+ `:material[k]}
+ // Normal-map gradients and the diffuse cavity response survive grazing
+ // angles via hardware anisotropy. Shadow taps use the geometric normal.
+ vec2 bump=(scan.rb-.5)*.93+(chips.rb-.5)*.46;
+ vec3 micro=normalize(n+vec3(bump*(1.-.938*smoothFilm),0.));
+ float shadow=shelter(P,n);
+ c*=incident(P,micro,shadow,.16);
+ ${wet?`
+  float glance=pow(clamp(1.-abs(dot(V,n)),0.,1.),3.);
+  if(passKind==0&&water>.018){
+   vec4 reflected=mirror*vec4(P,1.);
+   vec2 coord=reflected.xy/max(reflected.w,.01)*.5+.5;
+   vec2 ripple=.037*bump+.044*(rough.rg-.5)+.097*(large.rb-.5);
+   ${k==="wal"?`ripple+=.019*vec2(sin(P.x*18.+info.x*3.),sin(P.y*15.-info.x*3.7))*ford;`:""}
+   vec2 at=clamp(coord+ripple*vec2(.57,1.)*(1.-.87*smoothFilm),.002,.998);
+   float level=2.95-2.47*smoothFilm;
+   vec2 dy=vec2(0.,.002+.012*(1.-smoothFilm));
+   vec3 env=.50*textureLod(mirrorTex,at,level).rgb+.25*(textureLod(mirrorTex,at+dy,level).rgb+textureLod(mirrorTex,at-dy,level).rgb);
+   float strength=water*(.27+.73*glance);
+   ${k==="wal"?"strength*=1.-.24*ford;":""}
+   c=mix(c,env,clamp(strength,.0,.94)*smoothstep(.01,.45,reflected.w));
+   c+=.032*water;
+  }
+  ${k==="alp"?`c+=headlamps(P)*(.042+.136*water+.126*pow(max(0.,grain),4.));`:
+    `vec3 H=normalize(sunlight-V);c+=keyLight*(.034+.29*water)*shadow*pow(max(.0,dot(H,micro)),24.);`}
+ `:""}
+ if(passKind==0)c=footprint(c,P,shadow);
+ pixel=vec4(atmosphere(c,ray,d),passKind==1?d/(d+6.):1.);
+}`;
+}
+
+const houseMaterials=`   }else if(tag==22||tag==27){
     // Painted timber boards, antialiased seams and wood grain.
     float width=tag==27?.16:.188;vec2 q=vec2(uv.x/width,uv.y);
     float id=floor(q.x),ed=min(fract(q.x),1.-fract(q.x)),aa=max(.004,fwidth(q.x)*.45);
@@ -3751,7 +4071,8 @@ void main(){`);
     float shift=.86+.26*fract(sin(id*127.21)*43758.54);
     c=C*shift*(.76+.39*grain+.20*weather)*(1.-.39*seam+lip);
     c*=.82+.18*abs(n.z)+.15*n.x;
-    if(tag==27)c*=.88+.12*smoothstep(.15,.35,abs(uv.y-.82));
+    if(tag==27&&uv.x>10.)c=C*(.75+.18*weather+.31*texture(bark,uv.yx*vec2(1.251,.17)).r);
+    else if(tag==27)c*=.88+.12*smoothstep(.15,.35,abs(uv.y-.82));
    }else if(tag==23||tag==28){
     // Staggered masonry with mortar, beveled faces, flecked stone and stains.
     vec2 q=uv/vec2(tag==28?.37:.43,tag==28?.235:.26);
@@ -3783,38 +4104,828 @@ void main(){`);
     c=mix(C*.72,refl,.28+.30*pane)*(.93+.14*streak);
    }else if(tag==26){
     float grain=texture(bark,uv*vec2(.6,.23)).r;c=C*(.83+.27*grain)*(.93+.12*abs(n.z)+.10*n.x);
-   }else if(tag==20){
-    // Previously every crowd, house, turbine and trackside object was just vertex colour.
-    // Material grain adheres to all faces; no new atlas or draw call.
-    vec3 grain=tourTri(grit,P,n,2.16),broad=tourTri(soil,P,n,.68);
-    c=C*(.72+.36*grain.r+.18*broad.g+.16*abs(n.z)+.10*n.x);
-   `+src.slice(end2);
-   if(k==="swe")src=src.replace("c+=vec3(.008,.012,.016);","c+=vec3(.008,.012,.016); float frost=smoothstep(.26,.62,a.r*.57+a.g*.43);c=mix(c,vec3(.76,.81,.84),frost*(.40+.31*max(n.z,0.)));")
-   src=src.replace("c=mix(c,haze,fog);",`c*=${lampScale}; c=mix(c,${sky},${night?"smoothstep(12.,92.,d)*.65":"1.-exp(-.0012*d-.000014*d*d)"});if(d>62.)c=mix(c,tourLandscape(normalize(ray)),smoothstep(62.,97.,d));`);
-  }else if(program==="Forest edge"){
-   if(k==="swe")src=src.replace("vec3 c=C*m.rgb;","vec3 c=C*m.rgb;c=mix(c,vec3(.76,.81,.84),smoothstep(.24,.56,m.g)*.55);");
-   // Replace RGB only: V7 stores probe depth in alpha; V6 stores opaque alpha.
-   src=src.replace("uniform sampler2D forestMap;","uniform sampler2D forestMap,grit;").replace("void main(){",backdrop+"void main(){");
-   src=src.replace("pixel=vec4(mix(c,haze,fog),",`c*=${lampScale};c=mix(c,${sky},1.-exp(-.0012*d-.000014*d*d));if(d>62.)c=mix(c,tourLandscape(normalize(ray)),smoothstep(62.,97.,d));pixel=vec4(c,`)
-  }else if(program==="Windscreen"&&!st.rain){
-   src=src.replace("float amount=sat(bead.a);","fresh=0.;fringe=0.;streak=vec2(0.);float amount=0.;");
-   src=src.replace("c+=.021*(1.-inside)+.017*scratches;","c+=.005*scratches;");
-   if(night)src=src.replace("c+=vec3(.061,.061,.063)*glow;","c+=vec3(.010,.012,.014)*glow;")
+`;
+function terrainMaterial(k){
+ const turf={
+  fir:[[.124,.18,.066],[.271,.272,.124]],fin:[[.227,.334,.081],[.634,.691,.246]],
+  por:[[.245,.341,.083],[.622,.591,.202]],sar:[[.243,.28,.12],[.697,.543,.325]],
+  wal:[[.192,.221,.105],[.585,.472,.232]],ger:[[.228,.307,.092],[.614,.541,.295]],
+  swe:[[.66,.738,.817],[.946,.972,.99]],alp:[[.28,.248,.179],[.522,.494,.462]]
+ }[k];
+ const dirt={fin:[.632,.573,.486],por:[.682,.539,.383],sar:[.679,.538,.411],
+  wal:[.347,.303,.256],fir:[.244,.197,.144],ger:[.467,.438,.365],swe:[.513,.527,.531],alp:[.375,.372,.362]}[k];
+ return `
+  vec3 landSample=texture(groundMap,P.xy*${k==="fir"?".46":k==="sar"?".236":k==="swe"?".282":".086"}).rgb;
+  vec3 gr=texture(grit,P.xy*.046).rgb;
+  vec3 clods=texture(shingleMap,P.xy*.369+.069*gr.rg).rgb;
+  vec3 grain=texture(grit,P.xy*1.36).rgb;
+  float coarse=luminance(landSample);
+  float ground=clamp(.53+1.15*(gr.g-.5)+.66*(gr.r-.5)+.42*(grain.g-.5),.035,.972);
+  float turfMask=smoothstep(.03,.912,ground+.77*(coarse-.37));
+  float steep=1.-smoothstep(.58,.96,abs(n.z));
+  float path=uv.x+(grain.g-.49)*.32+(gr.g-.47)*.81;
+  float erosion=clamp(steep*.92+.40*smoothstep(.53,.91,gr.b)+.19*ground,0.,1.);
+  float exposed=max(erosion,1.-smoothstep(.0,${k==="wal"?".68":k==="sar"?"1.236":".468"},path));
+  vec3 base=mix(${vec(turf[0])},${vec(turf[1])},turfMask);
+  vec3 earth=${vec(dirt)}*(.63+.868*luminance(clods)+.31*(grain.g-.5));
+  c=base*(.584+.942*coarse+.404*(grain.r-.5));
+  c=mix(c,earth,exposed);
+  ${k==="swe"?`
+   float plough=smoothstep(.031,1.06,path+.48*(grain.g-.5));
+   float dirty=(.33+.56*smoothstep(.33,.79,gr.g))*(1.-plough);
+   c=mix(vec3(.875,.92,.965)*(.82+.192*coarse+.141*(grain.r-.5)),earth,dirty*.81);
+   c*=.852+.153*smoothstep(.0,1.23,uv.x)+.074*(gr.r-.5);
+  `:k==="fir"?`
+   c=mix(c,landSample*(.54+.31*ground),.51+.43*(1.-smoothstep(.035,.571,path)));
+   c*=.772+.198*C.r;
+  `:k==="alp"?`
+   float crust=smoothstep(.44,.763,gr.b+.24*(grain.g-.51)+.21*(1.-steep));
+   c=mix(c,vec3(.76,.826,.879)*(.78+.34*grain.g),crust);
+  `:k==="wal"?`
+   c*=vec3(.968,.952,.91);
+   float pool=smoothstep(829.,833.,uv.y)*(1.-smoothstep(844.,849.,uv.y));
+   c=mix(c,vec3(.57,.522,.432)+.107*(grain.g-.46),pool*(1.-smoothstep(.18,1.4,path)));
+  `:k==="sar"?`
+   c=mix(c,landSample*vec3(1.225,1.29,1.334),.25+.31*turfMask);
+  `:""}
+  if(steep>.035${k==="swe"?"&&path>4.65":""}){
+   vec3 stone=tourTri(rockMap,P,n,.32);
+   c=mix(c,stone*vec3(1.086,1.01,.96)*(.87+.237*grain.r),steep*.82);
   }
-  // Wind-lifted ground haze is anchored in world space, not radial screen-space noise.
-  if(k==="sar"&&(program==="Forest floor"||program==="Foliage"))src=src.replace("pixel=vec4(c,",`float airDust=(.5+.5*sin(P.x*.021+P.y*.038-info.x*.22))*(.46+.54*smoothstep(.1,.85,sin(P.y*.048-info.x*.19)*.5+.5));c=mix(c,vec3(.72,.63,.51),.13*airDust*smoothstep(10.,64.,d)*(1.-smoothstep(62.,97.,d))*exp(-max(0.,ray.z)*.22));pixel=vec4(c,`);
-  return src
+  c*=.903+.176*(gr.r-.5)+.081*abs(n.z);
+  ${k==="por"||k==="fin"||k==="ger"||k==="wal"?`
+   float variation=.47+.20*sin(P.x*.406+P.y*.571)+.245*sin(P.x*.034+P.y*.085+1.45);
+   c*=.868+.172*variation+.163*grain.b;
+   c=mix(c,.743*landSample*vec3(1.,1.096,.938),.303*turfMask*(1.-steep));
+  `:""}
+ `;
+}
+function foliageColour(k){
+ const tint={fir:[.765,.81,.746],fin:[1.17,1.167,.762],por:[1.128,1.067,.68],
+  sar:[1.145,1.074,.812],wal:[1.209,1.023,.744],ger:[1.04,1.059,.732],
+  swe:[.728,.773,.754],alp:[.82,.844,.765]}[k];
+ return `
+  c*=${vec(tint)};
+  float brightness=luminance(c);
+  c=mix(vec3(brightness),c,.89);
+  c*=.88+.16*smoothstep(.11,.458,brightness);
+  ${k==="swe"?`
+   float frost=smoothstep(.185,.45,brightness+.093*n.z+.12*(texture(grit,P.xy*.304+P.z*.083).r-.5));
+   c=mix(c,vec3(.713,.797,.864),.86*frost);
+  `:k==="wal"?`
+   c=mix(c,c*vec3(1.4,1.,.81),smoothstep(.52,.72,texture(grit,P.xy*.072).r)*.58);
+  `:k==="fir"?`
+   float autumn=smoothstep(.53,.72,texture(grit,P.xy*.052+.4).g);
+   c=mix(c,vec3(1.56,.731,.192)*brightness,.86*autumn);
+  `:""}
+ `;
+}
+function trackside(k){
+ return `
+ }else if(tag==20){
+  float grain=texture(grit,P.xy*1.587+P.z*.73).g;
+  c=C*(.92+.178*grain);
+ }else if(tag==21){
+  vec3 albedo=tourTri(rockMap,P,n,.47);
+  vec3 pores=tourTri(shingleMap,P,n,1.105);
+  c=C*(.32+1.25*albedo+.41*pores);
+  c*=.82+.19*max(n.z,.0);
+ }else if(tag==30){
+  vec4 fan=texture(peopleMap,uv,-.23);
+  if(fan.a<.365)discard;
+  c=fan.rgb*C*(.91+.09*smoothstep(.006,.34,1.-fract(uv.y*2.)));
+  ${k==="alp"?"c*=2.46;":""}
+  n=vec3(0.,0.,1.);
+ }else if(tag==31){
+  // Corrugated crash barrier, including a grazing sky reflection.
+  float grain=texture(grit,uv*vec2(.51,1.7)).b;
+  float glint=.076+.47*pow(1.-abs(dot(n,ray/d)),3.);
+  c=mix(C*(.73+.38*grain),tourLandscape(reflect(ray/d,n)),glint);
+  c+=headlamps(P)*.195;
+ }else if(tag==32){
+  c=mix(C,vec3(.895,.884,.85),step(.5,fract(uv.x*2.2+uv.y*.42)));
+ }else if(tag==33){
+  vec2 net=uv*vec2(17.,12.);
+  float strand=min(abs(fract(net.x)-.5),abs(fract(net.y)-.5));
+  float meshWidth=.075+.23*smoothstep(18.,67.,d);
+  if(strand>meshWidth)discard;
+  c=C;
+ }else if(tag==34){
+  // Short road-side chevrons.
+  float arrow=fract(uv.x*3.-.66*abs(uv.y-.5));
+  c=mix(C,vec3(.914,.912,.87),step(.5,arrow));
+ }else if(tag==35){
+  // Jump distance marker. Values 15 to 40 in 5 m increments.
+  float number=floor(C.r+.5),col=step(.5,uv.x);
+  int digit=int(mix(floor(number*.1),mod(number,10.),col));
+  int bits=digit==1?6:digit==2?91:digit==3?79:digit==4?102:digit==5?109:63;
+  vec2 q=vec2(fract(uv.x*2.),uv.y);
+  int horizontal=q.y>.68?1:q.y<.32?8:64;
+  int vertical=q.x>.5?(q.y>.5?2:4):(q.y>.5?32:16);
+  float y=abs(q.y-.50);
+  bool lit=(((bits&horizontal)!=0)&&min(y,abs(y-.322))<.058&&abs(q.x-.5)<.327)||
+           (((bits&vertical)!=0)&&abs(abs(q.x-.5)-.246)<.082&&y<.331);
+  c=lit||uv.y>.904?vec3(.031,.038,.049):vec3(.923,.916,.868);
+ }else if(tag==36){
+  vec3 rough=tourTri(rockMap,P,n,.623);
+  vec2 course=uv/vec2(.388,.211);
+  course.y+=(rough.g-.48)*.56;
+  course.x+=floor(course.y)*.37+(rough.r-.5)*.54;
+  vec2 joint=abs(fract(course)-.5);
+  float rim=max(joint.x,joint.y);
+  float stone=fract(sin(dot(floor(course),vec2(83.67,22.91)))*8967.);
+  c=C*(.41+1.36*rough)*(.78+.46*stone)*(1.-.49*smoothstep(.37,.50,rim));
+ }else if(tag==37){
+  c=C*(.76+.35*texture(grit,uv).r)+headlamps(P)*C*.74;
+ }else if(tag==38){
+  c=C;
+ }else if(tag==39){
+  vec2 pos=uv-.5;
+  float r=length(pos);
+  if(r>.494)discard;
+  c=mix(vec3(.934,.93,.89),C,smoothstep(.361,.39,r));
+ }else if(tag==43){
+  c=C+vec3(.274);
+ }else if(tag==44){
+  vec3 wash=texture(rockMap,uv*.48).rgb;
+  float streaks=texture(grit,uv*vec2(.98,.135)).r;
+  float marks=texture(grit,uv*.16).r;
+  c=C*(.65+.33*wash+.23*streaks+.16*marks);
+  c*=1.-.18*smoothstep(3.9,5.82,uv.y)-.14*(1.-smoothstep(.166,1.45,uv.y));
+ }else if(tag==41){
+  float seam=sin(uv.y*123.+2.*sin(uv.x*6.283));
+  c=C*(.92+.062*seam+.173*texture(grit,uv*2.).r);
+ }else if(tag==40){
+  // Painted gate and raised marker faces.
+  float gritTone=texture(grit,P.xz*1.708+P.y).g;
+  c=C*(.925+.137*gritTone);
+ `;
+}
+function shade(program,src,stage){
+ const k=stage?.typ||"fir",night=k==="alp";
+ if(program==="Asphalt")return roadShader(k);
+ if(program==="Clouds")return `#version 300 es
+precision highp float;
+in vec3 ray;
+uniform vec4 eye,info;
+out vec4 pixel;
+${sceneryLight(k)}
+void main(){pixel=vec4(tourLandscape(normalize(ray)),1.);}`;
+ if(program==="Forest edge")return `#version 300 es
+precision highp float;
+in vec3 P,C;
+in vec2 uv;
+flat in int tuft;
+uniform vec4 eye,drive,plane,info;
+uniform int passKind;
+uniform sampler2D forestMap,vergeMap,grit;
+out vec4 pixel;
+${sceneryLight(k)}
+void main(){
+ if(passKind==2&&dot(plane.xyz,P)<plane.w-.023)discard;
+ vec3 ray=P-eye.xyz;
+ float d=max(.01,length(ray));
+ vec4 m=tuft==1?texture(vergeMap,uv,-.48):texture(forestMap,uv,-.43);
+ if(m.a<(tuft==1?.217:.33))discard;
+ vec3 n=vec3(0.,0.,1.);
+ vec3 c=C*m.rgb;
+ if(tuft==0){${foliageColour(k)}}
+ float shadow=d>72.||passKind!=0?1.:shelter(P,n);
+ c*=incident(P,n,shadow,.42);
+ pixel=vec4(atmosphere(c,ray,d),passKind==1?d/(d+6.):1.);
+}`;
+ if(program==="Forest floor"||program==="Foliage"){
+  const plants=program==="Foliage";
+  // Separate shaders keep the ground material branches out of the leaf
+  // overdraw. Trunk bark and the existing folded bough atlases are reused.
+  const before=src.indexOf(" if(tag==3){"),start=src.indexOf(" }else if(tag==2){",before);
+  const end=src.indexOf(" }else if(tag==5){",start),tail=src.indexOf(" float value=dot(c,",end);
+  if(before<0||start<0||end<0||tail<0)throw Error("Unexpected stage material template");
+  const body=plants?src.slice(before,start).replace(" }else if(tag==4){",foliageColour(k)+" }else if(tag==4){")+
+   `
+    ${k==="fin"||k==="swe"?`float silver=smoothstep(.47,.69,texture(grit,P.xy*.07).r);
+     c=mix(c,vec3(.662,.66,.605)*(.38+.97*tex.r),silver*.83);`:""}
+   }else{c*=.683;}
+   `:`
+   if(tag==2&&passKind!=0){
+    c=C*vec3(.914,.906,.914);
+   }else if(tag==2){
+    ${terrainMaterial(k)}
+   ${houseMaterials}
+   ${trackside(k)}
+   ${src.slice(end,tail)}`;
+  return src.slice(0,before).replace("void main(){",`
+uniform sampler2D groundMap,shingleMap,rockMap,peopleMap;
+${sceneryLight(k)}
+${plants?"":carShadowGLSL}
+vec3 tourTri(sampler2D tex,vec3 p,vec3 n,float scale){
+ vec3 w=pow(abs(n)+vec3(.01),vec3(5.));w/=max(.001,w.x+w.y+w.z);
+ return texture(tex,p.yz*scale).rgb*w.x+texture(tex,p.xz*scale).rgb*w.y+texture(tex,p.xy*scale).rgb*w.z;
+}
+void main(){`)+body+`
+ vec3 normal=tag==2&&n.z<.0?-n:n;
+ float direct=d>72.||passKind!=0?1.:shelter(P,normal);
+ c*=incident(P,normal,direct,${plants?"tag==3?.78:.34":"tag==30?.81:.23"});
+ ${night?`
+  if(tag==25)c+=C*vec3(5.6,2.18,.65)*(.72+.18*texture(grit,P.xy).g);
+  if(tag==37)c+=C*headlamps(P)*.68;
+ `:""}
+ if(tag==38)c=C;
+ ${plants?"":"if(tag==2&&passKind==0)c=footprint(c,P,direct);"}
+ pixel=vec4(atmosphere(c,ray,max(.001,d)),passKind==1?d/(d+6.):1.);
+}`;
  }
+ if(program==="Windscreen"){
+  if(!stage?.rain&&k!=="fir"){
+   src=src.replace("float amount=sat(bead.a);","fresh=0.;fringe=0.;streak=vec2(0.);float amount=0.;")
+     .replace("c+=.021*(1.-inside)+.017*scratches;","c+=.004*scratches;");
+  }
+  // Shorter shutter and controlled veiling glare preserve distant detail.
+  src=src.replace("eye.w*.00192","eye.w*.00094").replace("blur/7.,.754","blur/7.,.593")
+   .replace("vec3(.061,.061,.063)*glow",night?"vec3(.006,.008,.012)*glow":"vec3(.021,.022,.023)*glow")
+   .replace("c=c*.947+vec3(.016,.018,.018);",night?"c=c*.993+vec3(.001,.002,.003);":"c=c*.978+vec3(.006,.008,.009);");
+ }
+ if(program==="Lens"){
+  src=src.replace("texel*.775","texel*.586").replace("c=.427*raw","c=.618*raw").replace(")*.14325",")*.0955")
+   .replace("c+=.091*max(halo-.418,0.)+.083*max(wide-.321,0.);",
+    "c+=.082*max(halo-.657,0.)+.073*max(wide-.631,0.);").replace("-.5)*.013","-.5)*.009");
+ }
+ return src;
+}
+
+// Edge-aware spatial AA and short shutter streaks in chase mode. The frame
+// alpha is coverage of scenery, so motion does not drag the car across pixels.
+// Screen-space contact shading uses a symmetric depth test, rejecting planar
+// slopes and large discontinuities at skyline and treetop silhouettes.
+const chaseLens=`#version 300 es
+precision highp float;
+in vec2 uv;
+uniform sampler2D frameTex;
+uniform highp sampler2D sceneDepth;
+uniform vec4 info,eye,drive;
+out vec4 pixel;
+float hash(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
+float metres(vec2 p){return .086/(1.-texture(sceneDepth,p).r*(1.-.086/230.));}
+float lum(vec3 rgb){return dot(rgb,vec3(.256,.657,.087));}
+float contact(vec2 offset,float z){
+ float a=z-metres(uv+offset),b=z-metres(uv-offset);
+ float v=min(.07*z,.38);
+ float bias=abs(a-b)*.19+.006;
+ float horizon=clamp((a+b-bias)/(v+.00001),.0,1.);
+ return horizon*(1.-smoothstep(v,3.*v,max(abs(a),abs(b))));
+}
+void main(){
+ vec2 texel=1./vec2(textureSize(frameTex,0));
+ vec4 frame=texture(frameTex,uv);
+ vec3 c=frame.rgb;
+ vec3 nw=texture(frameTex,uv-.71*texel).rgb;
+ vec3 se=texture(frameTex,uv+.71*texel).rgb;
+ vec3 sw=texture(frameTex,uv+vec2(-.71,.71)*texel).rgb;
+ vec3 ne=texture(frameTex,uv+vec2(.71,-.71)*texel).rgb;
+ float a=lum(nw),b=lum(ne),d=lum(sw),e=lum(se),l=lum(c);
+ float hi=max(l,max(max(a,b),max(d,e))),lo=min(l,min(min(a,b),min(d,e)));
+ float edge=smoothstep(.031,.163,hi-lo);
+ vec2 dir=vec2(d+e-a-b,a+d-b-e);
+ dir=clamp(dir/(min(abs(dir.x),abs(dir.y))+.037+.035*(a+b+d+e)),vec2(-3.),vec2(3.))*texel;
+ vec3 blend=.5*(texture(frameTex,uv-dir*.235).rgb+texture(frameTex,uv+dir*.235).rgb);
+ c=mix(.72*c+.07*(nw+sw+ne+se),.674*blend+.0815*(nw+sw+ne+se),edge);
+ float z=metres(uv);
+ if(z<31.){
+  float span=clamp(72./z,1.5,16.);
+  vec2 off=texel*span;
+  float ao=contact(off*vec2(.36,.0),z)+contact(off*vec2(.0,.36),z)+
+           contact(off*vec2(.738,.646),z)+contact(off*vec2(-.646,.738),z);
+  c*=1.-.076*ao;
+ }
+ vec2 away=uv-vec2(.5,.57);
+ float shutter=clamp(eye.w*.0054/max(z,2.8),0.,.038);
+ vec2 delta=away*shutter;
+ if(shutter>.003&&frame.a>.83){
+   vec4 a1=texture(frameTex,uv-delta*.53),b1=texture(frameTex,uv-delta*.242);
+   vec4 a2=texture(frameTex,uv+delta*.45),b2=texture(frameTex,uv+delta*.246);
+   vec3 v=(a1.rgb+b1.rgb+a2.rgb+b2.rgb)*.25;
+   c=mix(c,v,.566*min(min(a1.a,b1.a),min(a2.a,b2.a))*smoothstep(.002,.01,length(delta)));
+ }
+ vec3 glow=textureLod(frameTex,uv,3.65).rgb;
+ vec3 wide=textureLod(frameTex,uv,5.14).rgb;
+ c+=.096*max(glow-.544,0.)+.059*max(wide-.537,0.);
+ vec2 r=uv-.5;
+ c*=1.026-.257*dot(r,r);
+ c=mix(c,vec3(lum(c)),.049);
+ c=c*.986+vec3(.004,.006,.009);
+ c+=(hash(gl_FragCoord.xy+fract(info.x)*187.)-.5)*.01;
+ pixel=vec4(c,1.);
+}`;
+
+// +Y forward, +Z up. Render poses never feed values back into the tyre model.
+const sedan={
+  "file": "works-a4ed85cb582106a7.bin.gz",
+  "vertices": 81857,
+  "triangles": 94810,
+  "bytes": 1078672,
+  "sha256": "a4ed85cb582106a7f1223221289ec8bf2c70f16fb4285631f8742b5eb7214e9b"
+};
+function unpackSedan(bytes){
+ const view=new DataView(bytes);
+ if(bytes.byteLength<24||String.fromCharCode(...new Uint8Array(bytes,0,8))!=="FIRCAR01")throw Error("Unknown works car format");
+ const n=view.getUint32(8,true),count=view.getUint32(12,true),solid=view.getUint32(16,true),stride=view.getUint32(20,true);
+ if(n!==sedan.vertices||stride!==24||count!==3*sedan.triangles||solid%3||solid>=count||24+n*stride+4*count!==bytes.byteLength)
+  throw Error("Incomplete works car");
+ const index=new Uint32Array(bytes,24+n*stride,count);
+ for(let i=0;i<count;i++)if(index[i]>=n)throw Error("Invalid works car indices");
+ return {vertices:new Uint8Array(bytes,24,n*stride),index,solid};
+}
+function chaseFrame(frame,car,aspect){
+ const [cx,cy,cz,h,bank,width]=ie(car.c,car.d),speed=Math.abs(car.vel),yaw=car.yaw;
+ const air=car.air||0,kick=(car.landingShake||0)*Math.sin(47*car.t),stage=car.c.stage;
+ const px=cx+Math.cos(h)*car.lat,py=cy-Math.sin(h)*car.lat;
+ const terrain=cz+bank*car.lat+car.heave,base=terrain+air;
+ const angle=h+yaw,clamp=(v,l,u)=>Math.min(u,Math.max(l,v));
+ const ahead=ie(car.c,car.d+1.27),behind=ie(car.c,car.d-1.27);
+ const grade=Math.atan((ahead[2]-behind[2])/2.54);
+ const pitch=grade+car.grade+car.pitch*.92+(car.airTrim||0);
+ const roll=-bank-car.crossfall+car.roll*1.22+car.rough*.73;
+ const spring=car.rough-(car.bump||0)*.73+kick*.013;
+ const model=it(px,py,base+spring).multiply(Re(Mn,-angle)).multiply(Re(wi,pitch)).multiply(Re(Ss,roll));
+ // A front knuckle and a spinning hub for each wheel. Ackermann correction
+ // makes the inner tyre steer more than the outer tyre. On a crest allow
+ // droop, then compress on first contact without pulling the body downward.
+ const steer=car.steer*(.465/1.43)/(1+.0047*speed*speed);
+ const tyre=[],pivots=[];
+ for(const row of [-1,1])for(const s of [-1,1]){
+  const x=s*.785,y=row*1.275,r=.339;
+  const turn=row>0?Math.atan2(2.55*Math.sin(steer),2.55*Math.cos(steer)-x*Math.sin(steer)):0;
+  const longitudinal=y*Math.cos(yaw)-x*Math.sin(yaw),across=x*Math.cos(yaw)+y*Math.sin(yaw);
+  const ground=yn(car,longitudinal,across);
+  const world=new C(x,y,r).applyMatrix4(model);
+  const dz=car.airborne?-Math.min(.097,.046+air*.21):clamp(ground+r-world.z,-.116,.14);
+  const pivot=it(x,y,r+dz).multiply(Re(Ss,-car.roll)).multiply(Re(Mn,-turn));
+  tyre.push(pivot.multiply(Re(wi,row>0?car.frontSpin:car.rearSpin)).multiply(it(-x,-y,-r)).elements);
+  pivots.push([world.x,world.y,world.z+dz-r]);
+ }
+ // Track the velocity along the road. A slip angle is the difference between
+ // where the nose points and where the tyres are taking us. Keep both road
+ // edges in view through hairpins, and look into the next corner.
+ const drift=Math.atan2(car.side,Math.max(3,speed));
+ const lead=ie(car.c,car.d+Math.min(12,5+.21*speed));
+ const curve=clamp(lead[3]-h,-.45,.45);
+ const roadYaw=clamp(yaw*.33+drift*.47-.071*car.slip,-.20,.20);
+ const arm=6.91+Math.min(speed,42)*.009+Math.max(0,1.39-aspect)*1.2;
+ const back=ie(car.c,car.d-arm);
+ const follow=clamp(.89*car.lat-arm*Math.sin(roadYaw),-Math.max(1.8,back[5]-.52),Math.max(1.8,back[5]-.52));
+ const nearGround=back[2]+follow*back[4],targetZ=terrain+air*.69;
+ const bounce=.011*kick+.066*car.crash*Math.sin(53*car.t)+.002*Math.sin(car.d*2);
+ const camZ=Math.max(nearGround+1.68,.64*nearGround+.36*(terrain-arm*Math.sin(grade))+2.38+.34*air)+bounce;
+ const eye=new C(back[0]+follow*Math.cos(back[3]),back[1]-follow*Math.sin(back[3]),camZ);
+ const aim=h+clamp(curve*.782+yaw*.458+drift*.055,-.452,.452);
+ const target=new C(px+Math.sin(aim)*3.86,py+Math.cos(aim)*3.86,targetZ+.867+Math.sin(grade)*3.86);
+ const view=new O().lookAt(eye,target,new C(0,0,1)).setPosition(eye);
+ view.multiply(Re(Mn,-.135*car.roll-.084*bank));
+ const near=.086,fov=.412+Math.min(1,speed/49)*.038;
+ const q=near*fov*clamp(1.45/aspect,1,2.28);
+ const projection=new O().makePerspective(-q*aspect,q*aspect,q,-q,near,230);
+ const vp=projection.multiply(view.clone().invert());
+ frame.chase=true;
+ frame.fp=false;
+ frame.eye=[...eye.toArray(),speed];
+ frame.world=vp.elements;
+ frame.view=vp.elements;
+ frame.inv=vp.clone().invert().elements;
+ frame.vehicle={model:model.elements,tyre,pivots,speed,steer,angle,heading:h,air,slip:car.slip,
+    rearLock:car.rearLock,brake:Math.max(car.brake||0,car.rearLock),side:car.side,
+    off:car.off,velocity:car.vel,grounded:!car.airborne,ground:terrain,rough:surface(stage,car.d).rough,
+    ford:stage?.typ==="wal"&&car.d>=831&&car.d<=847,spin:car.rearSpin};
+}
+// A small second depth map follows the moving car. The static road shadow
+// atlas can stay snapped to the world while all four rotating wheels, the
+// wing and the rest of the mesh still cast correct shadows on each frame.
+const carShadowGLSL=`
+uniform highp sampler2DShadow carDepth;
+uniform mat4 vCarSun;
+uniform vec4 carOrigin;
+uniform vec4 carHeading;
+float carOcclusion(vec3 position,float bias){
+ vec3 p=(vCarSun*vec4(position,1.)).xyz*.5+.5;
+ if(max(abs(p.x-.5),abs(p.y-.5))>.495)return 1.;
+ p.z-=bias;
+ vec2 t=1.13/vec2(textureSize(carDepth,0));
+ return .25*(texture(carDepth,p+vec3(t.x,t.y,0.))+texture(carDepth,p+vec3(t.x,-t.y,0.))
+            +texture(carDepth,p+vec3(-t.x,t.y,0.))+texture(carDepth,p-vec3(t,0.)));
+}
+vec3 footprint(vec3 color,vec3 position,float lit){
+ vec2 d=position.xy-carOrigin.xy;
+ if(carOrigin.w<=.0||dot(d,d)>42.)return color;
+ vec2 local=abs(vec2(dot(d,carHeading.xy),dot(d,carHeading.zw)));
+ float hull=length(max(local-vec2(.58,1.56),vec2(.0)));
+ float tire=length((local-vec2(.785,1.275))*vec2(1.1,.79));
+ float ao=.48*(1.-smoothstep(.0,.74,hull))+.36*(1.-smoothstep(.06,.34,tire));
+ ao*=1.-smoothstep(.0,.84,carOrigin.z);
+ float light=carOcclusion(position,.0018);
+ color*=1.-(1.-light)*lit*min(.53,keyLight.g*.72);
+ color*=1.-ao;
+ if(local.y>1.68&&dot(d,carHeading.zw)<.0){
+   float area=length((local-vec2(.621,2.36))*vec2(1.7,.92));
+   color+=vec3(.126,.009,.003)*carOrigin.w*exp(-2.6*area*area);
+ }
+ return color;
+}`;
+function makeVehicle(gl,mesh,stage,small,bind,compile){
+ const k=stage?.typ||"fir",axis=climates[k][0],res=small?256:512;
+ const buffers=unpackSedan(mesh),vao=gl.createVertexArray();
+ gl.bindVertexArray(vao);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+ gl.bufferData(gl.ARRAY_BUFFER,buffers.vertices,gl.STATIC_DRAW);
+ for(const [index,count,type,offset] of [[0,3,gl.FLOAT,0],[1,3,gl.SHORT,12],[2,4,gl.UNSIGNED_BYTE,20]]){
+  gl.enableVertexAttribArray(index);
+  gl.vertexAttribPointer(index,count,type,index!==0,24,offset);
+ }
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
+ gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,buffers.index,gl.STATIC_DRAW);
+ const car=compile("Works paint",vehicleVS,vehicleFS(k));
+ const depthPass=compile("Works shadow",vehicleVS,`#version 300 es
+ precision highp float;
+ void main(){}`);
+ const dust=makeTrail(gl,k,small,compile),marks=makeTracks(gl,k,compile);
+ const target=gl.createFramebuffer(),depth=gl.createTexture();
+ bind("carDepth");gl.bindTexture(gl.TEXTURE_2D,depth);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,res,res,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+ for(const param of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,param,gl.CLAMP_TO_EDGE);
+ for(const param of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,param,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+ gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depth,0);
+ gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
+ if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error("Car shadow target unavailable");
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ const light=new C(...axis).normalize();
+ const clip=new O().makeOrthographic(-3.48,3.48,3.48,-3.48,.1,14);
+ let sun=null;
+ function pose(prog,x,view){
+  gl.useProgram(prog.p);gl.bindVertexArray(vao);
+  const u=prog.u;
+  // Multiply in double precision first. At kilometre offsets, doing both
+  // translations in the vertex shader causes the lamp covers to z-fight.
+  const localVP=new O().fromArray(view).multiply(new O().fromArray(x.vehicle.model));
+  gl.uniformMatrix4fv(u.vp,false,localVP.elements);
+  gl.uniformMatrix4fv(u.body,false,x.vehicle.model);
+  for(let j=0;j<4;j++)gl.uniformMatrix4fv(u["wheel"+j],false,x.vehicle.tyre[j]);
+ }
+ function prepare(x){
+  const center=new C(...x.vehicle.model.slice(12,15));center.z+=.62;
+  const origin=center.clone().add(light.clone().multiplyScalar(7));
+  const aim=new O().lookAt(origin,center,new C(0,0,1)).setPosition(origin);
+  sun=clip.clone().multiply(aim.invert()).elements;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,target);gl.viewport(0,0,res,res);
+  gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);
+  pose(depthPass,x,sun);
+  gl.drawElements(gl.TRIANGLES,buffers.solid,gl.UNSIGNED_INT,0);
+ }
+ function cast(u,x){
+  const v=x.vehicle;
+  if(!v){if(u.carOrigin)gl.uniform4f(u.carOrigin,0,0,0,0);return}
+  if(u.vCarSun)gl.uniformMatrix4fv(u.vCarSun,false,sun);
+  if(u.carOrigin)gl.uniform4f(u.carOrigin,v.model[12],v.model[13],v.air,.02+v.brake);
+  if(u.carHeading)gl.uniform4f(u.carHeading,v.model[0],v.model[1],v.model[4],v.model[5]);
+ }
+ function paint(x,sceneSun,reset){
+  gl.enable(gl.DEPTH_TEST);
+  pose(car,x,x.world);
+  const u=car.u,v=x.vehicle;
+  cast(u,x);
+  gl.uniformMatrix4fv(u.vSun,false,sceneSun);
+  gl.uniform4fv(u.eye,x.eye);gl.uniform4fv(u.info,x.info);
+  gl.uniform4f(u.state,v.brake,x.gear<0?1:0,x.ambient,Math.min(1,Math.max(0,x.s*.002)));
+  gl.drawElements(gl.TRIANGLES,buffers.solid,gl.UNSIGNED_INT,0);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  gl.depthMask(false);
+  gl.drawElements(gl.TRIANGLES,buffers.index.length-buffers.solid,gl.UNSIGNED_INT,buffers.solid*4);
+  marks(x,reset);
+  dust(x,reset);
+  gl.depthMask(true);gl.disable(gl.BLEND);
+ }
+ return {prepare,cast,paint};
+}
+
+// The vertex stream comes directly from the evaluated Blender objects. Normals
+// use the same rigid knuckle transform as positions. No screen-space car cards.
+const vehicleVS=`#version 300 es
+precision highp float;
+layout(location=0) in vec3 vertex;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec4 paint;
+uniform mat4 vp,body,wheel0,wheel1,wheel2,wheel3;
+out vec3 P,N,C,rest;
+flat out int part;
+void main(){
+ int code=int(paint.a*255.+.5);
+ int axle=code/32;
+ part=code-axle*32;
+ mat4 model=mat4(1.);
+ if(axle==1)model*=wheel0;
+ if(axle==2)model*=wheel1;
+ if(axle==3)model*=wheel2;
+ if(axle==4)model*=wheel3;
+ vec4 local=model*vec4(vertex,1.);
+ P=(body*local).xyz;
+ N=mat3(body)*mat3(model)*normal;
+ C=paint.rgb;rest=vertex;
+ gl_Position=vp*local;
+}`;
+function vehicleFS(k){
+ const snow=k==="swe",night=k==="alp",wet=k==="fir"||k==="wal"||night;
+ const splatter={fir:[.21,.197,.169],fin:[.49,.402,.299],por:[.516,.367,.207],sar:[.524,.362,.212],
+  alp:[.37,.387,.372],ger:[.38,.362,.311],wal:[.252,.191,.138],swe:[.744,.795,.827]}[k];
+ return `#version 300 es
+precision highp float;
+in vec3 P,N,C,rest;
+flat in int part;
+uniform vec4 eye,info,state;
+uniform sampler2D grit;
+out vec4 pixel;
+${sceneryLight(k)}
+${carShadowGLSL}
+void main(){
+ vec3 V=normalize(eye.xyz-P);
+ vec3 n=normalize(N);
+ if(dot(n,V)<.0)n=-n;
+ float view=clamp(dot(n,V),.0,1.);
+ float facing=pow(1.-view,4.);
+ vec3 R=reflect(-V,n);
+ float shade=shelter(P,n);
+ shade*=carOcclusion(P+n*.008,.0026);
+ float sun=max(dot(n,sunlight),0.)*shade;
+ float specular=clamp(dot(reflect(-V,n),sunlight),.0,1.);
+ float sky=smoothstep(-.32,.32,R.z);
+ vec3 env=tourLandscape(R);
+ vec3 bounce=${vec(splatter)}*(.30+.48*state.z);
+ vec3 reflected=mix(bounce,env,sky)*(.51+.49*state.z);
+ vec3 key=keyLight*sun;
+ vec3 fill=ambientLight*(.682+.36*max(n.z,.0))*(.74+.26*state.z);
+ if(part==14||part==7||part==6){fill*=.62;key*=.53;}
+ vec3 tint=C;
+ float alpha=0.;
+ vec2 st=vec2(rest.x+rest.y*.884,rest.z+rest.y*.37);
+ vec3 cloud=texture(grit,st*.97).rgb;
+ vec3 fine=texture(grit,st*4.1+cloud.rb*.078).rgb;
+ float spots=.48*cloud.g+.19*fine.b+.33*fine.g;
+ float grime=smoothstep(.481,.603,spots+(.428-rest.z)*.313+state.w*.042);
+ float apron=1.-smoothstep(.135,.913,rest.z);
+ float mud=clamp(apron*(.12+.11*state.w)+grime*.82,0.,.95);
+ vec3 muck=${vec(splatter)}*(.64+.74*fine.r);
+ ${wet?`mud*=.71;`:snow?`mud*=.80;`:k==="ger"?`mud*=.41;`:""}
+ bool lacquer=part==0||part==12||part==13;
+ bool chrome=part==3||part==14;
+ bool lens=(part>=8&&part<=11)||part==15||part==16;
+ float coat=part==0?.146:part==12?.087:part==1?.076:lens?.171:chrome?.49:.029;
+ float smoothness=part==0?.86:lens?.92:chrome?.73:part==1?.42:.18;
+ float occlusion=.635+.365*smoothstep(.076,.601,rest.z);
+ if(part==6||part==7){mud=0.;coat=.0;tint*=.53;}
+ if(part==4||part==5){mud=.61*mud+.17;occlusion*=.816;}
+ if(chrome||lens)mud*=.49;
+ vec3 base=mix(tint,muck,mud);
+ vec3 col=base*(fill+key*1.12+vec3(.056))*occlusion;
+ if(part==6)col*=.40;
+ float flash=pow(specular,mix(23.,310.,smoothness))*smoothness;
+ float lobe=pow(specular,16.)*.137;
+ vec3 glint=(flash*1.81+lobe)*keyLight*shade*(.37+smoothness);
+ float fres=coat+(1.-coat)*facing*.723;
+ col=mix(col,reflected,fres*(1.-mud*.85)*smoothstep(.007,.065,coat));
+ col+=glint*(1.-mud*.78);
+ if(lacquer){
+   col+=.044*fill*(.46+.54*n.z)*(1.-mud);
+   col+=max(vec3(0.),env-.51)*smoothstep(.16,.71,R.z)*(.063+.16*facing)*(1.-mud);
+   col*=vec3(1.035,.936,.911);
+   col+=.048*C*shade;
+   ${wet?`col+=reflected*smoothstep(.64,.77,fine.b)*.158;`:""}
+ }
+ if(part==2){
+   // Back and side glass are drawn after opaque hardware, with depth test
+   // still enabled. The roll cage and crew remain visible through the tint.
+   col=reflected*(.372+.52*facing)+vec3(.019,.032,.047)+glint;
+   alpha=.53+.35*facing+.095*sky;
+   ${wet?`col+=.115*env*smoothstep(.68,.76,fine.r);`:""}
+ }else if(lens){
+   float brake=part==9?1.:part==8?.31:.0;
+   float activeLight=${night?".48":wet?".25":".05"}+state.x*1.26;
+   col+=vec3(1.,.078,.016)*brake*activeLight;
+   if(part==10)col+=state.y*vec3(.84,.89,.93);
+   if(part==16)col+=vec3(${night?"1.5":wet?".571":".063"});
+   float fluting=smoothstep(.55,.93,sin(rest.x*470.))*(1.-smoothstep(.004,.022,fwidth(rest.x)));
+   col+=fluting*.073*reflected+glint*.53;
+ }else if(part==13){
+   col+=C*${night?".37":".09"};
+ }
+ ${night?`col+=vec3(.064,.072,.098)*C+vec3(.048,.017,.015)*max(.0,-n.y);`:""}
+ pixel=vec4(col,alpha);
+}`;
+}
+
+// Recent tyre contact ribbons remain on the road in world coordinates, even
+// when the car countersteers or reverses. Draw only while the surface is marked.
+function makeTracks(gl,k,compile){
+ const pipeline=compile("Tyre impressions",`#version 300 es
+ precision highp float;
+ layout(location=0) in vec3 position;
+ layout(location=1) in vec3 stamp;
+ uniform mat4 vp;
+ out vec3 mark;
+ void main(){gl_Position=vp*vec4(position,1.);mark=stamp;}`,
+ `#version 300 es
+ precision highp float;
+ in vec3 mark;
+ uniform sampler2D grit;
+ out vec4 pixel;
+ void main(){
+   float l=abs(mark.x);
+   float mask=1.-smoothstep(.633,1.,l);
+   vec3 grain=texture(grit,vec2(mark.x*.093,mark.y*.761)).rgb;
+   float lug=sin(mark.y*53.+l*3.8);
+   float tread=1.-.275*smoothstep(.18,.871,lug);
+   float a=mark.z*mask*clamp(.25+1.47*grain.r,.0,1.15)*tread;
+   pixel=vec4(.086,.067,.052,a);
+ }`);
+ const vao=gl.createVertexArray(),vbo=gl.createBuffer();
+ const count=120,vertices=new Float32Array(6*6*count*2);
+ const previous=[];
+ gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
+ gl.bufferData(gl.ARRAY_BUFFER,vertices.byteLength,gl.DYNAMIC_DRAW);
+ for(let i=0;i<2;i++){
+  gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,12*i);
+ }
+ return (x,reset)=>{
+  if(reset)previous.length=0;
+  const v=x.vehicle,last=previous.at(-1);
+  const sweep=Math.abs(v.side-v.slip*1.275);
+  const press=Math.min(1,v.rearLock*1.13+sweep*.144);
+  const gravel=k==="fin"||k==="sar"||(k==="por"&&v.rough>.57);
+  const imprint=gravel?.207:k==="swe"?.26:k==="wal"?.193:k==="alp"?.066:0;
+  const force=v.grounded&&!v.ford?Math.min(1,imprint+.49*press):0;
+  const step=last?Math.hypot(v.pivots[0][0]-last.hub[0][0],v.pivots[0][1]-last.hub[0][1]):0;
+  if(!last||step>.096||last.touch!==v.grounded){
+   const width=.116+.072*press;
+   previous.push({t:x.t,hub:v.pivots,force,travel:(last?.travel||0)+step,touch:v.grounded,
+     cross:[v.model[0]*width,v.model[1]*width,v.model[2]*width]});
+  }
+  while(previous.length>count||previous.length&&x.t-previous[0].t>6.8)previous.shift();
+  let n=0;
+  for(let i=1;i<previous.length;i++){
+   const a=previous[i-1],b=previous[i];
+   if(!a.force||!b.force||b.travel-a.travel>2.15)continue;
+   for(let j=0;j<2;j++){
+    function corner(sample,d){
+     const p=sample.hub[j],across=sample.cross;
+     const fade=Math.min(1,(6.8-x.t+sample.t)*.8);
+     vertices[n++]=p[0]+across[0]*d;
+     vertices[n++]=p[1]+across[1]*d;
+     vertices[n++]=p[2]+across[2]*d+.017;
+     vertices[n++]=d;vertices[n++]=sample.travel;vertices[n++]=sample.force*fade;
+    }
+    corner(a,-1);corner(a,1);corner(b,1);
+    corner(a,-1);corner(b,1);corner(b,-1);
+   }
+  }
+  if(n===0)return;
+  gl.useProgram(pipeline.p);gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices,0,n);
+  gl.uniformMatrix4fv(pipeline.u.vp,false,x.world);
+  gl.drawArrays(gl.TRIANGLES,0,n/6);
+ };
+}
+
+// Distance-spaced emitters leave particles behind in world space. A reset,
+// recovery or camera cut must not draw a connecting streak through the scene.
+function makeTrail(gl,k,small,compile){
+ const cap=small?136:256,stride=12,values=new Float32Array(stride*cap);
+ const data=[],offset=[0,0],seeds=[7123,6274];
+ const color={por:[.83,.655,.439],fin:[.78,.677,.545],sar:[.83,.625,.414],swe:[.868,.922,.986],
+  fir:[.522,.569,.57],alp:[.37,.392,.452],ger:[.654,.634,.611],wal:[.509,.46,.381]}[k];
+ function random(i){
+  seeds[i]=(Math.imul(seeds[i],1664525)+1013904223)>>>0;
+  return seeds[i]/4294967296;
+ }
+ const effect=compile("Tyre trail",`#version 300 es
+ precision highp float;
+ layout(location=0) in vec4 pos;
+ layout(location=1) in vec4 tint;
+ layout(location=2) in vec4 state;
+ uniform mat4 vp,worldFromView;
+ out vec2 uv;
+ out vec4 color;
+ flat out vec4 params;
+ void main(){
+  vec2 corner=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;
+  vec3 dx=normalize(worldFromView[0].xyz);
+  vec3 dy=normalize(worldFromView[1].xyz);
+  vec3 p=pos.xyz+pos.w*(corner.x*dx+corner.y*dy*state.w);
+  gl_Position=vp*vec4(p,1.);
+  uv=corner;color=tint;params=state;
+ }`,`#version 300 es
+ precision highp float;
+ in vec2 uv;
+ in vec4 color;
+ flat in vec4 params;
+ uniform sampler2D grit;
+ out vec4 pixel;
+ void main(){
+  float radius=dot(uv,uv);
+  if(radius>1.)discard;
+  vec2 p=uv*.112+params.xy;
+  float a=texture(grit,p).r,b=texture(grit,p*2.82).g;
+  float wisps=clamp(.73+(a-.48)*2.5+(b-.5)*1.26,.0,1.5);
+  float falloff=1.-smoothstep(.02,.99,radius);
+  float alpha=falloff*mix(.28*falloff+.72*wisps,1.,params.z);
+  pixel=vec4(color.rgb*(.83+.34*b),color.a*alpha);
+ }`);
+ const vao=gl.createVertexArray(),vbo=gl.createBuffer();
+ gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
+ gl.bufferData(gl.ARRAY_BUFFER,values.byteLength,gl.DYNAMIC_DRAW);
+ for(let i=0;i<3;i++){
+  gl.enableVertexAttribArray(i);
+  gl.vertexAttribPointer(i,4,gl.FLOAT,false,stride*4,16*i);
+  gl.vertexAttribDivisor(i,1);
+ }
+ let prev=null;
+ function source(x){
+  const v=x.vehicle;
+  const slide=Math.min(1,Math.abs(v.side)*.153+Math.abs(v.slip)*.34+.51*v.rearLock);
+  const dry=k==="fin"||k==="sar"||(k==="por"&&v.rough>.57);
+  const mist=k==="fir"||k==="wal"||k==="alp";
+  const powder=k==="swe"||k==="alp";
+  const boost=v.ford?1:0,density=dry?.68:mist?.338:powder?.404:Math.min(1,slide*.8+v.off);
+  const speed=Math.min(1,Math.max(0,(v.speed-1.2)/18));
+  const amount=Math.min(1,(density+slide*.44+v.off*.48+boost)*(.45+.55*speed));
+  const alpha=(.244+slide*.16+boost*.311)*amount;
+  if(!v.grounded||speed<=0||amount<.025)return;
+  for(let i=0;i<(v.ford?4:2);i++){
+   const id=i%2,s=id?1:-1,rand=()=>random(id);
+   const dst=v.pivots[i],from=prev?.vehicle.pivots[i]||dst;
+   const distance=Math.hypot(dst[0]-from[0],dst[1]-from[1],dst[2]-from[2]);
+   const pitch=(small?.304:.179)/(.69+.41*amount);
+   if(i<2)offset[id]+=distance;
+   const count=prev?(i>=2?1:Math.min(12,Math.floor(offset[id]/pitch))):1;
+   if(i<2)offset[id]%=pitch;
+   for(let j=0;j<count;j++){
+    const f=(j+.5)/count,lag=prev?(x.t-prev.t)*(1-f):0;
+    const elapsed=lag;
+    const spread=(s*(.67+rand()*.81+boost*2.91)-v.side*.22);
+    const shift=-(.076*v.speed+rand()*(1.7+slide*1.7))*Math.sign(v.velocity||1);
+    const ca=Math.cos(v.angle),sa=Math.sin(v.angle);
+    const raw=from.map((m,n)=>m+(dst[n]-m)*f);
+    raw[0]-=sa*.21;raw[1]-=ca*.21;raw[2]+=.082;
+    const tint=v.ford?[.737,.716,.644]:color;
+    const shade=(.615+.41*x.ambient)*(.807+.276*rand());
+    for(let mote=0;mote<(small?2:3);mote++){
+     const big=mote===0,r=rand(),size=big?.20+rand()*.226:.007+.019*r;
+     const vx=spread*ca+shift*sa+(rand()-.5)*.78,vy=shift*ca-spread*sa+(rand()-.5)*.91;
+     const vz=big?.57+rand()*.84+boost*2.15:rand()*(1.75+slide+boost*5.5);
+     const life=big?(dry?1.48:.84)*(.634+.58*r):.19+rand()*.47;
+     data.push({raw,vx,vy,vz,life,size,born:x.t-elapsed,big,seed:rand(),
+       alpha:big?alpha:Math.min(.85,alpha*4),growth:1.66+speed*.858+boost,
+       rgb:tint.map(c=>c*shade*(big?1:mist||powder?1.22:.52+.31*r))});
+    }
+   }
+  }
+ }
+ return (x,reset)=>{
+  if(reset){prev=null;data.length=0;offset.fill(0)}
+  if(!prev||prev.t!==x.t)source(x);
+  prev=x;
+  if(data.length>cap)data.splice(0,data.length-cap);
+  let n=0;
+  for(let i=data.length-1;i>=0;i--){
+   const p=data[i],t=x.t-p.born,a=t/p.life,pos=p.raw;
+   const z=pos[2]+t*p.vz-(p.big?.23:4.91)*t*t;
+   if(a>=1||a<0||z<pos[2]-.13){data.splice(i,1);continue}
+   const px=pos[0]+p.vx*t,py=pos[1]+p.vy*t;
+   const d=Math.hypot(px-x.eye[0],py-x.eye[1],z-x.eye[2]);
+   const fade=Math.max(0,Math.min(1,(d-.85)*.72));
+   if(!fade)continue;
+   const radius=p.size+(p.big?t*p.growth:0);
+   values.set([px,py,z,radius,...p.rgb,p.alpha*(1-a)**1.49*fade,
+     p.seed+.035*t,p.seed*1.83-.043*t,p.big?0:1,p.big?.772:1.21],n*stride);
+   n++;
+  }
+  if(!n)return;
+  gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
+  gl.bufferSubData(gl.ARRAY_BUFFER,0,values,0,stride*n);
+  gl.useProgram(effect.p);
+  gl.uniformMatrix4fv(effect.u.vp,false,x.world);
+  gl.uniformMatrix4fv(effect.u.worldFromView,false,x.inv);
+  gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n);
+ };
+}
+
  const dryRain={beads:[],empty:new Float32Array(0),advance(){return this.empty}};
- return {all,find,active,parse,fetchPack,surface,suspension,inSight,shade,dryRain,files}
+ return {all,find,active,parse,fetchPack,surface,suspension,inSight,shade,maps,makeSun,groundCover,dryRain,files,sedan,chaseFrame,makeVehicle,chaseLens}
 })();
-/* END_TOUR_MODULE */function ie(r,e){let t=Y(e+50,0,r.road.length-1.001),n=Math.floor(t);return r.road[n].map((i,s)=>ne(i,r.road[n+1][s],t-n))}function yi(){return{t:0,d:0,lat:0,yaw:0,slip:0,vel:0,side:0,steer:0,rearLock:0,landingCount:0,landingShake:0,bumpV:0,lastGroundY:null,airPitch:0,airPitchV:0,lastLandingTime:0,roll:0,pitch:0,gear:1,shift:0,dir:0,rev:1150,gas:0,hits:0,crash:0,deny:0,clock:0,reverse:0,override:0,off:0,heave:0,grade:0,crossfall:0,rough:0,cooldown:0,recoveries:0,rested:0}}function rs(r){let e=new Map;for(let[t,n,i=.16]of r.solid||[]){let[s,a,o,l]=ie(r,t),c={x:s+Ne(l)*n,y:a-Ae(l)*n,r:i},h=Math.floor(t/6);for(let u=h-1;u<=h+1;u++)e.has(u)||e.set(u,[]),e.get(u).push(c)}return e}function as(r,e=!1){if(this.shift>0||this.done||!r)return!1;let t=this.gear+Math.sign(r);return t||(t+=Math.sign(r)),t>6||t<-1||(t===-1||this.gear===-1)&&_e(this.vel)>.58||rallyRawRPM(this.vel,t)>8900?(this.deny=.35,!1):((t===-1||this.gear===-1)&&(this.vel=0),this.gear=t,this.shift=.164,this.dir=r,this.deny=0,this.override=e?1.6:0,this.reverse=0,!0)}function os(){if(this.demo||this.done)return!1;this.airWorld=null;this.airV=0;this.air=0;this.bump=0;this.airborne=false;this.airTrim=0;this.lastLanding=0;let{t:r,d:e,clock:t,hits:n,running:i,recoveries:s}=this;return Object.assign(this,yi(),{t:r,d:e,clock:t,hits:n,running:i,recoveries:s+1}),!0}function al(r,e){e>1.5&&r.cooldown<=0&&(r.hits++,r.cooldown=.26,r.crash=Y(.068*e,.18,1))}function ol(r,e,t){let[n,i,s,a,o,l]=t,c=r.cells.get(Math.floor(r.d/6))||[],h=Ae(a),u=Ne(a),f=Ae(r.yaw),d=Ne(r.yaw),p=f*r.vel+d*r.side,g=d*r.vel-f*r.side,m=r.d;function _(b,S,M,I){let w=I*(d*b-f*S),D=p*b+g*S+r.slip*w;if(r.lat+=M*b,r.d+=M*S,D>=0)return;al(r,-D);let U=-D*1.07/(1+w*w*.47);p+=U*b,g+=U*S,r.slip=Y(r.slip+U*w*.47,-2.6,2.6)}if(_e(r.lat)>l-.85)for(let b of c){let S=b.x-n,M=b.y-i,I=r.lat-(u*S-h*M),w=r.d-m-(h*S+u*M);if(_e(I)>3.1||_e(w)>3.1)continue;let D=Y(-(I*f+w*d),-1.152,1.194);I+=D*f,w+=D*d;let U=ss(I,w);U<.835+b.r&&_(I/ge(1e-5,U),w/ge(1e-5,U),.835+b.r-U,D)}let y=l+10.65;_e(r.lat)>y&&_(-vi(r.lat),0,_e(r.lat)-y,0),r.d<-24&&_(0,1,-24-r.d,0),r.vel=f*p+d*g,r.side=d*p-f*g}function ll(r,e,t){let n=vi(e),i=ge(0,_e(e)-t);return-.114*kt(i*2,1)+kt(1,i/3)*(.24*Ae(r*.23+2*n+e*.31)+.2*Ae(1.3*e+r*.58)+.09*Ne(r*1.2+e*4))+i*(.119+.142*Ae(r*.04+n*1.4)+.09*Ne(r*.078)+.064*Ae(e*.7))}function yn(r,e,t){let n=r.d+e,i=r.lat+t,[s,a,o,l,c,h]=ie(r.c,n);return o+c*i+ll(n,i,h)}function cl(r,e){let{d:t,lat:n,yaw:i,off:s}=r,a=1-yt(-e*12),[o,l,c,h,u,f]=ie(r.c,t),d=(ie(r.c,t+1.24)[2]-ie(r.c,t-1.24)[2])/2.48,p=0,g=d,m=u;if(_e(n)>f-1.25){let _=yn(r,1.26,0),y=yn(r,-1.26,0),b=yn(r,0,-.85),S=yn(r,0,.85);p=.25*(_+y+b+S)-c-u*n,g=Y((_-y)/2.52,-.31,.31),m=Y((S-b)/1.7,-.34,.34)}r.heave=ne(r.heave,p,a),r.grade=ne(r.grade,g*Ne(i)+m*Ae(i)-d,a),r.crossfall=ne(r.crossfall,m*Ne(i)-g*Ae(i)-u,a),r.rough=s*kt(1,ss(r.vel,r.side)/7)*(.009*Ae(t*2.6+n*4)+.006*Ne(t*5.3-n*3.2))}function ls(r,e){let{gas:t=0,brake:n=0,turn:i=0,slide:s=0,auto:a=!0,back:o=0}=e;t=Y(t,0,1),n=Y(n,0,1),i=Y(i,-1,1),s=Y(s,0,1),this.cooldown=ge(0,this.cooldown-r),this.override=ge(0,this.override-r);let stageTyre=this.c.stage?RallyStage.surface(this.c.stage,this.d):null,grip=stageTyre?.grip??1,contact=this.airborne?0:1;let l=ie(this.c,this.d),c=_e(this.vel);
+/* END_TOUR_MODULE */function ie(r,e){let t=Y(e+50,0,r.road.length-1.001),n=Math.floor(t);return r.road[n].map((i,s)=>ne(i,r.road[n+1][s],t-n))}function yi(){return{t:0,d:0,lat:0,yaw:0,slip:0,vel:0,side:0,steer:0,rearLock:0,brake:0,frontSpin:0,rearSpin:0,landingCount:0,landingShake:0,bumpV:0,lastGroundY:null,airPitch:0,airPitchV:0,lastLandingTime:0,roll:0,pitch:0,gear:1,shift:0,dir:0,rev:1150,gas:0,hits:0,crash:0,deny:0,clock:0,reverse:0,override:0,off:0,heave:0,grade:0,crossfall:0,rough:0,cooldown:0,recoveries:0,rested:0}}function rs(r){let e=new Map;for(let[t,n,i=.16]of r.solid||[]){let[s,a,o,l]=ie(r,t),c={x:s+Ne(l)*n,y:a-Ae(l)*n,r:i},h=Math.floor(t/6);for(let u=h-1;u<=h+1;u++)e.has(u)||e.set(u,[]),e.get(u).push(c)}return e}function as(r,e=!1){if(this.shift>0||this.done||!r)return!1;let t=this.gear+Math.sign(r);return t||(t+=Math.sign(r)),t>6||t<-1||(t===-1||this.gear===-1)&&_e(this.vel)>.58||rallyRawRPM(this.vel,t)>8900?(this.deny=.35,!1):((t===-1||this.gear===-1)&&(this.vel=0),this.gear=t,this.shift=.164,this.dir=r,this.deny=0,this.override=e?1.6:0,this.reverse=0,!0)}function os(){if(this.demo||this.done)return!1;this.airWorld=null;this.airV=0;this.air=0;this.bump=0;this.airborne=false;this.airTrim=0;this.lastLanding=0;let{t:r,d:e,clock:t,hits:n,running:i,recoveries:s}=this;return Object.assign(this,yi(),{t:r,d:e,clock:t,hits:n,running:i,recoveries:s+1}),!0}function al(r,e){e>1.5&&r.cooldown<=0&&(r.hits++,r.cooldown=.26,r.crash=Y(.068*e,.18,1))}function ol(r,e,t){let[n,i,s,a,o,l]=t,c=r.cells.get(Math.floor(r.d/6))||[],h=Ae(a),u=Ne(a),f=Ae(r.yaw),d=Ne(r.yaw),p=f*r.vel+d*r.side,g=d*r.vel-f*r.side,m=r.d;function _(b,S,M,I){let w=I*(d*b-f*S),D=p*b+g*S+r.slip*w;if(r.lat+=M*b,r.d+=M*S,D>=0)return;al(r,-D);let U=-D*1.07/(1+w*w*.47);p+=U*b,g+=U*S,r.slip=Y(r.slip+U*w*.47,-2.6,2.6)}if(_e(r.lat)>l-.85)for(let b of c){let S=b.x-n,M=b.y-i,I=r.lat-(u*S-h*M),w=r.d-m-(h*S+u*M);if(_e(I)>3.1||_e(w)>3.1)continue;let D=Y(-(I*f+w*d),-1.152,1.194);I+=D*f,w+=D*d;let U=ss(I,w);U<.835+b.r&&_(I/ge(1e-5,U),w/ge(1e-5,U),.835+b.r-U,D)}let y=l+10.65;_e(r.lat)>y&&_(-vi(r.lat),0,_e(r.lat)-y,0),r.d<-24&&_(0,1,-24-r.d,0),r.vel=f*p+d*g,r.side=d*p-f*g}function ll(r,e,t){let n=vi(e),i=ge(0,_e(e)-t);return-.114*kt(i*2,1)+kt(1,i/3)*(.24*Ae(r*.23+2*n+e*.31)+.2*Ae(1.3*e+r*.58)+.09*Ne(r*1.2+e*4))+i*(.119+.142*Ae(r*.04+n*1.4)+.09*Ne(r*.078)+.064*Ae(e*.7))}function yn(r,e,t){let n=r.d+e,i=r.lat+t,[s,a,o,l,c,h]=ie(r.c,n);return o+c*i+ll(n,i,h)}function cl(r,e){let{d:t,lat:n,yaw:i,off:s}=r,a=1-yt(-e*12),[o,l,c,h,u,f]=ie(r.c,t),d=(ie(r.c,t+1.24)[2]-ie(r.c,t-1.24)[2])/2.48,p=0,g=d,m=u;if(_e(n)>f-1.25){let _=yn(r,1.26,0),y=yn(r,-1.26,0),b=yn(r,0,-.85),S=yn(r,0,.85);p=.25*(_+y+b+S)-c-u*n,g=Y((_-y)/2.52,-.31,.31),m=Y((S-b)/1.7,-.34,.34)}r.heave=ne(r.heave,p,a),r.grade=ne(r.grade,g*Ne(i)+m*Ae(i)-d,a),r.crossfall=ne(r.crossfall,m*Ne(i)-g*Ae(i)-u,a),r.rough=s*kt(1,ss(r.vel,r.side)/7)*(.009*Ae(t*2.6+n*4)+.006*Ne(t*5.3-n*3.2))}function ls(r,e){let{gas:t=0,brake:n=0,turn:i=0,slide:s=0,auto:a=!0,back:o=0}=e;t=Y(t,0,1),n=Y(n,0,1),i=Y(i,-1,1),s=Y(s,0,1),this.cooldown=ge(0,this.cooldown-r),this.override=ge(0,this.override-r);let stageTyre=this.c.stage?RallyStage.surface(this.c.stage,this.d):null,grip=stageTyre?.grip??1,contact=this.airborne?0:1;let l=ie(this.c,this.d),c=_e(this.vel);
  // Rear-only handbrake: lock builds rapidly under contact, then releases progressively.
  // Keep the old normal-road response exactly when the handbrake is not active.
  let lockAim=s*Y((c-1.0)/2.8,0,1)*(this.airborne?0:1);
  this.rearLock=ne(this.rearLock||0,lockAim,1-yt(-r*(lockAim>(this.rearLock||0)?24:8)));
  if(this.rearLock<.001)this.rearLock=0;
- let lock=this.rearLock,h=this.off=Y((_e(this.lat)-l[5]+.82)/1.52,0,1),u=o>.06||a&&n>.22&&t<.05,f=a&&t>.12&&n<.08&&!o;u&&this.gear>0?(n=ge(n,o),t=0,this.reverse=c<.27&&_e(this.side)<.6&&s<.1?this.reverse+r:0,this.reverse>=(o>.06?.04:.34)&&this.shift===0&&(this.gear=1,this.change(-1))):this.reverse=0,f&&this.gear<0&&c<.27&&this.shift===0&&this.change(1),this.gear<0?a?[t,n]=[ge(n,o),t]:o>.06&&(t=o,n=0):a&&!this.airborne&&this.shift===0&&(this.override===0||this.rev>8650)&&(this.gear<6&&n<.1&&rallyRawRPM(c,this.gear)>8500?this.change(1):this.gear>1&&rallyRawRPM(c,this.gear-1)<(n>.2?8200:6790)&&(n>.2||Mt(c,this.gear)<4930)&&this.change(-1)),(t>.01||c>.22)&&(this.running=!0),this.running&&(this.clock+=r),this.gas=t;if(this.airborne){
+ let lock=this.rearLock,h=this.off=Y((_e(this.lat)-l[5]+.82)/1.52,0,1),u=o>.06||a&&n>.22&&t<.05,f=a&&t>.12&&n<.08&&!o;u&&this.gear>0?(n=ge(n,o),t=0,this.reverse=c<.27&&_e(this.side)<.6&&s<.1?this.reverse+r:0,this.reverse>=(o>.06?.04:.34)&&this.shift===0&&(this.gear=1,this.change(-1))):this.reverse=0,f&&this.gear<0&&c<.27&&this.shift===0&&this.change(1),this.gear<0?a?[t,n]=[ge(n,o),t]:o>.06&&(t=o,n=0):a&&!this.airborne&&this.shift===0&&(this.override===0||this.rev>8650)&&(this.gear<6&&n<.1&&rallyRawRPM(c,this.gear)>8500?this.change(1):this.gear>1&&rallyRawRPM(c,this.gear-1)<(n>.2?8200:6790)&&(n>.2||Mt(c,this.gear)<4930)&&this.change(-1)),(t>.01||c>.22)&&(this.running=!0),this.running&&(this.clock+=r),this.gas=t;this.brake=n;if(this.airborne){
  // No tyres in contact: driver inputs cannot accelerate, brake or turn the chassis.
  // Aero drag acts on the velocity vector; preserve world momentum as the body yaws.
  this.steer=ne(this.steer,i*1.43,1-yt(-(i===0?7.8:5.6)*r));
@@ -3855,7 +4966,11 @@ function cs(r,e,t,n,i){
   localRays.push(hl.clone().multiply(face.clone().setPosition(...origin).invert()).elements);
   a.push(hl.clone().multiply(face.clone().setPosition(worldOrigin).invert()).elements);
  }
- let o=t+Math.cos(n)*7.4,[l,c,h,u,f]=ie(e,o),d=(ie(e,o+4)[2]-ie(e,o-4)[2])*.125,p=new C(-Math.cos(u)*f-Math.sin(u)*d,Math.sin(u)*f-Math.cos(u)*d,1).normalize(),g=p.dot(new C(l,c,h)),m=p.x,_=p.y,y=p.z,b=new O().set(1-2*m*m,-2*m*_,-2*m*y,2*g*m,-2*_*m,1-2*_*_,-2*_*y,2*g*_,-2*y*m,-2*y*_,1-2*y*y,2*g*y,0,0,0,1),S=new O().makeScale(.82,.75,1).multiply(new O().fromArray(r.world)).multiply(b);return{rays:a,localProbeRays:localRays,probeOrigin:origin,probeWorldOrigin:worldOrigin.toArray(),mirror:S.elements,plane:[m,_,y,g]}}function nt(r){let e=r*(Math.PI*2/1.64)+.035,t=.034+1.207*Math.sin(e)-.014*Math.sin(e*3),n=(1.207*Math.cos(e)-.042*Math.cos(e*3))*(2*Math.PI/1.64),i=Math.sin(t),s=.122*i*i-.033*i;return{angle:t,extension:s,rate:n}}var Mi=[[-.5184,.39092,.00653,-.3979,-.1667,-.08534],[-.51893,.39092,.01127,-.3979,-.1667,-.08534],[-.51963,.39092,.01413,-.3979,-.1667,-.08534],[-.51919,.39091,.01341,-.39802,-.16672,-.08521],[-.5182,.39083,.00821,-.39908,-.16686,-.08406],[-.51962,.39058,.00394,-.40235,-.16731,-.08051],[-.52375,.39026,.00431,-.40644,-.16788,-.07607],[-.52648,.39018,.00691,-.4076,-.16805,-.07479],[-.52462,.39047,.00915,-.40398,-.16789,-.07828],[-.52053,.3913,.00591,-.39534,-.16965,-.0838],[-.5183,.39278,36e-5,-.38201,-.17589,-.0877],[-.5183,.39417,-.0021,-.36995,-.18259,-.08987],[-.51862,.39434,-.00138,-.36853,-.18349,-.08997],[-.51842,.39301,.00424,-.38047,-.17764,-.08681],[-.51839,.39117,.00966,-.39774,-.17084,-.08006],[-.51882,.39003,.0105,-.40978,-.16879,-.07185],[-.51895,.38943,.0085,-.41734,-.16939,-.06421],[-.52007,.38901,.00502,-.42275,-.17012,-.05835],[-.52233,.38879,.0057,-.42569,-.17053,-.05517],[-.52343,.38876,.00968,-.42602,-.17057,-.05481],[-.52173,.38885,.01194,-.42484,-.17041,-.05608],[-.51773,.3889,.01092,-.42423,-.17033,-.05675],[-.51423,.38877,.00456,-.42595,-.17057,-.05488],[-.51273,.38844,-85e-5,-.43022,-.17115,-.05024],[-.51256,.38804,-55e-5,-.4355,-.17188,-.04451],[-.51317,.38773,.00389,-.43949,-.17243,-.04018],[-.5142,.38764,.01009,-.44062,-.17259,-.03895],[-.51488,.38778,.01155,-.43884,-.17234,-.04088],[-.51472,.38804,.00884,-.43549,-.17188,-.04452],[-.51437,.38828,.00494,-.43224,-.17143,-.04805],[-.51497,.38845,.00149,-.43009,-.17114,-.05038],[-.51652,.38855,.00281,-.42882,-.17096,-.05176],[-.51833,.38865,.00596,-.42749,-.17078,-.05321],[-.51971,.38882,.00798,-.42525,-.17047,-.05564],[-.52025,.38908,.00784,-.42193,-.17001,-.05925],[-.52019,.38938,.00549,-.418,-.16947,-.06352],[-.51981,.38968,.00618,-.41409,-.16893,-.06776],[-.51942,.38995,.00936,-.41058,-.16845,-.07157],[-.51946,.39019,.01228,-.40744,-.16802,-.07498],[-.5198,.39042,.01249,-.4044,-.1676,-.07828],[-.52004,.39065,.00782,-.40135,-.16718,-.08159],[-.51996,.39084,.00285,-.39894,-.16684,-.08421],[-.51958,.39091,-2e-4,-.39802,-.16672,-.08521],[-.5194,.39092,56e-5,-.3979,-.1667,-.08534],[-.51944,.39092,.00537,-.3979,-.1667,-.08534],[-.51918,.39092,.00846,-.3979,-.1667,-.08534],[-.51862,.39092,.00904,-.3979,-.1667,-.08534],[-.51828,.39092,.00756,-.3979,-.1667,-.08534],[-.51838,.39092,.00662,-.3979,-.1667,-.08534],[-.5189,.39092,.00978,-.3979,-.1667,-.08534],[-.51954,.39092,.01304,-.3979,-.1667,-.08534],[-.52043,.39091,.01465,-.39802,-.16672,-.08521],[-.52137,.39083,.01321,-.3991,-.16687,-.08404],[-.5219,.39056,.00736,-.40263,-.16735,-.08021],[-.52192,.39011,.00282,-.40849,-.16816,-.07384],[-.52151,.38958,.00157,-.41537,-.16911,-.06637],[-.52061,.38904,.00378,-.42238,-.17007,-.05876],[-.51969,.38852,.00937,-.42915,-.17101,-.05141],[-.51873,.38804,.01251,-.43542,-.17187,-.0446],[-.51745,.38761,.01236,-.441,-.17264,-.03854],[-.51628,.38726,.01115,-.44564,-.17328,-.0335],[-.51594,.38699,.00849,-.44913,-.17376,-.02971],[-.51567,.3868,.00842,-.45158,-.1741,-.02705],[-.51361,.38664,.01158,-.45372,-.17439,-.02472],[-.50987,.3864,.01223,-.45683,-.17482,-.02135],[-.5068,.38601,.00961,-.46196,-.17553,-.01578],[-.50516,.38546,.00451,-.46905,-.1765,-.00808],[-.50432,.38488,-.00236,-.47657,-.17754,8e-5],[-.5057,.38446,-.00579,-.4821,-.1783,.0061],[-.50906,.38433,-.0032,-.48384,-.17854,.00798],[-.51043,.38446,.00276,-.48209,-.1783,.00608],[-.50679,.38463,.00999,-.47992,-.178,.00372],[-.50002,.38448,.01428,-.4818,-.17826,.00577],[-.49521,.38378,.01101,-.49095,-.17952,.0157],[-.49481,.38254,.00531,-.50717,-.18175,.03331],[-.49637,.381,.00396,-.52716,-.18451,.05503],[-.49602,.37949,.00478,-.54695,-.18723,.07651],[-.49211,.37816,.00667,-.56419,-.18961,.09523],[-.48757,.37705,.01091,-.57867,-.1916,.11096],[-.48627,.37611,.01363,-.59099,-.1933,.12433],[-.48734,.37531,.0136,-.60133,-.19473,.13557],[-.48617,.37468,.01418,-.60956,-.19586,.1445],[-.48204,.37421,.01281,-.6158,-.19672,.15128],[-.47949,.37385,.00767,-.62048,-.19736,.15636],[-.48089,.37361,.00437,-.62361,-.19779,.15976],[-.4828,.37352,.00572,-.62476,-.19795,.16101],[-.48155,.37358,.00896,-.62395,-.19784,.16012],[-.47823,.3737,.0124,-.62239,-.19763,.15843],[-.47565,.37373,.01562,-.62204,-.19758,.15805],[-.47485,.37356,.01593,-.62418,-.19787,.16038],[-.4752,.37323,.01295,-.62857,-.19848,.16514],[-.47576,.37282,.01106,-.63385,-.19921,.17088],[-.47591,.37245,.01154,-.63872,-.19988,.17617],[-.47548,.37215,.01094,-.64255,-.2004,.18032],[-.47532,.37195,.0104,-.64521,-.20077,.18321],[-.47653,.37185,.01317,-.64655,-.20095,.18467],[-.47905,.37187,.01643,-.64628,-.20092,.18437],[-.48087,.372,.01701,-.64453,-.20068,.18248],[-.47981,.37216,.01669,-.64245,-.20039,.18022],[-.47678,.37221,.01563,-.6418,-.2003,.17951],[-.47546,.37208,.01131,-.64355,-.20054,.18142],[-.47795,.37183,.00674,-.64681,-.20099,.18495],[-.4814,.37164,.00858,-.6492,-.20132,.18754],[-.4824,.37168,.01582,-.64878,-.20126,.18709],[-.48234,.37192,.022,-.64564,-.20083,.18369],[-.48279,.37221,.02652,-.64183,-.2003,.17954],[-.48304,.37236,.02973,-.6398,-.20002,.17734],[-.48224,.37228,.02768,-.64092,-.20018,.17856],[-.48173,.37198,.02139,-.6448,-.20071,.18276],[-.48223,.37163,.01714,-.64932,-.20134,.18768],[-.48275,.37142,.0162,-.65209,-.20172,.19068],[-.48238,.37136,.01563,-.65288,-.20183,.19154],[-.48162,.37136,.01604,-.65287,-.20182,.19153],[-.48206,.37144,.01997,-.6519,-.20169,.19048],[-.48431,.37172,.02296,-.64824,-.20119,.1865],[-.48663,.3723,.02,-.64065,-.20014,.17826],[-.48817,.37317,.01621,-.62929,-.19858,.16593],[-.48961,.37426,.01451,-.61515,-.19663,.15057],[-.49009,.3754,.01199,-.60023,-.19457,.13437],[-.48879,.37638,.01031,-.58739,-.1928,.12042],[-.48683,.37702,.01161,-.57911,-.19166,.11144],[-.48653,.37725,.01353,-.57608,-.19125,.10814],[-.48893,.37722,.01472,-.5765,-.1913,.1086],[-.49281,.3772,.01587,-.57675,-.19134,.10887],[-.496,.37747,.01523,-.57323,-.19085,.10505],[-.49699,.37815,.01154,-.56434,-.18963,.09539],[-.4966,.37914,.00831,-.55143,-.18785,.08138],[-.49672,.38018,.00765,-.53794,-.18599,.06673],[-.49836,.38099,.00707,-.52738,-.18454,.05526],[-.50114,.38143,.00737,-.52161,-.18374,.049],[-.50368,.38151,.01098,-.52052,-.18359,.04782],[-.50489,.38133,.01401,-.52296,-.18393,.05047],[-.5045,.38095,.01347,-.52788,-.18461,.05581],[-.50297,.38041,.01291,-.53492,-.18558,.06345],[-.50137,.3797,.01383,-.54411,-.18684,.07344],[-.50075,.37886,.01423,-.55508,-.18835,.08534],[-.50157,.37799,.01607,-.56642,-.18992,.09765],[-.50326,.37726,.02165,-.57592,-.19122,.10797],[-.50412,.37683,.02719,-.58152,-.192,.11405],[-.50376,.37677,.02882,-.58237,-.19211,.11498],[-.50283,.37701,.02816,-.57929,-.19169,.11163],[-.50136,.37738,.02544,-.57439,-.19101,.10631],[-.49901,.37771,.01854,-.57015,-.19043,.1017],[-.49645,.37783,.01169,-.56853,-.19021,.09995],[-.494,.37769,.00909,-.57038,-.19046,.10196],[-.49153,.37732,.00836,-.57519,-.19112,.10718],[-.49013,.37686,.00867,-.5812,-.19195,.11371],[-.49133,.3765,.01124,-.5859,-.1926,.11881],[-.49432,.37641,.01339,-.58699,-.19275,.11999],[-.49576,.37666,.01341,-.58386,-.19232,.11659],[-.49353,.37708,.01345,-.57836,-.19156,.11063],[-.48995,.37742,.01362,-.57385,-.19094,.10572],[-.48985,.37753,.01242,-.57242,-.19074,.10417],[-.49509,.37751,.01229,-.57265,-.19077,.10443],[-.50208,.37772,.01552,-.57003,-.19041,.10157],[-.50604,.37848,.01867,-.56011,-.18905,.0908],[-.50552,.37985,.01893,-.54214,-.18657,.0713],[-.50246,.38154,.01676,-.52011,-.18354,.04737],[-.49956,.38305,.01053,-.50047,-.18083,.02604],[-.49866,.38398,.00189,-.48833,-.17916,.01286],[-.50124,.38426,-.00224,-.48468,-.17866,.0089],[-.5071,.38415,-79e-5,-.48615,-.17886,.01049],[-.51315,.38405,.0031,-.48742,-.17903,.01187],[-.51613,.38428,.00983,-.48441,-.17862,.00861],[-.51681,.3849,.01675,-.4763,-.1775,-2e-4],[-.51774,.38575,.01833,-.46528,-.17598,-.01217],[-.51916,.38656,.01667,-.45473,-.17453,-.02363],[-.51966,.38713,.01625,-.44735,-.17351,-.03164],[-.51961,.38737,.01589,-.44415,-.17307,-.03511],[-.5205,.38736,.01579,-.44431,-.17309,-.03494],[-.52242,.38725,.01841,-.44578,-.1733,-.03335],[-.52427,.38721,.02043,-.44621,-.17336,-.03288],[-.52563,.38739,.01844,-.44393,-.17304,-.03536],[-.52676,.3878,.01555,-.43854,-.1723,-.04121],[-.52734,.38839,.01272,-.43089,-.17125,-.04951],[-.52716,.38903,.00895,-.42253,-.17009,-.0586],[-.52657,.38961,.00859,-.4149,-.16904,-.06688],[-.52567,.39008,.01167,-.40881,-.1682,-.0735],[-.52522,.39043,.01332,-.40423,-.16757,-.07846],[-.52523,.3907,.01439,-.40082,-.1671,-.08217],[-.52427,.39086,.01483,-.39868,-.16681,-.08449],[-.52262,.39091,.01174,-.39798,-.16671,-.08525],[-.522,.39092,.00879,-.3979,-.1667,-.08534],[-.52126,.39092,.00943,-.3979,-.1667,-.08534],[-.51889,.39092,.01101,-.3979,-.1667,-.08534],[-.51714,.39092,.01237,-.39787,-.16671,-.08535],[-.51688,.391,.01312,-.39717,-.16711,-.08546],[-.5164,.39167,.01063,-.39143,-.17037,-.08639],[-.51668,.39323,.00582,-.37804,-.17798,-.08856],[-.51805,.39432,.00132,-.36869,-.1833,-.09008],[-.51843,.39429,-.00206,-.36896,-.18314,-.09004],[-.51731,.39434,-.00109,-.36851,-.1834,-.09011],[-.51674,.39487,.00423,-.36392,-.186,-.09085],[-.51778,.39433,.00741,-.36857,-.18336,-.0901],[-.51897,.3925,.00872,-.38436,-.17439,-.08754],[-.51864,.3913,.01105,-.39461,-.16857,-.08587],[-.51717,.39134,.01015,-.3943,-.16874,-.08592],[-.51715,.39203,.00709,-.38835,-.17213,-.08689],[-.51781,.39244,.00764,-.38481,-.17414,-.08746],[-.51778,.39254,.00937,-.38394,-.17463,-.08761],[-.51721,.39295,.01026,-.38049,-.17659,-.08817],[-.51669,.39398,.01031,-.37159,-.18165,-.08961],[-.51714,.39514,.00536,-.36168,-.18727,-.09122],[-.51815,.39591,-.00197,-.35503,-.19105,-.0923],[-.51864,.3966,-.00511,-.34911,-.19442,-.09325],[-.51893,.39714,-.00443,-.34444,-.19707,-.09401],[-.5192,.39641,.00108,-.35077,-.19347,-.09299],[-.51909,.39413,.0102,-.37033,-.18236,-.08981],[-.52004,.39187,.01585,-.38969,-.17136,-.08667],[-.52369,.39102,.01747,-.39702,-.1672,-.08548],[-.52796,.39092,.01701,-.39787,-.16672,-.08535],[-.53041,.39092,.01386,-.3979,-.1667,-.08534],[-.52967,.39092,.01278,-.39788,-.16671,-.08534],[-.52529,.39099,.016,-.39732,-.16703,-.08544],[-.52017,.39151,.01813,-.39279,-.16961,-.08617],[-.51805,.39259,.0172,-.38352,-.17487,-.08767],[-.51758,.39296,.01305,-.38035,-.17667,-.08819],[-.51717,.39226,.00593,-.38641,-.17323,-.08721],[-.51763,.39135,.00134,-.39422,-.16879,-.08594],[-.51913,.39097,.00174,-.39745,-.16696,-.08541],[-.52006,.39092,.00584,-.39788,-.16671,-.08534],[-.5202,.39092,.01362,-.3979,-.1667,-.08534],[-.52007,.39092,.02013,-.3979,-.1667,-.08534],[-.5196,.39092,.02016,-.3979,-.1667,-.08534],[-.51935,.39092,.01626,-.3979,-.1667,-.08534],[-.52016,.39092,.01052,-.3979,-.1667,-.08534],[-.52172,.39092,.00494,-.3979,-.1667,-.08534],[-.52275,.39092,.00403,-.3979,-.1667,-.08534],[-.5225,.39092,.00586,-.3979,-.1667,-.08534],[-.52145,.39092,.00669,-.3979,-.1667,-.08534],[-.52036,.39093,.00667,-.39783,-.16674,-.08535],[-.5194,.39098,.00368,-.39741,-.16702,-.08537],[-.51848,.39103,-44e-5,-.39717,-.16753,-.08491],[-.51768,.39088,-23e-5,-.39896,-.16768,-.0831],[-.51748,.39062,.00279,-.40215,-.1677,-.08019],[-.51837,.39033,.00723,-.40561,-.16788,-.07681],[-.51953,.39007,.01263,-.40903,-.16825,-.07324],[-.51962,.38978,.01382,-.41279,-.16875,-.06917],[-.51776,.38942,.00996,-.41746,-.16939,-.0641],[-.51535,.389,.00416,-.42292,-.17015,-.05817],[-.51746,.38864,15e-5,-.42766,-.1708,-.05302],[-.52458,.38851,.0027,-.42926,-.17102,-.05129],[-.52862,.38874,.00999,-.42631,-.17061,-.05449],[-.52463,.3892,.01527,-.42025,-.16978,-.06107],[-.51834,.38961,.01473,-.41496,-.16905,-.06682],[-.51537,.38968,.00829,-.41406,-.16893,-.06779],[-.51545,.38935,.00167,-.41836,-.16952,-.06313],[-.51648,.3888,.0012,-.42554,-.17051,-.05533],[-.51696,.3883,.00412,-.43199,-.1714,-.04832],[-.51608,.38807,.00726,-.43507,-.17182,-.04497],[-.5135,.38814,.00933,-.43425,-.17179,-.04576],[-.51102,.38847,.0063,-.43031,-.17184,-.04926],[-.51068,.38881,.00105,-.42637,-.17197,-.05266],[-.51163,.38874,-.0021,-.4268,-.17136,-.05307],[-.51252,.38849,-.00325,-.42968,-.17116,-.05072],[-.51236,.38816,-9e-5,-.43389,-.17166,-.04625],[-.51167,.38775,.00385,-.43925,-.1724,-.04044],[-.51173,.38735,.00386,-.44444,-.17311,-.0348],[-.51217,.38708,.00236,-.44795,-.1736,-.03099],[-.51124,.387,-15e-5,-.44902,-.17374,-.02983],[-.50834,.38704,-54e-5,-.44844,-.17366,-.03046],[-.5051,.38704,.00352,-.44852,-.17367,-.03037],[-.50308,.38677,.00699,-.45195,-.17415,-.02665],[-.50269,.38615,.00838,-.46005,-.17526,-.01785],[-.50397,.38524,.00667,-.47194,-.1769,-.00494],[-.50611,.38424,.00168,-.48491,-.17869,.00915],[-.50721,.38339,-59e-5,-.49612,-.18023,.02131],[-.50622,.38278,7e-4,-.50395,-.18131,.02982],[-.50419,.38244,.0045,-.50846,-.18193,.03472],[-.50348,.38228,.00958,-.51056,-.18222,.037],[-.50423,.38223,.01114,-.51119,-.18231,.03768],[-.50427,.38223,.01082,-.51116,-.1823,.03765],[-.5027,.3822,.01062,-.51157,-.18236,.03809],[-.50036,.38202,.00968,-.51398,-.18269,.04071],[-.49793,.38157,.01059,-.51977,-.18349,.047],[-.49597,.38085,.01184,-.52912,-.18478,.05715],[-.49502,.37999,.01111,-.54043,-.18634,.06944],[-.49568,.37921,.00786,-.55056,-.18773,.08043],[-.49851,.3788,.00283,-.55595,-.18847,.08629],[-.50233,.37891,.00267,-.55445,-.18827,.08465],[-.50392,.3795,.00801,-.54675,-.18721,.0763],[-.50198,.38028,.01443,-.53656,-.1858,.06523],[-.49939,.38088,.01923,-.52874,-.18472,.05674],[-.49859,.38103,.0182,-.5268,-.18446,.05464],[-.49846,.38069,.01405,-.53125,-.18507,.05946],[-.49792,.38004,.01052,-.53974,-.18624,.06869],[-.49828,.37936,.00856,-.54865,-.18747,.07836],[-.49959,.37889,.0113,-.55466,-.1883,.08488],[-.49995,.3788,.01418,-.55587,-.18846,.0862],[-.49934,.37909,.0131,-.5521,-.18794,.0821],[-.49964,.37967,.00918,-.5445,-.1869,.07385],[-.50061,.3804,.00423,-.53503,-.18559,.06357],[-.49972,.38108,.00345,-.52613,-.18437,.0539],[-.49675,.38153,.00625,-.52027,-.18356,.04754],[-.49459,.38164,.00957,-.51892,-.18337,.04608],[-.49507,.38144,.01112,-.52144,-.18372,.04881],[-.49804,.38118,.00817,-.52489,-.1842,.05256],[-.50222,.38112,.00577,-.52571,-.18431,.05345],[-.50438,.38139,.00646,-.52216,-.18382,.0496],[-.50208,.38187,.00897,-.51582,-.18294,.04271],[-.49779,.38228,.01101,-.51049,-.18221,.03693],[-.49533,.38236,.00739,-.50951,-.18208,.03586],[-.49519,.38207,.00143,-.51323,-.18259,.0399],[-.49683,.38164,-.00301,-.51892,-.18337,.04607],[-.49991,.38135,-.00411,-.52269,-.18389,.05017],[-.50145,.38138,.00192,-.52222,-.18383,.04966],[-.49938,.3817,.00982,-.5181,-.18326,.04519],[-.49646,.38208,.014,-.5131,-.18257,.03976],[-.49606,.38232,.01173,-.50999,-.18214,.03638],[-.4978,.38234,.00547,-.50974,-.18211,.03611],[-.49928,.38221,.00213,-.51146,-.18234,.03798],[-.49936,.38205,.0015,-.51357,-.18264,.04027],[-.49889,.38194,.00333,-.51495,-.18282,.04176],[-.49867,.38192,.00537,-.51528,-.18287,.04212],[-.49886,.38195,.00443,-.51487,-.18281,.04168],[-.4993,.38198,.00288,-.51445,-.18276,.04123],[-.49867,.38191,.00224,-.51529,-.18287,.04214],[-.49614,.38163,.00578,-.51899,-.18338,.04616],[-.49358,.38104,.01145,-.52672,-.18445,.05455],[-.49374,.38016,.01431,-.53812,-.18602,.06692],[-.49658,.37919,.01476,-.55085,-.18777,.08075],[-.49958,.37836,.01244,-.56158,-.18925,.0924],[-.50067,.37789,.01111,-.56778,-.1901,.09914],[-.49987,.37778,.0126,-.56926,-.19031,.10074],[-.4979,.37785,.01567,-.56822,-.19016,.09961],[-.49529,.37788,.01841,-.56795,-.19013,.09932],[-.49296,.37765,.01708,-.57083,-.19052,.10245],[-.49291,.3772,.01423,-.57678,-.19134,.10891],[-.49612,.37671,.01263,-.58314,-.19222,.11582],[-.50015,.37647,.01505,-.58622,-.19264,.11915],[-.50161,.37666,.02212,-.58381,-.19231,.11654],[-.50038,.37718,.02701,-.57705,-.19138,.1092],[-.49721,.37772,.0268,-.57002,-.19041,.10156],[-.49447,.37793,.02089,-.56726,-.19003,.09857],[-.49351,.37764,.01325,-.57101,-.19055,.10265],[-.49402,.37696,.01089,-.57987,-.19177,.11226],[-.49622,.3762,.01281,-.58978,-.19313,.12303],[-.49804,.37568,.01779,-.59652,-.19406,.13034],[-.49805,.37557,.02159,-.59796,-.19426,.13191],[-.49682,.3758,.02145,-.59504,-.19386,.12874],[-.49509,.37612,.02113,-.59079,-.19327,.12412],[-.49385,.37632,.0211,-.58826,-.19292,.12138],[-.4942,.37628,.02272,-.58879,-.193,.12195],[-.49582,.37607,.02435,-.59148,-.19337,.12487],[-.49726,.37586,.02347,-.59428,-.19375,.12791],[-.49735,.37576,.02155,-.59554,-.19393,.12928],[-.49691,.37581,.01788,-.59491,-.19384,.1286],[-.49694,.37595,.01575,-.5931,-.19359,.12663],[-.49774,.3761,.01826,-.5911,-.19331,.12445],[-.49816,.37621,.02149,-.58963,-.19311,.12286],[-.49721,.37624,.02397,-.58921,-.19306,.12241],[-.49528,.37617,.02357,-.59019,-.19319,.12347],[-.49395,.37598,.02016,-.5926,-.19352,.12608],[-.49443,.37574,.01834,-.59577,-.19396,.12953],[-.49583,.37553,.01866,-.59854,-.19434,.13253],[-.49609,.37542,.0215,-.59998,-.19454,.1341],[-.49462,.3754,.02592,-.60016,-.19456,.13429],[-.49269,.37542,.02586,-.59993,-.19453,.13404],[-.49241,.37541,.02114,-.60005,-.19455,.13417],[-.49382,.37538,.01636,-.60043,-.1946,.13459],[-.49474,.37538,.01282,-.60044,-.1946,.1346],[-.49342,.37545,.01241,-.59961,-.19449,.1337],[-.49183,.37557,.01499,-.59805,-.19427,.13201],[-.49238,.37572,.017,-.59606,-.194,.12984],[-.49366,.37589,.01898,-.59388,-.1937,.12748],[-.49267,.37603,.0208,-.59202,-.19344,.12545],[-.48926,.37607,.01836,-.59149,-.19337,.12488],[-.48638,.37593,.01392,-.59331,-.19362,.12686],[-.48621,.37562,.01257,-.59739,-.19418,.13129],[-.48812,.37526,.01309,-.60205,-.19482,.13635],[-.49022,.37504,.01481,-.60488,-.19521,.13942],[-.491,.37508,.01849,-.6044,-.19515,.1389],[-.48972,.37533,.01993,-.60115,-.1947,.13537],[-.48701,.37563,.0161,-.59723,-.19416,.13112],[-.48578,.37583,.01004,-.59459,-.1938,.12824],[-.48781,.37591,.00488,-.59354,-.19365,.1271],[-.49016,.37596,.00254,-.59296,-.19357,.12647],[-.48944,.37605,.00521,-.59177,-.19341,.12518],[-.48682,.3762,.01108,-.58985,-.19314,.1231],[-.48685,.37638,.01429,-.5874,-.19281,.12043],[-.49068,.37666,.01447,-.58378,-.19231,.11651],[-.49438,.37712,.01545,-.57776,-.19148,.10997],[-.49466,.37779,.0155,-.56912,-.19029,.10059],[-.49213,.37849,.01232,-.55997,-.18903,.09065],[-.48894,.37895,.00906,-.5539,-.18819,.08406],[-.4875,.37898,.00761,-.55351,-.18814,.08363],[-.48983,.37863,.00616,-.55813,-.18877,.08866],[-.49462,.37818,.00614,-.564,-.18958,.09503],[-.49764,.37798,.00994,-.56665,-.18995,.09791],[-.49766,.37819,.01407,-.56382,-.18956,.09483],[-.49695,.37874,.01376,-.55664,-.18857,.08703],[-.49667,.37938,.01055,-.5484,-.18743,.07808],[-.49695,.37984,.00801,-.5423,-.18659,.07146],[-.49851,.38003,.00638,-.53981,-.18625,.06876],[-.50074,.37998,.00584,-.5405,-.18635,.06951],[-.50209,.37978,.00853,-.54314,-.18671,.07237],[-.50191,.37949,.01482,-.54685,-.18722,.0764],[-.50066,.37913,.02108,-.55157,-.18787,.08153],[-.49912,.37868,.02345,-.55743,-.18868,.0879],[-.49852,.3782,.02249,-.56377,-.18955,.09478],[-.4996,.37782,.02103,-.56864,-.19022,.10007],[-.50102,.37775,.0195,-.56956,-.19035,.10106],[-.50143,.37811,.01633,-.56491,-.18971,.09602],[-.5013,.37887,.01278,-.55501,-.18834,.08527],[-.50126,.37986,.01167,-.54202,-.18655,.07116],[-.50134,.38088,.01232,-.5288,-.18473,.0568],[-.50218,.38175,.01159,-.51746,-.18317,.04449],[-.50396,.38242,.00942,-.50866,-.18196,.03493],[-.50518,.38295,.00828,-.50178,-.18101,.02746],[-.50451,.3834,.00816,-.49591,-.1802,.02108],[-.50275,.38381,.00587,-.49061,-.17947,.01533],[-.50153,.38416,99e-5,-.48608,-.17885,.01041],[-.50147,.38442,-.00315,-.48265,-.17838,.00669],[-.50241,.3846,-.00398,-.48025,-.17805,.00408],[-.50368,.38476,-.00272,-.47822,-.17777,.00188],[-.50497,.38496,-.00193,-.47562,-.17741,-94e-5],[-.50607,.38526,-6e-4,-.47166,-.17686,-.00524],[-.50632,.3857,.00333,-.466,-.17608,-.01139],[-.50557,.38626,.00691,-.45864,-.17507,-.01938],[-.50496,.38697,.00645,-.44953,-.17396,-.02907],[-.50545,.38801,.00288,-.43697,-.17367,-.04084],[-.50721,.38979,-84e-5,-.41755,-.1762,-.05512],[-.50983,.39221,-.00355,-.39282,-.18205,-.06985],[-.51232,.39443,-.00729,-.37084,-.18856,-.08124],[-.51403,.39567,-.01279,-.35862,-.19222,-.08752],[-.51458,.39554,-.01595,-.35911,-.19064,-.08914],[-.51427,.39448,-.01433,-.36809,-.18519,-.08814],[-.51371,.39338,-.01065,-.37739,-.1797,-.08691],[-.51326,.393,-.00831,-.38049,-.17747,-.08702],[-.51339,.39355,-.00741,-.37545,-.17978,-.08855],[-.51458,.39427,-.00596,-.36914,-.18309,-.08993],[-.51606,.39392,-.00425,-.37214,-.18134,-.08951],[-.51641,.39253,-.00422,-.38409,-.17455,-.08758],[-.51536,.39143,-.00473,-.39355,-.16917,-.08605],[-.51393,.3916,-.00311,-.39203,-.17003,-.08629],[-.51393,.3929,7e-4,-.38088,-.17637,-.0881],[-.51485,.39407,.00433,-.3708,-.18209,-.08974],[-.51549,.39489,.00601,-.36375,-.1861,-.09088],[-.51591,.39639,.00778,-.35089,-.1934,-.09297],[-.51622,.39841,.0115,-.33355,-.20326,-.09578],[-.51627,.39889,.01481,-.32944,-.20559,-.09644],[-.51597,.39689,.01524,-.34657,-.19586,-.09367],[-.51561,.3945,.01321,-.36716,-.18416,-.09033],[-.51566,.39421,.01027,-.36965,-.18275,-.08992],[-.51592,.39613,.00714,-.35316,-.19212,-.0926],[-.51608,.39841,.00337,-.33351,-.20328,-.09579],[-.51625,.39955,77e-5,-.32378,-.20881,-.09736],[-.51647,.39957,.00182,-.32358,-.20892,-.0974],[-.51668,.39982,.00456,-.32141,-.21016,-.09775],[-.51676,.40112,.00534,-.31028,-.21648,-.09955],[-.51678,.40234,.00487,-.29979,-.22244,-.10125],[-.51697,.40201,.00571,-.30259,-.22084,-.1008],[-.51679,.40032,.00666,-.31714,-.21258,-.09844],[-.5156,.3988,.0049,-.33022,-.20515,-.09632],[-.5141,.3986,.00273,-.33189,-.2042,-.09605],[-.51396,.39936,.00455,-.32541,-.20788,-.0971],[-.5159,.39902,.0087,-.32832,-.20623,-.09663],[-.51869,.39611,.011,-.35328,-.19205,-.09258],[-.52101,.39256,.01314,-.38382,-.1747,-.08763],[-.52112,.39117,.01794,-.39574,-.16793,-.08569],[-.51727,.39158,.02174,-.39222,-.16993,-.08626],[-.51451,.3928,.01874,-.38175,-.17587,-.08796],[-.51507,.39317,.01084,-.37854,-.1777,-.08848],[-.51626,.39221,.00541,-.38679,-.17301,-.08714],[-.51655,.39133,.00343,-.39433,-.16873,-.08592],[-.51625,.39135,.00118,-.39421,-.1688,-.08594],[-.51635,.39183,-11e-5,-.39011,-.17113,-.0866],[-.51682,.39187,.00215,-.38977,-.17132,-.08665],[-.51717,.39137,.00539,-.39414,-.16903,-.0857],[-.51741,.39083,.00624,-.39958,-.16758,-.08267],[-.51775,.39023,.00636,-.40692,-.168,-.07546],[-.51943,.38959,.0082,-.41526,-.16909,-.06648],[-.52267,.38908,.00962,-.42191,-.17001,-.05927],[-.52503,.38883,.00854,-.42512,-.17045,-.05578],[-.52411,.38887,.00831,-.42464,-.17039,-.0563],[-.52046,.38907,.01114,-.42199,-.17002,-.05918],[-.51687,.38924,.01368,-.41974,-.16971,-.06162],[-.51554,.38921,.01398,-.42012,-.16976,-.06121],[-.51657,.38894,.01441,-.42372,-.17026,-.0573],[-.51843,.38849,.01521,-.42953,-.17106,-.05099],[-.51918,.388,.01286,-.43592,-.17194,-.04406],[-.51809,.38754,.00772,-.44195,-.17277,-.03751],[-.51626,.38709,.00518,-.44779,-.17357,-.03116],[-.51603,.38662,.00593,-.45397,-.17442,-.02446],[-.51828,.38614,.00679,-.46019,-.17528,-.01769],[-.52137,.38577,.00919,-.46507,-.17595,-.0124],[-.52267,.38562,.01483,-.46696,-.17621,-.01035],[-.52084,.38574,.01945,-.46536,-.17599,-.01208],[-.51702,.38604,.01897,-.46155,-.17547,-.01622],[-.51401,.38632,.01591,-.45785,-.17496,-.02024],[-.51303,.38644,.01369,-.45624,-.17474,-.02199],[-.51358,.38636,.0109,-.45731,-.17488,-.02083],[-.51445,.38614,.00793,-.46024,-.17529,-.01765],[-.5148,.38588,.00914,-.46355,-.17574,-.01405],[-.51493,.3857,.01357,-.46589,-.17607,-.01151],[-.51562,.38567,.01615,-.46639,-.17614,-.01097],[-.51667,.3858,.01659,-.46467,-.1759,-.01283],[-.51718,.38609,.01593,-.46082,-.17537,-.01702],[-.51674,.38651,.01237,-.45538,-.17462,-.02293],[-.51597,.38698,.00639,-.44928,-.17378,-.02954],[-.51582,.38742,.00202,-.44348,-.17298,-.03584],[-.51605,.3878,88e-5,-.43861,-.17231,-.04113],[-.51566,.38808,.00159,-.43491,-.1718,-.04515],[-.51491,.38827,.00474,-.43243,-.17146,-.04784],[-.51487,.38837,.00967,-.43109,-.17127,-.0493],[-.51546,.3884,.0116,-.43073,-.17122,-.04969],[-.51551,.38837,.01017,-.43114,-.17128,-.04925],[-.51474,.38829,.00906,-.43219,-.17142,-.0481],[-.51413,.38816,.0073,-.43385,-.17165,-.0463],[-.51423,.388,.00483,-.43599,-.17195,-.04398],[-.51474,.38783,.0061,-.4382,-.17225,-.04158],[-.51516,.38768,.00921,-.44006,-.17251,-.03956],[-.51458,.38757,.00906,-.44159,-.17272,-.03789],[-.51226,.38742,.00731,-.44348,-.17298,-.03584],[-.50974,.38718,.00514,-.44664,-.17342,-.03241],[-.50988,.38682,54e-5,-.45128,-.17405,-.02737],[-.51293,.38644,-.00251,-.45635,-.17475,-.02187],[-.51531,.38615,43e-5,-.46013,-.17527,-.01776],[-.51421,.38603,.00567,-.46162,-.17548,-.01614],[-.51125,.38604,.0101,-.46147,-.17546,-.01631],[-.50873,.38604,.01394,-.46156,-.17547,-.01622],[-.50706,.38587,.0133,-.4637,-.17577,-.01389],[-.50559,.3855,.00793,-.46851,-.17643,-.00866],[-.5045,.38499,.00365,-.47514,-.17734,-.00146],[-.50481,.38449,.00114,-.48176,-.17825,.00573],[-.50635,.38412,73e-5,-.48658,-.17892,.01096],[-.50669,.38394,.00463,-.48884,-.17923,.01341],[-.50467,.38391,.00828,-.48927,-.17929,.01388],[-.50249,.38389,.00806,-.48948,-.17932,.01411],[-.50378,.38381,.00661,-.49052,-.17946,.01524],[-.50829,.38371,.00424,-.49189,-.17965,.01672],[-.51158,.38369,.00266,-.4921,-.17968,.01695],[-.51127,.38385,.00607,-.49011,-.1794,.01479],[-.50954,.38415,.01098,-.48616,-.17886,.0105],[-.50878,.38452,.01315,-.48134,-.17819,.00526],[-.50918,.38488,.01408,-.47667,-.17755,19e-5],[-.50919,.38516,.01297,-.47298,-.17704,-.00381],[-.50741,.38529,.00944,-.47126,-.17681,-.00568],[-.50578,.38519,.00695,-.47264,-.177,-.00418],[-.50688,.38481,.00589,-.47757,-.17768,.00117],[-.50993,.38423,.00694,-.48508,-.17871,.00933],[-.51228,.38362,.01122,-.49303,-.17981,.01796],[-.51265,.38315,.01407,-.49924,-.18066,.02471],[-.5117,.38289,.01293,-.50262,-.18113,.02837],[-.51079,.38283,.01104,-.50333,-.18123,.02915],[-.51024,.38291,.0088,-.50234,-.18109,.02807],[-.50985,.38303,.00748,-.50069,-.18086,.02628],[-.50974,.38315,.01128,-.49916,-.18065,.02462],[-.51025,.38323,.01726,-.49815,-.18051,.02352],[-.51135,.38326,.02095,-.49776,-.18046,.0231],[-.51218,.38325,.02249,-.49793,-.18048,.02329],[-.51211,.3832,.0199,-.49857,-.18057,.02398],[-.5119,.38313,.01451,-.49949,-.1807,.02498],[-.51239,.38307,.01138,-.50027,-.1808,.02583],[-.51329,.38307,.01065,-.50028,-.18081,.02584],[-.51382,.38316,.01211,-.499,-.18063,.02444],[-.51353,.38337,.01511,-.49638,-.18027,.0216],[-.51252,.38363,.01466,-.49289,-.17979,.01781],[-.51169,.38393,.01133,-.48901,-.17925,.01359],[-.51213,.38427,.00866,-.48464,-.17865,.00885],[-.51393,.3847,.00724,-.47904,-.17788,.00277],[-.51567,.38528,.01046,-.4714,-.17683,-.00553],[-.51622,.38602,.01622,-.46178,-.1755,-.01597],[-.51583,.38681,.01796,-.45146,-.17408,-.02718],[-.51491,.3875,.01628,-.44247,-.17284,-.03694],[-.51417,.38795,.01063,-.43663,-.17204,-.04329],[-.51404,.38809,.00257,-.43483,-.17179,-.04524],[-.51388,.38792,-26e-5,-.43702,-.17209,-.04286],[-.51322,.38749,.00111,-.44255,-.17285,-.03686],[-.51198,.38688,.00386,-.45059,-.17396,-.02812],[-.51071,.38614,.0081,-.46016,-.17528,-.01774],[-.51078,.38541,.00868,-.46978,-.1766,-.00728],[-.51264,.38481,.00706,-.47756,-.17767,.00116],[-.51486,.38448,.00833,-.48185,-.17827,.00582],[-.5155,.38444,.01152,-.48237,-.17834,.00638],[-.51375,.38457,.01672,-.48061,-.17809,.00447],[-.51087,.3847,.01963,-.47892,-.17786,.00264],[-.50913,.38471,.01566,-.47888,-.17786,.00259],[-.50939,.38461,.00969,-.4802,-.17804,.00404],[-.5108,.38452,.00384,-.48132,-.17819,.00525],[-.51099,.38456,-0,-.48086,-.17813,.00475],[-.50873,.3847,.00211,-.47892,-.17786,.00264],[-.5065,.38485,.00595,-.477,-.1776,56e-5],[-.50663,.38486,.00901,-.47692,-.17759,47e-5],[-.50751,.38465,.01168,-.47968,-.17797,.00346],[-.50735,.38423,.01115,-.48509,-.17871,.00934],[-.50764,.38372,.00905,-.49179,-.17964,.01662],[-.5093,.38327,.00858,-.49756,-.18043,.02288],[-.51136,.38307,.01057,-.50022,-.1808,.02577],[-.51218,.38317,.01526,-.49899,-.18063,.02443],[-.5101,.38344,.0181,-.49546,-.18014,.0206],[-.50651,.38363,.01578,-.49297,-.1798,.0179],[-.5045,.38351,.01014,-.49446,-.18,.01952],[-.5055,.38305,.00424,-.50053,-.18084,.02611],[-.50844,.38238,.00512,-.5092,-.18203,.03552],[-.51044,.38174,.01228,-.51755,-.18318,.04459],[-.51005,.38127,.01874,-.52366,-.18402,.05122],[-.50849,.38099,.02218,-.52729,-.18453,.05516],[-.50739,.38085,.02008,-.52919,-.18479,.05722],[-.50734,.38079,.01502,-.53001,-.1849,.05812]];var Si=[[-.3761,602.4562,621.7476,52.3795,20],[-.3939,605.8844,613.0269,53.3008,28],[-.3959,607.9755,612.1641,53.4839,37],[-.3862,603,626.6579,51.8631,38],[-.398,598.0255,638.6069,49.3116,43],[-.428,600.4559,633.201,47.3867,41],[-.4296,606.2028,621.5934,46.4703,41],[-.42,606.3166,620.9121,45.9033,41],[-.41,601.5686,626.9763,45.4192,41],[-.4,600.5697,626.2003,45.3404,39],[-.39,603.66,619.0011,45.6697,39],[-.38,604.8848,612.1393,45.9745,38],[-.37,604.8862,613.4566,45.9659,37],[-.36,604.1127,618.3222,45.6226,38],[-.3499,603.7724,620.1354,44.9411,38],[-.338,601.8876,628.883,44.1129,68],[-.3199,599.6831,635.8373,43.8048,70],[-.3,602.2279,627.8827,44.5015,70],[-.2798,606.4307,618.0276,45.7353,91],[-.2539,606.6562,616.2549,46.6967,94],[-.2102,603.7735,623.9996,47.2426,105],[-.1722,599.6831,631.6331,47.8418,105],[-.1685,600.3424,629.542,48.8376,105],[-.1741,603.6593,623.4541,50.1502,101],[-.1941,604.8855,620.1156,51.6596,95],[-.228,605.1127,618.1163,53.3747,94],[-.2578,605.7721,617.6842,55.027,95],[-.2779,604.7724,622.3414,56.1836,94],[-.2896,602.2279,629.3158,56.9179,95],[-.2899,601.3421,631.2017,57.7728,99],[-.2637,603.0004,627.1127,58.9499,154],[-.2381,604.7721,623.4566,59.9963,155],[-.2121,604.8855,623.3428,60.407,162],[-.1939,603.9996,626.0004,60.2064,162],[-.1821,603.0007,628.7717,59.8319,163],[-.1538,602.2272,629.7714,59.6414,162],[-.1301,602.8873,628.8859,59.6805,162],[-.108,603.1131,627.1141,59.7776,160],[-.08,603.8862,626.2283,59.7291,160],[-.0521,603.8859,627.1145,59.423,161],[-.0321,603,628.9996,58.9086,161],[-.0201,602.1138,630.7721,58.3896,171],[-.0101,602.0007,630.8859,58.049,171],[-.0042,602.1134,630.1134,57.8831,166],[-.0142,602.8862,630.0004,57.7835,159],[-.04,602.8862,630,57.6764,159],[-.0659,602.1134,630,57.5464,167],[-.0798,602.0007,630,57.4069,173],[-.0878,602.1131,630.0004,57.2893,173],[-.086,602.7731,630.1134,57.2398,168],[-.0741,602.1131,630.8866,57.2883,168],[-.0741,602.0004,630.9993,57.427,172],[-.088,602,630.8866,57.6416,172],[-.0959,602,630.1134,57.9186,172],[-.0919,602,630.0004,58.2317,170],[-.09,602,629.9996,58.577,174],[-.0881,602,629.8869,59.0272,170],[-.0841,601.9996,629.2276,59.6527,177],[-.0943,601.8862,630.1141,60.3831,186],[-.122,601.0007,631.8851,61.1109,186],[-.1537,600.341,632.5445,61.8957,184],[-.1617,601.8855,630.0021,62.6467,175],[-.1398,602.4307,628.1375,62.8712,174],[-.1122,599.0007,633.8851,62.4683,165],[-.0941,595.7969,638.52,62.3058,153],[-.0882,598.1141,632.8862,63.0835,122],[-.0841,601.3183,626.4778,64.2724,113],[-.0943,600.2265,629.6604,65.1155,112],[-.1221,600.3403,631.0915,65.6278,108],[-.1579,602.4307,626.9124,65.7656,107],[-.1857,600.5431,629.593,65.0438,87],[-.1936,595.0018,643.089,63.7746,44],[-.1755,590.0259,650.1744,63.228,42],[-.1338,592.57,643.3137,64.1394,42],[-.07,599.3173,630.687,65.8271,42],[-.0063,601.4275,624.0521,66.739,32],[.0336,598.5448,632.5704,66.11,17],[.0478,592.5707,645.4034,64.983,0],[.0499,591.0252,646.2914,64.9154,0],[.0478,596.7717,635.0245,65.9854,0],[.0338,600.7473,630.8256,66.813,0],[0,595.8855,640.5679,66.6707,0],[-.0338,590.0259,653.8331,66.6717,0],[-.0458,591.6842,650.8359,68.1528,0],[-.042,598.4303,632.481,70.5568,0],[-.042,601.0879,624.7331,71.8958,0],[-.0459,596.9996,636.2067,71.4595,0],[-.0378,592.7972,643.2925,70.5976,0],[-.0179,594.2283,638.5661,70.3915,0],[.0102,597.4314,636.7965,70.46,0],[.044,596.8866,640.4328,70.3104,1],[.0863,595.6813,640.771,70.2021,53],[.128,598.66,639.1145,70.3678,53],[.1903,599.7724,638.453,70.6025,42],[.2619,599.341,640.2038,70.9298,40],[.3356,601.1134,636.66,71.5478,35],[.3876,603.5434,631.2538,71.899,6],[.3975,602.4303,635.0255,71.0931,0],[.3881,597.2286,646.2021,69.5167,0],[.3762,593.9121,651.5165,68.7393,0],[.3841,597.3428,645.4289,69.6825,0],[.4059,603.5441,634.7994,71.5618,0],[.4133,606.4289,630.4817,72.6369,0],[.3853,604.7714,637.0018,72.0648,0],[.3039,601.2279,644.0883,70.7287,0],[.2043,599.3424,644.5431,69.9801,0],[.1467,600.1145,641.3392,70.2864,0],[.1266,601.8873,639.7724,71.4136,0],[.1387,603.2258,636.6604,72.9322,0],[.1923,605.5445,631.7986,74.0357,0],[.2843,604.6579,633.0252,73.9338,0],[.3718,601.2283,641.5431,73.0452,0],[.4577,599.5697,646.4062,72.8283,0],[.5296,602.0007,640.2258,73.8796,0],[.5655,604.6579,635.0252,75.2223,0],[.5756,604.7721,637.1138,75.9398,0],[.5634,603.2269,639.9773,76.3163,1],[.5192,602.9996,636.3414,76.6938,1],[.4254,602.6586,635.0248,76.6475,0],[.2796,600.0014,640.8851,76.1798,0],[.12,597.7969,645.6331,76.4171,0],[-.0399,601.1152,640.6572,78.1048,0],[-.198,605.6582,632.9097,80.2551,0],[-.3499,607.7429,631.1451,81.3006,0],[-.5,607.7492,631.2504,81.1049,0],[-.6499,607.5,631.5,80.9204,0],[-.7972,607.25,631.75,81.6357,0],[-.9132,607,632,82.9535,0],[-.9409,606.75,632.25,84.1826,0],[-.9136,606.5,632.5,85.0053,0],[-.8599,606.25,632.75,85.319,0],[-.8022,606,633,85.0865,0],[-.7561,605.75,633.25,84.6375,0],[-.7281,605.5,633.5,84.5645,0],[-.6979,605.2504,633.7499,85.0589,0],[-.6599,605.1426,633.9716,85.7214,0],[-.6198,606.1132,633.9996,86.029,0],[-.5716,607.659,633.8869,85.7127,0],[-.4913,606.9989,633.2276,84.7242,0],[-.3716,606,634.1138,83.0917,0],[-.2198,605,635.7721,80.9647,0],[-.06,604.0007,635.7721,78.688,0],[.0999,603.2272,634.1131,76.5444,0],[.2557,603.8869,633.0011,74.5138,0],[.3917,603.9996,632.2269,72.5313,0],[.4975,604.0014,632.7717,70.848,0],[.5836,604.4548,631.5438,69.746,0],[.6436,607.8855,626.8887,68.9459,0],[.6755,610.3155,622.2542,67.7056,30],[.6817,607.5441,626.9121,65.6516,30],[.6598,601.4569,638.3137,63.4383,0],[.6299,599.0262,643.9483,62.2689,0],[.5957,604.2286,634.5434,62.5234,0],[.5417,611.3155,621.5962,63.1887,0],[.4599,613.2014,620.4821,63.0027,0],[.3742,608.9986,630.3204,61.796,0],[.3044,604.3424,636.541,60.4288,0],[.2566,602.3424,638.4289,59.8199,0],[.2426,603.0025,635.7696,60.2906,0],[.2743,604.4548,630.659,61.5564,0],[.3239,608.8859,623.3438,62.8985,0],[.3557,612.4289,619.1411,63.3886,0],[.3678,611.4303,623.6842,62.506,29],[.3677,606.3417,633.3151,60.7079,41],[.3517,603.6834,637.6331,59.0362,43],[.3055,605.8866,632.2265,58.0419,44],[.2357,607.4314,628.0245,57.4762,44],[.1459,605.2272,630.8862,57.0099,45],[.0441,604.4555,632.9759,56.6932,47],[-.0438,606.8866,628.1134,56.5344,45],[-.1118,608.6579,623.911,56.2456,45],[-.178,607.8859,626.1152,55.7272,45],[-.2399,606.2269,629.5445,55.3323,45],[-.2979,605.8869,629.7728,55.3734,45],[-.3478,605,628.5682,55.684,45],[-.3878,604.1131,631,55.9224,41],[-.4158,603.7742,633.4311,56.0418,43],[-.428,602.4541,631.9989,56.1477,42],[-.434,603.8862,630.2283,56.114,42],[-.45,604.5456,630.2269,55.7097,42],[-.4659,602.3414,631.5445,55.0021,41],[-.4677,602.4544,629.66,54.269,41],[-.4538,605.4307,625.911,53.5395,41],[-.42,604.4321,628.5689,52.6826,40],[-.3861,599.9089,635.09,51.9073,40],[-.3683,601.1145,635.5434,51.6253,39],[-.3561,603.3183,632.4534,51.8624,39],[-.3623,601.2279,631.8844,52.405,34],[-.3821,600.7958,629.9784,53.2013,34],[-.4101,605.5445,621.9121,53.9699,34],[-.4421,607.089,620.5941,54.0859,34],[-.4822,602.2279,630.4311,53.5263,33],[-.534,599.0248,636.4055,53.131,33],[-.5937,602.9996,631.1124,53.4143,33],[-.6296,606.8628,626.139,53.9028,33],[-.6299,603.2262,629.2283,54.1221,32],[-.6261,600.6834,634.0876,54.4454,32],[-.638,603.0011,632.0897,55.3332,34],[-.6434,605.6579,623.9117,56.3299,36],[-.6175,605.7707,622.3665,56.5564,36],[-.5479,603.7735,630.4318,55.9339,36],[-.4704,600.5693,634.8596,55.3296,37],[-.4287,601.3414,630.7707,55.5249,37],[-.4266,604.4325,624.5679,56.5429,37],[-.4585,604.1131,621.8876,58.009,39],[-.5241,604.3407,618.889,59.5722,42],[-.6039,606.6586,616.0262,60.726,42],[-.6656,606.6579,620.799,60.8159,41],[-.7057,604.1134,631.7707,59.7562,0],[-.7278,602.2286,640.6317,58.3071,0],[-.7377,602.2283,639.3144,57.2451,0],[-.734,603.9996,632.4527,56.6667,0],[-.7161,605.659,627.8873,56.3293,0],[-.7162,605.1134,622.8876,56.1844,0],[-.7359,605.2265,617.5718,56.2001,0],[-.7437,606.5452,617.0255,56.0666,0],[-.7279,604.8862,623.8869,55.5833,0],[-.7041,602.4552,630.2014,55.1025,14],[-.6943,603.1145,630.4293,55.1977,15],[-.7022,604.7731,626.2258,56.0227,15],[-.7199,605.1127,623.0025,57.2096,0],[-.7358,605.8859,620.57,58.2396,0],[-.7357,605.7724,622.3421,58.9211,0],[-.7177,604.1141,626.6576,59.6383,0],[-.6858,603.3417,628.3169,60.9737,20],[-.6379,605,625.2269,62.9373,83],[-.582,606.6583,623.4562,64.9322,94],[-.5303,605.8862,625.1134,66.581,114],[-.4882,604.341,627.4307,68.0926,114],[-.4704,605.0011,625.7714,69.7298,111],[-.4642,605.9993,622.2279,71.3627,111],[-.4741,606.7724,620.3428,72.644,111],[-.4982,605.9996,621.2272,73.3891,119],[-.5241,605.1145,623.5452,73.7259,121],[-.564,605.2272,622.8859,73.9304,121],[-.6139,606.7724,621.3417,73.9761,111],[-.6456,606.7717,622.2301,73.4369,74],[-.6557,604.9989,625.4562,72.0535,74],[-.6462,602.8897,632.1057,70.3532,98],[-.6321,601.1379,636.9263,69.535,118],[-.6477,607.1134,620.4364,69.9951,118],[-.6473,613.7462,601.7795,70.4087,156],[-.5732,611.2017,615.6905,69.3452,297],[-.4602,602.6831,636.7221,67.1872,460],[-.3528,598.9128,641.6271,65.8013,488],[-.2989,602.1156,634.883,66.2647,460],[-.3148,606.6583,626.3421,67.8436,454],[-.3662,608.7714,620.3435,69.256,447],[-.4378,608.9986,617.3446,69.8695,352],[-.4974,608.7721,617.6842,69.6544,306],[-.5116,606.8866,623.1131,68.8618,306],[-.4939,604.3421,629.0886,68.0965,357],[-.4819,604.341,628.5448,67.9214,362],[-.472,606.5456,624.9096,68.1095,397],[-.4419,605.8855,627.2286,68.0477,421],[-.4122,604.2283,631.4296,67.8732,423],[-.3941,604.3414,631.3162,68.3209,421],[-.3878,606.7724,626.2279,69.4569,411],[-.3717,607.6565,622.7979,70.4018,321],[-.3259,605.5456,625.2286,70.5625,112],[-.2661,600.5686,629.5438,70.5099,47],[-.2243,599.3428,630.4307,71.187,47],[-.202,600.8873,627.3403,72.6932,113],[-.186,602,626.2265,74.5164,116],[-.162,603.1134,626.319,76.3812,116],[-.1441,604.8855,622.3424,78.0699,116],[-.1401,605.6579,621.0245,79.066,116],[-.1378,603.8869,626.7714,79.3102,123],[-.1259,601.5693,630.6342,79.7727,126],[-.0996,603.2269,625.1141,81.139,128],[-.0597,606.2042,620.4789,82.6176,205],[.0124,603.9989,625.7731,83.3286,222],[.1018,601.4548,629.7511,83.7029,222],[.1898,601.8876,626.1333,84.4312,220],[.2477,602.0004,628.7721,85.5693,219],[.2918,602.2276,629.7511,87.1412,219],[.334,604,623.1358,89.0716,219],[.3619,605.7728,623.5682,90.8297,228],[.3898,606.1117,627.6409,91.9579,236],[.4097,606.5441,624.4768,92.0654,244],[.3957,603.6597,630.5675,91.0573,245],[.3641,598.7972,640.0645,90.2693,316],[.3441,599.57,636.0876,91.3459,396],[.3358,604.5445,625.252,93.6025,396],[.3118,606.3176,623.0269,94.935,377],[.262,603.5675,628.6579,94.8379,376],[.2159,604.2272,631.7508,94.3089,377],[.1821,606.318,627.1368,93.528,423],[.1322,603.9996,629.9082,91.7795,423],[.0926,601.5693,638.1804,89.2858,408],[.1005,603.1127,634.4321,86.9111,396],[.1483,605.09,627.1595,84.56,396],[.1998,601.0004,633.7731,82.1537,358],[.2437,597.0237,639.0677,80.7941,308],[.2637,599.888,631.9075,80.9873,281],[.2601,602.5459,630.0216,81.7748,269],[.26,602.4523,634.2988,82.4268,269],[.2818,604.5438,628.7979,82.7142,278],[.2775,603.2038,629.1588,82.0656,285],[.2277,596.5693,643.1815,80.5622,285],[.1619,593.9107,645.5197,79.3454,214],[.0983,597.5473,637.474,79.0015,174],[.0382,598.8866,637.7738,79.2366,151],[.0042,599.5658,636.9809,79.842,150],[-.014,603.0897,630.8199,80.3023,150],[-.0399,600.4307,636.7972,79.5267,151],[-.0638,593.7972,648.4055,77.363,151],[-.0656,592.7979,648.7448,75.0202,113],[-.046,597.6593,639.4552,73.3001,61],[-.016,600.4296,633.2538,71.7872,55],[-1e-4,598.8855,636.2293,70.0114,53],[.0122,596.341,641.3183,68.1217,51],[.034,596.0011,642.1106,66.095,17],[.066,596.0011,642.6579,63.5125,8],[.0898,596.3403,640.6593,60.299,0],[.1057,598.6579,636.5711,56.7823,0],[.1039,598.4311,637.0237,53.3737,0],[.084,594.3421,644.3166,50.5146,0],[.0742,592.7976,646.7458,48.4414,0],[.0801,597.0011,639.8851,47.0694,0],[.0899,601.5427,631.9142,46.0216,0],[.0959,602.3166,631.3665,44.7854,0],[.0898,598.2269,640.4314,43.2935,0],[.078,595.4559,645.7476,42.0404,0],[.062,596.0004,642.3396,41.3814,0],[.0501,596.6604,640.6806,41.1853,0],[.0422,595.5689,642.9766,41.256,0],[.0442,598.3417,638.5445,41.5882,0],[.0622,603.5431,630.9124,42.0151,0],[.0901,605.0886,630.14,42.0777,0],[.1199,600.1127,637.7728,41.6446,0],[.146,595.5704,643.9734,41.1741,0],[.1619,595.3428,642.4296,41.0963,0],[.1781,597.8866,636.5682,41.432,0],[.192,599.7728,634.3424,42.1213,0],[.21,600.2265,634.7738,43.2993,0],[.228,601.8855,634.1145,44.8557,0],[.2398,602.5445,634.4559,46.0776,0],[.244,599.9996,638.1134,46.4612,0],[.2342,597.3424,642.4286,46.4223,0],[.2402,597.3421,642.0886,46.6749,0],[.2761,599.8866,635.2279,47.3476,0],[.3058,601.7721,630.0252,48.0064,0],[.3197,601.9986,632.1159,48.3417,0],[.3239,601.7728,635.6597,48.4717,0],[.3099,600.1138,637.2247,48.6667,0],[.2917,599.2286,639.43,49.2812,0],[.2697,600.2272,637.4314,50.6523,0],[.2156,602.6583,631.6834,52.552,0],[.14,602.6579,630.7979,54.186,0],[.0645,600.1141,635.7717,55.2376,0],[.0125,598.4562,638.9752,56.3169,0],[.0046,600.2279,634.9982,57.9714,0],[.0242,603.6579,630.4573,59.7831,0],[.0601,604.5438,629.6845,60.8168,0],[.098,601.9996,634.1134,60.8572,0],[.1322,599.3428,639.2014,60.8321,0],[.1782,599.4555,638.2028,61.7644,0],[.2501,602.7724,631.5686,63.4984,0],[.3255,604.5434,628.6856,64.9113,0],[.3773,602.7728,631.3417,65.3631,0],[.3799,599.5697,636.4282,65.469,0],[.3561,600.4559,636.7473,66.2072,0],[.3744,604.6576,628.2297,67.4433,0],[.4138,606.2028,621.9362,67.9915,0],[.4338,602.1127,629.3428,67.4176,0],[.4319,598.4573,639.5186,66.9475,0],[.4322,598.5697,638.9731,68.0521,0],[.442,602.7728,630.5689,70.5617,0],[.4559,605.5434,626.0273,72.7786,0],[.4559,604.7714,629.4559,73.321,0],[.4441,602.1134,636.2031,72.3794,0],[.4444,600.1159,637.4289,71.1757,0],[.4661,599.5697,634.111,70.6706,0],[.5041,603.1131,630.6611,70.899,0],[.5296,607.2024,625.6849,71.0834,0],[.5437,605.5438,626.0252,70.3379,0],[.5338,600.4569,633.6558,68.7503,0],[.502,599.0248,638.0645,67.4391,0],[.4761,604.7731,628.9993,67.0739,0],[.4683,609.2014,619.71,66.8537,0],[.4656,607.5434,623.0269,65.44,0],[.4661,602.341,634.2031,62.798,0],[.4357,599.3438,639.8579,60.5837,0],[.4104,599.4569,636.4275,60.3024,0],[.398,603.2276,628.0018,61.6053,0],[.406,608.5424,620.1407,62.8176,0],[.4038,609.9759,620.9135,62.5418,0],[.382,604.4537,628.8855,60.5032,0],[.364,601.57,635.8596,57.432,0],[.3541,602.8876,634.3166,54.4199,0],[.3318,603.8866,627.9078,52.2877,0],[.3081,604.2265,626.888,51.1714,0],[.282,605.7728,625.6615,50.3953,0],[.2601,605.8848,623.0237,49.0937,0],[.2398,604.7724,627.2286,47.1424,22],[.2118,602.1141,633.3166,45.3642,22],[.1599,600.3424,634.5424,44.6797,20],[.1064,601.2283,631.8855,45.0475,14],[.0783,603.8851,628.229,45.467,0],[.0802,605.4303,626.5711,45.0375,0],[.0901,602.8859,629.4552,43.8366,0],[.1019,599.4548,635.4311,42.6393,0],[.1158,599.0004,637.5448,41.9683,0],[.1136,598.6608,636.5675,41.7889,0],[.0838,596.6817,638.9993,41.9802,115],[.0319,599.0007,641.2049,42.5884,115],[-.0179,601.5441,638.4552,43.616,107],[-.0598,600.7714,638.7962,45.0969,86],[-.0957,598.1145,644.4314,47.2812,45],[-.1116,596.4552,646.3155,50.3853,43],[-.0958,597.8876,642.9993,54.247,43],[-.064,598.9986,639.4569,58.2579,36],[-.0402,599.6586,639.57,61.74,22],[-.0243,597.9996,643.8866,64.4228,0],[-.0262,596.2279,647.5434,66.4634,0],[-.0501,596.1141,647.6583,68.0999,0],[-.076,596.8862,645.3371,69.4969,0],[-.092,596.8866,643.9791,70.8004,104],[-.114,596.2262,636.6813,72.0518,163],[-.1437,596.6597,633.5714,73.0755,169],[-.1491,595.1131,635.1138,73.7531,163],[-.1031,594.1149,637.4311,74.3124,91],[.0087,594.2272,635.8859,74.9906,82],[.1601,595.7728,633.4559,75.5692,79],[.3136,595.8855,634.3421,75.6833,51],[.4392,594.9996,637.7735,75.3855,42],[.5147,593.9996,639.9989,75.0317,35],[.5148,592.888,641.8841,74.9025,32],[.4191,591.5697,642.3158,75.2429,32],[.2697,594.3414,637.6586,76.1797,12],[.1099,599.4307,630.6852,77.2183,0],[-.052,600.5427,629.139,77.4139,0],[-.22,597.8866,635.659,76.573,0],[-.388,594.5697,639.9738,75.625,0],[-.5496,595.3418,636.6575,75.3633,0],[-.6996,598.5687,630.6589,75.4166,0],[-.8132,599.1987,628.8021,75.0277,0],[-.8871,599.4,627.6,74.5127,0],[-.9052,599.6,626.4,74.9892,0],[-.8659,599.8,625.2,76.5853,0],[-.8146,600,624,77.8452,0],[-.8146,600.2,622.8,77.3437,0],[-.866,600.4,621.6,75.4048,0],[-.9074,600.6,620.4,73.7949,0],[-.9015,600.8,619.2,73.797,0],[-.8619,601,618,74.965,0],[-.8242,601.2,616.8,75.8861,0],[-.8019,601.4,615.6,75.9719,0],[-.7794,601.6,614.4,76.0165,0],[-.7152,601.8003,613.2004,76.8147,0],[-.5934,602.0896,612.1408,77.8273,0],[-.4378,602.5441,613.3655,77.7918,0],[-.272,599.659,623.8851,76.4895,0],[-.1104,594.5707,633.2893,75.4084,0],[.0376,593.9124,629.8586,76.2569,0],[.1436,600.1141,617.5689,78.8964,0],[.2222,607.201,609.1436,81.2936,0],[.3103,608.0872,610.2566,81.5546,7],[.4322,601.9993,621.4552,79.6279,120],[.5639,595.6849,635.7441,77.3055,121],[.6797,594.6845,640.1751,76.6883,123],[.7857,598.8873,630.883,78.3284,123],[.8715,602.6572,619.7983,80.9603,119],[.9215,603.6583,614.6849,83.0482,106],[.9377,602.2272,614.8869,84.1562,87],[.9399,602.2276,614.547,84.7176,84],[.94,603.7721,611.7969,84.9629,81],[.9397,603.6586,614.5689,84.7634,55],[.9296,601.2279,621.2035,84.4499,52],[.8838,600.4559,622.4279,84.8244,52],[.8161,603,618.7731,86.058,449],[.7665,605.5438,613.799,87.1988,449],[.7464,604.6576,615.0255,87.1334,454],[.7541,601.1138,623.6579,85.959,454],[.776,598.3431,629.7444,85.2052,491],[.7875,598.4559,626.0869,86.2839,491],[.7796,601.8869,615.3417,88.8319,469],[.7338,604.7707,607.0287,91.0895,455],[.668,605.5438,607.1407,91.6974,130],[.6199,602.8859,615.8876,90.7164,23],[.5695,599.3424,624.3137,89.3911,9],[.4794,598.4566,626.9738,89.1297,0],[.3478,601.1141,621.9982,90.235,0],[.2063,604.6576,616.4573,91.665,0],[.0885,605.5441,614.6849,92.1889,0],[.0043,603.1124,618.2279,91.5319,0],[-.0601,601.0018,623.4293,90.5747,0],[-.1283,599.4555,624.2006,90.6079,0],[-.2241,601.1149,618.6576,92.1025,0],[-.3318,603.8855,610.4569,94.2081,0],[-.4134,605.6579,605.9142,95.6408,0],[-.4616,604.8851,608.7976,95.8405,0],[-.4778,603.0007,617.4311,95.3102,0],[-.4821,601.3417,622.2014,95.0532,14],[-.4941,602.1141,620.8855,95.555,64],[-.518,603.7721,618.5686,96.3881,70],[-.5359,603.7728,620,97.0217,207],[-.542,602.341,621.4303,97.5795,207],[-.5521,603.1141,618.7728,98.3766,11],[-.5699,604.7721,614.6824,99.1795,11],[-.5859,604.7724,615.1152,99.5074,33],[-.5899,603.2276,616.7721,99.4275,46],[-.592,603.2276,616.7728,99.3962,52],[-.5979,604.7724,615.3417,99.4349,93],[-.5959,604.7721,616.3417,99.1246,167],[-.5798,603.1138,619.7721,98.4474,207],[-.5581,602.2283,621.5434,98.0055,207],[-.5339,603.1141,619.7707,98.2393,207],[-.516,604.8866,615.8859,98.8687,206],[-.4898,605.9993,611.1166,99.197,219],[-.4559,606.8844,608.0266,98.5776,206],[-.408,606.4318,612.6834,96.7726,147],[-.3541,602.3417,622.2014,94.4663,143],[-.3123,600.6842,625.6317,92.9919,147],[-.2844,604.1138,618.8855,92.7296,180],[-.2783,608.3162,611.1404,92.4175,189],[-.3002,607.5438,611.9124,90.6704,189],[-.3298,603.3414,619.5434,87.5273,177],[-.3539,601.4566,623.6335,84.0579,173],[-.3596,603.1138,618.1138,80.8098,154],[-.3539,605.5445,613.3655,77.3585,163],[-.332,604.7728,617.8862,73.374,163],[-.3141,602.5693,621.6338,69.1437,222],[-.3078,604.3407,615.8859,64.9332,230],[-.2897,608.2035,609.2545,60.717,245],[-.2398,606.6572,612.0245,56.6897,245],[-.1841,602.3431,621.8607,53.3723,266],[-.1423,600.911,623.5186,51.0426,271],[-.1141,605.8859,614.4566,49.452,271],[-.1001,609.9745,608.9369,48.1224,314],[-.0881,606.6576,617.3431,46.8319,324],[-.074,600.6834,628.6306,45.803,349],[-.0701,599.5707,629.4045,45.309,324],[-.07,602.8876,618.5721,45.1343,279],[-.0699,605.8834,612.6168,44.7436,74],[-.0659,607.2045,624.3229,43.8929,0],[-.0479,603.4544,633.1992,42.8582,0],[-.022,602.57,635.313,42.1042,44],[-1e-4,605.8866,631.4321,41.8067,46],[.0178,608.5445,624.0248,41.746,49],[.0241,607.9986,623.7965,41.6438,85],[.0179,607.0014,628.9759,41.5419,109],[.0281,606.4544,627.2038,41.6611,123],[.0378,608.7724,620.1382,41.9255,128],[.038,609.5445,620.911,42.0448,131],[.032,607.1138,628.0904,42.0148,134],[.0321,605.4555,629.3162,42.0946,134],[.0401,607,625.5686,42.3324,134],[.0522,608.5448,625.5689,42.542,134],[.0741,606.9996,629.4325,42.6908,184],[.1081,605.3417,629.8848,42.9297,211],[.1397,606.1141,629.112,43.2693,225],[.1617,607.7728,628.5459,43.543,227],[.1557,607.9989,625.229,43.5826,234],[.1299,607.8859,623.91,43.2888,234],[.102,606.8869,628.6586,42.7283,233],[.0801,605.3417,631.0893,42.1757,232],[.0599,606.2279,627.2262,41.8814,229],[.038,608.7721,624.4559,41.8223,229],[.0119,609.6579,625.0025,41.8187,229],[-.0143,607.9996,626.3414,41.8285,308],[-.0582,606.2272,629.9982,42.0829,312],[-.1259,605.888,633.089,42.9446,318],[-.1796,605.341,629.7707,44.5762,329],[-.1955,607,624.3417,46.6584,332],[-.1858,608.6586,621.3446,48.5098,329],[-.1599,607.9986,621.6834,49.6214,325],[-.132,606.8869,626.8851,50.0966,325],[-.1082,605.2283,630.9755,50.6299,325],[-.0861,605.3417,627.9986,51.9291,324],[-.0823,607.8859,624.5686,54.1241,324],[-.0941,609.5448,624.888,56.8551,423],[-.1202,608.1124,625.0007,59.6337,425],[-.152,607,625.3417,62.0224,427],[-.1879,605.8869,628.1138,63.8533,442],[-.2156,604.2283,631.6551,65.4996,451],[-.2216,604.3424,631.7473,67.5752,456],[-.1955,607.1131,623.0014,70.0342,456],[-.1438,610.4282,614.7104,71.8531,443],[-.0721,608.9766,619.1407,71.9651,234],[-.0084,600.7955,632.2031,70.5892,73],[.0236,597.6849,639.7455,69.2513,44],[.0278,599.8876,637.8798,69.1289,44],[.0199,601.7738,633.206,70.1609,90],[.0099,602.5665,623.9096,71.6137,92],[-.0041,606.4328,620.5693,72.6752,97],[-.0301,606.9982,621.2091,72.8589,98],[-.058,606.9979,618.2503,72.017,106],[-.0798,606.3187,623.3424,70.2441,108],[-.0957,601.4548,631.0897,68.3204,114],[-.0937,599.5704,632.6544,67.5721,108],[-.0677,602.0018,630.5434,68.6441,108],[-.026,604.9986,624.888,70.8512,108],[.0239,607.5438,619.0259,72.7933,108],[.0578,606.6579,620.6849,73.4797,166],[.082,603.2269,627.6597,72.9866,185],[.1099,601.1152,632.6569,72.1208,185],[.1359,600.2276,634.7714,71.5423,184],[.1478,600.8866,634.9993,71.3451,183]];var pl=[[92,4,-1],[260,5,1],[406,4,-1],[419,3,-1],[536,4,1],[581,5,1]];function bi(r){let e=r*30,t=Math.min(Math.floor(e),599),n=Si[t],i=Si[Math.min(599,t+1)],[s,a,o,l,c]=n.map((g,m)=>g+(e-t)*(i[m]-g)),h=5,u=0,f=0,d=0;for(let[g,m,_]of pl){let y=e-g;y>=-1e-4&&(h=m),y<=4.7&&y>=-3&&(f=_,u=.5+.5*Math.cos(Math.PI*y/(y<0?3:4.7)),d=Math.max(0,y))}let p=Mi[t].map((g,m)=>g+(e-t)*(Mi[Math.min(t+1,599)][m]-g));return{gear:h,press:u,hand:f,head:p,wheel:s,dx:a-602,dy:o-623,light:l/63,led:c}}var ds=Math.cos(.237),fs=Math.sin(.237),ml=new C(1,0,0),ps=new C(0,fs,ds),ms=new C(0,ds,-fs),gl=new C(-.518,1,-.315);function hs(r,e,t){return gl.clone().addScaledVector(ml,r).addScaledVector(ms,e).addScaledVector(ps,t)}function _l(r,e,t){return new O().makeTranslation(t).multiply(new O().makeRotationAxis(r,e)).multiply(new O().makeTranslation(t.clone().negate()))}function gs(r,e,t){let n=new C(-.518+r*.179,.409,-.306),i=hs(r*.181,-.094,.01).applyMatrix4(e),s=i.clone().sub(n),a=s.length();s.normalize();let o=.314,l=.348,c=new C(r*.524,.61,-1);c.addScaledVector(s,-c.dot(s)).normalize();let h=(o*o-l*l+a*a)/(2*a),u=n.clone().addScaledVector(s,h).addScaledVector(c,Math.sqrt(Math.max(0,o*o-h*h))),f=u.clone().sub(i).normalize(),d=ms.clone().negate().transformDirection(e),p=new Me().setFromUnitVectors(d,f),g=new O().makeRotationFromQuaternion(p).multiply(e).setPosition(0,0,0),m=u.clone().sub(n),_=e.clone().multiply(_l(ps,-r*.205*t,hs(r*.069,.048,.017)));return{shoulder:n,wrist:i,elbow:u,upperVec:m,fore:f,handFrame:g,paddle:_}}var _s=[-1,1].map(r=>gs(r,new O,0)),$p=_s.map(r=>({shoulder:r.shoulder.toArray(),wrist:r.wrist.toArray(),elbow:r.elbow.toArray(),basis:r.handFrame.elements}));function us(r,e,t){return new O().makeTranslation(t).multiply(r).multiply(new O().makeTranslation(e.clone().negate()))}function xs(r,e,t){let n=[null,null,null,null,null,null];for(let i=0;i<2;i++){let s=i?1:-1,a=_s[i],o=gs(s,r,e===s?t:0),l=new Me().setFromUnitVectors(a.upperVec.clone().normalize(),o.upperVec.clone().normalize());n[i]=o.paddle,n[2+i]=us(o.handFrame.clone().multiply(a.handFrame.clone().invert()),a.wrist,o.wrist),n[4+i]=us(new O().makeRotationFromQuaternion(l),a.shoulder,o.shoulder)}return[...n,new O]}var{sin:le,cos:vs,abs:xl,sqrt:om,PI:ys,exp:Ms}=Math,wi=new C(1,0,0),Ss=new C(0,1,0),Mn=new C(0,0,1),lm=new C,it=(r,e,t)=>new O().makeTranslation(r,e,t),Re=(r,e)=>new O().makeRotationAxis(r,e),bs=(r,e,t,n)=>it(r,e,t).multiply(n).multiply(it(-r,-e,-t)),ws=(r,e)=>new C(0,r,e).normalize(),Sn=class{constructor(e){this.c=e,this.cells=rs(e),this.reset(!0)}reset(e=!1){this.airWorld=null,this.airV=0,this.air=0,this.bump=0,this.airborne=false,this.airTrim=0,this.lastLanding=0,Object.assign(this,yi()),this.demo=e,this.done=!1,this.running=!1,this.tick(0,{})}change(e,t=!1){return as.call(this,e,t)}recover(){return os.call(this)}tick(e,t){if(!this.demo&&(this.c.stage||this.airborne)&&e>1/120+1e-8){const steps=Math.ceil(e*120-1e-8);for(let k=0;k<steps&&!this.done;k++)this.tick(e/steps,t);return}if(!this.done){if(this.t+=e,this.shift=Math.max(0,this.shift-e),this.deny=Math.max(0,this.deny-e),this.crash*=Ms(-e*7),this.demo){if(this.t>=19.99998){this.reset(!0);return}let n=Math.min(599.9999,Math.round(this.t*3e4)/1e3),i=Math.floor(n),s=this.c.demo[i],a=this.c.demo[i+1];this.d=ne(s[0],a[0],n-i),this.vel=ne(s[1],a[1],n-i);let o=bi(this.t);o.gear!==this.gear&&(i&&(this.shift=.174,this.dir=Math.sign(o.gear-this.gear)),this.gear=o.gear),this.gas=Y(.62+(a[1]-s[1])*4,.02,1),this.lat=ne(s[2],a[2],n-i),this.steer=this.c.stage?Y((ie(this.c,this.d+3)[3]-ie(this.c,this.d-3)[3])*.485*this.vel,-.99,.99):o.wheel,this.yaw=ne(s[3],a[3],n-i),this.roll=ne(s[5],a[5],n-i),this.pitch=ne(s[4],a[4],n-i)/.62}else ls.call(this,e,t);this.rev=ne(this.rev,this.demo?rallyDemoRPM(this.vel,this.gear)+(this.shift>0&&this.dir<0?320:0):Math.min(8900,Mt(this.vel,this.gear)+(this.shift>0&&this.dir<0?320:0)+(this.airborne?this.gas*700:0)),this.demo?1:1-Ms(-e*20))}}frame(e,t=!1){let[n,i,s,a,o]=ie(this.c,this.d),l=ie(this.c,this.d+1.24),c=ie(this.c,this.d-1.24),h=Math.atan((l[2]-c[2])/2.48),u=this.t,f=xl(this.vel),d=Math.min(1,f/14),p=d*(.004*le(this.d*.84)+.002*le(this.d*2.04)+.0028*le(this.d*.45))+.018*this.crash*le(u*85)+.025*(this.landingShake||0)*le(u*47),g=d*(.0024*le(49*u)+.002*le(69*u)+.0036*le(17.7*u))+.019*this.crash*le(u*71)+.022*(this.landingShake||0)*le(u*58),m=h+this.grade+this.pitch*.62+g*.6+(this.airTrim||0),_=it(n+vs(a)*this.lat,i-le(a)*this.lat,s+1.334+o*this.lat+p+this.heave+this.rough+(this.air||0)-(this.bump||0)).multiply(Re(Mn,-a-this.yaw)).multiply(Re(wi,m)).multiply(Re(Ss,-o-this.crossfall+this.roll+this.rough*.76+g*.6)).multiply(it(.137,-.43,0)),y=this.demo?bi(u):null,b=this.d+50,S=Math.floor(b),M=this.c.lights?ne(this.c.lights[S],this.c.lights[S+1],b-S):1,I=t?new C(-.518+.014*le(u*3)*d,.463,.026+p):new C(0,0,p*.28),w=t?this.steer*.052+g*1.2:-.18+(y?-y.dx/1420:g+.004*le(u*3.2)*d),D=t?-.179+g*1.6:-.124+(y?y.dy/1400:g*.65),U=it(...I.toArray()).multiply(Re(Mn,-w)).multiply(Re(wi,ys/2+D)).multiply(Re(Mn,g*.53)),J=new O,X=.043,q=t?.51:.414;e<1.68&&(q*=Math.min(1.68/e,1.53)),J.makePerspective(-q*e*X,q*e*X,q*X,-q*X,X,210);let $=J.clone().multiply(U.clone().invert()),k=$.clone().multiply(_.clone().invert()),ce=bs(-.518,1,-.315,Re(ws(vs(.237),-le(.237)),this.steer)),he=Y(this.steer*.8+this.slip*.29,-.43,.87),[be,Ie,Ve,we,He,qt]=y?.head??[-.517+.03*he+.0025*d*le(u*3),.395-.018*he,.004+1.36*p,-.411-.39*he-.034*d*le(u*2),-.165+this.pitch*.65+.019*le(u*4)*d,-.069+.223*he+this.roll],Pe=it(be,Ie,Ve).multiply(Re(Mn,we)).multiply(Re(wi,He)).multiply(Re(Ss,qt)),{angle:Yt,extension:Ke,rate:Zt}=this.c.stage?.rain===false?{angle:-1.169,extension:.13,rate:0}:nt(u),Kt=bs(-.072,1.546,-.329,Re(ws(.822,.57),Yt)),At=y?y.press:le(ys*Y(this.shift/.182,0,1)),Dn=[new O,ce,Pe,Kt,...xs(ce,y?y.hand:this.dir,At),Kt.clone().multiply(it(0,-.57*Ke,.822*Ke))],Je=I.clone().applyMatrix4(_),Rt=$.clone().invert(),Ct=Qe=>Qe.applyMatrix4($),Le=Ct(new C(0,1e3,0)),$e=Ct(new C(1e3,1e3,0)),at=($e.y-Le.y)/($e.x-Le.x),Ge=(1+Le.y-Le.x*at)*.5,It={s:this.d,t:u,gear:this.gear,rpm:this.rev,gas:this.gas,vel:f,shift:this.shift,dir:this.dir,cam:U.elements,chassis:_.elements,eye:[...Je.toArray(),f],local:[...I.toArray(),Yt],info:[u,this.d,Ge,at],ambient:this.c.stage?((this.c.stage.typ==="alp"?.37:.20)+(this.c.stage.typ==="alp"?.18:.82)*M):(y?.light??.26+.81*M),led:y?Math.min(14,Math.floor((y.led+8)/23)):Y(Math.floor((this.rev-5500)/(this.demo?178:214)),0,14),press:At,rate:Zt,extension:Ke,world:k.elements,view:$.elements,inv:Rt.elements,parts:Dn.map(Qe=>Qe.elements),fp:t,drive:[Le.x*.5+.5,Le.y*.5+.5,this.steer,M],yaw:this.yaw};return Object.assign(It,cs(It,this.c,this.d,this.yaw,this.lat))}};function Es(r,e,t){let n=new O().fromArray(r.view),i=Math.cos(.237),s=Math.sin(.237);return[-1,1].map((a,o)=>{let l=n.clone().multiply(new O().fromArray(r.parts[4+o])),c=h=>{let u=new C(-.518+a*.113,1+.045*i+h*s,-.315-.045*s+h*i).applyMatrix4(l);return[(1+u.x)*e*.5,(1-u.y)*t*.5]};return[c(.005),c(.088),a>0?"KeyE":"KeyQ"]})}function Ei(r,e,t){for(let[[n,i],[s,a],o]of r){let l=s-n,c=a-i,h=Y(((e-n)*l+(t-i)*c)/(l*l+c*c),0,1);if(Math.hypot(e-n-h*l,t-i-h*c)<Math.max(15,Math.hypot(l,c)*.5))return o}}var Ht=16384,Ti=1/60,bn=275,vl=93,Ts=.0095,yl=-.89,Ml=-.073,{sin:Fe,cos:St,sqrt:As,max:Ai,min:En,abs:pm,atan2:Sl}=Math,wn=(r,e,t)=>En(t,Ai(r,e)),Tn=class{constructor(){this.buffer=new Float32Array(Ht*8),this.cells=new Int32Array(bn*vl),this.links=new Int32Array(Ht),this.reset()}rand(){return(this.seed=Math.imul(1664525,this.seed)+1013904223>>>0)/4294967296}add(e,t,n,i=!1,s=!1,a=0,o=0){if(this.beads.length>=Ht)return;let l=this.rand();this.beads.push({x:e,y:t,r:n,side:i,dx:a,dy:o,trail:s,key:l,life:s?.24+l*.29:1.71+l*7.6,age:0,slip:this.rand()*.00168+.00227})}fall(e=!1){let t=this.rand()<.24,n=t?.874+this.rand()*.747:-.821+this.rand()*1.536,i=this.rand()*.763-.005,s=this.rand(),a=69e-5+.002565*s*s+97e-6*this.rand();this.add(n,i,a,t),e&&(this.beads[this.beads.length-1].age=this.rand()*2.4)}reset(e=0){this.seed=83952,this.beads=[],this.credit=0,this.t=-1.735,this.prev=nt(this.t);for(let t=0;t<6300;t++)this.fall(!0);for(let t=0;t<104;t++)this.update(Ti,e,0);this.t=0,this.prev=nt(0)}update(e,t,n){this.t+=e;let i=nt(this.t),s=this.prev,a=En(s.angle,i.angle)-.001,o=Ai(s.angle,i.angle)+.001,l=wn(t/36,0,1.56),c=l*l;for(this.credit+=e*(1074+1637*l)*(.86+.16*Fe(this.t*1.86)+.084*Fe(this.t*5.71));this.credit>1;)this.fall(),this.credit--;let h=this.beads,u=this.cells,f=this.links;u.fill(-1);let d=0,p=h.length;for(let g=0;g<p;g++){let m=h[g];if(m.age+=e,m.age>=m.life||m.r<32e-5)continue;let _=wn((m.r-m.slip+49e-5*c)*1410,0,1),y=wn(.424*(m.r-.0024)*1e3,0,1);if(!m.trail){let b=m.side?-.354*c:(m.x*.163-n*.092)*c,S=.029*Fe(m.age*6+m.key*27+m.y*32)+.013*Fe(m.age*17+m.y*115);if(m.dx+=e*8*(_*(b+S)-m.dx),m.dy+=e*8*(_*((m.side?.01:.361)*c-.045-y*.19+.015*St(m.age*4+m.key*25))-m.dy),_>.13&&this.rand()<.2+.56*_&&this.add(m.x,m.y,m.r*(.21+.28*this.rand()),m.side,!0,m.dx*.34,m.dy*.34),m.r-=e*(43e-6+369e-6*_),m.x+=m.dx*e,m.y+=m.dy*e,m.y<-.018||m.y>.778||m.x<-.844||!m.side&&m.x>.768||m.side&&m.x<.85)continue}if(!m.side){let b=As(m.x*m.x+m.y*m.y),S=Sl(m.x,m.y);if(S>a-(.006+m.r)/b&&S<o+(.006+m.r)/b){let M=(s.extension+i.extension)*.5;if(b>.088+M&&b<.631+M){if(!m.trail&&m.r>.00141){if(this.rand()<.044){let I=.632+i.extension+this.rand()*.021;this.add(I*Fe(S),I*St(S),m.r*1.08,!1,!1,.016*Fe(S),.024*St(S))}else if(this.rand()<.049){let I=s.angle-Math.sign(i.rate)*.026;this.add(b*Fe(I),b*St(I),m.r*.38,!1,!0,.037*St(I),-.037*Fe(I))}}continue}}}if(!m.trail&&m.r>86e-5){let b=Math.floor((m.y-Ml)/Ts)*bn+Math.floor((m.x-yl)/Ts),S=!1;for(let M=-1;M<=1&&!S;M++)for(let I=b+M*bn-1;I<=b+M*bn+1&&!S;I++)for(let w=u[I];w>=0;w=f[w]){let D=h[w],U=m.x-D.x,J=m.y-D.y,X=.89*(m.r+D.r);if(U*U+J*J>X*X)continue;let q=m.r*m.r*m.r,$=D.r*D.r*D.r,k=q/(q+$);D.x+=U*k,D.y+=J*k,D.r=En(.0054,Math.cbrt(q+$)),D.dx+=k*(m.dx-D.dx),D.dy+=k*(m.dy-D.dy),D.age*=1-.54*k,S=!0;break}if(S)continue;f[d]=u[b],u[b]=d}h[d++]=m}for(let g=p;g<h.length;g++)h[d++]=h[g];h.length=d,this.prev=i}advance(e,t,n){for((e<this.t-1e-5||e-this.t>2.2||this.first===void 0)&&(this.reset(t),this.first=!0,e>2.2&&(this.t=e-.8,this.prev=nt(this.t)));this.t+Ti<=e+1e-6;)this.update(Ti,t,n);let i=this.buffer,s=0;for(let a of this.beads){let o=wn((a.life-a.age)*3.1,0,1),l=a.trail?0:Ai(0,1-a.age*15),c=a.dx,h=a.dy,u=As(c*c+h*h),f=u>1e-4;i[s++]=a.x,i[s++]=a.y,i[s++]=a.r*(.926+.47*l)*(.83+.17*o),i[s++]=1+.21*a.key+En(2.66,u*5)+(a.trail?.58:0),i[s++]=f?c/u:Fe(a.key*12),i[s++]=f?h/u:St(a.key*12),i[s++]=o*(a.trail?.346:.845+.155*a.key),i[s++]=a.key+l*1.4}return i.subarray(0,s)}};var bl=["cabin","indices","earth","grove","plants"],wl=["course","ranges","forest","cabin","plants","grove"],An={flock:"flock.webp",forestMap:"forest.webp",trees:"boughs.webp",grit:"grit.jpg",bark:"bark.jpg",soil:"soil.jpg",asphalt:"asphalt.jpg",fibre:"fibre.jpg",leather:"leather.jpg"},Ri=[...wl.map(r=>r+".json"),...bl.map(r=>r+".raw"),...Object.values(An)];var Rs=`#version 300 es
+ let o=t+Math.cos(n)*7.4,[l,c,h,u,f]=ie(e,o),d=(ie(e,o+4)[2]-ie(e,o-4)[2])*.125,p=new C(-Math.cos(u)*f-Math.sin(u)*d,Math.sin(u)*f-Math.cos(u)*d,1).normalize(),g=p.dot(new C(l,c,h)),m=p.x,_=p.y,y=p.z,b=new O().set(1-2*m*m,-2*m*_,-2*m*y,2*g*m,-2*_*m,1-2*_*_,-2*_*y,2*g*_,-2*y*m,-2*y*_,1-2*y*y,2*g*y,0,0,0,1),S=new O().makeScale(.82,.75,1).multiply(new O().fromArray(r.world)).multiply(b);return{rays:a,localProbeRays:localRays,probeOrigin:origin,probeWorldOrigin:worldOrigin.toArray(),mirror:S.elements,plane:[m,_,y,g]}}function nt(r){let e=r*(Math.PI*2/1.64)+.035,t=.034+1.207*Math.sin(e)-.014*Math.sin(e*3),n=(1.207*Math.cos(e)-.042*Math.cos(e*3))*(2*Math.PI/1.64),i=Math.sin(t),s=.122*i*i-.033*i;return{angle:t,extension:s,rate:n}}var Mi=[[-.5184,.39092,.00653,-.3979,-.1667,-.08534],[-.51893,.39092,.01127,-.3979,-.1667,-.08534],[-.51963,.39092,.01413,-.3979,-.1667,-.08534],[-.51919,.39091,.01341,-.39802,-.16672,-.08521],[-.5182,.39083,.00821,-.39908,-.16686,-.08406],[-.51962,.39058,.00394,-.40235,-.16731,-.08051],[-.52375,.39026,.00431,-.40644,-.16788,-.07607],[-.52648,.39018,.00691,-.4076,-.16805,-.07479],[-.52462,.39047,.00915,-.40398,-.16789,-.07828],[-.52053,.3913,.00591,-.39534,-.16965,-.0838],[-.5183,.39278,36e-5,-.38201,-.17589,-.0877],[-.5183,.39417,-.0021,-.36995,-.18259,-.08987],[-.51862,.39434,-.00138,-.36853,-.18349,-.08997],[-.51842,.39301,.00424,-.38047,-.17764,-.08681],[-.51839,.39117,.00966,-.39774,-.17084,-.08006],[-.51882,.39003,.0105,-.40978,-.16879,-.07185],[-.51895,.38943,.0085,-.41734,-.16939,-.06421],[-.52007,.38901,.00502,-.42275,-.17012,-.05835],[-.52233,.38879,.0057,-.42569,-.17053,-.05517],[-.52343,.38876,.00968,-.42602,-.17057,-.05481],[-.52173,.38885,.01194,-.42484,-.17041,-.05608],[-.51773,.3889,.01092,-.42423,-.17033,-.05675],[-.51423,.38877,.00456,-.42595,-.17057,-.05488],[-.51273,.38844,-85e-5,-.43022,-.17115,-.05024],[-.51256,.38804,-55e-5,-.4355,-.17188,-.04451],[-.51317,.38773,.00389,-.43949,-.17243,-.04018],[-.5142,.38764,.01009,-.44062,-.17259,-.03895],[-.51488,.38778,.01155,-.43884,-.17234,-.04088],[-.51472,.38804,.00884,-.43549,-.17188,-.04452],[-.51437,.38828,.00494,-.43224,-.17143,-.04805],[-.51497,.38845,.00149,-.43009,-.17114,-.05038],[-.51652,.38855,.00281,-.42882,-.17096,-.05176],[-.51833,.38865,.00596,-.42749,-.17078,-.05321],[-.51971,.38882,.00798,-.42525,-.17047,-.05564],[-.52025,.38908,.00784,-.42193,-.17001,-.05925],[-.52019,.38938,.00549,-.418,-.16947,-.06352],[-.51981,.38968,.00618,-.41409,-.16893,-.06776],[-.51942,.38995,.00936,-.41058,-.16845,-.07157],[-.51946,.39019,.01228,-.40744,-.16802,-.07498],[-.5198,.39042,.01249,-.4044,-.1676,-.07828],[-.52004,.39065,.00782,-.40135,-.16718,-.08159],[-.51996,.39084,.00285,-.39894,-.16684,-.08421],[-.51958,.39091,-2e-4,-.39802,-.16672,-.08521],[-.5194,.39092,56e-5,-.3979,-.1667,-.08534],[-.51944,.39092,.00537,-.3979,-.1667,-.08534],[-.51918,.39092,.00846,-.3979,-.1667,-.08534],[-.51862,.39092,.00904,-.3979,-.1667,-.08534],[-.51828,.39092,.00756,-.3979,-.1667,-.08534],[-.51838,.39092,.00662,-.3979,-.1667,-.08534],[-.5189,.39092,.00978,-.3979,-.1667,-.08534],[-.51954,.39092,.01304,-.3979,-.1667,-.08534],[-.52043,.39091,.01465,-.39802,-.16672,-.08521],[-.52137,.39083,.01321,-.3991,-.16687,-.08404],[-.5219,.39056,.00736,-.40263,-.16735,-.08021],[-.52192,.39011,.00282,-.40849,-.16816,-.07384],[-.52151,.38958,.00157,-.41537,-.16911,-.06637],[-.52061,.38904,.00378,-.42238,-.17007,-.05876],[-.51969,.38852,.00937,-.42915,-.17101,-.05141],[-.51873,.38804,.01251,-.43542,-.17187,-.0446],[-.51745,.38761,.01236,-.441,-.17264,-.03854],[-.51628,.38726,.01115,-.44564,-.17328,-.0335],[-.51594,.38699,.00849,-.44913,-.17376,-.02971],[-.51567,.3868,.00842,-.45158,-.1741,-.02705],[-.51361,.38664,.01158,-.45372,-.17439,-.02472],[-.50987,.3864,.01223,-.45683,-.17482,-.02135],[-.5068,.38601,.00961,-.46196,-.17553,-.01578],[-.50516,.38546,.00451,-.46905,-.1765,-.00808],[-.50432,.38488,-.00236,-.47657,-.17754,8e-5],[-.5057,.38446,-.00579,-.4821,-.1783,.0061],[-.50906,.38433,-.0032,-.48384,-.17854,.00798],[-.51043,.38446,.00276,-.48209,-.1783,.00608],[-.50679,.38463,.00999,-.47992,-.178,.00372],[-.50002,.38448,.01428,-.4818,-.17826,.00577],[-.49521,.38378,.01101,-.49095,-.17952,.0157],[-.49481,.38254,.00531,-.50717,-.18175,.03331],[-.49637,.381,.00396,-.52716,-.18451,.05503],[-.49602,.37949,.00478,-.54695,-.18723,.07651],[-.49211,.37816,.00667,-.56419,-.18961,.09523],[-.48757,.37705,.01091,-.57867,-.1916,.11096],[-.48627,.37611,.01363,-.59099,-.1933,.12433],[-.48734,.37531,.0136,-.60133,-.19473,.13557],[-.48617,.37468,.01418,-.60956,-.19586,.1445],[-.48204,.37421,.01281,-.6158,-.19672,.15128],[-.47949,.37385,.00767,-.62048,-.19736,.15636],[-.48089,.37361,.00437,-.62361,-.19779,.15976],[-.4828,.37352,.00572,-.62476,-.19795,.16101],[-.48155,.37358,.00896,-.62395,-.19784,.16012],[-.47823,.3737,.0124,-.62239,-.19763,.15843],[-.47565,.37373,.01562,-.62204,-.19758,.15805],[-.47485,.37356,.01593,-.62418,-.19787,.16038],[-.4752,.37323,.01295,-.62857,-.19848,.16514],[-.47576,.37282,.01106,-.63385,-.19921,.17088],[-.47591,.37245,.01154,-.63872,-.19988,.17617],[-.47548,.37215,.01094,-.64255,-.2004,.18032],[-.47532,.37195,.0104,-.64521,-.20077,.18321],[-.47653,.37185,.01317,-.64655,-.20095,.18467],[-.47905,.37187,.01643,-.64628,-.20092,.18437],[-.48087,.372,.01701,-.64453,-.20068,.18248],[-.47981,.37216,.01669,-.64245,-.20039,.18022],[-.47678,.37221,.01563,-.6418,-.2003,.17951],[-.47546,.37208,.01131,-.64355,-.20054,.18142],[-.47795,.37183,.00674,-.64681,-.20099,.18495],[-.4814,.37164,.00858,-.6492,-.20132,.18754],[-.4824,.37168,.01582,-.64878,-.20126,.18709],[-.48234,.37192,.022,-.64564,-.20083,.18369],[-.48279,.37221,.02652,-.64183,-.2003,.17954],[-.48304,.37236,.02973,-.6398,-.20002,.17734],[-.48224,.37228,.02768,-.64092,-.20018,.17856],[-.48173,.37198,.02139,-.6448,-.20071,.18276],[-.48223,.37163,.01714,-.64932,-.20134,.18768],[-.48275,.37142,.0162,-.65209,-.20172,.19068],[-.48238,.37136,.01563,-.65288,-.20183,.19154],[-.48162,.37136,.01604,-.65287,-.20182,.19153],[-.48206,.37144,.01997,-.6519,-.20169,.19048],[-.48431,.37172,.02296,-.64824,-.20119,.1865],[-.48663,.3723,.02,-.64065,-.20014,.17826],[-.48817,.37317,.01621,-.62929,-.19858,.16593],[-.48961,.37426,.01451,-.61515,-.19663,.15057],[-.49009,.3754,.01199,-.60023,-.19457,.13437],[-.48879,.37638,.01031,-.58739,-.1928,.12042],[-.48683,.37702,.01161,-.57911,-.19166,.11144],[-.48653,.37725,.01353,-.57608,-.19125,.10814],[-.48893,.37722,.01472,-.5765,-.1913,.1086],[-.49281,.3772,.01587,-.57675,-.19134,.10887],[-.496,.37747,.01523,-.57323,-.19085,.10505],[-.49699,.37815,.01154,-.56434,-.18963,.09539],[-.4966,.37914,.00831,-.55143,-.18785,.08138],[-.49672,.38018,.00765,-.53794,-.18599,.06673],[-.49836,.38099,.00707,-.52738,-.18454,.05526],[-.50114,.38143,.00737,-.52161,-.18374,.049],[-.50368,.38151,.01098,-.52052,-.18359,.04782],[-.50489,.38133,.01401,-.52296,-.18393,.05047],[-.5045,.38095,.01347,-.52788,-.18461,.05581],[-.50297,.38041,.01291,-.53492,-.18558,.06345],[-.50137,.3797,.01383,-.54411,-.18684,.07344],[-.50075,.37886,.01423,-.55508,-.18835,.08534],[-.50157,.37799,.01607,-.56642,-.18992,.09765],[-.50326,.37726,.02165,-.57592,-.19122,.10797],[-.50412,.37683,.02719,-.58152,-.192,.11405],[-.50376,.37677,.02882,-.58237,-.19211,.11498],[-.50283,.37701,.02816,-.57929,-.19169,.11163],[-.50136,.37738,.02544,-.57439,-.19101,.10631],[-.49901,.37771,.01854,-.57015,-.19043,.1017],[-.49645,.37783,.01169,-.56853,-.19021,.09995],[-.494,.37769,.00909,-.57038,-.19046,.10196],[-.49153,.37732,.00836,-.57519,-.19112,.10718],[-.49013,.37686,.00867,-.5812,-.19195,.11371],[-.49133,.3765,.01124,-.5859,-.1926,.11881],[-.49432,.37641,.01339,-.58699,-.19275,.11999],[-.49576,.37666,.01341,-.58386,-.19232,.11659],[-.49353,.37708,.01345,-.57836,-.19156,.11063],[-.48995,.37742,.01362,-.57385,-.19094,.10572],[-.48985,.37753,.01242,-.57242,-.19074,.10417],[-.49509,.37751,.01229,-.57265,-.19077,.10443],[-.50208,.37772,.01552,-.57003,-.19041,.10157],[-.50604,.37848,.01867,-.56011,-.18905,.0908],[-.50552,.37985,.01893,-.54214,-.18657,.0713],[-.50246,.38154,.01676,-.52011,-.18354,.04737],[-.49956,.38305,.01053,-.50047,-.18083,.02604],[-.49866,.38398,.00189,-.48833,-.17916,.01286],[-.50124,.38426,-.00224,-.48468,-.17866,.0089],[-.5071,.38415,-79e-5,-.48615,-.17886,.01049],[-.51315,.38405,.0031,-.48742,-.17903,.01187],[-.51613,.38428,.00983,-.48441,-.17862,.00861],[-.51681,.3849,.01675,-.4763,-.1775,-2e-4],[-.51774,.38575,.01833,-.46528,-.17598,-.01217],[-.51916,.38656,.01667,-.45473,-.17453,-.02363],[-.51966,.38713,.01625,-.44735,-.17351,-.03164],[-.51961,.38737,.01589,-.44415,-.17307,-.03511],[-.5205,.38736,.01579,-.44431,-.17309,-.03494],[-.52242,.38725,.01841,-.44578,-.1733,-.03335],[-.52427,.38721,.02043,-.44621,-.17336,-.03288],[-.52563,.38739,.01844,-.44393,-.17304,-.03536],[-.52676,.3878,.01555,-.43854,-.1723,-.04121],[-.52734,.38839,.01272,-.43089,-.17125,-.04951],[-.52716,.38903,.00895,-.42253,-.17009,-.0586],[-.52657,.38961,.00859,-.4149,-.16904,-.06688],[-.52567,.39008,.01167,-.40881,-.1682,-.0735],[-.52522,.39043,.01332,-.40423,-.16757,-.07846],[-.52523,.3907,.01439,-.40082,-.1671,-.08217],[-.52427,.39086,.01483,-.39868,-.16681,-.08449],[-.52262,.39091,.01174,-.39798,-.16671,-.08525],[-.522,.39092,.00879,-.3979,-.1667,-.08534],[-.52126,.39092,.00943,-.3979,-.1667,-.08534],[-.51889,.39092,.01101,-.3979,-.1667,-.08534],[-.51714,.39092,.01237,-.39787,-.16671,-.08535],[-.51688,.391,.01312,-.39717,-.16711,-.08546],[-.5164,.39167,.01063,-.39143,-.17037,-.08639],[-.51668,.39323,.00582,-.37804,-.17798,-.08856],[-.51805,.39432,.00132,-.36869,-.1833,-.09008],[-.51843,.39429,-.00206,-.36896,-.18314,-.09004],[-.51731,.39434,-.00109,-.36851,-.1834,-.09011],[-.51674,.39487,.00423,-.36392,-.186,-.09085],[-.51778,.39433,.00741,-.36857,-.18336,-.0901],[-.51897,.3925,.00872,-.38436,-.17439,-.08754],[-.51864,.3913,.01105,-.39461,-.16857,-.08587],[-.51717,.39134,.01015,-.3943,-.16874,-.08592],[-.51715,.39203,.00709,-.38835,-.17213,-.08689],[-.51781,.39244,.00764,-.38481,-.17414,-.08746],[-.51778,.39254,.00937,-.38394,-.17463,-.08761],[-.51721,.39295,.01026,-.38049,-.17659,-.08817],[-.51669,.39398,.01031,-.37159,-.18165,-.08961],[-.51714,.39514,.00536,-.36168,-.18727,-.09122],[-.51815,.39591,-.00197,-.35503,-.19105,-.0923],[-.51864,.3966,-.00511,-.34911,-.19442,-.09325],[-.51893,.39714,-.00443,-.34444,-.19707,-.09401],[-.5192,.39641,.00108,-.35077,-.19347,-.09299],[-.51909,.39413,.0102,-.37033,-.18236,-.08981],[-.52004,.39187,.01585,-.38969,-.17136,-.08667],[-.52369,.39102,.01747,-.39702,-.1672,-.08548],[-.52796,.39092,.01701,-.39787,-.16672,-.08535],[-.53041,.39092,.01386,-.3979,-.1667,-.08534],[-.52967,.39092,.01278,-.39788,-.16671,-.08534],[-.52529,.39099,.016,-.39732,-.16703,-.08544],[-.52017,.39151,.01813,-.39279,-.16961,-.08617],[-.51805,.39259,.0172,-.38352,-.17487,-.08767],[-.51758,.39296,.01305,-.38035,-.17667,-.08819],[-.51717,.39226,.00593,-.38641,-.17323,-.08721],[-.51763,.39135,.00134,-.39422,-.16879,-.08594],[-.51913,.39097,.00174,-.39745,-.16696,-.08541],[-.52006,.39092,.00584,-.39788,-.16671,-.08534],[-.5202,.39092,.01362,-.3979,-.1667,-.08534],[-.52007,.39092,.02013,-.3979,-.1667,-.08534],[-.5196,.39092,.02016,-.3979,-.1667,-.08534],[-.51935,.39092,.01626,-.3979,-.1667,-.08534],[-.52016,.39092,.01052,-.3979,-.1667,-.08534],[-.52172,.39092,.00494,-.3979,-.1667,-.08534],[-.52275,.39092,.00403,-.3979,-.1667,-.08534],[-.5225,.39092,.00586,-.3979,-.1667,-.08534],[-.52145,.39092,.00669,-.3979,-.1667,-.08534],[-.52036,.39093,.00667,-.39783,-.16674,-.08535],[-.5194,.39098,.00368,-.39741,-.16702,-.08537],[-.51848,.39103,-44e-5,-.39717,-.16753,-.08491],[-.51768,.39088,-23e-5,-.39896,-.16768,-.0831],[-.51748,.39062,.00279,-.40215,-.1677,-.08019],[-.51837,.39033,.00723,-.40561,-.16788,-.07681],[-.51953,.39007,.01263,-.40903,-.16825,-.07324],[-.51962,.38978,.01382,-.41279,-.16875,-.06917],[-.51776,.38942,.00996,-.41746,-.16939,-.0641],[-.51535,.389,.00416,-.42292,-.17015,-.05817],[-.51746,.38864,15e-5,-.42766,-.1708,-.05302],[-.52458,.38851,.0027,-.42926,-.17102,-.05129],[-.52862,.38874,.00999,-.42631,-.17061,-.05449],[-.52463,.3892,.01527,-.42025,-.16978,-.06107],[-.51834,.38961,.01473,-.41496,-.16905,-.06682],[-.51537,.38968,.00829,-.41406,-.16893,-.06779],[-.51545,.38935,.00167,-.41836,-.16952,-.06313],[-.51648,.3888,.0012,-.42554,-.17051,-.05533],[-.51696,.3883,.00412,-.43199,-.1714,-.04832],[-.51608,.38807,.00726,-.43507,-.17182,-.04497],[-.5135,.38814,.00933,-.43425,-.17179,-.04576],[-.51102,.38847,.0063,-.43031,-.17184,-.04926],[-.51068,.38881,.00105,-.42637,-.17197,-.05266],[-.51163,.38874,-.0021,-.4268,-.17136,-.05307],[-.51252,.38849,-.00325,-.42968,-.17116,-.05072],[-.51236,.38816,-9e-5,-.43389,-.17166,-.04625],[-.51167,.38775,.00385,-.43925,-.1724,-.04044],[-.51173,.38735,.00386,-.44444,-.17311,-.0348],[-.51217,.38708,.00236,-.44795,-.1736,-.03099],[-.51124,.387,-15e-5,-.44902,-.17374,-.02983],[-.50834,.38704,-54e-5,-.44844,-.17366,-.03046],[-.5051,.38704,.00352,-.44852,-.17367,-.03037],[-.50308,.38677,.00699,-.45195,-.17415,-.02665],[-.50269,.38615,.00838,-.46005,-.17526,-.01785],[-.50397,.38524,.00667,-.47194,-.1769,-.00494],[-.50611,.38424,.00168,-.48491,-.17869,.00915],[-.50721,.38339,-59e-5,-.49612,-.18023,.02131],[-.50622,.38278,7e-4,-.50395,-.18131,.02982],[-.50419,.38244,.0045,-.50846,-.18193,.03472],[-.50348,.38228,.00958,-.51056,-.18222,.037],[-.50423,.38223,.01114,-.51119,-.18231,.03768],[-.50427,.38223,.01082,-.51116,-.1823,.03765],[-.5027,.3822,.01062,-.51157,-.18236,.03809],[-.50036,.38202,.00968,-.51398,-.18269,.04071],[-.49793,.38157,.01059,-.51977,-.18349,.047],[-.49597,.38085,.01184,-.52912,-.18478,.05715],[-.49502,.37999,.01111,-.54043,-.18634,.06944],[-.49568,.37921,.00786,-.55056,-.18773,.08043],[-.49851,.3788,.00283,-.55595,-.18847,.08629],[-.50233,.37891,.00267,-.55445,-.18827,.08465],[-.50392,.3795,.00801,-.54675,-.18721,.0763],[-.50198,.38028,.01443,-.53656,-.1858,.06523],[-.49939,.38088,.01923,-.52874,-.18472,.05674],[-.49859,.38103,.0182,-.5268,-.18446,.05464],[-.49846,.38069,.01405,-.53125,-.18507,.05946],[-.49792,.38004,.01052,-.53974,-.18624,.06869],[-.49828,.37936,.00856,-.54865,-.18747,.07836],[-.49959,.37889,.0113,-.55466,-.1883,.08488],[-.49995,.3788,.01418,-.55587,-.18846,.0862],[-.49934,.37909,.0131,-.5521,-.18794,.0821],[-.49964,.37967,.00918,-.5445,-.1869,.07385],[-.50061,.3804,.00423,-.53503,-.18559,.06357],[-.49972,.38108,.00345,-.52613,-.18437,.0539],[-.49675,.38153,.00625,-.52027,-.18356,.04754],[-.49459,.38164,.00957,-.51892,-.18337,.04608],[-.49507,.38144,.01112,-.52144,-.18372,.04881],[-.49804,.38118,.00817,-.52489,-.1842,.05256],[-.50222,.38112,.00577,-.52571,-.18431,.05345],[-.50438,.38139,.00646,-.52216,-.18382,.0496],[-.50208,.38187,.00897,-.51582,-.18294,.04271],[-.49779,.38228,.01101,-.51049,-.18221,.03693],[-.49533,.38236,.00739,-.50951,-.18208,.03586],[-.49519,.38207,.00143,-.51323,-.18259,.0399],[-.49683,.38164,-.00301,-.51892,-.18337,.04607],[-.49991,.38135,-.00411,-.52269,-.18389,.05017],[-.50145,.38138,.00192,-.52222,-.18383,.04966],[-.49938,.3817,.00982,-.5181,-.18326,.04519],[-.49646,.38208,.014,-.5131,-.18257,.03976],[-.49606,.38232,.01173,-.50999,-.18214,.03638],[-.4978,.38234,.00547,-.50974,-.18211,.03611],[-.49928,.38221,.00213,-.51146,-.18234,.03798],[-.49936,.38205,.0015,-.51357,-.18264,.04027],[-.49889,.38194,.00333,-.51495,-.18282,.04176],[-.49867,.38192,.00537,-.51528,-.18287,.04212],[-.49886,.38195,.00443,-.51487,-.18281,.04168],[-.4993,.38198,.00288,-.51445,-.18276,.04123],[-.49867,.38191,.00224,-.51529,-.18287,.04214],[-.49614,.38163,.00578,-.51899,-.18338,.04616],[-.49358,.38104,.01145,-.52672,-.18445,.05455],[-.49374,.38016,.01431,-.53812,-.18602,.06692],[-.49658,.37919,.01476,-.55085,-.18777,.08075],[-.49958,.37836,.01244,-.56158,-.18925,.0924],[-.50067,.37789,.01111,-.56778,-.1901,.09914],[-.49987,.37778,.0126,-.56926,-.19031,.10074],[-.4979,.37785,.01567,-.56822,-.19016,.09961],[-.49529,.37788,.01841,-.56795,-.19013,.09932],[-.49296,.37765,.01708,-.57083,-.19052,.10245],[-.49291,.3772,.01423,-.57678,-.19134,.10891],[-.49612,.37671,.01263,-.58314,-.19222,.11582],[-.50015,.37647,.01505,-.58622,-.19264,.11915],[-.50161,.37666,.02212,-.58381,-.19231,.11654],[-.50038,.37718,.02701,-.57705,-.19138,.1092],[-.49721,.37772,.0268,-.57002,-.19041,.10156],[-.49447,.37793,.02089,-.56726,-.19003,.09857],[-.49351,.37764,.01325,-.57101,-.19055,.10265],[-.49402,.37696,.01089,-.57987,-.19177,.11226],[-.49622,.3762,.01281,-.58978,-.19313,.12303],[-.49804,.37568,.01779,-.59652,-.19406,.13034],[-.49805,.37557,.02159,-.59796,-.19426,.13191],[-.49682,.3758,.02145,-.59504,-.19386,.12874],[-.49509,.37612,.02113,-.59079,-.19327,.12412],[-.49385,.37632,.0211,-.58826,-.19292,.12138],[-.4942,.37628,.02272,-.58879,-.193,.12195],[-.49582,.37607,.02435,-.59148,-.19337,.12487],[-.49726,.37586,.02347,-.59428,-.19375,.12791],[-.49735,.37576,.02155,-.59554,-.19393,.12928],[-.49691,.37581,.01788,-.59491,-.19384,.1286],[-.49694,.37595,.01575,-.5931,-.19359,.12663],[-.49774,.3761,.01826,-.5911,-.19331,.12445],[-.49816,.37621,.02149,-.58963,-.19311,.12286],[-.49721,.37624,.02397,-.58921,-.19306,.12241],[-.49528,.37617,.02357,-.59019,-.19319,.12347],[-.49395,.37598,.02016,-.5926,-.19352,.12608],[-.49443,.37574,.01834,-.59577,-.19396,.12953],[-.49583,.37553,.01866,-.59854,-.19434,.13253],[-.49609,.37542,.0215,-.59998,-.19454,.1341],[-.49462,.3754,.02592,-.60016,-.19456,.13429],[-.49269,.37542,.02586,-.59993,-.19453,.13404],[-.49241,.37541,.02114,-.60005,-.19455,.13417],[-.49382,.37538,.01636,-.60043,-.1946,.13459],[-.49474,.37538,.01282,-.60044,-.1946,.1346],[-.49342,.37545,.01241,-.59961,-.19449,.1337],[-.49183,.37557,.01499,-.59805,-.19427,.13201],[-.49238,.37572,.017,-.59606,-.194,.12984],[-.49366,.37589,.01898,-.59388,-.1937,.12748],[-.49267,.37603,.0208,-.59202,-.19344,.12545],[-.48926,.37607,.01836,-.59149,-.19337,.12488],[-.48638,.37593,.01392,-.59331,-.19362,.12686],[-.48621,.37562,.01257,-.59739,-.19418,.13129],[-.48812,.37526,.01309,-.60205,-.19482,.13635],[-.49022,.37504,.01481,-.60488,-.19521,.13942],[-.491,.37508,.01849,-.6044,-.19515,.1389],[-.48972,.37533,.01993,-.60115,-.1947,.13537],[-.48701,.37563,.0161,-.59723,-.19416,.13112],[-.48578,.37583,.01004,-.59459,-.1938,.12824],[-.48781,.37591,.00488,-.59354,-.19365,.1271],[-.49016,.37596,.00254,-.59296,-.19357,.12647],[-.48944,.37605,.00521,-.59177,-.19341,.12518],[-.48682,.3762,.01108,-.58985,-.19314,.1231],[-.48685,.37638,.01429,-.5874,-.19281,.12043],[-.49068,.37666,.01447,-.58378,-.19231,.11651],[-.49438,.37712,.01545,-.57776,-.19148,.10997],[-.49466,.37779,.0155,-.56912,-.19029,.10059],[-.49213,.37849,.01232,-.55997,-.18903,.09065],[-.48894,.37895,.00906,-.5539,-.18819,.08406],[-.4875,.37898,.00761,-.55351,-.18814,.08363],[-.48983,.37863,.00616,-.55813,-.18877,.08866],[-.49462,.37818,.00614,-.564,-.18958,.09503],[-.49764,.37798,.00994,-.56665,-.18995,.09791],[-.49766,.37819,.01407,-.56382,-.18956,.09483],[-.49695,.37874,.01376,-.55664,-.18857,.08703],[-.49667,.37938,.01055,-.5484,-.18743,.07808],[-.49695,.37984,.00801,-.5423,-.18659,.07146],[-.49851,.38003,.00638,-.53981,-.18625,.06876],[-.50074,.37998,.00584,-.5405,-.18635,.06951],[-.50209,.37978,.00853,-.54314,-.18671,.07237],[-.50191,.37949,.01482,-.54685,-.18722,.0764],[-.50066,.37913,.02108,-.55157,-.18787,.08153],[-.49912,.37868,.02345,-.55743,-.18868,.0879],[-.49852,.3782,.02249,-.56377,-.18955,.09478],[-.4996,.37782,.02103,-.56864,-.19022,.10007],[-.50102,.37775,.0195,-.56956,-.19035,.10106],[-.50143,.37811,.01633,-.56491,-.18971,.09602],[-.5013,.37887,.01278,-.55501,-.18834,.08527],[-.50126,.37986,.01167,-.54202,-.18655,.07116],[-.50134,.38088,.01232,-.5288,-.18473,.0568],[-.50218,.38175,.01159,-.51746,-.18317,.04449],[-.50396,.38242,.00942,-.50866,-.18196,.03493],[-.50518,.38295,.00828,-.50178,-.18101,.02746],[-.50451,.3834,.00816,-.49591,-.1802,.02108],[-.50275,.38381,.00587,-.49061,-.17947,.01533],[-.50153,.38416,99e-5,-.48608,-.17885,.01041],[-.50147,.38442,-.00315,-.48265,-.17838,.00669],[-.50241,.3846,-.00398,-.48025,-.17805,.00408],[-.50368,.38476,-.00272,-.47822,-.17777,.00188],[-.50497,.38496,-.00193,-.47562,-.17741,-94e-5],[-.50607,.38526,-6e-4,-.47166,-.17686,-.00524],[-.50632,.3857,.00333,-.466,-.17608,-.01139],[-.50557,.38626,.00691,-.45864,-.17507,-.01938],[-.50496,.38697,.00645,-.44953,-.17396,-.02907],[-.50545,.38801,.00288,-.43697,-.17367,-.04084],[-.50721,.38979,-84e-5,-.41755,-.1762,-.05512],[-.50983,.39221,-.00355,-.39282,-.18205,-.06985],[-.51232,.39443,-.00729,-.37084,-.18856,-.08124],[-.51403,.39567,-.01279,-.35862,-.19222,-.08752],[-.51458,.39554,-.01595,-.35911,-.19064,-.08914],[-.51427,.39448,-.01433,-.36809,-.18519,-.08814],[-.51371,.39338,-.01065,-.37739,-.1797,-.08691],[-.51326,.393,-.00831,-.38049,-.17747,-.08702],[-.51339,.39355,-.00741,-.37545,-.17978,-.08855],[-.51458,.39427,-.00596,-.36914,-.18309,-.08993],[-.51606,.39392,-.00425,-.37214,-.18134,-.08951],[-.51641,.39253,-.00422,-.38409,-.17455,-.08758],[-.51536,.39143,-.00473,-.39355,-.16917,-.08605],[-.51393,.3916,-.00311,-.39203,-.17003,-.08629],[-.51393,.3929,7e-4,-.38088,-.17637,-.0881],[-.51485,.39407,.00433,-.3708,-.18209,-.08974],[-.51549,.39489,.00601,-.36375,-.1861,-.09088],[-.51591,.39639,.00778,-.35089,-.1934,-.09297],[-.51622,.39841,.0115,-.33355,-.20326,-.09578],[-.51627,.39889,.01481,-.32944,-.20559,-.09644],[-.51597,.39689,.01524,-.34657,-.19586,-.09367],[-.51561,.3945,.01321,-.36716,-.18416,-.09033],[-.51566,.39421,.01027,-.36965,-.18275,-.08992],[-.51592,.39613,.00714,-.35316,-.19212,-.0926],[-.51608,.39841,.00337,-.33351,-.20328,-.09579],[-.51625,.39955,77e-5,-.32378,-.20881,-.09736],[-.51647,.39957,.00182,-.32358,-.20892,-.0974],[-.51668,.39982,.00456,-.32141,-.21016,-.09775],[-.51676,.40112,.00534,-.31028,-.21648,-.09955],[-.51678,.40234,.00487,-.29979,-.22244,-.10125],[-.51697,.40201,.00571,-.30259,-.22084,-.1008],[-.51679,.40032,.00666,-.31714,-.21258,-.09844],[-.5156,.3988,.0049,-.33022,-.20515,-.09632],[-.5141,.3986,.00273,-.33189,-.2042,-.09605],[-.51396,.39936,.00455,-.32541,-.20788,-.0971],[-.5159,.39902,.0087,-.32832,-.20623,-.09663],[-.51869,.39611,.011,-.35328,-.19205,-.09258],[-.52101,.39256,.01314,-.38382,-.1747,-.08763],[-.52112,.39117,.01794,-.39574,-.16793,-.08569],[-.51727,.39158,.02174,-.39222,-.16993,-.08626],[-.51451,.3928,.01874,-.38175,-.17587,-.08796],[-.51507,.39317,.01084,-.37854,-.1777,-.08848],[-.51626,.39221,.00541,-.38679,-.17301,-.08714],[-.51655,.39133,.00343,-.39433,-.16873,-.08592],[-.51625,.39135,.00118,-.39421,-.1688,-.08594],[-.51635,.39183,-11e-5,-.39011,-.17113,-.0866],[-.51682,.39187,.00215,-.38977,-.17132,-.08665],[-.51717,.39137,.00539,-.39414,-.16903,-.0857],[-.51741,.39083,.00624,-.39958,-.16758,-.08267],[-.51775,.39023,.00636,-.40692,-.168,-.07546],[-.51943,.38959,.0082,-.41526,-.16909,-.06648],[-.52267,.38908,.00962,-.42191,-.17001,-.05927],[-.52503,.38883,.00854,-.42512,-.17045,-.05578],[-.52411,.38887,.00831,-.42464,-.17039,-.0563],[-.52046,.38907,.01114,-.42199,-.17002,-.05918],[-.51687,.38924,.01368,-.41974,-.16971,-.06162],[-.51554,.38921,.01398,-.42012,-.16976,-.06121],[-.51657,.38894,.01441,-.42372,-.17026,-.0573],[-.51843,.38849,.01521,-.42953,-.17106,-.05099],[-.51918,.388,.01286,-.43592,-.17194,-.04406],[-.51809,.38754,.00772,-.44195,-.17277,-.03751],[-.51626,.38709,.00518,-.44779,-.17357,-.03116],[-.51603,.38662,.00593,-.45397,-.17442,-.02446],[-.51828,.38614,.00679,-.46019,-.17528,-.01769],[-.52137,.38577,.00919,-.46507,-.17595,-.0124],[-.52267,.38562,.01483,-.46696,-.17621,-.01035],[-.52084,.38574,.01945,-.46536,-.17599,-.01208],[-.51702,.38604,.01897,-.46155,-.17547,-.01622],[-.51401,.38632,.01591,-.45785,-.17496,-.02024],[-.51303,.38644,.01369,-.45624,-.17474,-.02199],[-.51358,.38636,.0109,-.45731,-.17488,-.02083],[-.51445,.38614,.00793,-.46024,-.17529,-.01765],[-.5148,.38588,.00914,-.46355,-.17574,-.01405],[-.51493,.3857,.01357,-.46589,-.17607,-.01151],[-.51562,.38567,.01615,-.46639,-.17614,-.01097],[-.51667,.3858,.01659,-.46467,-.1759,-.01283],[-.51718,.38609,.01593,-.46082,-.17537,-.01702],[-.51674,.38651,.01237,-.45538,-.17462,-.02293],[-.51597,.38698,.00639,-.44928,-.17378,-.02954],[-.51582,.38742,.00202,-.44348,-.17298,-.03584],[-.51605,.3878,88e-5,-.43861,-.17231,-.04113],[-.51566,.38808,.00159,-.43491,-.1718,-.04515],[-.51491,.38827,.00474,-.43243,-.17146,-.04784],[-.51487,.38837,.00967,-.43109,-.17127,-.0493],[-.51546,.3884,.0116,-.43073,-.17122,-.04969],[-.51551,.38837,.01017,-.43114,-.17128,-.04925],[-.51474,.38829,.00906,-.43219,-.17142,-.0481],[-.51413,.38816,.0073,-.43385,-.17165,-.0463],[-.51423,.388,.00483,-.43599,-.17195,-.04398],[-.51474,.38783,.0061,-.4382,-.17225,-.04158],[-.51516,.38768,.00921,-.44006,-.17251,-.03956],[-.51458,.38757,.00906,-.44159,-.17272,-.03789],[-.51226,.38742,.00731,-.44348,-.17298,-.03584],[-.50974,.38718,.00514,-.44664,-.17342,-.03241],[-.50988,.38682,54e-5,-.45128,-.17405,-.02737],[-.51293,.38644,-.00251,-.45635,-.17475,-.02187],[-.51531,.38615,43e-5,-.46013,-.17527,-.01776],[-.51421,.38603,.00567,-.46162,-.17548,-.01614],[-.51125,.38604,.0101,-.46147,-.17546,-.01631],[-.50873,.38604,.01394,-.46156,-.17547,-.01622],[-.50706,.38587,.0133,-.4637,-.17577,-.01389],[-.50559,.3855,.00793,-.46851,-.17643,-.00866],[-.5045,.38499,.00365,-.47514,-.17734,-.00146],[-.50481,.38449,.00114,-.48176,-.17825,.00573],[-.50635,.38412,73e-5,-.48658,-.17892,.01096],[-.50669,.38394,.00463,-.48884,-.17923,.01341],[-.50467,.38391,.00828,-.48927,-.17929,.01388],[-.50249,.38389,.00806,-.48948,-.17932,.01411],[-.50378,.38381,.00661,-.49052,-.17946,.01524],[-.50829,.38371,.00424,-.49189,-.17965,.01672],[-.51158,.38369,.00266,-.4921,-.17968,.01695],[-.51127,.38385,.00607,-.49011,-.1794,.01479],[-.50954,.38415,.01098,-.48616,-.17886,.0105],[-.50878,.38452,.01315,-.48134,-.17819,.00526],[-.50918,.38488,.01408,-.47667,-.17755,19e-5],[-.50919,.38516,.01297,-.47298,-.17704,-.00381],[-.50741,.38529,.00944,-.47126,-.17681,-.00568],[-.50578,.38519,.00695,-.47264,-.177,-.00418],[-.50688,.38481,.00589,-.47757,-.17768,.00117],[-.50993,.38423,.00694,-.48508,-.17871,.00933],[-.51228,.38362,.01122,-.49303,-.17981,.01796],[-.51265,.38315,.01407,-.49924,-.18066,.02471],[-.5117,.38289,.01293,-.50262,-.18113,.02837],[-.51079,.38283,.01104,-.50333,-.18123,.02915],[-.51024,.38291,.0088,-.50234,-.18109,.02807],[-.50985,.38303,.00748,-.50069,-.18086,.02628],[-.50974,.38315,.01128,-.49916,-.18065,.02462],[-.51025,.38323,.01726,-.49815,-.18051,.02352],[-.51135,.38326,.02095,-.49776,-.18046,.0231],[-.51218,.38325,.02249,-.49793,-.18048,.02329],[-.51211,.3832,.0199,-.49857,-.18057,.02398],[-.5119,.38313,.01451,-.49949,-.1807,.02498],[-.51239,.38307,.01138,-.50027,-.1808,.02583],[-.51329,.38307,.01065,-.50028,-.18081,.02584],[-.51382,.38316,.01211,-.499,-.18063,.02444],[-.51353,.38337,.01511,-.49638,-.18027,.0216],[-.51252,.38363,.01466,-.49289,-.17979,.01781],[-.51169,.38393,.01133,-.48901,-.17925,.01359],[-.51213,.38427,.00866,-.48464,-.17865,.00885],[-.51393,.3847,.00724,-.47904,-.17788,.00277],[-.51567,.38528,.01046,-.4714,-.17683,-.00553],[-.51622,.38602,.01622,-.46178,-.1755,-.01597],[-.51583,.38681,.01796,-.45146,-.17408,-.02718],[-.51491,.3875,.01628,-.44247,-.17284,-.03694],[-.51417,.38795,.01063,-.43663,-.17204,-.04329],[-.51404,.38809,.00257,-.43483,-.17179,-.04524],[-.51388,.38792,-26e-5,-.43702,-.17209,-.04286],[-.51322,.38749,.00111,-.44255,-.17285,-.03686],[-.51198,.38688,.00386,-.45059,-.17396,-.02812],[-.51071,.38614,.0081,-.46016,-.17528,-.01774],[-.51078,.38541,.00868,-.46978,-.1766,-.00728],[-.51264,.38481,.00706,-.47756,-.17767,.00116],[-.51486,.38448,.00833,-.48185,-.17827,.00582],[-.5155,.38444,.01152,-.48237,-.17834,.00638],[-.51375,.38457,.01672,-.48061,-.17809,.00447],[-.51087,.3847,.01963,-.47892,-.17786,.00264],[-.50913,.38471,.01566,-.47888,-.17786,.00259],[-.50939,.38461,.00969,-.4802,-.17804,.00404],[-.5108,.38452,.00384,-.48132,-.17819,.00525],[-.51099,.38456,-0,-.48086,-.17813,.00475],[-.50873,.3847,.00211,-.47892,-.17786,.00264],[-.5065,.38485,.00595,-.477,-.1776,56e-5],[-.50663,.38486,.00901,-.47692,-.17759,47e-5],[-.50751,.38465,.01168,-.47968,-.17797,.00346],[-.50735,.38423,.01115,-.48509,-.17871,.00934],[-.50764,.38372,.00905,-.49179,-.17964,.01662],[-.5093,.38327,.00858,-.49756,-.18043,.02288],[-.51136,.38307,.01057,-.50022,-.1808,.02577],[-.51218,.38317,.01526,-.49899,-.18063,.02443],[-.5101,.38344,.0181,-.49546,-.18014,.0206],[-.50651,.38363,.01578,-.49297,-.1798,.0179],[-.5045,.38351,.01014,-.49446,-.18,.01952],[-.5055,.38305,.00424,-.50053,-.18084,.02611],[-.50844,.38238,.00512,-.5092,-.18203,.03552],[-.51044,.38174,.01228,-.51755,-.18318,.04459],[-.51005,.38127,.01874,-.52366,-.18402,.05122],[-.50849,.38099,.02218,-.52729,-.18453,.05516],[-.50739,.38085,.02008,-.52919,-.18479,.05722],[-.50734,.38079,.01502,-.53001,-.1849,.05812]];var Si=[[-.3761,602.4562,621.7476,52.3795,20],[-.3939,605.8844,613.0269,53.3008,28],[-.3959,607.9755,612.1641,53.4839,37],[-.3862,603,626.6579,51.8631,38],[-.398,598.0255,638.6069,49.3116,43],[-.428,600.4559,633.201,47.3867,41],[-.4296,606.2028,621.5934,46.4703,41],[-.42,606.3166,620.9121,45.9033,41],[-.41,601.5686,626.9763,45.4192,41],[-.4,600.5697,626.2003,45.3404,39],[-.39,603.66,619.0011,45.6697,39],[-.38,604.8848,612.1393,45.9745,38],[-.37,604.8862,613.4566,45.9659,37],[-.36,604.1127,618.3222,45.6226,38],[-.3499,603.7724,620.1354,44.9411,38],[-.338,601.8876,628.883,44.1129,68],[-.3199,599.6831,635.8373,43.8048,70],[-.3,602.2279,627.8827,44.5015,70],[-.2798,606.4307,618.0276,45.7353,91],[-.2539,606.6562,616.2549,46.6967,94],[-.2102,603.7735,623.9996,47.2426,105],[-.1722,599.6831,631.6331,47.8418,105],[-.1685,600.3424,629.542,48.8376,105],[-.1741,603.6593,623.4541,50.1502,101],[-.1941,604.8855,620.1156,51.6596,95],[-.228,605.1127,618.1163,53.3747,94],[-.2578,605.7721,617.6842,55.027,95],[-.2779,604.7724,622.3414,56.1836,94],[-.2896,602.2279,629.3158,56.9179,95],[-.2899,601.3421,631.2017,57.7728,99],[-.2637,603.0004,627.1127,58.9499,154],[-.2381,604.7721,623.4566,59.9963,155],[-.2121,604.8855,623.3428,60.407,162],[-.1939,603.9996,626.0004,60.2064,162],[-.1821,603.0007,628.7717,59.8319,163],[-.1538,602.2272,629.7714,59.6414,162],[-.1301,602.8873,628.8859,59.6805,162],[-.108,603.1131,627.1141,59.7776,160],[-.08,603.8862,626.2283,59.7291,160],[-.0521,603.8859,627.1145,59.423,161],[-.0321,603,628.9996,58.9086,161],[-.0201,602.1138,630.7721,58.3896,171],[-.0101,602.0007,630.8859,58.049,171],[-.0042,602.1134,630.1134,57.8831,166],[-.0142,602.8862,630.0004,57.7835,159],[-.04,602.8862,630,57.6764,159],[-.0659,602.1134,630,57.5464,167],[-.0798,602.0007,630,57.4069,173],[-.0878,602.1131,630.0004,57.2893,173],[-.086,602.7731,630.1134,57.2398,168],[-.0741,602.1131,630.8866,57.2883,168],[-.0741,602.0004,630.9993,57.427,172],[-.088,602,630.8866,57.6416,172],[-.0959,602,630.1134,57.9186,172],[-.0919,602,630.0004,58.2317,170],[-.09,602,629.9996,58.577,174],[-.0881,602,629.8869,59.0272,170],[-.0841,601.9996,629.2276,59.6527,177],[-.0943,601.8862,630.1141,60.3831,186],[-.122,601.0007,631.8851,61.1109,186],[-.1537,600.341,632.5445,61.8957,184],[-.1617,601.8855,630.0021,62.6467,175],[-.1398,602.4307,628.1375,62.8712,174],[-.1122,599.0007,633.8851,62.4683,165],[-.0941,595.7969,638.52,62.3058,153],[-.0882,598.1141,632.8862,63.0835,122],[-.0841,601.3183,626.4778,64.2724,113],[-.0943,600.2265,629.6604,65.1155,112],[-.1221,600.3403,631.0915,65.6278,108],[-.1579,602.4307,626.9124,65.7656,107],[-.1857,600.5431,629.593,65.0438,87],[-.1936,595.0018,643.089,63.7746,44],[-.1755,590.0259,650.1744,63.228,42],[-.1338,592.57,643.3137,64.1394,42],[-.07,599.3173,630.687,65.8271,42],[-.0063,601.4275,624.0521,66.739,32],[.0336,598.5448,632.5704,66.11,17],[.0478,592.5707,645.4034,64.983,0],[.0499,591.0252,646.2914,64.9154,0],[.0478,596.7717,635.0245,65.9854,0],[.0338,600.7473,630.8256,66.813,0],[0,595.8855,640.5679,66.6707,0],[-.0338,590.0259,653.8331,66.6717,0],[-.0458,591.6842,650.8359,68.1528,0],[-.042,598.4303,632.481,70.5568,0],[-.042,601.0879,624.7331,71.8958,0],[-.0459,596.9996,636.2067,71.4595,0],[-.0378,592.7972,643.2925,70.5976,0],[-.0179,594.2283,638.5661,70.3915,0],[.0102,597.4314,636.7965,70.46,0],[.044,596.8866,640.4328,70.3104,1],[.0863,595.6813,640.771,70.2021,53],[.128,598.66,639.1145,70.3678,53],[.1903,599.7724,638.453,70.6025,42],[.2619,599.341,640.2038,70.9298,40],[.3356,601.1134,636.66,71.5478,35],[.3876,603.5434,631.2538,71.899,6],[.3975,602.4303,635.0255,71.0931,0],[.3881,597.2286,646.2021,69.5167,0],[.3762,593.9121,651.5165,68.7393,0],[.3841,597.3428,645.4289,69.6825,0],[.4059,603.5441,634.7994,71.5618,0],[.4133,606.4289,630.4817,72.6369,0],[.3853,604.7714,637.0018,72.0648,0],[.3039,601.2279,644.0883,70.7287,0],[.2043,599.3424,644.5431,69.9801,0],[.1467,600.1145,641.3392,70.2864,0],[.1266,601.8873,639.7724,71.4136,0],[.1387,603.2258,636.6604,72.9322,0],[.1923,605.5445,631.7986,74.0357,0],[.2843,604.6579,633.0252,73.9338,0],[.3718,601.2283,641.5431,73.0452,0],[.4577,599.5697,646.4062,72.8283,0],[.5296,602.0007,640.2258,73.8796,0],[.5655,604.6579,635.0252,75.2223,0],[.5756,604.7721,637.1138,75.9398,0],[.5634,603.2269,639.9773,76.3163,1],[.5192,602.9996,636.3414,76.6938,1],[.4254,602.6586,635.0248,76.6475,0],[.2796,600.0014,640.8851,76.1798,0],[.12,597.7969,645.6331,76.4171,0],[-.0399,601.1152,640.6572,78.1048,0],[-.198,605.6582,632.9097,80.2551,0],[-.3499,607.7429,631.1451,81.3006,0],[-.5,607.7492,631.2504,81.1049,0],[-.6499,607.5,631.5,80.9204,0],[-.7972,607.25,631.75,81.6357,0],[-.9132,607,632,82.9535,0],[-.9409,606.75,632.25,84.1826,0],[-.9136,606.5,632.5,85.0053,0],[-.8599,606.25,632.75,85.319,0],[-.8022,606,633,85.0865,0],[-.7561,605.75,633.25,84.6375,0],[-.7281,605.5,633.5,84.5645,0],[-.6979,605.2504,633.7499,85.0589,0],[-.6599,605.1426,633.9716,85.7214,0],[-.6198,606.1132,633.9996,86.029,0],[-.5716,607.659,633.8869,85.7127,0],[-.4913,606.9989,633.2276,84.7242,0],[-.3716,606,634.1138,83.0917,0],[-.2198,605,635.7721,80.9647,0],[-.06,604.0007,635.7721,78.688,0],[.0999,603.2272,634.1131,76.5444,0],[.2557,603.8869,633.0011,74.5138,0],[.3917,603.9996,632.2269,72.5313,0],[.4975,604.0014,632.7717,70.848,0],[.5836,604.4548,631.5438,69.746,0],[.6436,607.8855,626.8887,68.9459,0],[.6755,610.3155,622.2542,67.7056,30],[.6817,607.5441,626.9121,65.6516,30],[.6598,601.4569,638.3137,63.4383,0],[.6299,599.0262,643.9483,62.2689,0],[.5957,604.2286,634.5434,62.5234,0],[.5417,611.3155,621.5962,63.1887,0],[.4599,613.2014,620.4821,63.0027,0],[.3742,608.9986,630.3204,61.796,0],[.3044,604.3424,636.541,60.4288,0],[.2566,602.3424,638.4289,59.8199,0],[.2426,603.0025,635.7696,60.2906,0],[.2743,604.4548,630.659,61.5564,0],[.3239,608.8859,623.3438,62.8985,0],[.3557,612.4289,619.1411,63.3886,0],[.3678,611.4303,623.6842,62.506,29],[.3677,606.3417,633.3151,60.7079,41],[.3517,603.6834,637.6331,59.0362,43],[.3055,605.8866,632.2265,58.0419,44],[.2357,607.4314,628.0245,57.4762,44],[.1459,605.2272,630.8862,57.0099,45],[.0441,604.4555,632.9759,56.6932,47],[-.0438,606.8866,628.1134,56.5344,45],[-.1118,608.6579,623.911,56.2456,45],[-.178,607.8859,626.1152,55.7272,45],[-.2399,606.2269,629.5445,55.3323,45],[-.2979,605.8869,629.7728,55.3734,45],[-.3478,605,628.5682,55.684,45],[-.3878,604.1131,631,55.9224,41],[-.4158,603.7742,633.4311,56.0418,43],[-.428,602.4541,631.9989,56.1477,42],[-.434,603.8862,630.2283,56.114,42],[-.45,604.5456,630.2269,55.7097,42],[-.4659,602.3414,631.5445,55.0021,41],[-.4677,602.4544,629.66,54.269,41],[-.4538,605.4307,625.911,53.5395,41],[-.42,604.4321,628.5689,52.6826,40],[-.3861,599.9089,635.09,51.9073,40],[-.3683,601.1145,635.5434,51.6253,39],[-.3561,603.3183,632.4534,51.8624,39],[-.3623,601.2279,631.8844,52.405,34],[-.3821,600.7958,629.9784,53.2013,34],[-.4101,605.5445,621.9121,53.9699,34],[-.4421,607.089,620.5941,54.0859,34],[-.4822,602.2279,630.4311,53.5263,33],[-.534,599.0248,636.4055,53.131,33],[-.5937,602.9996,631.1124,53.4143,33],[-.6296,606.8628,626.139,53.9028,33],[-.6299,603.2262,629.2283,54.1221,32],[-.6261,600.6834,634.0876,54.4454,32],[-.638,603.0011,632.0897,55.3332,34],[-.6434,605.6579,623.9117,56.3299,36],[-.6175,605.7707,622.3665,56.5564,36],[-.5479,603.7735,630.4318,55.9339,36],[-.4704,600.5693,634.8596,55.3296,37],[-.4287,601.3414,630.7707,55.5249,37],[-.4266,604.4325,624.5679,56.5429,37],[-.4585,604.1131,621.8876,58.009,39],[-.5241,604.3407,618.889,59.5722,42],[-.6039,606.6586,616.0262,60.726,42],[-.6656,606.6579,620.799,60.8159,41],[-.7057,604.1134,631.7707,59.7562,0],[-.7278,602.2286,640.6317,58.3071,0],[-.7377,602.2283,639.3144,57.2451,0],[-.734,603.9996,632.4527,56.6667,0],[-.7161,605.659,627.8873,56.3293,0],[-.7162,605.1134,622.8876,56.1844,0],[-.7359,605.2265,617.5718,56.2001,0],[-.7437,606.5452,617.0255,56.0666,0],[-.7279,604.8862,623.8869,55.5833,0],[-.7041,602.4552,630.2014,55.1025,14],[-.6943,603.1145,630.4293,55.1977,15],[-.7022,604.7731,626.2258,56.0227,15],[-.7199,605.1127,623.0025,57.2096,0],[-.7358,605.8859,620.57,58.2396,0],[-.7357,605.7724,622.3421,58.9211,0],[-.7177,604.1141,626.6576,59.6383,0],[-.6858,603.3417,628.3169,60.9737,20],[-.6379,605,625.2269,62.9373,83],[-.582,606.6583,623.4562,64.9322,94],[-.5303,605.8862,625.1134,66.581,114],[-.4882,604.341,627.4307,68.0926,114],[-.4704,605.0011,625.7714,69.7298,111],[-.4642,605.9993,622.2279,71.3627,111],[-.4741,606.7724,620.3428,72.644,111],[-.4982,605.9996,621.2272,73.3891,119],[-.5241,605.1145,623.5452,73.7259,121],[-.564,605.2272,622.8859,73.9304,121],[-.6139,606.7724,621.3417,73.9761,111],[-.6456,606.7717,622.2301,73.4369,74],[-.6557,604.9989,625.4562,72.0535,74],[-.6462,602.8897,632.1057,70.3532,98],[-.6321,601.1379,636.9263,69.535,118],[-.6477,607.1134,620.4364,69.9951,118],[-.6473,613.7462,601.7795,70.4087,156],[-.5732,611.2017,615.6905,69.3452,297],[-.4602,602.6831,636.7221,67.1872,460],[-.3528,598.9128,641.6271,65.8013,488],[-.2989,602.1156,634.883,66.2647,460],[-.3148,606.6583,626.3421,67.8436,454],[-.3662,608.7714,620.3435,69.256,447],[-.4378,608.9986,617.3446,69.8695,352],[-.4974,608.7721,617.6842,69.6544,306],[-.5116,606.8866,623.1131,68.8618,306],[-.4939,604.3421,629.0886,68.0965,357],[-.4819,604.341,628.5448,67.9214,362],[-.472,606.5456,624.9096,68.1095,397],[-.4419,605.8855,627.2286,68.0477,421],[-.4122,604.2283,631.4296,67.8732,423],[-.3941,604.3414,631.3162,68.3209,421],[-.3878,606.7724,626.2279,69.4569,411],[-.3717,607.6565,622.7979,70.4018,321],[-.3259,605.5456,625.2286,70.5625,112],[-.2661,600.5686,629.5438,70.5099,47],[-.2243,599.3428,630.4307,71.187,47],[-.202,600.8873,627.3403,72.6932,113],[-.186,602,626.2265,74.5164,116],[-.162,603.1134,626.319,76.3812,116],[-.1441,604.8855,622.3424,78.0699,116],[-.1401,605.6579,621.0245,79.066,116],[-.1378,603.8869,626.7714,79.3102,123],[-.1259,601.5693,630.6342,79.7727,126],[-.0996,603.2269,625.1141,81.139,128],[-.0597,606.2042,620.4789,82.6176,205],[.0124,603.9989,625.7731,83.3286,222],[.1018,601.4548,629.7511,83.7029,222],[.1898,601.8876,626.1333,84.4312,220],[.2477,602.0004,628.7721,85.5693,219],[.2918,602.2276,629.7511,87.1412,219],[.334,604,623.1358,89.0716,219],[.3619,605.7728,623.5682,90.8297,228],[.3898,606.1117,627.6409,91.9579,236],[.4097,606.5441,624.4768,92.0654,244],[.3957,603.6597,630.5675,91.0573,245],[.3641,598.7972,640.0645,90.2693,316],[.3441,599.57,636.0876,91.3459,396],[.3358,604.5445,625.252,93.6025,396],[.3118,606.3176,623.0269,94.935,377],[.262,603.5675,628.6579,94.8379,376],[.2159,604.2272,631.7508,94.3089,377],[.1821,606.318,627.1368,93.528,423],[.1322,603.9996,629.9082,91.7795,423],[.0926,601.5693,638.1804,89.2858,408],[.1005,603.1127,634.4321,86.9111,396],[.1483,605.09,627.1595,84.56,396],[.1998,601.0004,633.7731,82.1537,358],[.2437,597.0237,639.0677,80.7941,308],[.2637,599.888,631.9075,80.9873,281],[.2601,602.5459,630.0216,81.7748,269],[.26,602.4523,634.2988,82.4268,269],[.2818,604.5438,628.7979,82.7142,278],[.2775,603.2038,629.1588,82.0656,285],[.2277,596.5693,643.1815,80.5622,285],[.1619,593.9107,645.5197,79.3454,214],[.0983,597.5473,637.474,79.0015,174],[.0382,598.8866,637.7738,79.2366,151],[.0042,599.5658,636.9809,79.842,150],[-.014,603.0897,630.8199,80.3023,150],[-.0399,600.4307,636.7972,79.5267,151],[-.0638,593.7972,648.4055,77.363,151],[-.0656,592.7979,648.7448,75.0202,113],[-.046,597.6593,639.4552,73.3001,61],[-.016,600.4296,633.2538,71.7872,55],[-1e-4,598.8855,636.2293,70.0114,53],[.0122,596.341,641.3183,68.1217,51],[.034,596.0011,642.1106,66.095,17],[.066,596.0011,642.6579,63.5125,8],[.0898,596.3403,640.6593,60.299,0],[.1057,598.6579,636.5711,56.7823,0],[.1039,598.4311,637.0237,53.3737,0],[.084,594.3421,644.3166,50.5146,0],[.0742,592.7976,646.7458,48.4414,0],[.0801,597.0011,639.8851,47.0694,0],[.0899,601.5427,631.9142,46.0216,0],[.0959,602.3166,631.3665,44.7854,0],[.0898,598.2269,640.4314,43.2935,0],[.078,595.4559,645.7476,42.0404,0],[.062,596.0004,642.3396,41.3814,0],[.0501,596.6604,640.6806,41.1853,0],[.0422,595.5689,642.9766,41.256,0],[.0442,598.3417,638.5445,41.5882,0],[.0622,603.5431,630.9124,42.0151,0],[.0901,605.0886,630.14,42.0777,0],[.1199,600.1127,637.7728,41.6446,0],[.146,595.5704,643.9734,41.1741,0],[.1619,595.3428,642.4296,41.0963,0],[.1781,597.8866,636.5682,41.432,0],[.192,599.7728,634.3424,42.1213,0],[.21,600.2265,634.7738,43.2993,0],[.228,601.8855,634.1145,44.8557,0],[.2398,602.5445,634.4559,46.0776,0],[.244,599.9996,638.1134,46.4612,0],[.2342,597.3424,642.4286,46.4223,0],[.2402,597.3421,642.0886,46.6749,0],[.2761,599.8866,635.2279,47.3476,0],[.3058,601.7721,630.0252,48.0064,0],[.3197,601.9986,632.1159,48.3417,0],[.3239,601.7728,635.6597,48.4717,0],[.3099,600.1138,637.2247,48.6667,0],[.2917,599.2286,639.43,49.2812,0],[.2697,600.2272,637.4314,50.6523,0],[.2156,602.6583,631.6834,52.552,0],[.14,602.6579,630.7979,54.186,0],[.0645,600.1141,635.7717,55.2376,0],[.0125,598.4562,638.9752,56.3169,0],[.0046,600.2279,634.9982,57.9714,0],[.0242,603.6579,630.4573,59.7831,0],[.0601,604.5438,629.6845,60.8168,0],[.098,601.9996,634.1134,60.8572,0],[.1322,599.3428,639.2014,60.8321,0],[.1782,599.4555,638.2028,61.7644,0],[.2501,602.7724,631.5686,63.4984,0],[.3255,604.5434,628.6856,64.9113,0],[.3773,602.7728,631.3417,65.3631,0],[.3799,599.5697,636.4282,65.469,0],[.3561,600.4559,636.7473,66.2072,0],[.3744,604.6576,628.2297,67.4433,0],[.4138,606.2028,621.9362,67.9915,0],[.4338,602.1127,629.3428,67.4176,0],[.4319,598.4573,639.5186,66.9475,0],[.4322,598.5697,638.9731,68.0521,0],[.442,602.7728,630.5689,70.5617,0],[.4559,605.5434,626.0273,72.7786,0],[.4559,604.7714,629.4559,73.321,0],[.4441,602.1134,636.2031,72.3794,0],[.4444,600.1159,637.4289,71.1757,0],[.4661,599.5697,634.111,70.6706,0],[.5041,603.1131,630.6611,70.899,0],[.5296,607.2024,625.6849,71.0834,0],[.5437,605.5438,626.0252,70.3379,0],[.5338,600.4569,633.6558,68.7503,0],[.502,599.0248,638.0645,67.4391,0],[.4761,604.7731,628.9993,67.0739,0],[.4683,609.2014,619.71,66.8537,0],[.4656,607.5434,623.0269,65.44,0],[.4661,602.341,634.2031,62.798,0],[.4357,599.3438,639.8579,60.5837,0],[.4104,599.4569,636.4275,60.3024,0],[.398,603.2276,628.0018,61.6053,0],[.406,608.5424,620.1407,62.8176,0],[.4038,609.9759,620.9135,62.5418,0],[.382,604.4537,628.8855,60.5032,0],[.364,601.57,635.8596,57.432,0],[.3541,602.8876,634.3166,54.4199,0],[.3318,603.8866,627.9078,52.2877,0],[.3081,604.2265,626.888,51.1714,0],[.282,605.7728,625.6615,50.3953,0],[.2601,605.8848,623.0237,49.0937,0],[.2398,604.7724,627.2286,47.1424,22],[.2118,602.1141,633.3166,45.3642,22],[.1599,600.3424,634.5424,44.6797,20],[.1064,601.2283,631.8855,45.0475,14],[.0783,603.8851,628.229,45.467,0],[.0802,605.4303,626.5711,45.0375,0],[.0901,602.8859,629.4552,43.8366,0],[.1019,599.4548,635.4311,42.6393,0],[.1158,599.0004,637.5448,41.9683,0],[.1136,598.6608,636.5675,41.7889,0],[.0838,596.6817,638.9993,41.9802,115],[.0319,599.0007,641.2049,42.5884,115],[-.0179,601.5441,638.4552,43.616,107],[-.0598,600.7714,638.7962,45.0969,86],[-.0957,598.1145,644.4314,47.2812,45],[-.1116,596.4552,646.3155,50.3853,43],[-.0958,597.8876,642.9993,54.247,43],[-.064,598.9986,639.4569,58.2579,36],[-.0402,599.6586,639.57,61.74,22],[-.0243,597.9996,643.8866,64.4228,0],[-.0262,596.2279,647.5434,66.4634,0],[-.0501,596.1141,647.6583,68.0999,0],[-.076,596.8862,645.3371,69.4969,0],[-.092,596.8866,643.9791,70.8004,104],[-.114,596.2262,636.6813,72.0518,163],[-.1437,596.6597,633.5714,73.0755,169],[-.1491,595.1131,635.1138,73.7531,163],[-.1031,594.1149,637.4311,74.3124,91],[.0087,594.2272,635.8859,74.9906,82],[.1601,595.7728,633.4559,75.5692,79],[.3136,595.8855,634.3421,75.6833,51],[.4392,594.9996,637.7735,75.3855,42],[.5147,593.9996,639.9989,75.0317,35],[.5148,592.888,641.8841,74.9025,32],[.4191,591.5697,642.3158,75.2429,32],[.2697,594.3414,637.6586,76.1797,12],[.1099,599.4307,630.6852,77.2183,0],[-.052,600.5427,629.139,77.4139,0],[-.22,597.8866,635.659,76.573,0],[-.388,594.5697,639.9738,75.625,0],[-.5496,595.3418,636.6575,75.3633,0],[-.6996,598.5687,630.6589,75.4166,0],[-.8132,599.1987,628.8021,75.0277,0],[-.8871,599.4,627.6,74.5127,0],[-.9052,599.6,626.4,74.9892,0],[-.8659,599.8,625.2,76.5853,0],[-.8146,600,624,77.8452,0],[-.8146,600.2,622.8,77.3437,0],[-.866,600.4,621.6,75.4048,0],[-.9074,600.6,620.4,73.7949,0],[-.9015,600.8,619.2,73.797,0],[-.8619,601,618,74.965,0],[-.8242,601.2,616.8,75.8861,0],[-.8019,601.4,615.6,75.9719,0],[-.7794,601.6,614.4,76.0165,0],[-.7152,601.8003,613.2004,76.8147,0],[-.5934,602.0896,612.1408,77.8273,0],[-.4378,602.5441,613.3655,77.7918,0],[-.272,599.659,623.8851,76.4895,0],[-.1104,594.5707,633.2893,75.4084,0],[.0376,593.9124,629.8586,76.2569,0],[.1436,600.1141,617.5689,78.8964,0],[.2222,607.201,609.1436,81.2936,0],[.3103,608.0872,610.2566,81.5546,7],[.4322,601.9993,621.4552,79.6279,120],[.5639,595.6849,635.7441,77.3055,121],[.6797,594.6845,640.1751,76.6883,123],[.7857,598.8873,630.883,78.3284,123],[.8715,602.6572,619.7983,80.9603,119],[.9215,603.6583,614.6849,83.0482,106],[.9377,602.2272,614.8869,84.1562,87],[.9399,602.2276,614.547,84.7176,84],[.94,603.7721,611.7969,84.9629,81],[.9397,603.6586,614.5689,84.7634,55],[.9296,601.2279,621.2035,84.4499,52],[.8838,600.4559,622.4279,84.8244,52],[.8161,603,618.7731,86.058,449],[.7665,605.5438,613.799,87.1988,449],[.7464,604.6576,615.0255,87.1334,454],[.7541,601.1138,623.6579,85.959,454],[.776,598.3431,629.7444,85.2052,491],[.7875,598.4559,626.0869,86.2839,491],[.7796,601.8869,615.3417,88.8319,469],[.7338,604.7707,607.0287,91.0895,455],[.668,605.5438,607.1407,91.6974,130],[.6199,602.8859,615.8876,90.7164,23],[.5695,599.3424,624.3137,89.3911,9],[.4794,598.4566,626.9738,89.1297,0],[.3478,601.1141,621.9982,90.235,0],[.2063,604.6576,616.4573,91.665,0],[.0885,605.5441,614.6849,92.1889,0],[.0043,603.1124,618.2279,91.5319,0],[-.0601,601.0018,623.4293,90.5747,0],[-.1283,599.4555,624.2006,90.6079,0],[-.2241,601.1149,618.6576,92.1025,0],[-.3318,603.8855,610.4569,94.2081,0],[-.4134,605.6579,605.9142,95.6408,0],[-.4616,604.8851,608.7976,95.8405,0],[-.4778,603.0007,617.4311,95.3102,0],[-.4821,601.3417,622.2014,95.0532,14],[-.4941,602.1141,620.8855,95.555,64],[-.518,603.7721,618.5686,96.3881,70],[-.5359,603.7728,620,97.0217,207],[-.542,602.341,621.4303,97.5795,207],[-.5521,603.1141,618.7728,98.3766,11],[-.5699,604.7721,614.6824,99.1795,11],[-.5859,604.7724,615.1152,99.5074,33],[-.5899,603.2276,616.7721,99.4275,46],[-.592,603.2276,616.7728,99.3962,52],[-.5979,604.7724,615.3417,99.4349,93],[-.5959,604.7721,616.3417,99.1246,167],[-.5798,603.1138,619.7721,98.4474,207],[-.5581,602.2283,621.5434,98.0055,207],[-.5339,603.1141,619.7707,98.2393,207],[-.516,604.8866,615.8859,98.8687,206],[-.4898,605.9993,611.1166,99.197,219],[-.4559,606.8844,608.0266,98.5776,206],[-.408,606.4318,612.6834,96.7726,147],[-.3541,602.3417,622.2014,94.4663,143],[-.3123,600.6842,625.6317,92.9919,147],[-.2844,604.1138,618.8855,92.7296,180],[-.2783,608.3162,611.1404,92.4175,189],[-.3002,607.5438,611.9124,90.6704,189],[-.3298,603.3414,619.5434,87.5273,177],[-.3539,601.4566,623.6335,84.0579,173],[-.3596,603.1138,618.1138,80.8098,154],[-.3539,605.5445,613.3655,77.3585,163],[-.332,604.7728,617.8862,73.374,163],[-.3141,602.5693,621.6338,69.1437,222],[-.3078,604.3407,615.8859,64.9332,230],[-.2897,608.2035,609.2545,60.717,245],[-.2398,606.6572,612.0245,56.6897,245],[-.1841,602.3431,621.8607,53.3723,266],[-.1423,600.911,623.5186,51.0426,271],[-.1141,605.8859,614.4566,49.452,271],[-.1001,609.9745,608.9369,48.1224,314],[-.0881,606.6576,617.3431,46.8319,324],[-.074,600.6834,628.6306,45.803,349],[-.0701,599.5707,629.4045,45.309,324],[-.07,602.8876,618.5721,45.1343,279],[-.0699,605.8834,612.6168,44.7436,74],[-.0659,607.2045,624.3229,43.8929,0],[-.0479,603.4544,633.1992,42.8582,0],[-.022,602.57,635.313,42.1042,44],[-1e-4,605.8866,631.4321,41.8067,46],[.0178,608.5445,624.0248,41.746,49],[.0241,607.9986,623.7965,41.6438,85],[.0179,607.0014,628.9759,41.5419,109],[.0281,606.4544,627.2038,41.6611,123],[.0378,608.7724,620.1382,41.9255,128],[.038,609.5445,620.911,42.0448,131],[.032,607.1138,628.0904,42.0148,134],[.0321,605.4555,629.3162,42.0946,134],[.0401,607,625.5686,42.3324,134],[.0522,608.5448,625.5689,42.542,134],[.0741,606.9996,629.4325,42.6908,184],[.1081,605.3417,629.8848,42.9297,211],[.1397,606.1141,629.112,43.2693,225],[.1617,607.7728,628.5459,43.543,227],[.1557,607.9989,625.229,43.5826,234],[.1299,607.8859,623.91,43.2888,234],[.102,606.8869,628.6586,42.7283,233],[.0801,605.3417,631.0893,42.1757,232],[.0599,606.2279,627.2262,41.8814,229],[.038,608.7721,624.4559,41.8223,229],[.0119,609.6579,625.0025,41.8187,229],[-.0143,607.9996,626.3414,41.8285,308],[-.0582,606.2272,629.9982,42.0829,312],[-.1259,605.888,633.089,42.9446,318],[-.1796,605.341,629.7707,44.5762,329],[-.1955,607,624.3417,46.6584,332],[-.1858,608.6586,621.3446,48.5098,329],[-.1599,607.9986,621.6834,49.6214,325],[-.132,606.8869,626.8851,50.0966,325],[-.1082,605.2283,630.9755,50.6299,325],[-.0861,605.3417,627.9986,51.9291,324],[-.0823,607.8859,624.5686,54.1241,324],[-.0941,609.5448,624.888,56.8551,423],[-.1202,608.1124,625.0007,59.6337,425],[-.152,607,625.3417,62.0224,427],[-.1879,605.8869,628.1138,63.8533,442],[-.2156,604.2283,631.6551,65.4996,451],[-.2216,604.3424,631.7473,67.5752,456],[-.1955,607.1131,623.0014,70.0342,456],[-.1438,610.4282,614.7104,71.8531,443],[-.0721,608.9766,619.1407,71.9651,234],[-.0084,600.7955,632.2031,70.5892,73],[.0236,597.6849,639.7455,69.2513,44],[.0278,599.8876,637.8798,69.1289,44],[.0199,601.7738,633.206,70.1609,90],[.0099,602.5665,623.9096,71.6137,92],[-.0041,606.4328,620.5693,72.6752,97],[-.0301,606.9982,621.2091,72.8589,98],[-.058,606.9979,618.2503,72.017,106],[-.0798,606.3187,623.3424,70.2441,108],[-.0957,601.4548,631.0897,68.3204,114],[-.0937,599.5704,632.6544,67.5721,108],[-.0677,602.0018,630.5434,68.6441,108],[-.026,604.9986,624.888,70.8512,108],[.0239,607.5438,619.0259,72.7933,108],[.0578,606.6579,620.6849,73.4797,166],[.082,603.2269,627.6597,72.9866,185],[.1099,601.1152,632.6569,72.1208,185],[.1359,600.2276,634.7714,71.5423,184],[.1478,600.8866,634.9993,71.3451,183]];var pl=[[92,4,-1],[260,5,1],[406,4,-1],[419,3,-1],[536,4,1],[581,5,1]];function bi(r){let e=r*30,t=Math.min(Math.floor(e),599),n=Si[t],i=Si[Math.min(599,t+1)],[s,a,o,l,c]=n.map((g,m)=>g+(e-t)*(i[m]-g)),h=5,u=0,f=0,d=0;for(let[g,m,_]of pl){let y=e-g;y>=-1e-4&&(h=m),y<=4.7&&y>=-3&&(f=_,u=.5+.5*Math.cos(Math.PI*y/(y<0?3:4.7)),d=Math.max(0,y))}let p=Mi[t].map((g,m)=>g+(e-t)*(Mi[Math.min(t+1,599)][m]-g));return{gear:h,press:u,hand:f,head:p,wheel:s,dx:a-602,dy:o-623,light:l/63,led:c}}var ds=Math.cos(.237),fs=Math.sin(.237),ml=new C(1,0,0),ps=new C(0,fs,ds),ms=new C(0,ds,-fs),gl=new C(-.518,1,-.315);function hs(r,e,t){return gl.clone().addScaledVector(ml,r).addScaledVector(ms,e).addScaledVector(ps,t)}function _l(r,e,t){return new O().makeTranslation(t).multiply(new O().makeRotationAxis(r,e)).multiply(new O().makeTranslation(t.clone().negate()))}function gs(r,e,t){let n=new C(-.518+r*.179,.409,-.306),i=hs(r*.181,-.094,.01).applyMatrix4(e),s=i.clone().sub(n),a=s.length();s.normalize();let o=.314,l=.348,c=new C(r*.524,.61,-1);c.addScaledVector(s,-c.dot(s)).normalize();let h=(o*o-l*l+a*a)/(2*a),u=n.clone().addScaledVector(s,h).addScaledVector(c,Math.sqrt(Math.max(0,o*o-h*h))),f=u.clone().sub(i).normalize(),d=ms.clone().negate().transformDirection(e),p=new Me().setFromUnitVectors(d,f),g=new O().makeRotationFromQuaternion(p).multiply(e).setPosition(0,0,0),m=u.clone().sub(n),_=e.clone().multiply(_l(ps,-r*.205*t,hs(r*.069,.048,.017)));return{shoulder:n,wrist:i,elbow:u,upperVec:m,fore:f,handFrame:g,paddle:_}}var _s=[-1,1].map(r=>gs(r,new O,0)),$p=_s.map(r=>({shoulder:r.shoulder.toArray(),wrist:r.wrist.toArray(),elbow:r.elbow.toArray(),basis:r.handFrame.elements}));function us(r,e,t){return new O().makeTranslation(t).multiply(r).multiply(new O().makeTranslation(e.clone().negate()))}function xs(r,e,t){let n=[null,null,null,null,null,null];for(let i=0;i<2;i++){let s=i?1:-1,a=_s[i],o=gs(s,r,e===s?t:0),l=new Me().setFromUnitVectors(a.upperVec.clone().normalize(),o.upperVec.clone().normalize());n[i]=o.paddle,n[2+i]=us(o.handFrame.clone().multiply(a.handFrame.clone().invert()),a.wrist,o.wrist),n[4+i]=us(new O().makeRotationFromQuaternion(l),a.shoulder,o.shoulder)}return[...n,new O]}var{sin:le,cos:vs,abs:xl,sqrt:om,PI:ys,exp:Ms}=Math,wi=new C(1,0,0),Ss=new C(0,1,0),Mn=new C(0,0,1),lm=new C,it=(r,e,t)=>new O().makeTranslation(r,e,t),Re=(r,e)=>new O().makeRotationAxis(r,e),bs=(r,e,t,n)=>it(r,e,t).multiply(n).multiply(it(-r,-e,-t)),ws=(r,e)=>new C(0,r,e).normalize(),Sn=class{constructor(e){this.c=e,this.cells=rs(e),this.reset(!0)}reset(e=!1){this.airWorld=null,this.airV=0,this.air=0,this.bump=0,this.airborne=false,this.airTrim=0,this.lastLanding=0,Object.assign(this,yi()),this.demo=e,this.done=!1,this.running=!1,this.tick(0,{})}change(e,t=!1){return as.call(this,e,t)}recover(){return os.call(this)}tick(e,t){if(!this.demo&&(this.c.stage||this.airborne)&&e>1/120+1e-8){const steps=Math.ceil(e*120-1e-8);for(let k=0;k<steps&&!this.done;k++)this.tick(e/steps,t);return}if(!this.done){if(this.t+=e,this.shift=Math.max(0,this.shift-e),this.deny=Math.max(0,this.deny-e),this.crash*=Ms(-e*7),this.demo){if(this.t>=19.99998){this.reset(!0);return}let n=Math.min(599.9999,Math.round(this.t*3e4)/1e3),i=Math.floor(n),s=this.c.demo[i],a=this.c.demo[i+1];this.d=ne(s[0],a[0],n-i),this.vel=ne(s[1],a[1],n-i);let o=bi(this.t);o.gear!==this.gear&&(i&&(this.shift=.174,this.dir=Math.sign(o.gear-this.gear)),this.gear=o.gear),this.gas=Y(.62+(a[1]-s[1])*4,.02,1),this.lat=ne(s[2],a[2],n-i),this.steer=this.c.stage?Y((ie(this.c,this.d+3)[3]-ie(this.c,this.d-3)[3])*.485*this.vel,-.99,.99):o.wheel,this.yaw=ne(s[3],a[3],n-i),this.roll=ne(s[5],a[5],n-i),this.pitch=ne(s[4],a[4],n-i)/.62;this.brake=Y((s[1]-a[1])*4,0,1)}else ls.call(this,e,t);
+ const travel=e*this.vel/.339;
+ this.frontSpin=(this.frontSpin-travel)%6.283185307179586;
+ this.rearSpin=(this.rearSpin-travel*(1-this.rearLock))%6.283185307179586;
+ this.rev=ne(this.rev,this.demo?rallyDemoRPM(this.vel,this.gear)+(this.shift>0&&this.dir<0?320:0):Math.min(8900,Mt(this.vel,this.gear)+(this.shift>0&&this.dir<0?320:0)+(this.airborne?this.gas*700:0)),this.demo?1:1-Ms(-e*20))}}frame(e,t=!1){const chase=t==="chase";if(chase)t=false;let[n,i,s,a,o]=ie(this.c,this.d),l=ie(this.c,this.d+1.24),c=ie(this.c,this.d-1.24),h=Math.atan((l[2]-c[2])/2.48),u=this.t,f=xl(this.vel),d=Math.min(1,f/14),p=d*(.004*le(this.d*.84)+.002*le(this.d*2.04)+.0028*le(this.d*.45))+.018*this.crash*le(u*85)+.025*(this.landingShake||0)*le(u*47),g=d*(.0024*le(49*u)+.002*le(69*u)+.0036*le(17.7*u))+.019*this.crash*le(u*71)+.022*(this.landingShake||0)*le(u*58),m=h+this.grade+this.pitch*.62+g*.6+(this.airTrim||0),_=it(n+vs(a)*this.lat,i-le(a)*this.lat,s+1.334+o*this.lat+p+this.heave+this.rough+(this.air||0)-(this.bump||0)).multiply(Re(Mn,-a-this.yaw)).multiply(Re(wi,m)).multiply(Re(Ss,-o-this.crossfall+this.roll+this.rough*.76+g*.6)).multiply(it(.137,-.43,0)),y=this.demo?bi(u):null,b=this.d+50,S=Math.floor(b),M=this.c.lights?ne(this.c.lights[S],this.c.lights[S+1],b-S):1,I=t?new C(-.518+.014*le(u*3)*d,.463,.026+p):new C(0,0,p*.28),w=t?this.steer*.052+g*1.2:-.18+(y?-y.dx/1420:g+.004*le(u*3.2)*d),D=t?-.179+g*1.6:-.124+(y?y.dy/1400:g*.65),U=it(...I.toArray()).multiply(Re(Mn,-w)).multiply(Re(wi,ys/2+D)).multiply(Re(Mn,g*.53)),J=new O,X=.043,q=t?.51:.414;e<1.68&&(q*=Math.min(1.68/e,1.53)),J.makePerspective(-q*e*X,q*e*X,q*X,-q*X,X,210);let $=J.clone().multiply(U.clone().invert()),k=$.clone().multiply(_.clone().invert()),ce=bs(-.518,1,-.315,Re(ws(vs(.237),-le(.237)),this.steer)),he=Y(this.steer*.8+this.slip*.29,-.43,.87),[be,Ie,Ve,we,He,qt]=y?.head??[-.517+.03*he+.0025*d*le(u*3),.395-.018*he,.004+1.36*p,-.411-.39*he-.034*d*le(u*2),-.165+this.pitch*.65+.019*le(u*4)*d,-.069+.223*he+this.roll],Pe=it(be,Ie,Ve).multiply(Re(Mn,we)).multiply(Re(wi,He)).multiply(Re(Ss,qt)),{angle:Yt,extension:Ke,rate:Zt}=this.c.stage?.rain===false?{angle:-1.169,extension:.13,rate:0}:nt(u),Kt=bs(-.072,1.546,-.329,Re(ws(.822,.57),Yt)),At=y?y.press:le(ys*Y(this.shift/.182,0,1)),Dn=[new O,ce,Pe,Kt,...xs(ce,y?y.hand:this.dir,At),Kt.clone().multiply(it(0,-.57*Ke,.822*Ke))],Je=I.clone().applyMatrix4(_),Rt=$.clone().invert(),Ct=Qe=>Qe.applyMatrix4($),Le=Ct(new C(0,1e3,0)),$e=Ct(new C(1e3,1e3,0)),at=($e.y-Le.y)/($e.x-Le.x),Ge=(1+Le.y-Le.x*at)*.5,It={s:this.d,t:u,gear:this.gear,rpm:this.rev,gas:this.gas,vel:f,shift:this.shift,dir:this.dir,cam:U.elements,chassis:_.elements,eye:[...Je.toArray(),f],local:[...I.toArray(),Yt],info:[u,this.d,Ge,at],ambient:this.c.stage?((this.c.stage.typ==="alp"?.37:.20)+(this.c.stage.typ==="alp"?.18:.82)*M):(y?.light??.26+.81*M),led:y?Math.min(14,Math.floor((y.led+8)/23)):Y(Math.floor((this.rev-5500)/(this.demo?178:214)),0,14),press:At,rate:Zt,extension:Ke,world:k.elements,view:$.elements,inv:Rt.elements,parts:Dn.map(Qe=>Qe.elements),fp:t,drive:[Le.x*.5+.5,Le.y*.5+.5,this.steer,M],yaw:this.yaw};if(chase)RallyStage.chaseFrame(It,this,e);return Object.assign(It,cs(It,this.c,this.d,this.yaw,this.lat))}};function Es(r,e,t){let n=new O().fromArray(r.view),i=Math.cos(.237),s=Math.sin(.237);return[-1,1].map((a,o)=>{let l=n.clone().multiply(new O().fromArray(r.parts[4+o])),c=h=>{let u=new C(-.518+a*.113,1+.045*i+h*s,-.315-.045*s+h*i).applyMatrix4(l);return[(1+u.x)*e*.5,(1-u.y)*t*.5]};return[c(.005),c(.088),a>0?"KeyE":"KeyQ"]})}function Ei(r,e,t){for(let[[n,i],[s,a],o]of r){let l=s-n,c=a-i,h=Y(((e-n)*l+(t-i)*c)/(l*l+c*c),0,1);if(Math.hypot(e-n-h*l,t-i-h*c)<Math.max(15,Math.hypot(l,c)*.5))return o}}var Ht=16384,Ti=1/60,bn=275,vl=93,Ts=.0095,yl=-.89,Ml=-.073,{sin:Fe,cos:St,sqrt:As,max:Ai,min:En,abs:pm,atan2:Sl}=Math,wn=(r,e,t)=>En(t,Ai(r,e)),Tn=class{constructor(){this.buffer=new Float32Array(Ht*8),this.cells=new Int32Array(bn*vl),this.links=new Int32Array(Ht),this.reset()}rand(){return(this.seed=Math.imul(1664525,this.seed)+1013904223>>>0)/4294967296}add(e,t,n,i=!1,s=!1,a=0,o=0){if(this.beads.length>=Ht)return;let l=this.rand();this.beads.push({x:e,y:t,r:n,side:i,dx:a,dy:o,trail:s,key:l,life:s?.24+l*.29:1.71+l*7.6,age:0,slip:this.rand()*.00168+.00227})}fall(e=!1){let t=this.rand()<.24,n=t?.874+this.rand()*.747:-.821+this.rand()*1.536,i=this.rand()*.763-.005,s=this.rand(),a=69e-5+.002565*s*s+97e-6*this.rand();this.add(n,i,a,t),e&&(this.beads[this.beads.length-1].age=this.rand()*2.4)}reset(e=0){this.seed=83952,this.beads=[],this.credit=0,this.t=-1.735,this.prev=nt(this.t);for(let t=0;t<6300;t++)this.fall(!0);for(let t=0;t<104;t++)this.update(Ti,e,0);this.t=0,this.prev=nt(0)}update(e,t,n){this.t+=e;let i=nt(this.t),s=this.prev,a=En(s.angle,i.angle)-.001,o=Ai(s.angle,i.angle)+.001,l=wn(t/36,0,1.56),c=l*l;for(this.credit+=e*(1074+1637*l)*(.86+.16*Fe(this.t*1.86)+.084*Fe(this.t*5.71));this.credit>1;)this.fall(),this.credit--;let h=this.beads,u=this.cells,f=this.links;u.fill(-1);let d=0,p=h.length;for(let g=0;g<p;g++){let m=h[g];if(m.age+=e,m.age>=m.life||m.r<32e-5)continue;let _=wn((m.r-m.slip+49e-5*c)*1410,0,1),y=wn(.424*(m.r-.0024)*1e3,0,1);if(!m.trail){let b=m.side?-.354*c:(m.x*.163-n*.092)*c,S=.029*Fe(m.age*6+m.key*27+m.y*32)+.013*Fe(m.age*17+m.y*115);if(m.dx+=e*8*(_*(b+S)-m.dx),m.dy+=e*8*(_*((m.side?.01:.361)*c-.045-y*.19+.015*St(m.age*4+m.key*25))-m.dy),_>.13&&this.rand()<.2+.56*_&&this.add(m.x,m.y,m.r*(.21+.28*this.rand()),m.side,!0,m.dx*.34,m.dy*.34),m.r-=e*(43e-6+369e-6*_),m.x+=m.dx*e,m.y+=m.dy*e,m.y<-.018||m.y>.778||m.x<-.844||!m.side&&m.x>.768||m.side&&m.x<.85)continue}if(!m.side){let b=As(m.x*m.x+m.y*m.y),S=Sl(m.x,m.y);if(S>a-(.006+m.r)/b&&S<o+(.006+m.r)/b){let M=(s.extension+i.extension)*.5;if(b>.088+M&&b<.631+M){if(!m.trail&&m.r>.00141){if(this.rand()<.044){let I=.632+i.extension+this.rand()*.021;this.add(I*Fe(S),I*St(S),m.r*1.08,!1,!1,.016*Fe(S),.024*St(S))}else if(this.rand()<.049){let I=s.angle-Math.sign(i.rate)*.026;this.add(b*Fe(I),b*St(I),m.r*.38,!1,!0,.037*St(I),-.037*Fe(I))}}continue}}}if(!m.trail&&m.r>86e-5){let b=Math.floor((m.y-Ml)/Ts)*bn+Math.floor((m.x-yl)/Ts),S=!1;for(let M=-1;M<=1&&!S;M++)for(let I=b+M*bn-1;I<=b+M*bn+1&&!S;I++)for(let w=u[I];w>=0;w=f[w]){let D=h[w],U=m.x-D.x,J=m.y-D.y,X=.89*(m.r+D.r);if(U*U+J*J>X*X)continue;let q=m.r*m.r*m.r,$=D.r*D.r*D.r,k=q/(q+$);D.x+=U*k,D.y+=J*k,D.r=En(.0054,Math.cbrt(q+$)),D.dx+=k*(m.dx-D.dx),D.dy+=k*(m.dy-D.dy),D.age*=1-.54*k,S=!0;break}if(S)continue;f[d]=u[b],u[b]=d}h[d++]=m}for(let g=p;g<h.length;g++)h[d++]=h[g];h.length=d,this.prev=i}advance(e,t,n){for((e<this.t-1e-5||e-this.t>2.2||this.first===void 0)&&(this.reset(t),this.first=!0,e>2.2&&(this.t=e-.8,this.prev=nt(this.t)));this.t+Ti<=e+1e-6;)this.update(Ti,t,n);let i=this.buffer,s=0;for(let a of this.beads){let o=wn((a.life-a.age)*3.1,0,1),l=a.trail?0:Ai(0,1-a.age*15),c=a.dx,h=a.dy,u=As(c*c+h*h),f=u>1e-4;i[s++]=a.x,i[s++]=a.y,i[s++]=a.r*(.926+.47*l)*(.83+.17*o),i[s++]=1+.21*a.key+En(2.66,u*5)+(a.trail?.58:0),i[s++]=f?c/u:Fe(a.key*12),i[s++]=f?h/u:St(a.key*12),i[s++]=o*(a.trail?.346:.845+.155*a.key),i[s++]=a.key+l*1.4}return i.subarray(0,s)}};var bl=["cabin","indices","earth","grove","plants"],wl=["course","ranges","forest","cabin","plants","grove"],An={flock:"flock.webp",forestMap:"forest.webp",trees:"boughs.webp",grit:"grit.jpg",bark:"bark.jpg",soil:"soil.jpg",asphalt:"asphalt.jpg",fibre:"fibre.jpg",leather:"leather.jpg"},Ri=[...wl.map(r=>r+".json"),...bl.map(r=>r+".raw"),...Object.values(An)];var Rs=`#version 300 es
 precision highp float;
 layout(location=5) in vec4 placement;
 layout(location=6) in vec4 scaleRot;
@@ -3865,12 +4980,28 @@ uniform mat4 vp;
 uniform vec4 eye,info;
 out vec3 P,C;
 out vec2 uv;
+flat out int tuft;
 void main(){
  vec2 v=vec2(float(gl_VertexID&1),float(gl_VertexID>>1));
  float scale=length(scaleRot.xy);
  vec2 delta=placement.xy-eye.xy;
  vec2 right=vec2(delta.y,-delta.x)/max(.01,length(delta));
  int index=int(bounds.w);
+ tuft=index==19?1:0;
+ if(tuft==1){
+   float z=scaleRot.z*v.y;
+   // Fixed, slightly rotated clumps: the base never follows the wind.
+   vec2 lean=vec2(scaleRot.y,-scaleRot.x)/max(.01,scale);
+   vec2 axis=normalize(right+.32*lean);
+   P=placement.xyz+vec3(axis*(v.x-.5)*scale,z);
+   P.xy+=vec2(1.,.32)*z*z*.044*sin(dot(placement.xy,vec2(.654,.26))+info.x*1.84+scaleRot.w);
+   C=tint.rgb*(.44+.66*v.y);
+   int cell=int(tint.w);
+   if(scaleRot.x<.0)v.x=1.-v.x;
+   uv=(vec2(cell%4,cell/4)+mix(vec2(.028,.022),vec2(.972,.978),vec2(v.x,1.-v.y)))*.25;
+   gl_Position=vp*vec4(P,1.);
+   return;
+ }
  // Keep a stable chart per instance using the two perpendicular views.
  float parity=(abs(scaleRot.x)>abs(scaleRot.y))?0.:1.;
  index=index*2+int(parity);
@@ -3915,11 +5046,24 @@ layout(location=2) in vec2 coord;
 layout(location=3) in vec3 color;
 layout(location=4) in float surface;
 uniform mat4 vp;
+uniform vec4 eye,info;
 out vec3 P,N,C;
 out vec2 uv;
 flat out int tag;
 void main(){
  P=point;N=norm;C=color;uv=coord;tag=int(surface+.5);
+ if(tag==43){
+   float a=info.x*.723;
+   vec2 q=mat2(cos(a),sin(a),-sin(a),cos(a))*coord;
+   P+=norm*q.x+vec3(0.,0.,q.y);N=vec3(-norm.y,norm.x,0.);
+ }
+ if(tag==30){
+   vec2 delta=point.xy-eye.xy;
+   vec2 side=vec2(delta.y,-delta.x)/max(.01,length(delta));
+   P.xy+=norm.x*side;
+   P.z+=norm.y;
+   N=vec3(0.,0.,1.);
+ }
  gl_Position=vp*vec4(P,1.);
 }
 `;var Is=`#version 300 es
@@ -4583,7 +5727,16 @@ void main(){
  c+=(hash(gl_FragCoord.xy+fract(info.x)*173.)-.5)*.013;
  pixel=vec4(c,1.);
 }
-`;async function ks(r){if(globalThis.BUNDLE){let t=atob(BUNDLE[r]),n=new Uint8Array(t.length);for(let i=0;i<t.length;i++)n[i]=t.charCodeAt(i);return delete BUNDLE[r],new Response(n)}const leaves={"boughs.webp":"boughs-dea4e9154d3b3abd.webp","forest.webp":"forest-1a4442b48fcb6e5b.webp"};let e=await fetch("assets/"+(leaves[r]||r)+(leaves[r]?"":"?b=5"));if(!e.ok)throw Error(r+" could not load");return e}async function kl(r){if(r.endsWith(".raw")){let n=(await ks(r+".gz")).body.pipeThrough(new DecompressionStream("gzip"));return new Response(n).arrayBuffer()}let e=await ks(r);return r.endsWith(".json")?e.json():createImageBitmap(await e.blob(),{premultiplyAlpha:"none",colorSpaceConversion:"none"})}function checkCockpitMesh(vertices,indices,groups){
+`;async function ks(r){if(globalThis.BUNDLE&&BUNDLE[r]!=null){let t=atob(BUNDLE[r]),n=new Uint8Array(t.length);for(let i=0;i<t.length;i++)n[i]=t.charCodeAt(i);return delete BUNDLE[r],new Response(n)}const leaves={"boughs.webp":"boughs-dea4e9154d3b3abd.webp","forest.webp":"forest-1a4442b48fcb6e5b.webp"};let e=await fetch("assets/"+(leaves[r]||r)+(leaves[r]?"":"?b=5"));if(!e.ok)throw Error(r+" could not load");return e}async function kl(r){
+ if(r===RallyStage.sedan.file){
+  const compressed=await (await ks(r)).arrayBuffer();
+  if(globalThis.crypto?.subtle){
+   const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",compressed));
+   if(Array.from(digest,x=>x.toString(16).padStart(2,"0")).join("")!==RallyStage.sedan.sha256)throw Error("Works car file failed its integrity check");
+  }
+  return new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+ }
+ if(r.endsWith(".raw")){let n=(await ks(r+".gz")).body.pipeThrough(new DecompressionStream("gzip"));return new Response(n).arrayBuffer()}let e=await ks(r);return r.endsWith(".json")?e.json():createImageBitmap(await e.blob(),{premultiplyAlpha:"none",colorSpaceConversion:"none"})}function checkCockpitMesh(vertices,indices,groups){
  if(vertices.byteLength%64||indices.byteLength%4||groups.length!==12)throw Error("Cockpit mesh size is invalid");
  const n=vertices.byteLength/64, ix=new Uint32Array(indices);
  if(groups.some(x=>!Number.isSafeInteger(x)||x<=0||x%3)||groups.reduce((a,b)=>a+b,0)!==ix.length)throw Error("Cockpit mesh index counts do not match");
@@ -4624,16 +5777,62 @@ async function loadCockpitPack(){
 }
 async function Vs(r){
  let e=0,t={},selected=RallyStage.active();
+ const visual=[...new Set(Object.values(RallyStage.maps(selected)))];
+ const requested=Ri.concat(visual,RallyStage.sedan.file);
  if(globalThis.BUNDLE){
-  await Promise.all(Ri.map(async n=>{t[n]=await kl(n);r(++e/Ri.length)}));
+  await Promise.all(requested.map(async n=>{t[n]=await kl(n);r(++e/requested.length)}));
   checkCockpitMesh(t["cabin.raw"],t["indices.raw"],t["cabin.json"]);
  }else{
-  const custom=selected.id!=="fir-pass",rest=Ri.filter(n=>!["cabin.raw","indices.raw","cabin.json"].includes(n)&&(!custom||!RallyStage.files.has(n))),total=rest.length+1+(custom?1:0);
-  if(custom){Object.assign(t,await RallyStage.fetchPack(selected));r(++e/total)}
-  await Promise.all([loadCockpitPack().then(mesh=>{Object.assign(t,mesh);r(++e/total)}),...rest.map(async n=>{t[n]=await kl(n);r(++e/total)})]);
+  const custom=selected.id!=="fir-pass",rest=requested.filter(n=>!["cabin.raw","indices.raw","cabin.json"].includes(n)&&(!custom||!RallyStage.files.has(n))),total=rest.length+1+(custom?1:0);
+  const pack=custom?RallyStage.fetchPack(selected).then(data=>{Object.assign(t,data);r(++e/total)}):null;
+  await Promise.all([pack,loadCockpitPack().then(mesh=>{Object.assign(t,mesh);r(++e/total)}),...rest.map(async n=>{t[n]=await kl(n);r(++e/total)})]);
  }
  if(globalThis.BUNDLE&&selected.id!=="fir-pass")Object.assign(t,await RallyStage.fetchPack(selected));return t;
-}function Hs(r,e){let t=r.getContext("webgl2",{antialias:!1,alpha:!1,powerPreference:"high-performance",depth:!1,stencil:!1});if(!t)throw Error("This game needs WebGL2. Enable hardware acceleration or try a different browser.");let n=t.getExtension("EXT_texture_filter_anisotropic"),i=t.getExtension("WEBGL_debug_renderer_info"),s=!!i&&/swiftshader|llvmpipe|software rasterizer|microsoft basic render/i.test(t.getParameter(i.UNMASKED_RENDERER_WEBGL)),a=t.getParameter(t.MAX_TEXTURE_SIZE),o=matchMedia("(pointer:coarse)").matches||a<=4096,l=s||o,c=[...Object.keys(An),"outsideTex","displayTex","mirrorTex","probe","frameTex","drops","wiperTex","cabinProbe","oldProbe","probeScratch"],h=(x,L,E)=>{E=RallyStage.shade(x,E,e["course.json"]?.stage);let R=t.createProgram();for(let[A,N]of[[t.VERTEX_SHADER,L],[t.FRAGMENT_SHADER,E]]){let z=t.createShader(A);if(t.shaderSource(z,N),t.compileShader(z),!t.getShaderParameter(z,t.COMPILE_STATUS))throw Error(x+" shader "+t.getShaderInfoLog(z));t.attachShader(R,z),t.deleteShader(z)}if(t.linkProgram(R),!t.getProgramParameter(R,t.LINK_STATUS))throw Error(x+" program "+t.getProgramInfoLog(R));let P={};t.useProgram(R);for(let A=0;A<t.getProgramParameter(R,t.ACTIVE_UNIFORMS);A++){let{name:N}=t.getActiveUniform(R,A);P[N]=t.getUniformLocation(R,N),c.includes(N)&&t.uniform1i(P[N],c.indexOf(N))}return{p:R,u:P}},u=h("Forest floor",Ci,Pi),f=h("Foliage",Is,Pi),d=h("Asphalt",Ci,Fs),p=h("Clouds",Ls,Us),g=h("Water",Ds,Ns),m=h("Cockpit",Ps,Os),cabinCapture=h("Static cabin reflection",Ps,cabinCaptureFS),_=h("Windscreen",Ii,Bs),y=h("Lens",Ii,zs),b=h("Forest edge",Rs,Cs),S=[u,b,f,d,p,g,m,_,y],M=(x,L)=>t.uniformMatrix4fv(x,!1,L);let probePrograms=[u,b,f,d,p];function I(x,which=S){for(let{p:L,u:E}of which){t.useProgram(L);for(let R of["eye","info","drive","plane"])E[R]&&t.uniform4fv(E[R],x[R]);E.stageAim&&x.chassis&&t.uniform4f(E.stageAim,x.chassis[4],x.chassis[5],x.chassis[6],1),E.localEye&&t.uniform4fv(E.localEye,x.local),E.inv&&M(E.inv,x.inv),E.mirror&&M(E.mirror,x.mirror),E.lighting&&t.uniform4f(E.lighting,.846+.883*(x.ambient-.904),x.led,x.rate,x.extension)}}let w=t.ARRAY_BUFFER,D=t.ELEMENT_ARRAY_BUFFER,U=t.TEXTURE_2D;function J(x,L=w,E=!1){let R=t.createBuffer();return t.bindBuffer(L,R),t.bufferData(L,x,E?t.DYNAMIC_DRAW:t.STATIC_DRAW),R}function X(x,L,E=0,R=0,P=0){let A=P;for(let[N,z]of x.entries())t.enableVertexAttribArray(N+E),t.vertexAttribPointer(N+E,z,t.FLOAT,!1,L,A),t.vertexAttribDivisor(N+E,R),A+=4*z}function q(x,L,E=null){let R=t.createVertexArray();return t.bindVertexArray(R),J(x),X(L,L.reduce((P,A)=>P+A)*4),E&&J(E,D),R}let $=[3,3,2,3,1],k=new Uint32Array(e["earth.raw"].byteLength/48*1.5);for(let x=0,L=0;x<k.length;x+=6,L+=4)k[x]=k[x+3]=L,k[x+1]=L+1,k[x+2]=k[x+4]=L+2,k[x+5]=L+3;let ce=q(e["earth.raw"],$,k),he=q(e["cabin.raw"],[...$,4],e["indices.raw"]),be=e["plants.json"],Ie=e["grove.json"],Ve=q(e["plants.raw"],$),we=new Float32Array(16384*12),He=J(we.byteLength,w,!0);X([4,4,4],48,5,1);let qt=t.createVertexArray();t.bindVertexArray(qt);let Pe=new Float32Array(16384*16),Yt=J(Pe.byteLength,w,!0);X([4,4,4,4],64,5,1);let Ke=e["forest.json"],Zt=t.createVertexArray();t.bindVertexArray(Zt);let Kt=J(Ht*32,w,!0);X([4,4],32,0,1);let At=e["course.json"]?.stage?.rain===false?RallyStage.dryRain:new Tn;t.bindVertexArray(null);let Dn=new Float32Array(e["grove.raw"]),Je=[],Rt=0;for(let x of Ie)Je.push(Dn.subarray(Rt,Rt+x*12)),Rt+=x*12;let Ct=e["ranges.json"],Le=e["cabin.json"],$e=x=>t.activeTexture(t.TEXTURE0+c.indexOf(x));function at(x,L=!1,E=!1){$e(x);let R=t.createTexture();t.bindTexture(U,R);for(let P of[t.TEXTURE_WRAP_S,t.TEXTURE_WRAP_T])t.texParameteri(U,P,E?t.REPEAT:t.CLAMP_TO_EDGE);return t.texParameteri(U,t.TEXTURE_MIN_FILTER,L?t.LINEAR_MIPMAP_LINEAR:t.LINEAR),t.texParameteri(U,t.TEXTURE_MAG_FILTER,t.LINEAR),R}for(let[x,L]of Object.entries(An)){let E=e[L];at(x,!0,!0),t.texImage2D(U,0,t.RGBA,t.RGBA,t.UNSIGNED_BYTE,E),n&&["trees","asphalt","bark","soil","flock"].includes(x)&&!s&&t.texParameterf(U,n.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,t.getParameter(n.MAX_TEXTURE_MAX_ANISOTROPY_EXT))),t.generateMipmap(U),E.close()}function Ge(x,L=!0,E=!1){let R=at(x,E),P=t.createFramebuffer(),A=L?t.createRenderbuffer():null,N=0,z=0;function Z(W,j){if(!(W===N&&j===z)&&(N=W,z=j,$e(x),t.texImage2D(U,0,t.RGBA8,N,z,0,t.RGBA,t.UNSIGNED_BYTE,null),E&&t.generateMipmap(U),t.bindFramebuffer(t.FRAMEBUFFER,P),t.framebufferTexture2D(t.FRAMEBUFFER,t.COLOR_ATTACHMENT0,U,R,0),A&&(t.bindRenderbuffer(t.RENDERBUFFER,A),t.renderbufferStorage(t.RENDERBUFFER,t.DEPTH_COMPONENT24,N,z),t.framebufferRenderbuffer(t.FRAMEBUFFER,t.DEPTH_ATTACHMENT,t.RENDERBUFFER,A)),t.checkFramebufferStatus(t.FRAMEBUFFER)!==t.FRAMEBUFFER_COMPLETE))throw Error("Could not allocate "+x)}function de(W=0,j=!0){t.bindFramebuffer(t.FRAMEBUFFER,P),t.viewport(0,0,N,z),j&&(t.clearColor(W,W,0,0),t.clear(t.COLOR_BUFFER_BIT|(A?t.DEPTH_BUFFER_BIT:0)))}function ht(){$e(x),t.generateMipmap(U)}return{resize:Z,use:de,filter:ht}}let It=Ge("outsideTex"),Qe=Ge("mirrorTex",!0,!0),Un=Ge("probe",!0,!0),UnB=Ge("oldProbe",!0,!0),UnC=Ge("probeScratch",!0,!0),cabinAtlas=Ge("cabinProbe",!0,!0),Nn=Ge("frameTex",!0,!0),Fn=Ge("drops",!1,!0),Ni=Ge("wiperTex");at("displayTex");let Jt=document.createElement("canvas");Jt.width=384,Jt.height=192;let Q=Jt.getContext("2d",{alpha:!1}),Fi="";function Js(x){let L=x.s>350?"89":"88",E=x.s>400?"104":"103",R=x.gear+"-"+L+E;if(R===Fi)return;Fi=R,Q.fillStyle="#20272f",Q.fillRect(0,0,384,192),Q.textAlign="left",Q.font="bold 196px monospace",Q.fillStyle="#bed1d9",Q.strokeStyle=Q.fillStyle,Q.lineWidth=6,Q.lineJoin="round";let P=x.gear<0?"R":x.gear;Q.fillText(P,10,166),Q.strokeText(P,10,166);for(let[A,N,z]of[[L,"H\u2082O",4],[E,"OIL",99]])Q.fillStyle="#47535f",Q.fillRect(167,z,216,29),Q.textAlign="left",Q.font="bold 25px monospace",Q.fillStyle="#94a8b8",Q.fillText(N,176,z+24),Q.textAlign="right",Q.font="bold 58px monospace",Q.fillStyle="#bdd0dc",Q.fillText(A,370,z+83);$e("displayTex"),t.texImage2D(U,0,t.RGBA,t.RGBA,t.UNSIGNED_BYTE,Jt)}let ot,lt,On=1,Bn=0,We=s?96:o?128:192,wing=Math.min(We,160);for(let a of [Un,UnB,UnC])a.resize(We*6,We);cabinAtlas.resize(wing*6,wing),Fn.resize(s?1830:o?2448:3360,s?616:o?822:1128);function $t(){let x=Math.min(devicePixelRatio,(s?944:o?1440:2216)/innerWidth,(s?650:o?980:1410)/innerHeight)*On;ot=r.width=Math.max(1,Math.floor(innerWidth*x)),lt=r.height=Math.max(1,Math.floor(innerHeight*x));let L=Math.max(1,Math.floor(ot*(s?.724:1))),E=Math.max(1,Math.floor(lt*(s?.724:1)));It.resize(L,E),Nn.resize(ot,lt),Ni.resize(ot,lt),Qe.resize(Math.max(148,L>>1),Math.max(112,E>>1)),t.bindFramebuffer(t.FRAMEBUFFER,null)}$t(),addEventListener("resize",$t);let xe=new Float32Array(36),ct=new Int32Array(Je.length*3),Oi=new Int32Array(3e3),$s=new O;function Qs(x,L,E){for(let A=0;A<6;A++){let N=A%3,z=A<3?1:-1,Z=A*6;for(let de=0;de<4;de++)xe[Z+de]=L[de*4+3]+z*L[de*4+N];xe[Z+4]=Math.hypot(xe[Z],xe[Z+1]),xe[Z+5]=Math.max(0,xe[Z+2])}let R=0,P=0;for(let A=0;A<Je.length;A++){let[N,z,Z,de,ht]=be[A],W=Je[A],j=A<10?135:A<15?77:40,Pt=A<10?34:A<15?27:14,Lt=A<10?62:A<15?44:28;o&&(Lt*=.53),s&&(Lt=A<10?6:A<15?5:3.7),E&&(Lt=E===1||s?0:o?8:22),E&&A>=15&&(j=E===1?11:18),E===1&&(j=Math.min(64,j*.72),Pt=0),E===2&&(j=Math.min(85,j*.831),Pt=20),l&&(j*=s?.723:.923,Pt*=s?.352:.771);let Qt=0,Vn=W.length/12,er=x.s-j-16,tr=x.s+j+16;for(;Qt<Vn;){let K=Qt+Vn>>1;W[12*K+3]<er?Qt=K+1:Vn=K}let Hn=R,zi=0;e:for(let K=Qt*12;K<W.length&&W[K+3]<=tr;K+=12){let jt=W[K],ut=W[K+1],nr=W[K+2],Gn=(jt-x.eye[0])**2+(ut-x.eye[1])**2;if(Gn>j*j)continue;let ir=ht*Math.sqrt(W[K+4]*W[K+4]+W[K+5]*W[K+5]),sr=W[K+6]*de;for(let re=0;re<36;re+=6)if(jt*xe[re]+ut*xe[re+1]+nr*xe[re+2]+xe[re+3]+ir*xe[re+4]+sr*xe[re+5]<-.19)continue e;if(Gn>Lt*Lt){for(let re=0;re<12;re++)Pe[P++]=W[K+re];Pe[P++]=Ke[A][0],Pe[P++]=Ke[A][1],Pe[P++]=Ke[A][2],Pe[P++]=A;continue}if(Gn>Pt*Pt){Oi[zi++]=K;continue}for(let re=0;re<12;re++)we[R++]=W[K+re]}ct[3*A]=Hn*4,ct[3*A+1]=(R-Hn)/12;for(let K=0;K<zi;K++)for(let jt=Oi[K],ut=0;ut<12;ut++)we[R++]=W[jt+ut];ct[3*A+2]=(R-Hn)/12}if(P>0&&(t.useProgram(b.p),M(b.u.vp,L),t.uniform1i(b.u.passKind,E),t.bindVertexArray(qt),t.bindBuffer(w,Yt),t.bufferSubData(w,0,Pe,0,P),t.drawArraysInstanced(t.TRIANGLE_STRIP,0,4,P/16),t.useProgram(f.p)),R!==0){t.bindVertexArray(Ve),t.bindBuffer(w,He),t.bufferSubData(w,0,we,0,R);for(let A=0;A<Je.length;A++){let[N,z,Z]=be[A],de=ct[A*3],ht=ct[A*3+1],W=ct[A*3+2];if(W){for(let j=0;j<3;j++)t.vertexAttribPointer(5+j,4,t.FLOAT,!1,48,de+16*j);t.drawArraysInstanced(t.TRIANGLES,N,z,W),ht&&Z&&t.drawArraysInstanced(t.TRIANGLES,N+z,Z,ht)}}}}function zn(x){t.useProgram(x.p),t.bindVertexArray(null),t.drawArrays(t.TRIANGLES,0,3)}function kn(x,L,E){let R=$s.fromArray(L).invert().elements;for(let N=0;N<3;N++){let z=R[8+N]/R[11];for(let Z=0;Z<4;Z++)R[4*Z+N]-=z*R[4*Z+3]}t.disable(t.DEPTH_TEST),t.useProgram(p.p),M(p.u.skyRay,R),zn(p),t.enable(t.DEPTH_TEST);let P=E===1?82:E===2?125:171;function A(N){t.useProgram(N.p),M(N.u.vp,L),t.uniform1i(N.u.passKind,E)}if(t.bindVertexArray(ce),E!==2){A(d);for(let row of Ct)if(RallyStage.inSight(row,x,P)){let[N,z,Z,de]=row;t.drawElements(t.TRIANGLES,Z*1.5,t.UNSIGNED_INT,z*6)}}A(u);for(let row of Ct)if(RallyStage.inSight(row,x,P)){let[N,z,Z,de]=row;t.drawElements(t.TRIANGLES,(de-Z)*1.5,t.UNSIGNED_INT,(z+Z)*6)}A(f),Qs(x,L,E)}function Bi(x,L){let E=m.u;t.useProgram(m.p),M(E.vp,x.view),t.bindVertexArray(he),t.enable(t.DEPTH_TEST);let R=0;for(let P=0;P<Le.length;P++){let A=Le[P];(P===3||P===11)===L&&(!x.fp||P!==2&&P!==10)&&(P>=6&&P<=9&&(M(E.bindPose,x.parts[P<8?1:P]),M(E.finger,x.parts[4+(P&1)])),M(E.model,x.parts[P===8||P===9?P-2:P]),t.uniform1i(E.groupID,P),t.drawElements(t.TRIANGLES,A,t.UNSIGNED_INT,R)),R+=4*A}}let cachedCabinEye=null;
+}function cabinView(assets){
+ // Remove the bonnet, vents and trim from BOTH cockpit seats and the helmet probe.
+ // Keep the validated source pack immutable, including all animated group offsets.
+ const src=new Uint32Array(assets["indices.raw"]),v=new Float32Array(assets["cabin.raw"]);
+ const groups=assets["cabin.json"].slice(),kept=new Uint32Array(src.length);
+ let n=0;
+ for(let i=0;i<groups[0];i+=3){
+  if(v[src[i]*16+11]===14)continue;
+  kept[n++]=src[i];kept[n++]=src[i+1];kept[n++]=src[i+2];
+ }
+ kept.set(src.subarray(groups[0]),n);
+ const count=n+src.length-groups[0];groups[0]=n;
+ return {indices:kept.subarray(0,count),groups};
+}
+function Hs(r,e){let t=r.getContext("webgl2",{antialias:!1,alpha:!1,powerPreference:"high-performance",depth:!1,stencil:!1});if(!t)throw Error("This game needs WebGL2. Enable hardware acceleration or try a different browser.");let n=t.getExtension("EXT_texture_filter_anisotropic"),i=t.getExtension("WEBGL_debug_renderer_info"),s=!!i&&/swiftshader|llvmpipe|software rasterizer|microsoft basic render/i.test(t.getParameter(i.UNMASKED_RENDERER_WEBGL)),a=t.getParameter(t.MAX_TEXTURE_SIZE),o=matchMedia("(pointer:coarse)").matches||a<=4096,l=s||o,terrain=e["course.json"]?.stage,extra=RallyStage.maps(terrain),c=[...Object.keys(An),"outsideTex","displayTex","mirrorTex","probe","frameTex","drops","wiperTex","cabinProbe","oldProbe","probeScratch",...Object.keys(extra),"sunDepth","carDepth","sceneDepth"],h=(x,L,E)=>{E=RallyStage.shade(x,E,e["course.json"]?.stage);let R=t.createProgram();for(let[A,N]of[[t.VERTEX_SHADER,L],[t.FRAGMENT_SHADER,E]]){let z=t.createShader(A);if(t.shaderSource(z,N),t.compileShader(z),!t.getShaderParameter(z,t.COMPILE_STATUS))throw Error(x+" shader "+t.getShaderInfoLog(z));t.attachShader(R,z),t.deleteShader(z)}if(t.linkProgram(R),!t.getProgramParameter(R,t.LINK_STATUS))throw Error(x+" program "+t.getProgramInfoLog(R));let P={};t.useProgram(R);for(let A=0;A<t.getProgramParameter(R,t.ACTIVE_UNIFORMS);A++){let{name:N}=t.getActiveUniform(R,A);P[N]=t.getUniformLocation(R,N),c.includes(N)&&t.uniform1i(P[N],c.indexOf(N))}return{p:R,u:P}},u=h("Forest floor",Ci,Pi),f=h("Foliage",Is,Pi),d=h("Asphalt",Ci,Fs),p=h("Clouds",Ls,Us),g=h("Water",Ds,Ns),m=h("Cockpit",Ps,Os),cabinCapture=h("Static cabin reflection",Ps,cabinCaptureFS),_=h("Windscreen",Ii,Bs),y=h("Lens",Ii,zs),tracking=h("Chase lens",Ii,RallyStage.chaseLens),b=h("Forest edge",Rs,Cs),S=[u,b,f,d,p,g,m,_,y,tracking],M=(x,L)=>t.uniformMatrix4fv(x,!1,L);let probePrograms=[u,b,f,d,p];function I(x,which=S){for(let{p:L,u:E}of which){t.useProgram(L);for(let R of["eye","info","drive","plane"])E[R]&&t.uniform4fv(E[R],x[R]);if(E.vSun)M(E.vSun,solar.matrix);
+if(E.vCarSun)exterior.cast(E,x);
+if(E.flare){
+ const station=x.s<518?303:x.s<1140?732:1548;
+ const [fx,fy,fz,fh,fb]=ie(e["course.json"],station);
+ t.uniform4f(E.flare,fx+Math.cos(fh)*6.73,fy-Math.sin(fh)*6.73,fz+fb*6.73+3.37,
+  Math.abs(station-x.s)<96?.94+.075*Math.sin(22*x.t):0);
+}
+if(E.beamOrigin&&x.chassis){const a=x.chassis;t.uniform4f(E.beamOrigin,a[12]+a[4]*1.63,a[13]+a[5]*1.63,a[14]-.565+a[6]*1.63,1)}
+E.stageAim&&x.chassis&&t.uniform4f(E.stageAim,x.chassis[4],x.chassis[5],x.chassis[6],1),E.localEye&&t.uniform4fv(E.localEye,x.local),E.inv&&M(E.inv,x.inv),E.mirror&&M(E.mirror,x.mirror),E.lighting&&t.uniform4f(E.lighting,.846+.883*(x.ambient-.904),x.led,x.rate,x.extension)}}let w=t.ARRAY_BUFFER,D=t.ELEMENT_ARRAY_BUFFER,U=t.TEXTURE_2D;function J(x,L=w,E=!1){let R=t.createBuffer();return t.bindBuffer(L,R),t.bufferData(L,x,E?t.DYNAMIC_DRAW:t.STATIC_DRAW),R}function X(x,L,E=0,R=0,P=0){let A=P;for(let[N,z]of x.entries())t.enableVertexAttribArray(N+E),t.vertexAttribPointer(N+E,z,t.FLOAT,!1,L,A),t.vertexAttribDivisor(N+E,R),A+=4*z}function q(x,L,E=null){let R=t.createVertexArray();return t.bindVertexArray(R),J(x),X(L,L.reduce((P,A)=>P+A)*4),E&&J(E,D),R}let $=[3,3,2,3,1],k=new Uint32Array(e["earth.raw"].byteLength/48*1.5);for(let x=0,L=0;x<k.length;x+=6,L+=4)k[x]=k[x+3]=L,k[x+1]=L+1,k[x+2]=k[x+4]=L+2,k[x+5]=L+3;let ce=q(e["earth.raw"],$,k),cockpit=cabinView(e),he=q(e["cabin.raw"],[...$,4],cockpit.indices),be=e["plants.json"].slice(),Ie=e["grove.json"],Ve=q(e["plants.raw"],$),we=new Float32Array(16384*12),He=J(we.byteLength,w,!0);X([4,4,4],48,5,1);let qt=t.createVertexArray();t.bindVertexArray(qt);let Pe=new Float32Array(16384*16),Yt=J(Pe.byteLength,w,!0);X([4,4,4,4],64,5,1);let Ke=e["forest.json"].slice(),Zt=t.createVertexArray();t.bindVertexArray(Zt);let Kt=J(Ht*32,w,!0);X([4,4],32,0,1);let At=e["course.json"]?.stage?.rain===false?RallyStage.dryRain:new Tn;t.bindVertexArray(null);let Dn=new Float32Array(e["grove.raw"]),Je=[],Rt=0;for(let x of Ie)Je.push(Dn.subarray(Rt,Rt+x*12)),Rt+=x*12;
+const cover=RallyStage.groundCover(e,Je);
+Je.push(cover);be.push([0,0,0,1.72,1.67]);Ke.push([1,1,0]);
+let Ct=e["ranges.json"],Le=cockpit.groups,$e=x=>t.activeTexture(t.TEXTURE0+c.indexOf(x));function at(x,L=!1,E=!1){$e(x);let R=t.createTexture();t.bindTexture(U,R);for(let P of[t.TEXTURE_WRAP_S,t.TEXTURE_WRAP_T])t.texParameteri(U,P,E?t.REPEAT:t.CLAMP_TO_EDGE);return t.texParameteri(U,t.TEXTURE_MIN_FILTER,L?t.LINEAR_MIPMAP_LINEAR:t.LINEAR),t.texParameteri(U,t.TEXTURE_MAG_FILTER,t.LINEAR),R}const textures={...An,...extra};
+for(let[x,L]of Object.entries(textures)){let E=e[L];at(x,!0,!0),t.texImage2D(U,0,t.RGBA,t.RGBA,t.UNSIGNED_BYTE,E),n&&["trees","asphalt","bark","soil","flock","roadScan","groundMap","shingleMap","rockMap"].includes(x)&&!s&&t.texParameterf(U,n.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,t.getParameter(n.MAX_TEXTURE_MAX_ANISOTROPY_EXT))),t.generateMipmap(U)}
+for(const file of new Set(Object.values(textures)))e[file].close();
+const solar=RallyStage.makeSun(t,terrain,l,$e,h,Ci,Is,Ct,ce,Ve,Je,be,src=>{
+ t.bindBuffer(w,He);t.bufferSubData(w,0,src);
+ for(let j=0;j<3;j++)t.vertexAttribPointer(5+j,4,t.FLOAT,!1,48,16*j);
+});
+const exterior=RallyStage.makeVehicle(t,e[RallyStage.sedan.file],terrain,l,$e,h);
+function Ge(x,L=!0,E=!1){let R=at(x,E),P=t.createFramebuffer(),sampleDepth=x==="frameTex",A=sampleDepth?null:L?t.createRenderbuffer():null,N=0,z=0;
+let depthMap=null;
+if(sampleDepth){
+ $e("sceneDepth");depthMap=t.createTexture();t.bindTexture(U,depthMap);
+ for(const name of [t.TEXTURE_WRAP_S,t.TEXTURE_WRAP_T])t.texParameteri(U,name,t.CLAMP_TO_EDGE);
+ for(const name of [t.TEXTURE_MIN_FILTER,t.TEXTURE_MAG_FILTER])t.texParameteri(U,name,t.NEAREST);
+}
+function attachDepth(){
+ $e("sceneDepth");t.bindTexture(U,depthMap);t.texImage2D(U,0,t.DEPTH_COMPONENT24,N,z,0,t.DEPTH_COMPONENT,t.UNSIGNED_INT,null);
+ t.framebufferTexture2D(t.FRAMEBUFFER,t.DEPTH_ATTACHMENT,U,depthMap,0);
+}function Z(W,j){if(!(W===N&&j===z)&&(N=W,z=j,$e(x),t.texImage2D(U,0,t.RGBA8,N,z,0,t.RGBA,t.UNSIGNED_BYTE,null),E&&t.generateMipmap(U),t.bindFramebuffer(t.FRAMEBUFFER,P),t.framebufferTexture2D(t.FRAMEBUFFER,t.COLOR_ATTACHMENT0,U,R,0),sampleDepth&&attachDepth(),A&&(t.bindRenderbuffer(t.RENDERBUFFER,A),t.renderbufferStorage(t.RENDERBUFFER,t.DEPTH_COMPONENT24,N,z),t.framebufferRenderbuffer(t.FRAMEBUFFER,t.DEPTH_ATTACHMENT,t.RENDERBUFFER,A)),t.checkFramebufferStatus(t.FRAMEBUFFER)!==t.FRAMEBUFFER_COMPLETE))throw Error("Could not allocate "+x)}function de(W=0,j=!0){t.bindFramebuffer(t.FRAMEBUFFER,P),t.viewport(0,0,N,z),j&&(t.clearColor(W,W,0,0),t.clear(t.COLOR_BUFFER_BIT|(A||sampleDepth?t.DEPTH_BUFFER_BIT:0)))}function ht(){$e(x),t.generateMipmap(U)}return{resize:Z,use:de,filter:ht}}let It=Ge("outsideTex"),Qe=Ge("mirrorTex",!0,!0),Un=Ge("probe",!0,!0),UnB=Ge("oldProbe",!0,!0),UnC=Ge("probeScratch",!0,!0),cabinAtlas=Ge("cabinProbe",!0,!0),Nn=Ge("frameTex",!0,!0),Fn=Ge("drops",!1,!0),Ni=Ge("wiperTex");at("displayTex");let Jt=document.createElement("canvas");Jt.width=384,Jt.height=192;let Q=Jt.getContext("2d",{alpha:!1}),Fi="";function Js(x){let L=x.s>350?"89":"88",E=x.s>400?"104":"103",R=x.gear+"-"+L+E;if(R===Fi)return;Fi=R,Q.fillStyle="#20272f",Q.fillRect(0,0,384,192),Q.textAlign="left",Q.font="bold 196px monospace",Q.fillStyle="#bed1d9",Q.strokeStyle=Q.fillStyle,Q.lineWidth=6,Q.lineJoin="round";let P=x.gear<0?"R":x.gear;Q.fillText(P,10,166),Q.strokeText(P,10,166);for(let[A,N,z]of[[L,"H\u2082O",4],[E,"OIL",99]])Q.fillStyle="#47535f",Q.fillRect(167,z,216,29),Q.textAlign="left",Q.font="bold 25px monospace",Q.fillStyle="#94a8b8",Q.fillText(N,176,z+24),Q.textAlign="right",Q.font="bold 58px monospace",Q.fillStyle="#bdd0dc",Q.fillText(A,370,z+83);$e("displayTex"),t.texImage2D(U,0,t.RGBA,t.RGBA,t.UNSIGNED_BYTE,Jt)}let ot,lt,On=1,Bn=0,We=s?96:o?128:192,wing=Math.min(We,160);for(let a of [Un,UnB,UnC])a.resize(We*6,We);cabinAtlas.resize(wing*6,wing),Fn.resize(s?1830:o?2448:3360,s?616:o?822:1128);function $t(){let x=Math.min(devicePixelRatio,(s?944:o?1440:2216)/innerWidth,(s?650:o?980:1410)/innerHeight)*On;ot=r.width=Math.max(1,Math.floor(innerWidth*x)),lt=r.height=Math.max(1,Math.floor(innerHeight*x));let L=Math.max(1,Math.floor(ot*(s?.724:1))),E=Math.max(1,Math.floor(lt*(s?.724:1)));It.resize(L,E),Nn.resize(ot,lt),Ni.resize(ot,lt),Qe.resize(Math.max(148,Math.floor(L*.38)),Math.max(112,Math.floor(E*.38))),t.bindFramebuffer(t.FRAMEBUFFER,null)}$t(),addEventListener("resize",$t);let xe=new Float32Array(36),ct=new Int32Array(Je.length*3),Oi=new Int32Array(3e3),$s=new O;function Qs(x,L,E){for(let A=0;A<6;A++){let N=A%3,z=A<3?1:-1,Z=A*6;for(let de=0;de<4;de++)xe[Z+de]=L[de*4+3]+z*L[de*4+N];xe[Z+4]=Math.hypot(xe[Z],xe[Z+1]),xe[Z+5]=Math.max(0,xe[Z+2])}let R=0,P=0;for(let A=0;A<Je.length;A++){if(E&&A===19)continue;let[N,z,Z,de,ht]=be[A],W=Je[A],j=A<10?135:A<15?77:40,Pt=A<10?34:A<15?27:14,Lt=A<10?62:A<15?44:28;!terrain&&(j*=A<10?.772:.84,Lt*=.728,Pt*=.674),o&&(Lt*=.53),s&&(Lt=A<10?6:A<15?5:3.7),E&&(Lt=E===1||s?0:o?6:13),E&&A>=15&&(j=E===1?11:18),E===1&&(j=Math.min(terrain?56:39,j*.68),Pt=0),E===2&&(j=Math.min(terrain?78:52,j*.777),Pt=12),l&&(j*=s?.723:.923,Pt*=s?.352:.771);let Qt=0,Vn=W.length/12,er=x.s-j-16,tr=x.s+j+16;for(;Qt<Vn;){let K=Qt+Vn>>1;W[12*K+3]<er?Qt=K+1:Vn=K}let Hn=R,zi=0;e:for(let K=Qt*12;K<W.length&&W[K+3]<=tr;K+=12){let jt=W[K],ut=W[K+1],nr=W[K+2],Gn=(jt-x.eye[0])**2+(ut-x.eye[1])**2;if(Gn>j*j||(x.chase&&E===0&&Gn<6.25))continue;let ir=ht*Math.sqrt(W[K+4]*W[K+4]+W[K+5]*W[K+5]),sr=W[K+6]*de;for(let re=0;re<36;re+=6)if(jt*xe[re]+ut*xe[re+1]+nr*xe[re+2]+xe[re+3]+ir*xe[re+4]+sr*xe[re+5]<-.19)continue e;if(A===19||Gn>Lt*Lt){for(let re=0;re<12;re++)Pe[P++]=W[K+re];Pe[P++]=Ke[A][0],Pe[P++]=Ke[A][1],Pe[P++]=Ke[A][2],Pe[P++]=A;continue}if(Gn>Pt*Pt){Oi[zi++]=K;continue}for(let re=0;re<12;re++)we[R++]=W[K+re]}ct[3*A]=Hn*4,ct[3*A+1]=(R-Hn)/12;for(let K=0;K<zi;K++)for(let jt=Oi[K],ut=0;ut<12;ut++)we[R++]=W[jt+ut];ct[3*A+2]=(R-Hn)/12}if(P>0&&(t.useProgram(b.p),M(b.u.vp,L),t.uniform1i(b.u.passKind,E),t.bindVertexArray(qt),t.bindBuffer(w,Yt),t.bufferSubData(w,0,Pe,0,P),t.drawArraysInstanced(t.TRIANGLE_STRIP,0,4,P/16),t.useProgram(f.p)),R!==0){t.bindVertexArray(Ve),t.bindBuffer(w,He),t.bufferSubData(w,0,we,0,R);for(let A=0;A<Je.length;A++){let[N,z,Z]=be[A],de=ct[A*3],ht=ct[A*3+1],W=ct[A*3+2];if(W){for(let j=0;j<3;j++)t.vertexAttribPointer(5+j,4,t.FLOAT,!1,48,de+16*j);t.drawArraysInstanced(t.TRIANGLES,N,z,W),ht&&Z&&t.drawArraysInstanced(t.TRIANGLES,N+z,Z,ht)}}}}function zn(x){t.useProgram(x.p),t.bindVertexArray(null),t.drawArrays(t.TRIANGLES,0,3)}function kn(x,L,E){let R=$s.fromArray(L).invert().elements;for(let N=0;N<3;N++){let z=R[8+N]/R[11];for(let Z=0;Z<4;Z++)R[4*Z+N]-=z*R[4*Z+3]}t.disable(t.DEPTH_TEST),t.useProgram(p.p),M(p.u.skyRay,R),zn(p),t.enable(t.DEPTH_TEST);let P=E===1?82:E===2?125:171;function A(N){t.useProgram(N.p),M(N.u.vp,L),t.uniform1i(N.u.passKind,E)}if(t.bindVertexArray(ce),E!==2){A(d);for(let row of Ct)if(RallyStage.inSight(row,x,P)){let[N,z,Z,de]=row;t.drawElements(t.TRIANGLES,Z*1.5,t.UNSIGNED_INT,z*6)}}A(u);for(let row of Ct)if(RallyStage.inSight(row,x,P)){let[N,z,Z,de]=row;t.drawElements(t.TRIANGLES,(de-Z)*1.5,t.UNSIGNED_INT,(z+Z)*6)}A(f),Qs(x,L,E)}function Bi(x,L){let E=m.u;t.useProgram(m.p),M(E.vp,x.view),t.bindVertexArray(he),t.enable(t.DEPTH_TEST);let R=0;for(let P=0;P<Le.length;P++){let A=Le[P];(P===3||P===11)===L&&(!x.fp||P!==2&&P!==10)&&(P>=6&&P<=9&&(M(E.bindPose,x.parts[P<8?1:P]),M(E.finger,x.parts[4+(P&1)])),M(E.model,x.parts[P===8||P===9?P-2:P]),t.uniform1i(E.groupID,P),t.drawElements(t.TRIANGLES,A,t.UNSIGNED_INT,R)),R+=4*A}}let cachedCabinEye=null;
 function captureCabin(x){
  if(x.fp)return;
  let eye=x.probeOrigin;
@@ -4679,11 +5878,17 @@ function advanceProbe(x,cut){
  M(m.u.reflectionBody,x.chassis);M(m.u.liveReflectionView,x.view);
  t.uniform4f(m.u.previousOrigin,...origins[probeOld],1);t.uniform4f(m.u.currentOrigin,...origins[probeLive],1);
 }
-function js(x){let L=At.advance(x.t,x.vel,x.drive[2]);
- Js(x),captureCabin(x);
+function js(x){let L=x.chase?null:At.advance(x.t,x.vel,x.drive[2]);
+ solar.update(x);
  const cut=!je||x.t<je.t||x.t-je.t>.40||Math.hypot(...x.probeWorldOrigin.map((v,i)=>v-je.probeWorldOrigin[i]))>6;
- advanceProbe(x,cut);Qe.use(),kn(x,x.mirror,2),Qe.filter();
- It.use(),kn(x,x.world,0),Ni.use(),Bi(x,!0),Fn.use(.5),t.disable(t.DEPTH_TEST),t.useProgram(g.p),t.bindVertexArray(Zt),t.bindBuffer(w,Kt),L.length&&(t.bufferSubData(w,0,L),t.drawArraysInstanced(t.TRIANGLE_STRIP,0,4,L.length/8)),Fn.filter(),Nn.use(),t.useProgram(_.p),M(_.u.vp,x.view),zn(_),Bi(x,!1),Nn.filter(),t.bindFramebuffer(t.FRAMEBUFFER,null),t.viewport(0,0,ot,lt),t.disable(t.DEPTH_TEST),zn(y),je=x,Bn++}return{paint:js,cpu:s,resize:$t,scale(x){On!==x&&(On=x,$t())},error:()=>t.getError(),get stats(){return{width:ot,height:lt,cpu:s,probes:Bn,drops:At.beads.length}}}}// The original no-metadata Fir Pass intentionally keeps its V7 mix bit for bit.
+ if(x.chase){
+  exterior.prepare(x);I(x);
+  if(!terrain||["fir","wal","swe","alp"].includes(terrain.typ)){Qe.use();kn(x,x.mirror,2);Qe.filter()}
+  Nn.use();kn(x,x.world,0);exterior.paint(x,solar.matrix,cut||!je?.chase);
+ }else{
+ Js(x);captureCabin(x);
+ advanceProbe(x,cut||!!je?.chase);if(!terrain||["fir","wal","swe","alp"].includes(terrain.typ)){Qe.use();kn(x,x.mirror,2);Qe.filter()}
+ It.use(),kn(x,x.world,0),Ni.use(),Bi(x,!0),Fn.use(.5),t.disable(t.DEPTH_TEST),t.useProgram(g.p),t.bindVertexArray(Zt),t.bindBuffer(w,Kt),L.length&&(t.bufferSubData(w,0,L),t.drawArraysInstanced(t.TRIANGLE_STRIP,0,4,L.length/8)),Fn.filter(),Nn.use(),t.useProgram(_.p),M(_.u.vp,x.view),zn(_),Bi(x,!1)}Nn.filter(),t.bindFramebuffer(t.FRAMEBUFFER,null),t.viewport(0,0,ot,lt),t.disable(t.DEPTH_TEST),zn(x.chase?tracking:y),je=x,Bn++}return{paint:js,cpu:s,resize:$t,scale(x){On!==x&&(On=x,$t())},error:()=>t.getError(),get stats(){return{width:ot,height:lt,cpu:s,probes:Bn,drops:At.beads.length}}}}// The original no-metadata Fir Pass intentionally keeps its V7 mix bit for bit.
 function rallyStageTyres(stage,d){
  if(!stage||stage.typ==='fir'||typeof RallyStage==='undefined')return null;
  const m=RallyStage.surface(stage,Number.isFinite(d)?d:0);
@@ -4930,7 +6135,20 @@ function installMenuMusic(){
  document.addEventListener("visibilitychange",()=>{syncMenuMusic()});
  syncMenuMusic();
 }
-var Cn=[],Ui=r=>document.querySelector(r),V=r=>Ui("#"+r),Gs={ArrowUp:"KeyW",ArrowDown:"KeyS",ArrowLeft:"KeyA",ArrowRight:"KeyD"},Di=r=>[Math.floor(r/60),Math.floor(r)%60,Math.floor(r*100)%100].map((e,t)=>String(e).padStart(2,"0")+(t===0?":":t===1?".":"")).join(""),ee=new Rn,fe=new Set,Oe=null,Wt=[],Se=!1,ze=!1,Be=!0,In=!0,T,Et,Ws,Tt=0,Xt=!0,ke=!1,Pn=matchMedia("(pointer:coarse)").matches;try{let r=JSON.parse(localStorage.getItem("firPass.controls")||"{}");typeof r.auto=="boolean"&&(Be=r.auto),typeof r.fp=="boolean"&&(ze=r.fp)}catch{}var Ys=new URLSearchParams(location.search).get("view");Ys==="driver"&&(ze=!0);Ys==="behind"&&(ze=!1);function Xs(){try{localStorage.setItem("firPass.controls",JSON.stringify({auto:Be,fp:ze}))}catch{}}function se(r,e){V(r).hidden=!e}function st(r){V("toast").textContent=r,se("toast",!0),clearTimeout(Ws),Ws=setTimeout(()=>se("toast",!1),1450)}function Ce(){let r=T.demo;syncMenuMusic();se("hud",(r||In)&&!Se&&!T.done),se("menu",Se),se("finish",T.done),r&&se("roadside",!1),se("demo",r),se("hints",r),se("progress",!r),se("instruments",!r),se("stat",!r),se("touch",Pn&&!r&&!ke),se("recover",!r),V("mode").textContent=Be?"AUTO":"MANUAL",V("pad").textContent=Oe?"Connected • "+Oe.id.slice(0,55)+" · Stick / D-pad move · A selects · B returns":"Press a joypad button to connect.",V("waves").style.display=ee.muted?"none":"",V("mute").style.display=ee.muted?"":"none",V("sound").setAttribute("aria-pressed",String(!ee.muted)),V("sound").setAttribute("aria-label",ee.muted?"Enable driving sound":"Mute driving sound"),V("sound").title=ee.muted?"Enable driving sound (M)":"Mute driving sound (M)",ke?V("hints").innerHTML="<span><kbd>Stick / D-pad</kbd> Move</span><span><kbd>A / ✕</kbd> Select</span><span><kbd>B / ○</kbd> Back</span>":V("hints").innerHTML="<span><kbd>WASD</kbd> Drive</span><span><kbd>Q</kbd><kbd>E</kbd> Shift</span><span><kbd>C</kbd> View</span><span><kbd>Esc</kbd> Controls</span>",Xt=!0}function Ln(r,e){let t=Oe?.vibrationActuator;try{t?.playEffect?.("dual-rumble",{startDelay:0,duration:e,weakMagnitude:r,strongMagnitude:r*.66})?.catch(()=>{})}catch{}}let fullscreenAttempted=false;
+var Cn=[],Ui=r=>document.querySelector(r),V=r=>Ui("#"+r),Gs={ArrowUp:"KeyW",ArrowDown:"KeyS",ArrowLeft:"KeyA",ArrowRight:"KeyD"},Di=r=>[Math.floor(r/60),Math.floor(r)%60,Math.floor(r*100)%100].map((e,t)=>String(e).padStart(2,"0")+(t===0?":":t===1?".":"")).join(""),ee=new Rn,fe=new Set,Oe=null,Wt=[],Se=!1,ze="chase",Be=!0,In=!0,T,Et,Ws,Tt=0,Xt=!0,ke=!1,Pn=matchMedia("(pointer:coarse)").matches;try{let r=JSON.parse(localStorage.getItem("firPass.controls")||"{}");typeof r.auto=="boolean"&&(Be=r.auto),r.camera==="chase"?ze="chase":typeof r.fp=="boolean"&&(ze=r.fp)}catch{}var Ys=new URLSearchParams(location.search).get("view");Ys==="driver"&&(ze=!0);Ys==="behind"&&(ze=!1);Ys==="chase"&&(ze="chase");
+function cameraName(){return ze==="chase"?"chase":ze?"driver":"behind"}
+function Xs(){try{localStorage.setItem("firPass.controls",JSON.stringify({auto:Be,fp:ze===true,camera:cameraName()}))}catch{}}
+function cycleCamera(){
+ ze=ze==="chase"?true:ze?false:"chase";Xs();
+ try{
+  const url=new URL(location.href);url.searchParams.set("view",cameraName());
+  history.replaceState(history.state,"",url.href);
+ }catch{}
+ st(ze==="chase"?"Rear chase":ze?"First person":"Behind driver");
+}function se(r,e){V(r).hidden=!e}function st(r){V("toast").textContent=r,se("toast",!0),clearTimeout(Ws),Ws=setTimeout(()=>se("toast",!1),1450)}function Ce(){let r=T.demo;
+ V("camera").title="Change view (C) • "+(ze==="chase"?"Rear chase":ze?"First person":"Behind driver");
+ V("camera").setAttribute("aria-label",V("camera").title);
+syncMenuMusic();se("hud",(r||In)&&!Se&&!T.done),se("menu",Se),se("finish",T.done),r&&se("roadside",!1),se("demo",r),se("hints",r),se("progress",!r),se("instruments",!r),se("stat",!r),se("touch",Pn&&!r&&!ke),se("recover",!r),V("mode").textContent=Be?"AUTO":"MANUAL",V("pad").textContent=Oe?"Connected • "+Oe.id.slice(0,55)+" · Stick / D-pad move · A selects · B returns":"Press a joypad button to connect.",V("waves").style.display=ee.muted?"none":"",V("mute").style.display=ee.muted?"":"none",V("sound").setAttribute("aria-pressed",String(!ee.muted)),V("sound").setAttribute("aria-label",ee.muted?"Enable driving sound":"Mute driving sound"),V("sound").title=ee.muted?"Enable driving sound (M)":"Mute driving sound (M)",ke?V("hints").innerHTML="<span><kbd>Stick / D-pad</kbd> Move</span><span><kbd>A / ✕</kbd> Select</span><span><kbd>B / ○</kbd> Back</span>":V("hints").innerHTML="<span><kbd>WASD</kbd> Drive</span><span><kbd>Q</kbd><kbd>E</kbd> Shift</span><span><kbd>C</kbd> View</span><span><kbd>Esc</kbd> Controls</span>",Xt=!0}function Ln(r,e){let t=Oe?.vibrationActuator;try{t?.playEffect?.("dual-rumble",{startDelay:0,duration:e,weakMagnitude:r,strongMagnitude:r*.66})?.catch(()=>{})}catch{}}let fullscreenAttempted=false;
 function rallyFullscreen(manual=false){
  // The browser requires a real gesture (keyboard, mouse or touch click).
  // Do not consume the one automatic attempt on gamepad polling or synthetic input.
@@ -4947,7 +6165,7 @@ function rallyFullscreen(manual=false){
   const result=action.call(receiver);if(result?.catch)result.catch(fail);
  }catch{fail()}
 }
-function bt(r=!1){T.reset(r);Se=!1;Tt=performance.now();se("toast",!1);syncMenuMusic(true);ee.update(T,r);if(!r)ee.wake();rallyFullscreen();if(!r&&ke&&ee.ctx?.state==="suspended")st("Click to enable sound");Ce()}function rt(r){T.done||(Se=r,fe.clear(),Tt=performance.now(),ee.update(T,r||T.demo),Ce(),r||T.demo||ee.wake())}function wt(r){if(T.demo&&menuGatePending()&&["Enter","KeyW","KeyA","KeyD","KeyS","KeyZ","Space","KeyQ","KeyE"].includes(r)&&navigator.userActivation?.isActive!==false){unlockMenuMusic();return}if(r==="Escape"||r==="KeyP"){rt(!Se);return}if(r==="KeyR"){bt();return}if(r==="Backspace"){T.recover()&&(fe.clear(),Se&&rt(!1),Ln(.19,70),st("Back on the road"),Ce());return}if(r==="Enter"){Se?rt(!1):(T.done||T.demo)&&bt();return}if(r==="KeyM"){ee.toggle(!T.demo),Ce();syncMenuMusic(true);return}if(r==="KeyF"){if(!T.demo)ee.wake();else syncMenuMusic(true);rallyFullscreen(true);Ce();return}if(!(Se||T.done)){if(!T.demo&&ee.wake(),r==="KeyC"&&(ze=!ze,Xs(),st(ze?"First person":"Behind driver")),r==="KeyG"&&(Be=!Be,T.override=0,Xs(),st(Be?"Automatic gearbox":"Manual paddles")),r==="KeyH"&&(In=!In),r==="KeyV"){bt(!0);return}if(["KeyW","KeyA","KeyD","KeyS","KeyZ","Space","KeyQ","KeyE"].includes(r)&&(T.demo?bt():rallyFullscreen()),r==="KeyQ"||r==="KeyE"){let e=T.change(r==="KeyQ"?-1:1,Be);T.deny>0?st("Shift blocked"):e&&Ln(.25,55)}Ce()}}function Vl(){let r=T.c.stage?"firPass.tour.v1."+T.c.stage.id:"firPass.v1",e=0;try{e=parseFloat(localStorage.getItem(r))||0,(!e||T.clock<e)&&localStorage.setItem(r,T.clock)}catch{}V("result").textContent=Di(T.clock),V("best").textContent=(e&&e<=T.clock?"Best  "+Di(e):"Personal best")+"   /   "+T.hits+" barrier contacts   /   Press Enter or A to drive again",Ce(),ee.update(T,!0),Ln(.48,165)}/* GAMEPAD_MENU */
+function bt(r=!1){T.reset(r);Se=!1;Tt=performance.now();se("toast",!1);syncMenuMusic(true);ee.update(T,r);if(!r)ee.wake();rallyFullscreen();if(!r&&ke&&ee.ctx?.state==="suspended")st("Click to enable sound");Ce()}function rt(r){T.done||(Se=r,fe.clear(),Tt=performance.now(),ee.update(T,r||T.demo),Ce(),r||T.demo||ee.wake())}function wt(r){if(T.demo&&menuGatePending()&&["Enter","KeyW","KeyA","KeyD","KeyS","KeyZ","Space","KeyQ","KeyE"].includes(r)&&navigator.userActivation?.isActive!==false){unlockMenuMusic();return}if(r==="Escape"||r==="KeyP"){rt(!Se);return}if(r==="KeyR"){bt();return}if(r==="Backspace"){T.recover()&&(fe.clear(),Se&&rt(!1),Ln(.19,70),st("Back on the road"),Ce());return}if(r==="Enter"){Se?rt(!1):(T.done||T.demo)&&bt();return}if(r==="KeyM"){ee.toggle(!T.demo),Ce();syncMenuMusic(true);return}if(r==="KeyF"){if(!T.demo)ee.wake();else syncMenuMusic(true);rallyFullscreen(true);Ce();return}if(!(Se||T.done)){if(!T.demo&&ee.wake(),r==="KeyC"&&cycleCamera(),r==="KeyG"&&(Be=!Be,T.override=0,Xs(),st(Be?"Automatic gearbox":"Manual paddles")),r==="KeyH"&&(In=!In),r==="KeyV"){bt(!0);return}if(["KeyW","KeyA","KeyD","KeyS","KeyZ","Space","KeyQ","KeyE"].includes(r)&&(T.demo?bt():rallyFullscreen()),r==="KeyQ"||r==="KeyE"){let e=T.change(r==="KeyQ"?-1:1,Be);T.deny>0?st("Shift blocked"):e&&Ln(.25,55)}Ce()}}function Vl(){let r=T.c.stage?"firPass.tour.v1."+T.c.stage.id:"firPass.v1",e=0;try{e=parseFloat(localStorage.getItem(r))||0,(!e||T.clock<e)&&localStorage.setItem(r,T.clock)}catch{}V("result").textContent=Di(T.clock),V("best").textContent=(e&&e<=T.clock?"Best  "+Di(e):"Personal best")+"   /   "+T.hits+" barrier contacts   /   Press Enter or A to drive again",Ce(),ee.update(T,!0),Ln(.48,165)}/* GAMEPAD_MENU */
 const padMenu={scope:null,focus:null,direction:null,repeatAt:0};
 function padMenuScope(){
  if(!V("stage-tour").hidden)return "tour";
@@ -5063,4 +6281,4 @@ function stageUI(){
  });
  if(current.id!=="fir-pass"){document.title=current.name+" • Fir Pass Rally";Ui(".brand b").textContent=current.name;Ui(".brand .mono").textContent=stageNumber(current)+"  /  "+dist(current).toUpperCase();Ui("#menu .stamp").textContent=stageNumber(current)+"  /  "+current.name;Ui("#finish .stamp").textContent=current.name+"  /  FINISH";V("road").setAttribute("aria-label",current.name+" 3D rally stage")}
 }
-/* END_TOUR_UI */function Hl(){for(let[r,e]of Object.entries({camera:"KeyC",sound:"KeyM",full:"KeyF",mode:"KeyG",pause:"Escape",drive:"Enter",resume:"Escape",recover:"Backspace",roadside:"Backspace",restart:"KeyR",again:"KeyR"}))V(r).onclick=t=>{t.currentTarget.blur(),wt(e)};for(let r of["watch","replay"])V(r).onclick=()=>bt(!0);V("menu-music-enable").onclick=()=>unlockMenuMusic();addEventListener("keydown",r=>{let e=Gs[r.code]||r.code;r.altKey||r.ctrlKey||r.metaKey||r.repeat||e==="Enter"&&r.target.tagName==="BUTTON"||(["Space","Backspace","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(r.code)&&r.preventDefault(),["KeyW","KeyA","KeyS","KeyD","KeyZ","KeyQ","KeyE","Space","KeyR","Backspace","KeyP","KeyV","KeyF","KeyM","KeyG","KeyC","KeyH","Escape","Enter"].includes(e)&&(ke=!1,clearPadFocus(),fe.add(e),wt(e)))}),addEventListener("keyup",r=>fe.delete(Gs[r.code]||r.code)),addEventListener("blur",()=>{fe.clear(),T.demo||rt(!0)}),document.addEventListener("visibilitychange",()=>{document.hidden&&(fe.clear(),!T.demo&&rt(!0))}),addEventListener("resize",()=>Xt=!0),document.addEventListener("fullscreenchange",()=>Xt=!0),document.addEventListener("webkitfullscreenchange",()=>Xt=!0),addEventListener("pointerdown",r=>{if(r.pointerType==="touch"&&!Pn&&(Pn=!0,ke=!1,Ce()),r.target===V("road")){if(!T.demo)ee.wake();let e=Ei(Cn,r.clientX,r.clientY);e&&!T.demo?wt(e):Ce()}}),V("road").addEventListener("pointermove",r=>{let e=T.demo?null:Ei(Cn,r.clientX,r.clientY);V("road").style.cursor=e?"pointer":"default",V("road").title=e?e==="KeyQ"?"Downshift (Q)":"Upshift (E)":""});for(let r of document.querySelectorAll("[data-key]")){let e=r.dataset.key;r.onpointerdown=t=>{r.setPointerCapture(t.pointerId),fe.add(e),r.classList.add("down"),wt(e)},r.onlostpointercapture=()=>{fe.delete(e),r.classList.remove("down")}}V("road").addEventListener("webglcontextlost",r=>{r.preventDefault(),rt(!0),st("Graphics interrupted")}),V("road").addEventListener("webglcontextrestored",()=>location.reload())}var Li=0,qs=0;function Ks(r){let e=Zs(),t=Math.min(Math.max(0,(r-Tt)*.001),.115);if(Tt=r,!Se&&!T.done){let n=T.hits,land=T.landingCount||0,i=Math.max(1,Math.ceil(t*120));for(let s=0;s<i;s++)T.tick(t/i,e);T.hits>n&&Ln(.94,180),T.landingCount>land&&Ln(Math.min(.85,.17*T.lastLanding),Math.min(180,70+T.lastLanding*15)),T.done&&Vl(),Xt=!0}if(Xt){let n=T.frame(innerWidth/innerHeight,ze);Cn=Es(n,innerWidth,innerHeight),Et.paint(n),Xt=!1,ee.update(T,Se||T.done||T.demo),T.demo||(V("gear").textContent=T.gear<0?"R":T.gear,V("gear").style.color=T.rev>(T.demo?7420:8250)?"#ff614a":"var(--gold)",V("speed").textContent=Math.round(Math.abs(T.vel)*3.6),V("clock").textContent=Di(T.clock),V("distance").textContent=T.d<0?Math.round(-T.d)+" m before start":(T.d/1e3).toFixed(2)+" / "+(T.c.length/1e3).toFixed(2)+" km",se("roadside",T.off>.86&&Math.abs(T.vel)<2.5&&T.gear>0),V("roadside").textContent=ke?"D-pad \u2193   Recover car":Pn?"Recover car":"Backspace   Recover car",Ui("#progress i").style.width=100*Math.max(0,T.d)/T.c.length+"%"),Li<60&&Li>4&&(qs+=t),++Li===60&&qs>2.3&&!Et.cpu&&Et.scale(.78)}requestAnimationFrame(Ks)}async function Gl(){let selectedStage=RallyStage.active();if(selectedStage.id!=="fir-pass"){Ui("#boot h1").textContent=selectedStage.name;Ui("#boot .stamp").textContent=selectedStage.event.toUpperCase()}let r=await Vs(e=>Ui("#load i").style.width=Math.round(e*100)+"%");V("message").textContent="Preparing the cockpit\u2026",T=new Sn(r["course.json"]),Et=Hs(V("road"),r),Hl(),stageUI(),Ce(),se("boot",!1),location.search.includes("qa=1")&&(window.stageTest={run:T,game:Et,action:wt,controls:Zs,get levers(){return Cn},get data(){return{fp:ze,auto:Be,paused:Se,hits:T.hits,yaw:T.yaw,off:T.off,lat:T.lat,recoveries:T.recoveries,gear:T.gear,speed:T.vel,rpm:T.rev,d:T.d,demo:T.demo,live:ee.live,hud:In,joy:!!Oe,error:Et.error(),audio:ee.ctx?.state,node:ee.node?.constructor.name}}}),Tt=performance.now(),Ks(Tt)}installMenuMusic();Gl().catch(r=>{menuMusic.sync(false);console.error(r),V("message").textContent=r.message,se("boot",!0)});})();
+/* END_TOUR_UI */function Hl(){for(let[r,e]of Object.entries({camera:"KeyC",sound:"KeyM",full:"KeyF",mode:"KeyG",pause:"Escape",drive:"Enter",resume:"Escape",recover:"Backspace",roadside:"Backspace",restart:"KeyR",again:"KeyR"}))V(r).onclick=t=>{t.currentTarget.blur(),wt(e)};for(let r of["watch","replay"])V(r).onclick=()=>bt(!0);V("menu-music-enable").onclick=()=>unlockMenuMusic();addEventListener("keydown",r=>{let e=Gs[r.code]||r.code;r.altKey||r.ctrlKey||r.metaKey||r.repeat||e==="Enter"&&r.target.tagName==="BUTTON"||(["Space","Backspace","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(r.code)&&r.preventDefault(),["KeyW","KeyA","KeyS","KeyD","KeyZ","KeyQ","KeyE","Space","KeyR","Backspace","KeyP","KeyV","KeyF","KeyM","KeyG","KeyC","KeyH","Escape","Enter"].includes(e)&&(ke=!1,clearPadFocus(),fe.add(e),wt(e)))}),addEventListener("keyup",r=>fe.delete(Gs[r.code]||r.code)),addEventListener("blur",()=>{fe.clear(),T.demo||rt(!0)}),document.addEventListener("visibilitychange",()=>{document.hidden&&(fe.clear(),!T.demo&&rt(!0))}),addEventListener("resize",()=>Xt=!0),document.addEventListener("fullscreenchange",()=>Xt=!0),document.addEventListener("webkitfullscreenchange",()=>Xt=!0),addEventListener("pointerdown",r=>{if(r.pointerType==="touch"&&!Pn&&(Pn=!0,ke=!1,Ce()),r.target===V("road")){if(!T.demo)ee.wake();let e=Ei(Cn,r.clientX,r.clientY);e&&!T.demo?wt(e):Ce()}}),V("road").addEventListener("pointermove",r=>{let e=T.demo?null:Ei(Cn,r.clientX,r.clientY);V("road").style.cursor=e?"pointer":"default",V("road").title=e?e==="KeyQ"?"Downshift (Q)":"Upshift (E)":""});for(let r of document.querySelectorAll("[data-key]")){let e=r.dataset.key;r.onpointerdown=t=>{r.setPointerCapture(t.pointerId),fe.add(e),r.classList.add("down"),wt(e)},r.onlostpointercapture=()=>{fe.delete(e),r.classList.remove("down")}}V("road").addEventListener("webglcontextlost",r=>{r.preventDefault(),rt(!0),st("Graphics interrupted")}),V("road").addEventListener("webglcontextrestored",()=>location.reload())}var Li=0,qs=0;function Ks(r){let e=Zs(),t=Math.min(Math.max(0,(r-Tt)*.001),.115);if(Tt=r,!Se&&!T.done){let n=T.hits,land=T.landingCount||0,i=Math.max(1,Math.ceil(t*120));for(let s=0;s<i;s++)T.tick(t/i,e);T.hits>n&&Ln(.94,180),T.landingCount>land&&Ln(Math.min(.85,.17*T.lastLanding),Math.min(180,70+T.lastLanding*15)),T.done&&Vl(),Xt=!0}if(Xt){let n=T.frame(innerWidth/innerHeight,ze);Cn=n.chase?[]:Es(n,innerWidth,innerHeight),Et.paint(n),Xt=!1,ee.update(T,Se||T.done||T.demo),T.demo||(V("gear").textContent=T.gear<0?"R":T.gear,V("gear").style.color=T.rev>(T.demo?7420:8250)?"#ff614a":"var(--gold)",V("speed").textContent=Math.round(Math.abs(T.vel)*3.6),V("clock").textContent=Di(T.clock),V("distance").textContent=T.d<0?Math.round(-T.d)+" m before start":(T.d/1e3).toFixed(2)+" / "+(T.c.length/1e3).toFixed(2)+" km",se("roadside",T.off>.86&&Math.abs(T.vel)<2.5&&T.gear>0),V("roadside").textContent=ke?"D-pad \u2193   Recover car":Pn?"Recover car":"Backspace   Recover car",Ui("#progress i").style.width=100*Math.max(0,T.d)/T.c.length+"%"),Li<60&&Li>4&&(qs+=t),++Li===60&&qs>2.3&&!Et.cpu&&Et.scale(.78)}requestAnimationFrame(Ks)}async function Gl(){let selectedStage=RallyStage.active();if(selectedStage.id!=="fir-pass"){Ui("#boot h1").textContent=selectedStage.name;Ui("#boot .stamp").textContent=selectedStage.event.toUpperCase()}let r=await Vs(e=>Ui("#load i").style.width=Math.round(e*100)+"%");V("message").textContent="Preparing the cockpit\u2026",T=new Sn(r["course.json"]),Et=Hs(V("road"),r),Hl(),stageUI(),Ce(),se("boot",!1),location.search.includes("qa=1")&&(window.stageTest={run:T,game:Et,action:wt,controls:Zs,get levers(){return Cn},get data(){return{fp:ze===true,view:cameraName(),auto:Be,paused:Se,hits:T.hits,yaw:T.yaw,off:T.off,lat:T.lat,recoveries:T.recoveries,gear:T.gear,speed:T.vel,rpm:T.rev,d:T.d,demo:T.demo,live:ee.live,hud:In,joy:!!Oe,error:Et.error(),audio:ee.ctx?.state,node:ee.node?.constructor.name}}}),Tt=performance.now(),Ks(Tt)}installMenuMusic();Gl().catch(r=>{menuMusic.sync(false);console.error(r),V("message").textContent=r.message,se("boot",!0)});})();
