@@ -101,7 +101,8 @@ for step,cmd in enumerate(trace['commands']):
   continue
  if name=='useProgram':current_program=a[0]
  if name=='uniform1i' and a[0] in used_samplers.get(current_program,{}):used_samplers[current_program][a[0]]=a[1]
- if name.startswith('draw') and fbo and current_program:
+ # drawBuffers configures outputs. Only primitive draws sample textures.
+ if name in ('drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced') and fbo and current_program:
   sampler_units=set(used_samplers[current_program].values())
   readings={txref.get(i) for i in sampler_units}
   assert not (readings & active_attachments.get(fbo,set())),('framebuffer sampler feedback',step,name,fbo,sampler_units)

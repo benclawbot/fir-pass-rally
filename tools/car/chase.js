@@ -11,7 +11,7 @@ function unpackSedan(bytes){
  return {vertices:new Uint8Array(bytes,24,n*stride),index,solid};
 }
 function chaseFrame(frame,car,aspect){
- const [cx,cy,cz,h,bank,width]=ie(car.c,car.d),speed=Math.abs(car.vel),yaw=car.yaw;
+ const [cx,cy,cz,h,bank,width]=ie(car.c,car.d),speed=Math.hypot(car.vel,car.side),yaw=car.yaw;
  const air=car.air||0,kick=(car.landingShake||0)*Math.sin(47*car.t),stage=car.c.stage;
  const px=cx+Math.cos(h)*car.lat,py=cy-Math.sin(h)*car.lat;
  const terrain=cz+bank*car.lat+car.heave,base=terrain+air;
@@ -25,7 +25,7 @@ function chaseFrame(frame,car,aspect){
  // A front knuckle and a spinning hub for each wheel. Ackermann correction
  // makes the inner tyre steer more than the outer tyre. On a crest allow
  // droop, then compress on first contact without pulling the body downward.
- const steer=car.steer*(.465/1.43)/(1+.0047*speed*speed);
+ const steer=car.roadWheelAngle??(car.steer*(.465/1.43)/(1+.0047*speed*speed));
  const tyre=[],pivots=[];
  for(const row of [-1,1])for(const s of [-1,1]){
   const x=s*.785,y=row*1.275,r=.339;
@@ -58,7 +58,7 @@ function chaseFrame(frame,car,aspect){
  view.multiply(Re(Mn,-.135*car.roll-.084*bank));
  const near=.086,fov=.412+Math.min(1,speed/49)*.038;
  const q=near*fov*clamp(1.45/aspect,1,2.28);
- const projection=new O().makePerspective(-q*aspect,q*aspect,q,-q,near,230);
+ const projection=new O().makePerspective(-q*aspect,q*aspect,q,-q,near,4096);
  const vp=projection.multiply(view.clone().invert());
  frame.chase=true;
  frame.fp=false;
@@ -69,7 +69,9 @@ function chaseFrame(frame,car,aspect){
  frame.vehicle={model:model.elements,tyre,pivots,speed,steer,angle,heading:h,air,slip:car.slip,
     rearLock:car.rearLock,brake:Math.max(car.brake||0,car.rearLock),side:car.side,
     off:car.off,velocity:car.vel,grounded:!car.airborne,ground:terrain,rough:surface(stage,car.d).rough,
-    ford:stage?.typ==="wal"&&car.d>=831&&car.d<=847,spin:car.rearSpin};
+    ford:stage?.typ==="wal"&&car.d>=831&&car.d<=847,spin:car.rearSpin,
+    rearWheelSpeed:car.skid?.wheel??car.vel*(1-car.rearLock),frontWheelSpeed:car.skid?.frontWheel??car.vel,
+    throttle:car.gas||0,grip:surface(stage,car.d).grip};
 }
 // A small second depth map follows the moving car. The static road shadow
 // atlas can stay snapped to the world while all four rotating wheels, the

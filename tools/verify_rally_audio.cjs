@@ -1,9 +1,11 @@
 // Run from any directory: node tools/verify_rally_audio.cjs  (no device or external network).
 'use strict';
-const fs=require('node:fs'),cp=require('node:child_process'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'..'), base='64bf7ee9260c75d1bfadf45651be0f452cf6bf01';
-const old=cp.execFileSync('git',['show',base+':dist/rally.js'],{cwd:root,encoding:'utf8',maxBuffer:3e6}),src=fs.readFileSync(path.join(root,'dist/rally.js'),'utf8');
-const a=old.indexOf('var Gt=class'),b=old.indexOf('var Rn=class',a);assert(a>0&&b>a);const Before=new Function(old.slice(a,b)+'return Gt')();
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+// Use the immutable shipped V6 runtime rather than a pre-history commit
+// unavailable in shallow checkouts. Its original audio class is digest-pinned.
+const root=path.resolve(__dirname,'..'), base='rally-8d72e58a4c5e9992.js';
+const old=fs.readFileSync(path.join(root,'dist',base),'utf8'),src=fs.readFileSync(path.join(root,'dist/rally.js'),'utf8');
+const a=old.indexOf('var Gt=class'),b=old.indexOf('var Rn=class',a);assert(a>0&&b>a);assert.equal(crypto.createHash('sha256').update(old.slice(a,b)).digest('hex'),'80151cb374619f3bd3725d49f2def60036d73718cdce4f8fdbb8043ff3e29d9f');const Before=new Function(old.slice(a,b)+'return Gt')();
 const match=src.match(/addModule\('assets\/(rally-audio-([0-9a-f]{16})\.js)'\)/);assert(match);
 const worklet=fs.readFileSync(path.join(root,'dist/assets',match[1]),'utf8');assert.equal(crypto.createHash('sha256').update(worklet).digest('hex').slice(0,16),match[2]);assert.equal(worklet,fs.readFileSync(path.join(root,'tools/audio_worklet_source.js'),'utf8'));
 const After=new Function('registerProcessor','AudioWorkletProcessor',worklet+';return RallySynth;')(()=>{},class{});

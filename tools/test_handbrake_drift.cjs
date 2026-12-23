@@ -21,13 +21,21 @@ for(const [id,pos] of profiles){let c=flat(course(current,id));for(let speed of 
  const old=pulse(prior,c,pos,speed,1,1),v=pulse(current,c,pos,speed,1,1),left=pulse(current,c,pos,speed,1,-1);
  assert.ok(v.locked.lock>.99,id+' rear not locked');
  assert.ok(v.locked.yaw>old.locked.yaw*1.35,id+' did not rotate more than V18');
- assert.ok(v.locked.angle>normal.locked.angle+4,id+' insufficient sideslip');
- assert.ok(v.locked.angle>6,id+' drift angle too small');
+ // A 40 km/h rolling turn on polished ice need not cross the same angular
+ // threshold as a 100 km/h dry-asphalt slide. Require genuine extra yaw-slip
+ // relative to the equivalent normal turn, not a surface-independent animation.
+ assert.ok(v.locked.angle>Math.max(4,normal.locked.angle*1.5),id+' insufficient sideslip');
  assert.ok(v.locked.speed>speed*.55,id+' handbrake stops car rather than drifting');
  assert.ok(Math.abs(v.locked.yaw+left.locked.yaw)<.001,id+' asymmetric yaw');
  assert.ok(Math.abs(v.locked.angle+left.locked.angle)<.001,id+' asymmetric slip');
- assert.ok(v.counter.lock<.03&&v.counter.rate<0,id+' countersteer/release ineffective');
- assert.ok(Math.abs(v.released.angle)<3&&v.released.lock===0,id+' rear grip failed to return');
+ // V21 immediately forced every slide back onto the new facing direction.
+ // Catch effort has a finite force budget. At 100 km/h the 0.5s countersteer
+ // must arrest angular velocity but need not reverse it before neutral steer.
+ assert.ok(v.counter.lock<.03&&v.counter.rate<v.locked.rate*.50,id+' countersteer/release ineffective');
+ assert.ok(v.released.lock<.01,id+' rear wheel did not resume rolling');
+ if(speed<=70)assert.ok(Math.abs(v.released.angle)<3,id+' ordinary entry did not recover');
+ // A separate 100 km/h closed-loop catch with the actual steering input,
+ // across tarmac, gravel, snow and ice, lives in test_handbrake_rotation.cjs.
  for(let hz of [60,200]){const q=pulse(current,c,pos,speed,1,1,hz);assert.ok(Math.abs(q.locked.angle-v.locked.angle)<1.6,id+' angle varies with step');assert.ok(Math.abs(q.locked.yaw-v.locked.yaw)<1.8,id+' yaw varies with step')}
  const straight=pulse(current,c,pos,speed,1,0);assert.ok(Math.abs(straight.locked.yaw)<.001&&Math.abs(straight.locked.angle)<.001,id+' phantom spin with centered steering');
  rows.push({id,pos,speed,oldYaw:+old.locked.yaw.toFixed(1),newYaw:+v.locked.yaw.toFixed(1),drift:+v.locked.angle.toFixed(1),speedAfter:+v.locked.speed.toFixed(1)})

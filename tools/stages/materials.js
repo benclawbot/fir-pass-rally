@@ -170,12 +170,18 @@ precision highp float;
 in vec3 P,C;
 in vec2 uv;
 flat in int tuft;
+flat in float coverAlpha;
 uniform vec4 eye,drive,plane,info;
 uniform int passKind;
 uniform sampler2D forestMap,vergeMap,grit;
 out vec4 pixel;
 ${sceneryLight(k)}
 void main(){
+ if(coverAlpha<.9999){
+  ivec2 p=ivec2(gl_FragCoord.xy);
+  int a=2*((p.x^p.y)&1)+(p.y&1),b=2*(((p.x^p.y)>>1)&1)+((p.y>>1)&1);
+  if((float(4*a+b)+.5)/16.>=coverAlpha)discard;
+ }
  if(passKind==2&&dot(plane.xyz,P)<plane.w-.023)discard;
  vec3 ray=P-eye.xyz;
  float d=max(.01,length(ray));

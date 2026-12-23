@@ -8,7 +8,7 @@ function context(slug){const log=[],sels={},controls={},draws={n:0};let id=0,nav
  const gl=new Proxy(constants,{get(t,k){if(k in t)return t[k];return(...a)=>{if(k==='getExtension')return k==='WEBGL_debug_renderer_info'?{UNMASKED_RENDERER_WEBGL:0x9246}:null;if(k==='getParameter')return a[0]===0x9246?'llvmpipe':8192;if(k.startsWith('create'))return{i:++id};if(k==='shaderSource')a[0].src=a[1];if(k==='attachShader')(a[0].sh??=[]).push(a[1]);if(k==='linkProgram'){const u=new Set();for(const sh of a[0].sh)for(const m of sh.src.matchAll(/\buniform\s+(?:highp\s+|mediump\s+|lowp\s+)?\w+\s+([\w\s,]+);/g))for(const q of m[1].split(','))u.add(q.trim());a[0].names=[...u]}
  if(k==='getShaderParameter')return true;if(k==='getProgramParameter')return a[1]===constants.ACTIVE_UNIFORMS?a[0].names.length:true;if(k==='getActiveUniform')return {name:a[0].names[a[1]]};if(k==='getUniformLocation')return {s:a[1]};if(k==='checkFramebufferStatus')return constants.FRAMEBUFFER_COMPLETE;if(k==='getError')return 0;if(k.startsWith('draw'))draws.n++}}});
  const full={requests:0,exits:0,fail:false},audio={starts:0,resumes:0,frames:[],activeDuringFull:[]};
- const docEvents={};const doc={activeElement:null,fullscreenElement:null,addEventListener(name,fn){(docEvents[name]??=[]).push(fn)},querySelector:n=>node(n),querySelectorAll:n=>n==='[data-key]'?[]:[]};
+ const docEvents={};const doc={activeElement:null,fullscreenElement:null,addEventListener(name,fn){(docEvents[name]??=[]).push(fn)},querySelector:n=>node(n),querySelectorAll:n=>n==='[data-key]'?Object.values(controls):[]};
  doc.documentElement={requestFullscreen(){full.requests++;audio.activeDuringFull.push(audio.starts>0);if(full.fail)return Promise.reject(Error('denied'));doc.fullscreenElement=doc.documentElement;return Promise.resolve()}};
  doc.exitFullscreen=()=>{full.exits++;doc.fullscreenElement=null;return Promise.resolve()};
  class QAContext{constructor(){audio.starts++;this.state='suspended';this.currentTime=0;this.audioWorklet={addModule:async()=>{}}}createGain(){return {gain:{value:0,setTargetAtTime(){},cancelScheduledValues(){},setValueAtTime(){}},connect(){}}} resume(){audio.resumes++;this.state='running';return Promise.resolve()} suspend(){this.state='suspended';return Promise.resolve()}}
@@ -17,13 +17,16 @@ function context(slug){const log=[],sels={},controls={},draws={n:0};let id=0,nav
  const paint=new Proxy({}, {get:(t,k)=>k in t?t[k]:(()=>{})});
  function node(n){if(sels[n])return sels[n];let attrs={},children=[],inner='';const x={dataset:{},hidden:false,style:{},tagName:n.includes('button')?'BUTTON':'DIV',textContent:'',getContext:k=>k==='webgl2'?gl:paint,blur(){},focus(){doc.activeElement=this},setAttribute(k,v){attrs[k]=String(v)},getAttribute(k){return attrs[k]},removeAttribute(k){delete attrs[k]},click(){if(n.startsWith('button:'))node('#stage-list').onclick({target:this});else this.onclick?.({currentTarget:this,target:this})},closest(q){return this},addEventListener(){},querySelectorAll(q){return children},get innerHTML(){return inner},set innerHTML(v){inner=v;if(n==='#stage-list')children=Array.from(v.matchAll(/data-id="([^"]+)"/g),m=>{const b=node('button:'+m[1]);b.dataset.id=m[1];return b})}};return sels[n]=x}
  for(let a of html.matchAll(/<[^>]+\bid="([^"]+)"[^>]*>/g))node('#'+a[1]).hidden=/\bhidden\b/.test(a[0]);
+ for(const m of html.matchAll(/<button[^>]*data-key="([^"]+)"[^>]*>/g)){
+  const key=m[1],b=controls[key]=node('key:'+key);b.dataset.key=key;b.setPointerCapture=()=>{};b.classList={add(){},remove(){}};
+ }
  const track=node('#menu-track');let rejected=!slug,plays=0,pauses=0,lateReject=null;const mediaEvents={};Object.assign(track,{paused:true,loop:false,volume:1,addEventListener(name,fn){mediaEvents[name]=fn},play(){plays++;if(process.argv.includes('--early-music')&&plays===1)return new Promise((resolve,reject)=>{lateReject=reject});if(rejected){rejected=false;return Promise.reject(Object.assign(Error("Autoplay denied"),{name:"NotAllowedError"}))}this.paused=false;mediaEvents.playing?.();return Promise.resolve()},pause(){this.paused=true;pauses++;}});
 
  doc.createElement=()=>({getContext:()=>paint});const hs=new Map(),store=new Map(),loc=new URL('http://localhost/?qa=1'+(slug?'&stage='+slug:''));loc.assign=u=>nav=u;
  const pad={connected:true,index:0,id:'QA Standard Mapping',mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false}))};let connected=false;
  const c={innerWidth:949,innerHeight:423,devicePixelRatio:1,performance,console:{log(){},warn(){},error:e=>log.push('ERROR: '+e?.stack)},document:doc,location:loc,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v))},navigator:{getGamepads:()=>connected?[pad]:[],userActivation:{isActive:true}},AudioContext:QAContext,AudioWorkletNode:QANode,matchMedia:()=>({matches:true}),addEventListener(k,fn){hs.set(k,fn)},requestAnimationFrame(fn){c.nextFrame=fn},setTimeout,clearTimeout,URL,URLSearchParams,TextDecoder,TextEncoder,Blob,Response,DecompressionStream,crypto:crypto.webcrypto,
  fetch:async url=>{const f=url.split('?')[0];assert.ok(f.startsWith('assets/')&&!f.includes('..'));log.push(f);return new Response(fs.readFileSync(path.join('dist',f)))},createImageBitmap:async()=>({close(){}})};
- c.window=c;vm.createContext(c);vm.runInContext(src,c);return{c,doc,log,draws,node,full,audio,track,pad,gesture(name){for(const fn of docEvents[name]||[])fn({isTrusted:true})},rejectAutoplay(){lateReject?.(Object.assign(Error('Autoplay denied late'),{name:'NotAllowedError'}))},connect(){connected=true},disconnect(){connected=false},get plays(){return plays},get pauses(){return pauses},get nav(){return nav},store}
+ c.window=c;vm.createContext(c);vm.runInContext(src,c);return{c,doc,log,draws,node,full,audio,track,pad,touch:controls,keyEvent(name,code){hs.get(name)?.({code,target:{tagName:'BODY'},preventDefault(){}})},gesture(name){for(const fn of docEvents[name]||[])fn({isTrusted:true})},rejectAutoplay(){lateReject?.(Object.assign(Error('Autoplay denied late'),{name:'NotAllowedError'}))},connect(){connected=true},disconnect(){connected=false},get plays(){return plays},get pauses(){return pauses},get nav(){return nav},store}
 }
 (async()=>{for(const slug of process.argv.includes('--early-music')?['fafe']:process.argv.includes('--gamepad')?['','fafe']:['',...catalog.map(x=>x.id)]){const sys=context(slug);
  if(process.argv.includes('--early-music')){
@@ -63,6 +66,18 @@ function context(slug){const log=[],sels={},controls={},draws={n:0};let id=0,nav
   press(14);expect('stage-open');press(14);expect('drive');press(0);assert.equal(c.stageTest.run.demo,false);assert.ok(track.paused);
   // Normal driving controls remain analog and triggers are untouched.
   pad.axes[0]=.8;pad.buttons[7].value=.85;pad.buttons[1].value=1;const controls=poll();assert.ok(controls.turn>.6&&controls.gas===.85&&controls.slide===1,'B/Circle is handbrake during live driving');release();
+  // Confirm pressure reaches gameplay through the actual registered inputs.
+  // Most B/Circle buttons are digital; the right stick is continuously variable.
+  for(const p of [0,.25,.5,.75,1]){pad.axes[3]=.12+.88*p;assert.ok(Math.abs(poll().slide-p)<1e-8,'right stick must preserve graded pressure')}
+  release();pad.buttons[1].value=.38;assert.equal(poll().slide,.38);release();
+  pad.axes[3]=-.75;assert.equal(poll().slide,0,'pushing right stick forward is not a handbrake');release();
+  sys.keyEvent('keydown','Space');sys.keyEvent('keydown','KeyD');assert.ok(poll().slide===1&&poll().turn===1,'Space + steer');
+  sys.keyEvent('keyup','Space');sys.keyEvent('keyup','KeyD');assert.equal(poll().slide,0);
+  const hand=sys.touch.Space,steer=sys.touch.KeyA;hand.onpointerdown({pointerId:1});steer.onpointerdown({pointerId:2});
+  assert.ok(poll().slide===1&&poll().turn===-1,'touch can hold handbrake and steer together');
+  hand.onlostpointercapture();assert.ok(poll().slide===0&&poll().turn===-1,'release only handbrake');
+  steer.onlostpointercapture();release();
+
   press(9);assert.ok(c.stageTest.data.paused);expect('resume');stick(1,0);expect('recover');stick(1,0);expect('restart');stick(1,0);expect('watch');stick(1,0);expect('stage-pause');press(0);assert.ok(!node('#stage-tour').hidden);press(1);assert.ok(c.stageTest.data.paused);press(1);assert.equal(c.stageTest.data.paused,false);
   const g=c.stageTest.run;g.d=g.c.length-.005;g.vel=16;g.running=true;g.clock=85;c.nextFrame(c.performance.now()+40);assert.ok(g.done);poll();expect('again');press(15);expect('replay');press(15);expect('stage-finish');press(0);assert.ok(!node('#stage-tour').hidden);press(1);assert.ok(g.done);press(1);assert.ok(g.demo);await Promise.resolve();assert.equal(track.paused,false);
   sys.disconnect();poll();assert.equal(node('#drive').getAttribute('data-pad-focus'),undefined);

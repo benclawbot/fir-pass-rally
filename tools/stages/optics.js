@@ -10,7 +10,7 @@ uniform highp sampler2D sceneDepth;
 uniform vec4 info,eye,drive;
 out vec4 pixel;
 float hash(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
-float metres(vec2 p){return .086/(1.-texture(sceneDepth,p).r*(1.-.086/230.));}
+float metres(vec2 p){return .086/(1.-texture(sceneDepth,p).r*(1.-.086/4096.));}
 float lum(vec3 rgb){return dot(rgb,vec3(.256,.657,.087));}
 float contact(vec2 offset,float z){
  float a=z-metres(uv+offset),b=z-metres(uv-offset);

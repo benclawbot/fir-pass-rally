@@ -1,0 +1,148 @@
+{
+  "runtimeSha256": "c5ab64738457d6f6369eece869351ca9454dd431ac99eaee1640a38a420db4ae",
+  "regressionSuitesPassed": [
+    "test_handbrake_rotation",
+    "test_handbrake_drift",
+    "test_surface_feel",
+    "test_stage_tour",
+    "test_jump_landing",
+    "test_stage_entry",
+    "test_pad_menu_geometry",
+    "verify_200kmh_gearing",
+    "verify_stage_loader",
+    "verify_cockpit_pack",
+    "verify_sprint_contract",
+    "verify_stage_audio",
+    "verify_rally_audio",
+    "verify_sprint_continuity",
+    "entry--gamepad",
+    "entry--early-music"
+  ],
+  "stageTour": [
+    {
+      "id": "fir-pass",
+      "length": 1850,
+      "time": 76.92,
+      "contacts": 0,
+      "lateral": 0.53,
+      "speedKmh": 99,
+      "longestAirHeightM": 0,
+      "airEvents": 0,
+      "surfaceGrip": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "ouninpohja",
+      "length": 2160,
+      "time": 93.41,
+      "contacts": 0,
+      "lateral": 4.07,
+      "speedKmh": 98,
+      "longestAirHeightM": 0.86,
+      "airEvents": 4,
+      "surfaceGrip": [
+        0.78,
+        0.78
+      ]
+    },
+    {
+      "id": "fafe",
+      "length": 1880,
+      "time": 83.48,
+      "contacts": 0,
+      "lateral": 1.44,
+      "speedKmh": 98,
+      "longestAirHeightM": 2.49,
+      "airEvents": 1,
+      "surfaceGrip": [
+        0.73,
+        0.95
+      ]
+    },
+    {
+      "id": "monte-lerno",
+      "length": 2050,
+      "time": 114.39,
+      "contacts": 0,
+      "lateral": 0.68,
+      "speedKmh": 97,
+      "longestAirHeightM": 2.1,
+      "airEvents": 1,
+      "surfaceGrip": [
+        0.68,
+        0.68
+      ]
+    },
+    {
+      "id": "turini-entrevaux",
+      "length": 1960,
+      "time": 103.38,
+      "contacts": 0,
+      "lateral": 0.61,
+      "speedKmh": 98,
+      "longestAirHeightM": 0,
+      "airEvents": 0,
+      "surfaceGrip": [
+        0.39,
+        0.94
+      ]
+    },
+    {
+      "id": "vargasen",
+      "length": 2240,
+      "time": 95.73,
+      "contacts": 0,
+      "lateral": 1.61,
+      "speedKmh": 93,
+      "longestAirHeightM": 1.77,
+      "airEvents": 1,
+      "surfaceGrip": [
+        0.42,
+        0.57
+      ]
+    },
+    {
+      "id": "panzerplatte",
+      "length": 2000,
+      "time": 99.23,
+      "contacts": 0,
+      "lateral": 0.6,
+      "speedKmh": 99,
+      "longestAirHeightM": 0,
+      "airEvents": 0,
+      "surfaceGrip": [
+        0.84,
+        0.96
+      ]
+    },
+    {
+      "id": "sweet-lamb",
+      "length": 1800,
+      "time": 93.47,
+      "contacts": 0,
+      "lateral": 0.43,
+      "speedKmh": 99,
+      "longestAirHeightM": 0,
+      "airEvents": 0,
+      "surfaceGrip": [
+        0.47,
+        0.64
+      ]
+    }
+  ],
+  "handbrakeTrace": {
+    "stage": "monte-lerno",
+    "ticks": 540,
+    "hz": 120,
+    "nativeFrames": 8,
+    "linkedPrograms": 17,
+    "drawAndStateCommands": 3434,
+    "glErrors": 0
+  },
+  "limits": [
+    "Automated production JS entry validation uses instrumentation doubles. Native actual GLES draws run on llvmpipe, not a physical device.",
+    "Managed browser returned WebGL2 unavailable on V21 baseline; physical phone and FPS not verified."
+  ]
+}

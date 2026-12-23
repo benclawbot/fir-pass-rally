@@ -88,8 +88,9 @@ vec3 atmosphere(vec3 c,vec3 ray,float dist){
  float f=1.-exp(-${glFloat(ext)}*dist-${k==="fir"||k==="wal"?".000077":".000010"}*dist*dist);
  ${k==="sar"?`float dust=sin((ray.x+eye.x)*.14+(ray.y+eye.y)*.063-info.x*.42);
   c=mix(c,vec3(.81,.697,.545),(.057+.038*dust)*smoothstep(8.,53.,dist)*exp(-.16*abs(ray.z)));`:""}
- c=mix(c,air,f);
- if(dist>71.) c=mix(c,tourLandscape(ray/max(dist,.001)),smoothstep(71.,101.,dist));
+ // Camera-relative panoramas belong in the sky, never on a solid. Airlight
+ // lowers contrast but keeps authored landforms visible at the horizon.
+ c=mix(c,air,.83*f);
  ${night?`if(flare.w>0.){
   vec3 origin=flare.xyz-eye.xyz;
   vec3 r=ray/max(dist,.01);

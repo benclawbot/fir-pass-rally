@@ -17,7 +17,9 @@ const gl=new Proxy(constants,{get(t,k){
  if(/^[A-Z_0-9]+$/.test(k))throw Error('unknown constant '+k);
  return wrappers[k]=(...a)=>{
   if(k==='getExtension')return k==='WEBGL_debug_renderer_info'?{UNMASKED_RENDERER_WEBGL:0x9246}:null;
-  if(k==='getParameter')return a[0]===0x9246?'llvmpipe':16384;
+  // Override only the game’s capability decision for controlled comparisons.
+  // The EGL replay still names its actual device and is not a phone benchmark.
+  if(k==='getParameter')return a[0]===0x9246?(process.env.RALLY_GPU_PROFILE==='hardware'?'QA hardware capability profile':'llvmpipe'):16384;
   if(k==='getShaderParameter')return true;
   if(k==='getProgramParameter')return a[1]===constants.ACTIVE_UNIFORMS?a[0].names.length:true;
   if(k==='getShaderInfoLog'||k==='getProgramInfoLog')return '';
@@ -62,7 +64,28 @@ if(ctx.qa.RallyStage?.sedan){
 }
 const game=new ctx.qa.Sn(assets['course.json']);game.reset(false);game.d=scene;game.yaw=Number(process.env.RALLY_YAW||0);game.steer=.08;game.t=1;game.vel=10;
 const canvas={getContext:()=>gl},renderer=ctx.qa.Hs(canvas,assets),frame=game.frame(1000/360,process.env.RALLY_SEAT==="chase"?"chase":false);
-if(sweep){
+if(process.env.RALLY_HAIRPIN_TRACE){
+ const trace=JSON.parse(fs.readFileSync(process.env.RALLY_HAIRPIN_TRACE,'utf8'));
+ if(selected!==trace.stage)throw Error("Trace stage mismatch");
+ game.reset(false);game.d=1488;game.vel=55/3.6;game.gear=3;
+ const take=new Set([0,47,65,127,177,240,359,539]);
+ for(let i=0;i<trace.frames.length;i++){
+   const q=trace.frames[i];game.tick(1/trace.hz,{...q.controls,auto:true});
+   if(Math.abs(game.d-q.state.d)>1e-8 || Math.abs(game.yaw-q.state.yaw)>1e-8)throw Error("Physics trace mismatch at "+i);
+   if(take.has(i)||process.env.RALLY_SPRAY_TRACE&&i%6===0){renderer.paint(game.frame(1000/360,"chase"));if(take.has(i))commands.push(["qaStageFrame",i,q.phase]);}
+ }
+ if(game.hits!==0)throw Error("hairpin contact");
+}else if(process.env.RALLY_SPRAY_TRACE){
+ // Real production simulation and draw stream, at 20 visual samples per second.
+ // Start at a selected real route station, not a flat test fixture.
+ game.reset(false);game.d=scene;game.vel=50/3.6;game.gear=3;
+ const route=assets["course.json"],qa=ctx.qa;
+ for(let i=0;i<168;i++){
+  const t=i/120,cmd=t<.35?{gas:.45,turn:0}:t<.93?{turn:.78,slide:1}:{turn:-.6,gas:.38};
+  game.tick(1/120,{...cmd,auto:true});
+  if(i%6===0||[48,110,150].includes(i)){renderer.paint(game.frame(1000/360,"chase"));if([0,48,110,150].includes(i))commands.push(["qaStageFrame",i,t<.35?"rolling":t<.93?"drift":"recovery"]);}
+ }
+}else if(sweep){
  const len=assets['course.json'].length,step=Number(process.env.RALLY_SWEEP_STEP||150);
  for(let d=0;d<=len;d+=step){
   game.reset(false);game.d=d;game.t=d/20+1;game.vel=15;game.yaw=0;renderer.paint(game.frame(1000/360,process.env.RALLY_SEAT==="chase"?"chase":false));commands.push(['qaStageFrame',d,'ahead']);

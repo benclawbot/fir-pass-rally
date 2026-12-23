@@ -77,8 +77,164 @@ var RallyStage=(()=>{
   // Keep visible adjacent hillside/switchback terrain even when it is far along the road.
   let px=x.eye[0],py=x.eye[1];if(Math.abs(row[0]-x.s)<reach)return true;
   let dx=Math.max(0,row[4]-px,px-row[6]),dy=Math.max(0,row[5]-py,py-row[7]);return dx*dx+dy*dy<(reach+8)*(reach+8)}
+// Built exactly once from the authored triangles. These pages never choose a
+// replacement heightfield. The same vertices and indices describe a ridge
+// from the first visible pixel right up to the verge (including Fir Pass).
+// The stage packs' 4 m shoulder underlay was originally hidden by a photo
+// beyond 101 m. The nearest-road projection has Voronoi seams on the outer
+// hills. Condition that off-course grid ONCE, in world space, before upload.
+// No draw-time morphs; all road samples, roadside geometry and collisions stay.
+const preparedBackdrops=new WeakSet();
+function prepareBackdrop(a){
+ const asset=a["earth.raw"];
+ if(!asset||!a["course.json"]?.stage||preparedBackdrops.has(asset))return;
+ const p=new Float32Array(asset),g=new Float32Array(a["grove.raw"]),cell=4;
+ let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+ const isGrid=i=>p[i+11]===2&&p[i+6]>=8&&p[i+18]>=8&&p[i+30]>=8&&p[i+42]>=8;
+ for(let i=0;i<p.length;i+=48)if(isGrid(i)){
+  x0=Math.min(x0,p[i]);y0=Math.min(y0,p[i+1]);x1=Math.max(x1,p[i+24]);y1=Math.max(y1,p[i+25]);
+ }
+ if(!Number.isFinite(x0))return;
+ const nx=1+Math.round((x1-x0)/cell),ny=1+Math.round((y1-y0)/cell),n=nx*ny;
+ if(n>2e6||nx<2||ny<2)return;
+ const Z=new Float32Array(n).fill(NaN),off=new Float32Array(n),ids=[],final=new Float32Array(n),delta=new Float32Array(n);
+ const index=(x,y)=>Math.round((x-x0)/cell)+nx*Math.round((y-y0)/cell);
+ for(let i=0;i<p.length;i+=48)if(isGrid(i))for(let j=i;j<i+48;j+=12){
+  const k=index(p[j],p[j+1]);if(!Number.isFinite(Z[k]))ids.push(k);
+  Z[k]=p[j+2];off[k]=p[j+6];
+ }
+ const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
+ let h=new Float32Array(Z),next=new Float32Array(Z);
+ // Normalized diffusion respects cutouts and cell boundaries. Neighbouring
+ // chunks sharing a vertex always receive exactly the same height and normal.
+ for(let it=0;it<31;it++){
+  for(const k of ids){
+   if(off[k]<=14)continue;
+   const x=k%nx,me=h[k],L=x?h[k-1]:NaN,R=x+1<nx?h[k+1]:NaN,D=h[k-nx],U=h[k+nx];
+   let sum=me,count=1;
+   if(Number.isFinite(L)){sum+=L;count++;}if(Number.isFinite(R)){sum+=R;count++;}
+   if(Number.isFinite(D)){sum+=D;count++;}if(Number.isFinite(U)){sum+=U;count++;}
+   next[k]=sum/count;
+  }
+  const swap=h;h=next;next=swap;
+ }
+ for(const k of ids){
+  // Preserve the close slopes. Round the abrupt 106 m grid perimeter into
+  // a lower ridge instead of exposing a serrated row of open grid cells.
+  const w=smooth((off[k]-18)/28),rim=smooth((off[k]-58)/48);
+  final[k]=Z[k]+w*(h[k]-Z[k])-rim*(a["course.json"].stage.typ==="alp"?10:15);
+  delta[k]=final[k]-Z[k];
+ }
+ const blend=(arr,x,y)=>{
+  const fx=(x-x0)/cell,fy=(y-y0)/cell,ix=Math.floor(fx),iy=Math.floor(fy);
+  if(ix<0||iy<0||ix>=nx-1||iy>=ny-1)return 0;
+  const k=iy*nx+ix,u=fx-ix,v=fy-iy;
+  if(!Number.isFinite(Z[k])||!Number.isFinite(Z[k+1])||!Number.isFinite(Z[k+nx])||!Number.isFinite(Z[k+nx+1]))return 0;
+  return u>=v?(1-u)*arr[k]+(u-v)*arr[k+1]+v*arr[k+nx+1]:(1-v)*arr[k]+u*arr[k+nx+1]+(v-u)*arr[k+nx];
+ };
+ for(let i=0;i<p.length;i+=48){
+  if(isGrid(i))for(let j=i;j<i+48;j+=12){
+   const k=index(p[j],p[j+1]),w=smooth((off[k]-18)/24);
+   if(w===0)continue;
+   p[j+2]=final[k];const xx=k%nx,H=final[k];
+   const get=idx=>Number.isFinite(Z[idx])?final[idx]:H;
+   let X=((xx?get(k-1):H)-(xx+1<nx?get(k+1):H))/(2*cell),Y=(get(k-nx)-get(k+nx))/(2*cell),inv=1/Math.hypot(X,Y,1);
+   p[j+3]=p[j+3]*(1-w)+X*inv*w;p[j+4]=p[j+4]*(1-w)+Y*inv*w;p[j+5]=p[j+5]*(1-w)+inv*w;
+  }else if(p[i+11]!==1&&p[i+11]!==2){
+   for(let j=i;j<i+48;j+=12)p[j+2]+=blend(delta,p[j],p[j+1]);
+  }
+ }
+ for(let j=0;j<g.length;j+=12){
+  const x=g[j],y=g[j+1],d=blend(off,x,y),w=smooth((d-20)/16);
+  if(!w)continue;
+  // The old analytic root sometimes floats above even the original grid;
+  // bury just the foot, never stretch the individual trees.
+  const z=blend(final,x,y);
+  g[j+2]+=w*(z-.09-g[j+2]);
+ }
+ preparedBackdrops.add(asset);
+}
+function landscapePages(buffer, rows){
+ const p=new Float32Array(buffer), road=[],land=[];
+ for(const row of rows){
+  const [,base,nRoad,nAll]=row;
+  for(const [first,last,pages] of [[base,base+nRoad,road],[base+nRoad,base+nAll,land]]){
+   for(let i=first;i<last;i+=512){
+    const end=Math.min(i+512,last);
+    let x0=Infinity,y0=Infinity,z0=Infinity,x1=-Infinity,y1=-Infinity,z1=-Infinity;
+    for(let v=i*12;v<end*12;v+=12){
+     const x=p[v],y=p[v+1],z=p[v+2],tag=p[v+11];
+     // Spectator cards and turbine tips are expanded in the vertex shader.
+     const pad=tag===30?Math.max(Math.abs(p[v+3]),Math.abs(p[v+4])):tag===43?Math.hypot(p[v+6],p[v+7]):0;
+     x0=Math.min(x0,x-pad);x1=Math.max(x1,x+pad);
+     y0=Math.min(y0,y-pad);y1=Math.max(y1,y+pad);
+     z0=Math.min(z0,z-pad);z1=Math.max(z1,z+pad);
+    }
+    pages.push([i,end,x0,y0,z0,x1,y1,z1]);
+   }
+  }
+ }
+ return {road,land};
+}
+function landscapePlanes(vp,out){
+ for(let p=0;p<6;p++){const a=p%3,s=p<3?1:-1;for(let j=0;j<4;j++)out[p*4+j]=vp[4*j+3]+s*vp[4*j+a];}
+ return out;
+}
+function insideLandscape(page,planes){
+ for(let i=0;i<24;i+=4){
+  const a=planes[i],b=planes[i+1],c=planes[i+2];
+  if(a*page[a<0?2:5]+b*page[b<0?3:6]+c*page[c<0?4:7]+planes[i+3]<-.01)return false;
+ }
+ return true;
+}
+function drawLandscape(pages,planes,draw){
+ let first=-1,end=-1;
+ for(const page of pages)if(insideLandscape(page,planes)){
+  if(end===page[0])end=page[1];
+  else{if(first>=0)draw(first,end-first);first=page[0];end=page[1];}
+ }
+ if(first>=0)draw(first,end-first);
+}
+// Station windows miss adjacent sections of switchbacks. Use small immutable
+// groups of consecutive roots and test their conservative world-space bounds.
+function plantPages(w){
+ const out=[];
+ for(let i=0;i<w.length;i+=768){
+  const end=Math.min(i+768,w.length);
+  let xmin=Infinity,ymin=Infinity,xmax=-Infinity,ymax=-Infinity;
+  for(let a=i;a<end;a+=12){xmin=Math.min(xmin,w[a]);ymin=Math.min(ymin,w[a+1]);xmax=Math.max(xmax,w[a]);ymax=Math.max(ymax,w[a+1]);}
+  out.push([i,end,xmin,ymin,xmax,ymax]);
+ }
+ return out;
+}
+// Select detail relative to the permanent race corridor, not the moving eye.
+// Cap high-poly trees per verge so the low/high CPU and GPU budgets are bounded.
+function treeModels(groups,course,compact){
+ // A fixed regional canopy budget, independent of the camera: the remaining
+ // trees keep their authored two-view crowns at every approach distance.
+ const road=course.road,period=compact?105:50;
+ const flags=groups.slice(0,10).map(w=>new Uint8Array(w.length/12)),winners=new Map();
+ for(let g=0;g<flags.length;g++){
+  const roots=groups[g];
+  for(let i=0;i<roots.length;i+=12){
+   const s=roots[i+3],r=road[Math.max(0,Math.min(road.length-1,Math.round(s+50)))];
+   const dx=roots[i]-r[0],dy=roots[i+1]-r[1],distance=Math.hypot(dx,dy);
+   if(distance>19)continue;
+   const side=dx*Math.cos(r[3])-dy*Math.sin(r[3])>=0?1:0;
+   const key=2*Math.floor((s+100)/period)+side;
+   const score=distance+1.7*Math.sin(roots[i]*.59+roots[i+1]*.28);
+   if(!winners.has(key)||score<winners.get(key).score)winners.set(key,{g,i,score,distance});
+  }
+ }
+ for(const {g,i,distance} of winners.values())flags[g][i/12]=distance<8?2:1;
+ return flags;
+}
+function coverage(d,near,far){
+ const u=Math.max(0,Math.min(1,(far-d)/Math.max(.001,far-near)));
+ return u*u*(3-2*u);
+}
  // Assembled from the authoring modules by install_stage_tour.py.
  __ENVIRONMENT__
  const dryRain={beads:[],empty:new Float32Array(0),advance(){return this.empty}};
- return {all,find,active,parse,fetchPack,surface,suspension,inSight,shade,maps,makeSun,groundCover,dryRain,files,sedan,chaseFrame,makeVehicle,chaseLens}
+ return {all,find,active,parse,fetchPack,surface,suspension,inSight,prepareBackdrop,landscapePages,landscapePlanes,insideLandscape,drawLandscape,plantPages,treeModels,coverage,shade,maps,makeSun,groundCover,dryRain,files,sedan,chaseFrame,makeVehicle,chaseLens}
 })();

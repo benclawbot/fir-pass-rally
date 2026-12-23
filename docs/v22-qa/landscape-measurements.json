@@ -1,0 +1,782 @@
+{
+  "productionEntry": "rally-c5ab64738457d6f6.js",
+  "comparedWith": "rally-86cf3683221bef78.js",
+  "stages": [
+    {
+      "stage": "fir-pass",
+      "quads": 37606,
+      "alignedPages": 411,
+      "visibleBoundsChecks": 5962,
+      "unchangedRoadAndVergeVertices": 120360,
+      "offCourseHeightsAdjusted": 0,
+      "profiles": [
+        {
+          "label": "desktop",
+          "frames": 412,
+          "trackedTrees": 7354,
+          "repeatObservations": 1333708,
+          "modelSwaps": 0,
+          "lateInteriorStarts": 0,
+          "priorModelSwaps": 13976,
+          "priorLateInteriorStarts": 11024,
+          "nowVisibleAbsentInV21": 1263959,
+          "meanTreeVertices": 255092,
+          "priorMeanTreeVertices": 245043,
+          "example": {
+            "id": 23,
+            "category": 0,
+            "index": 23,
+            "fromMetres": 0,
+            "toMetres": 9,
+            "oldModels": [
+              0,
+              1
+            ],
+            "newModels": [
+              0,
+              0
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "label": "mobile",
+          "frames": 412,
+          "trackedTrees": 7354,
+          "repeatObservations": 1333708,
+          "modelSwaps": 0,
+          "lateInteriorStarts": 0,
+          "priorModelSwaps": 7954,
+          "priorLateInteriorStarts": 11044,
+          "nowVisibleAbsentInV21": 1275635,
+          "meanTreeVertices": 145102,
+          "priorMeanTreeVertices": 97029,
+          "example": {
+            "id": 65572,
+            "category": 1,
+            "index": 36,
+            "fromMetres": 0,
+            "toMetres": 9,
+            "oldModels": [
+              0,
+              1
+            ],
+            "newModels": [
+              0,
+              0
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "label": "software",
+          "frames": 412,
+          "trackedTrees": 7354,
+          "repeatObservations": 1333708,
+          "modelSwaps": 0,
+          "lateInteriorStarts": 0,
+          "priorModelSwaps": 55,
+          "priorLateInteriorStarts": 10368,
+          "nowVisibleAbsentInV21": 1306115,
+          "meanTreeVertices": 145102,
+          "priorMeanTreeVertices": 1543,
+          "example": {
+            "id": 262169,
+            "category": 4,
+            "index": 25,
+            "fromMetres": 0,
+            "toMetres": 9,
+            "oldModels": [
+              0,
+              2
+            ],
+            "newModels": [
+              2,
+              2
+            ],
+            "priority": 2
+          }
+        }
+      ]
+    },
+    {
+      "stage": "ouninpohja",
+      "quads": 63767,
+      "alignedPages": 613,
+      "visibleBoundsChecks": 9919,
+      "unchangedRoadAndVergeVertices": 134726,
+      "offCourseHeightsAdjusted": 115358,
+      "profiles": [
+        {
+          "label": "desktop",
+          "frames": 482,
+          "trackedTrees": 4570,
+          "repeatObservations": 978093,
+          "modelSwaps": 0,
+          "lateInteriorStarts": 0,
+          "priorModelSwaps": 9104,
+          "priorLateInteriorStarts": 6842,
+          "nowVisibleAbsentInV21": 913284,
+          "meanTreeVertices": 276650,
+          "priorMeanTreeVertices": 197433,
+          "example": {
+            "id": 29,
+            "category": 0,
+            "index": 29,
+            "fromMetres": 0,
+            "toMetres": 9,
+            "oldModels": [
+              0,
+              1
+            ],
+            "newModels": [
+              0,
+              0
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "label": "mobile",
+          "frames": 482,
+          "trackedTrees": 4570,
+          "repeatObservations": 978093,
+          "modelSwaps": 0,
+          "lateInteriorStarts": 0,
+          "priorModelSwaps": 5554,
+          "priorLateInteriorStarts": 6891,
+          "nowVisibleAbsentInV21": 922615,
+          "meanTreeVertices": 149545,
+          "priorMeanTreeVertices": 88857,
+          "example": {
+            "id": 196626,
+            "category": 3,
+            "index": 18,
+            "fromMetres": 0,
+            "toMetres": 9,
+            "oldModels": [
+              0,
+              1
+            ],
+            "newModels": [
+              0,
+              0
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "label": "software",
+          "frames": 482,
+          "trackedTrees": 4570,
+          "repeatObservations": 978093,
+          "modelSwaps": 0,
+          "lateInteriorStarts": 0,
+          "priorModelSwaps": 264,
+          "priorLateInteriorStarts": 6558,
+          "nowVisibleAbsentInV21": 946861,
+          "meanTreeVertices": 149545,
+          "priorMeanTreeVertices": 3963,
+          "example": {
+            "id": 196633,
+            "category": 3,
+            "index": 25,
+            "fromMetres": 45,
+            "toMetres": 54,
+            "oldModels": [
+              0,
+              2
+            ],
+            "newModels": [
+              2,
+              2
+            ],
+            "priority": 2
+          }
+        }
+      ]
+    },
+    {
+      "stage": "fafe",
+      "quads": 59121,
+      "alignedPages": 556,
+      "visibleBoundsChecks": 7644,
+      "unchangedRoadAndVergeVertices": 118768,
+      "offCourseHeightsAdjusted": 105390,
+      "profiles": [
+        {
+          "label": "desktop",
+          "frames": 418,
+          "trackedTrees": 1020,
+          "repeatObservations": 152803,
+          "modelSwaps": 0,
+          "lateInteriorStarts": 0,
+          "priorModelSwaps": 1812,
+          "priorLateInteriorStarts": 1388,
+          "nowVisibleAbsentInV21": 141027,
+          "meanTreeVertices": 154168,
+          "priorMeanTreeVertices": 44827,
+          "example": {
+            "id": 327692,
+            "category": 5,
+            "index": 12,
+            "fromMetres": 0,
+            "toMetres": 9,
+            "oldModels": [
+              0,
+              1
+            ],
+            "newModels": [
+              2,
+              2
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "label": "mobile",
+          "frames": 418,
+          "trackedTrees": 1020,
+          "repeatObservations": 152803,
+          "modelSwaps": 0,
+          "lateInteriorStarts": 0,
+          "priorModelSwaps": 1025,
+          "priorLateInteriorStarts": 1390,
+          "nowVisibleAbsentInV21": 142980,
+          "meanTreeVertices": 90264,
+          "priorMeanTreeVertices": 18175,
+          "example": {
+            "id": 131074,
+            "category": 2,
+            "index": 2,
+            "fromMetres": 0,
+            "toMetres": 9,
+            "oldModels": [
+              0,
+              2
+            ],
+            "newModels": [
+              0,
+              0
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "label": "software",
+          "frames": 418,
+          "trackedTrees": 1020,
+          "repeatObservations": 152803,
+          "modelSwaps": 0,
+          "lateInteriorStarts": 0,
+          "priorModelSwaps": 13,
+          "priorLateInteriorStarts": 1347,
+          "nowVisibleAbsentInV21": 148091,
+          "meanTreeVertices": 90264,
+          "priorMeanTreeVertices": 330,
+          "example": {
+            "id": 589844,
+            "category": 9,
+            "index": 20,
+            "fromMetres": 216,
+            "toMetres": 225,
+            "oldModels": [
+              0,
+              2
+            ],
+            "newModels": [
+              2,
+              2
+            ],
+            "priority": 2
+          }
+        }
+      ]
+    },
+    {
+      "stage": "monte-lerno",
+      "quads": 65834,
+      "alignedPages": 615,
+      "visibleBoundsChecks": 8073,
+      "unchangedRoadAndVergeVertices": 128460,
+      "offCourseHeightsAdjusted": 121894,
+      "profiles": [
+        {
+          "label": "desktop",
+          "frames": 456,
+          "trackedTrees": 1014,
+          "repeatObservations": 161950,
+          "modelSwaps": 0,
+          "lateInteriorStarts": 0,
+          "priorModelSwaps": 1945,
+          "priorLateInteriorStarts": 1221,
+          "nowVisibleAbsentInV21": 152729,
+          "meanTreeVertices": 207127,
+          "priorMeanTreeVertices": 47532,
+          "example": {
+            "id": 65542,
+            "category": 1,
+            "index": 6,
+            "fromMetres": 0,
+            "toMetres": 9,
+            "oldModels": [
+              0,
+              1
+            ],
+            "newModels": [
+              0,
+              0
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "label": "mobile",
+          "frames": 456,
+          "trackedTrees": 1014,
+          "repeatObservations": 161950,
+          "modelSwaps": 0,
+          "lateInteriorStarts": 0,
+          "priorModelSwaps": 1191,
+          "priorLateInteriorStarts": 1228,
+          "nowVisibleAbsentInV21": 154487,
+          "meanTreeVertices": 114098,
+          "priorMeanTreeVertices": 21125,
+          "example": {
+            "id": 196610,
+            "category": 3,
+            "index": 2,
+            "fromMetres": 0,
+            "toMetres": 9,
+            "oldModels": [
+              0,
+              1
+            ],
+            "newModels": [
+              0,
+              0
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "label": "software",
+          "frames": 456,
+          "trackedTrees": 1014,
+          "repeatObservations": 161950,
+          "modelSwaps": 0,
+          "lateInteriorStarts": 0,
+          "priorModelSwaps": 30,
+          "priorLateInteriorStarts": 1280,
+          "nowVisibleAbsentInV21": 159232,
+          "meanTreeVertices": 114098,
+          "priorMeanTreeVertices": 565,
+          "example": {
+            "id": 327683,
+            "category": 5,
+            "index": 3,
+            "fromMetres": 36,
+            "toMetres": 45,
+            "oldModels": [
+              0,
+              2
+            ],
+            "newModels": [
+              0,
+              0
+            ],
+            "priority": 2
+          }
+        }
+      ]
+    },
+    {
+      "stage": "turini-entrevaux",
+      "quads": 62092,
+      "alignedPages": 589,
+      "visibleBoundsChecks": 4898,
+      "unchangedRoadAndVergeVertices": 123320,
+      "offCourseHeightsAdjusted": 97000,
+      "profiles": [
+        {
+          "label": "desktop",
+          "frames": 436,
+          "trackedTrees": 1878,
+          "repeatObservations": 167111,
+          "modelSwaps": 0,
+          "lateInteriorStarts": 0,
+          "priorModelSwaps": 3762,
+          "priorLateInteriorStarts": 2193,
+          "nowVisibleAbsentInV21": 145673,
+          "meanTreeVertices": 114274,
+          "priorMeanTreeVertices": 89591,
+          "example": {
+            "id": 65561,
+            "category": 1,
+            "index": 25,
+            "fromMetres": 0,
+            "toMetres": 9,
+            "oldModels": [
+              0,
+              1
+            ],
+            "newModels": [
+              0,
+              0
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "label": "mobile",
+          "frames": 436,
+          "trackedTrees": 1878,
+          "repeatObservations": 167111,
+          "modelSwaps": 0,
+          "lateInteriorStarts": 0,
+          "priorModelSwaps": 2406,
+          "priorLateInteriorStarts": 2251,
+          "nowVisibleAbsentInV21": 148799,
+          "meanTreeVertices": 57936,
+          "priorMeanTreeVertices": 41179,
+          "example": {
+            "id": 65554,
+            "category": 1,
+            "index": 18,
+            "fromMetres": 0,
+            "toMetres": 9,
+            "oldModels": [
+              0,
+              1
+            ],
+            "newModels": [
+              0,
+              0
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "label": "software",
+          "frames": 436,
+          "trackedTrees": 1878,
+          "repeatObservations": 167111,
+          "modelSwaps": 0,
+          "lateInteriorStarts": 0,
+          "priorModelSwaps": 81,
+          "priorLateInteriorStarts": 2274,
+          "nowVisibleAbsentInV21": 157297,
+          "meanTreeVertices": 57936,
+          "priorMeanTreeVertices": 1334,
+          "example": {
+            "id": 524289,
+            "category": 8,
+            "index": 1,
+            "fromMetres": 27,
+            "toMetres": 36,
+            "oldModels": [
+              0,
+              2
+            ],
+            "newModels": [
+              2,
+              2
+            ],
+            "priority": 2
+          }
+        }
+      ]
+    },
+    {
+      "stage": "vargasen",
+      "quads": 89838,
+      "alignedPages": 829,
+      "visibleBoundsChecks": 13423,
+      "unchangedRoadAndVergeVertices": 235238,
+      "offCourseHeightsAdjusted": 118726,
+      "profiles": [
+        {
+          "label": "desktop",
+          "frames": 498,
+          "trackedTrees": 3512,
+          "repeatObservations": 729411,
+          "modelSwaps": 0,
+          "lateInteriorStarts": 0,
+          "priorModelSwaps": 6969,
+          "priorLateInteriorStarts": 5698,
+          "nowVisibleAbsentInV21": 675804,
+          "meanTreeVertices": 255142,
+          "priorMeanTreeVertices": 136111,
+          "example": {
+            "id": 24,
+            "category": 0,
+            "index": 24,
+            "fromMetres": 0,
+            "toMetres": 9,
+            "oldModels": [
+              0,
+              1
+            ],
+            "newModels": [
+              0,
+              0
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "label": "mobile",
+          "frames": 498,
+          "trackedTrees": 3512,
+          "repeatObservations": 729411,
+          "modelSwaps": 0,
+          "lateInteriorStarts": 0,
+          "priorModelSwaps": 4171,
+          "priorLateInteriorStarts": 5660,
+          "nowVisibleAbsentInV21": 683296,
+          "meanTreeVertices": 138024,
+          "priorMeanTreeVertices": 59358,
+          "example": {
+            "id": 65557,
+            "category": 1,
+            "index": 21,
+            "fromMetres": 0,
+            "toMetres": 9,
+            "oldModels": [
+              0,
+              1
+            ],
+            "newModels": [
+              0,
+              0
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "label": "software",
+          "frames": 498,
+          "trackedTrees": 3512,
+          "repeatObservations": 729411,
+          "modelSwaps": 0,
+          "lateInteriorStarts": 0,
+          "priorModelSwaps": 126,
+          "priorLateInteriorStarts": 5367,
+          "nowVisibleAbsentInV21": 702752,
+          "meanTreeVertices": 138024,
+          "priorMeanTreeVertices": 1879,
+          "example": {
+            "id": 196626,
+            "category": 3,
+            "index": 18,
+            "fromMetres": 36,
+            "toMetres": 45,
+            "oldModels": [
+              0,
+              2
+            ],
+            "newModels": [
+              0,
+              0
+            ],
+            "priority": 2
+          }
+        }
+      ]
+    },
+    {
+      "stage": "panzerplatte",
+      "quads": 61080,
+      "alignedPages": 579,
+      "visibleBoundsChecks": 6212,
+      "unchangedRoadAndVergeVertices": 125630,
+      "offCourseHeightsAdjusted": 105470,
+      "profiles": [
+        {
+          "label": "desktop",
+          "frames": 446,
+          "trackedTrees": 2851,
+          "repeatObservations": 350097,
+          "modelSwaps": 0,
+          "lateInteriorStarts": 0,
+          "priorModelSwaps": 5847,
+          "priorLateInteriorStarts": 3485,
+          "nowVisibleAbsentInV21": 314721,
+          "meanTreeVertices": 176275,
+          "priorMeanTreeVertices": 142002,
+          "example": {
+            "id": 131084,
+            "category": 2,
+            "index": 12,
+            "fromMetres": 0,
+            "toMetres": 9,
+            "oldModels": [
+              0,
+              1
+            ],
+            "newModels": [
+              0,
+              0
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "label": "mobile",
+          "frames": 446,
+          "trackedTrees": 2851,
+          "repeatObservations": 350097,
+          "modelSwaps": 0,
+          "lateInteriorStarts": 0,
+          "priorModelSwaps": 3582,
+          "priorLateInteriorStarts": 3643,
+          "nowVisibleAbsentInV21": 319637,
+          "meanTreeVertices": 95598,
+          "priorMeanTreeVertices": 62053,
+          "example": {
+            "id": 13,
+            "category": 0,
+            "index": 13,
+            "fromMetres": 0,
+            "toMetres": 9,
+            "oldModels": [
+              0,
+              1
+            ],
+            "newModels": [
+              0,
+              0
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "label": "software",
+          "frames": 446,
+          "trackedTrees": 2851,
+          "repeatObservations": 350097,
+          "modelSwaps": 0,
+          "lateInteriorStarts": 0,
+          "priorModelSwaps": 41,
+          "priorLateInteriorStarts": 3855,
+          "nowVisibleAbsentInV21": 333363,
+          "meanTreeVertices": 95598,
+          "priorMeanTreeVertices": 928,
+          "example": {
+            "id": 131086,
+            "category": 2,
+            "index": 14,
+            "fromMetres": 63,
+            "toMetres": 72,
+            "oldModels": [
+              0,
+              2
+            ],
+            "newModels": [
+              0,
+              0
+            ],
+            "priority": 2
+          }
+        }
+      ]
+    },
+    {
+      "stage": "sweet-lamb",
+      "quads": 54834,
+      "alignedPages": 528,
+      "visibleBoundsChecks": 6152,
+      "unchangedRoadAndVergeVertices": 114206,
+      "offCourseHeightsAdjusted": 98418,
+      "profiles": [
+        {
+          "label": "desktop",
+          "frames": 402,
+          "trackedTrees": 767,
+          "repeatObservations": 120937,
+          "modelSwaps": 0,
+          "lateInteriorStarts": 0,
+          "priorModelSwaps": 1432,
+          "priorLateInteriorStarts": 1007,
+          "nowVisibleAbsentInV21": 112801,
+          "meanTreeVertices": 128472,
+          "priorMeanTreeVertices": 40469,
+          "example": {
+            "id": 262149,
+            "category": 4,
+            "index": 5,
+            "fromMetres": 0,
+            "toMetres": 9,
+            "oldModels": [
+              0,
+              1
+            ],
+            "newModels": [
+              1,
+              1
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "label": "mobile",
+          "frames": 402,
+          "trackedTrees": 767,
+          "repeatObservations": 120937,
+          "modelSwaps": 0,
+          "lateInteriorStarts": 0,
+          "priorModelSwaps": 889,
+          "priorLateInteriorStarts": 1033,
+          "nowVisibleAbsentInV21": 114230,
+          "meanTreeVertices": 72683,
+          "priorMeanTreeVertices": 18336,
+          "example": {
+            "id": 65536,
+            "category": 1,
+            "index": 0,
+            "fromMetres": 0,
+            "toMetres": 9,
+            "oldModels": [
+              0,
+              1
+            ],
+            "newModels": [
+              0,
+              0
+            ],
+            "priority": 2
+          }
+        },
+        {
+          "label": "software",
+          "frames": 402,
+          "trackedTrees": 767,
+          "repeatObservations": 120937,
+          "modelSwaps": 0,
+          "lateInteriorStarts": 0,
+          "priorModelSwaps": 46,
+          "priorLateInteriorStarts": 993,
+          "nowVisibleAbsentInV21": 118019,
+          "meanTreeVertices": 72683,
+          "priorMeanTreeVertices": 901,
+          "example": {
+            "id": 393225,
+            "category": 6,
+            "index": 9,
+            "fromMetres": 36,
+            "toMetres": 45,
+            "oldModels": [
+              0,
+              2
+            ],
+            "newModels": [
+              0,
+              0
+            ],
+            "priority": 2
+          }
+        }
+      ]
+    }
+  ]
+}
