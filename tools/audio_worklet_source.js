@@ -42,6 +42,9 @@ class RallySynth{
   this.blipAge=this.catchAge=1;this.limitPhase=0;this.catchLoad=0;
   this.intakeTap=0;this.intakeHigh=pole(TAU*3250);
   this.spoolLow=this.spoolHigh=0;this.spoolLC=pole(TAU*1160);this.spoolHC=pole(TAU*3720);
+  this.sampleEngine=this.sampleWhine=this.sampleRelease=this.sampleTurbo=0;
+  this.sampleEngineGoal=this.sampleWhineGoal=this.sampleReleaseGoal=this.sampleTurboGoal=0;
+  this.sampleLP=pole(34);
   this.debugMuteTurbo=false;this.debugMuteIntake=false;this.blipCount=0;
   this.meshIn=1;this.cutEnv=0;this.cutRise=pole(158);this.cutRelease=Math.exp(-17/rate);this.cutRaw=0;
   this.duckRaw=this.duck=0;this.duckP=pole(108);this.duckFall=Math.exp(-13.5/rate);
@@ -55,6 +58,7 @@ class RallySynth{
   this.eventCounts={shift:0,lift:0,anti:0,impact:0,landing:0};this.rpm=this.rev=1250;this.speed=this.gas=this.velocity=this.pedal=0;this.gear=null;this.serial=0;this.seed=72;
  }
  set(data){
+  const a=data.sampleMix||{};this.sampleEngineGoal=bounded(a.engine,0,1,0);this.sampleWhineGoal=bounded(a.whine,0,1,0);this.sampleReleaseGoal=bounded(a.release,0,1,0);this.sampleTurboGoal=bounded(a.turbo,0,1,0);
   this.rev=bounded(data.rpm,450,9200,1250);this.velocity=bounded(Math.abs(data.vel)*.029,0,2.2,0);
   const oldPed=this.pedal;this.pedal=data.shift>.04?.08:bounded(data.gas,0,1,0);
   let gear=bounded(data.gear,-1,9,1),serial=bounded(data.hitSerial,0,1e12,0);
@@ -204,7 +208,11 @@ class RallySynth{
    const engine=(this.exhaust*.30+this.body*.15)*shiftGate+this.intakeTap+catchP*(.091*metal+.039*intakeWave);
    if(this.debugMuteTurbo)turbo=0;
    const release=this.debugMuteLift?0:(this.debugMuteTurbo?0:flutter)+pop;
-   const drive=engine+whine+turbo+release;
+   this.sampleEngine+=(this.sampleEngineGoal-this.sampleEngine)*this.sampleLP;
+   this.sampleWhine+=(this.sampleWhineGoal-this.sampleWhine)*this.sampleLP;
+   this.sampleRelease+=(this.sampleReleaseGoal-this.sampleRelease)*this.sampleLP;
+   this.sampleTurbo+=(this.sampleTurboGoal-this.sampleTurbo)*this.sampleLP;
+   const drive=engine*(1-this.sampleEngine)+whine*(1-this.sampleWhine)+turbo*(1-this.sampleTurbo)+release*(1-this.sampleRelease);
    const originalBed=roll*.61+air+thud+landing;
    const mixed=this.debugBedOnly?originalBed:((drive+roll*.61+air)*(1-.125*this.duck)+thud+clack+landing);
    const target=clip(1.22*mixed);
@@ -218,8 +226,8 @@ class RallySynth{
    const leftTap=.095*D[(j-U[0])&m]-.050*D[(j-U[3])&m]+.031*D[(j-U[4])&m];
    const rightTap=.084*D[(j-U[1])&m]-.048*D[(j-U[2])&m]+.030*D[(j-U[5])&m];
    this.roomPos=(j+1)&m;
-   const side=baseSide+whine*.035+stones*.19+clack*.015;
-   const centre=this.out*.88+this.intakeTap*.095,lev=Math.abs(centre);this.compEnv+=(lev-this.compEnv)*(lev>this.compEnv?this.compAttack:this.compRelease);
+   const side=baseSide+whine*(1-this.sampleWhine)*.035+stones*.19+clack*.015;
+   const centre=this.out*.88+this.intakeTap*(1-this.sampleEngine)*.095,lev=Math.abs(centre);this.compEnv+=(lev-this.compEnv)*(lev>this.compEnv?this.compAttack:this.compRelease);
    const trim=1/(1+.90*Math.max(0,this.compEnv-.47));
    l[i]=safety((centre-side+(this.debugMuteCabin?0:leftTap))*trim);
    r[i]=safety((centre+side+(this.debugMuteCabin?0:rightTap))*trim);

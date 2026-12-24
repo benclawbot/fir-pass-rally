@@ -6,7 +6,7 @@ const index=fs.readFileSync(path.join(dist,'index.html'),'utf8'),entry=index.mat
 assert(entry);assert.equal(entry[2],hash(src).slice(0,16));assert.deepEqual(fs.readFileSync(path.join(dist,entry[1]),'utf8'),src);
 const name=src.match(/addModule\('assets\/(rally-audio-([0-9a-f]{16})\.js)'\)/);assert(name);
 const approved='9df3f399fde6bb56c59834950a0bc6559869f16f0fd2e31c922a8c2d765e7fbe',voice=fs.readFileSync(path.join(dist,'assets',name[1]),'utf8');
-assert.equal(hash(fs.readFileSync(path.join(dist,'assets','rally-audio-9df3f399fde6bb56.js'))),approved);assert.equal(hash(voice),'16c0d8d3ce9b2ac1032c1890958bd52e3b5550f64597a4120b5208e4f5fb0fce');assert.equal(name[2],hash(voice).slice(0,16));assert.equal(fs.readFileSync(path.join(dir,'tools/audio_worklet_source.js'),'utf8'),voice);
+assert.equal(hash(fs.readFileSync(path.join(dist,'assets','rally-audio-9df3f399fde6bb56.js'))),approved);assert.equal(hash(voice),'4ff254a4801ba00cc4839de9816805090fe3d03957f5c64e47f1e011c8336688');assert.equal(name[2],hash(voice).slice(0,16));assert.equal(fs.readFileSync(path.join(dir,'tools/audio_worklet_source.js'),'utf8'),voice);
 const physics={TextDecoder,URLSearchParams,console};vm.createContext(physics);vm.runInContext(src.slice(0,src.indexOf(';function Es(r,e,t)'))+';globalThis.qa={Sn,RallyStage,Mt};})();',physics);
 const Q=physics.qa,doc={hidden:false};
 const {C,N}=new Function('document','RallyStage',src.slice(src.indexOf('function rallyStageTyres('),src.indexOf('var Cn=',src.indexOf('class RallyNativeAudio{'))) + ';return {C:Rn,N:RallyNativeAudio}')(doc,Q.RallyStage);

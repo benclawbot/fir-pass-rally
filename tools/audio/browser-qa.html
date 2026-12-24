@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fir Pass Rally V31 audio QA</title><style>body{background:#141821;color:white;font:17px system-ui;margin:24px}button,a{padding:12px;color:#e7fffd;background:#31576d;display:inline-block;margin:5px;}pre{white-space:pre-wrap}</style><h1>Fir Pass Rally sample playback QA</h1><p>Actual production audio class and uploaded engine banks. Select a vehicle and run the sample playback test.</p><div><a href="?car=works">Impreza / Works</a><a href="?car=a3">Audi</a><a href="?car=gr">Yaris</a><a href="?car=i20">i20</a><a href="?car=works&fallback=1">Fallback</a><a href="?car=a3&fallback=1">Audi fallback</a><a href="?car=gr&fallback=1">Yaris fallback</a><a href="?car=i20&fallback=1">i20 fallback</a></div><button id="run">Run audio checks</button><pre id="result">Ready</pre>
+<script>
+if(new URLSearchParams(location.search).has('fallback')){const Base=AudioContext;window.AudioContext=class extends Base{constructor(o){super(o);Object.defineProperty(this,'audioWorklet',{value:undefined});}}}
+</script><script src="audio.js"></script><script>
+const $=s=>document.getElementById(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let data={rev:1250,gear:1,gas:0,vel:0,shift:0,hits:0,limiting:false};function push(next){Object.assign(data,next);sound.update(data,false)}
+$('run').onclick=async()=>{try{$('run').disabled=true;$('result').textContent='Loading samples';sound.wake();push({});
+for(let i=0;i<160&&!(sound.live&&sound.recorded?.ready&&sound.ctx?.state==='running');i++)await sleep(100);
+if(!(sound.live&&sound.recorded?.ready))throw Error('Unable to load');
+const c=sound.ctx,rec=sound.recorded,an=c.createAnalyser();an.fftSize=2048;sound.gain.connect(an);
+const a=new Float32Array(an.fftSize),rms=()=>{an.getFloatTimeDomainData(a);let sum=0,peak=0;for(const x of a){sum+=x*x;peak=Math.max(peak,Math.abs(x))}return [Math.sqrt(sum/a.length),peak]};
+push({});await sleep(500);const idle=rms(),steps=[];
+for(const rev of [3000,5000,7000,8300]){for(let j=0;j<6;j++){push({rev,vel:rev/240,gas:1,gear:3});await sleep(40)}steps.push({rpm:rev,engine:sound.recordedMix.engine,level:rms()});}
+push({gas:0,rev:6200});await sleep(250);const lift={events:rec.events.map(e=>e.kind),level:rms()};
+sound.toggle();await sleep(400);const suspended=c.state;sound.toggle();await sleep(200);push({rev:1250,gas:0,vel:0});await sleep(250);
+const final={vehicle:rec.id,tracks:rec.tracks.size,failed:rec.failed,native:!sound.node.port,rate:c.sampleRate,idle,steps,lift,suspended,resumed:c.state,resumedLevel:rms()};
+$('result').textContent=JSON.stringify(final,null,2);
+sound.gain.disconnect(an);sound.toggle();
+}catch(e){$('result').textContent='ERROR '+e.stack;}};
+</script></html>

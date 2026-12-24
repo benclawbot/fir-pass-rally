@@ -2,7 +2,7 @@
 
 ![The four-car garage with the Toyota GR Yaris Rally1 on the rotating stand](docs/garage.jpg)
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V30 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V31 · Desktop and mobile
 
 Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to either shared cockpit view.
 
@@ -23,6 +23,12 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V31 · Local vehicle lighting and individual engine sounds
+
+- Real surroundings now reflect in the car’s paint and glass, with material-specific clearcoat, roughness and more grounded contact shadows. [See matched native screenshots and lighting QA](docs/v31-qa/car-lighting.md).
+- Separate engine sample banks for Works Sedan (Impreza), Audi A3, GR Yaris and Hyundai i20. The twelve acceleration bands were edited from the owner’s supplied demo recordings, not newly recorded steady RPMs. [Audio implementation and validation](docs/recorded-engine-v31.md).
+- The original four cars, chassis geometry, V30 handling and close chase camera are retained.
 
 ### V30 · Solid barriers, correct directions, predictable handling, closer chase camera and installable app
 

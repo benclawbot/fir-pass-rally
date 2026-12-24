@@ -39,8 +39,9 @@ const gl=new Proxy(constants,{get(t,k){
  };
 }});
 const dummy2d={fillRect(){},fillText(){},strokeText(){}};
+const width=Number(process.env.RALLY_WIDTH||1000),height=Number(process.env.RALLY_HEIGHT||360),aspect=width/height;
 const sweep=process.env.RALLY_SWEEP==='1',touch=process.env.RALLY_DEVICE==='touch';
-const ctx={console,TextDecoder,URLSearchParams,matchMedia:()=>({matches:touch}),innerWidth:1000,innerHeight:360,devicePixelRatio:1,addEventListener(){},document:{createElement:()=>({getContext:()=>dummy2d})}};
+const ctx={console,TextDecoder,URLSearchParams,location:{search:"?car="+(process.env.RALLY_CAR||"works")},matchMedia:()=>({matches:touch}),innerWidth:width,innerHeight:height,devicePixelRatio:1,addEventListener(){},document:{createElement:()=>({getContext:()=>dummy2d})}};
 vm.createContext(ctx);let cut=src.indexOf('var Cn=');if(cut==-1)throw Error('Renderer boundary changed.');
 vm.runInContext(src.slice(0,cut)+';globalThis.qa={Hs,Sn,Ri,RallyStage};})();',ctx);
 const assets={},base='dist/assets/';
@@ -59,12 +60,24 @@ if(selected&&selected!=='fir-pass'){
 }
 if(ctx.qa.RallyStage?.sedan){
  for(const file of Object.values(ctx.qa.RallyStage.maps(assets['course.json'].stage)))assets[file]={file,close(){}};
+ const paint=ctx.qa.RallyStage.sedan.paint;if(paint)assets[paint]={file:paint,close(){}};
  const f=ctx.qa.RallyStage.sedan.file,b=zlib.gunzipSync(fs.readFileSync(base+f));
  assets[f]=b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
 }
 const game=new ctx.qa.Sn(assets['course.json']);game.reset(false);game.d=scene;game.yaw=Number(process.env.RALLY_YAW||0);game.steer=.08;game.t=1;game.vel=10;
-const canvas={getContext:()=>gl},renderer=ctx.qa.Hs(canvas,assets),frame=game.frame(1000/360,process.env.RALLY_SEAT==="chase"?"chase":false);
-if(process.env.RALLY_HAIRPIN_TRACE){
+const canvas={getContext:()=>gl},renderer=ctx.qa.Hs(canvas,assets),frame=game.frame(aspect,process.env.RALLY_SEAT==="chase"?"chase":false);
+if(process.env.RALLY_PROBE_TRACE){
+ // Through actual production drive state: inspect successive atlas publications
+ // and ensure a camera change resumes a complete probe instead of stale faces.
+ game.reset(false);game.d=scene;game.vel=15;game.gear=3;
+ for(let i=0;i<15;i++){
+  game.tick(1/60,{gas:.30,turn:0});
+  renderer.paint(game.frame(aspect,"chase"));
+  commands.push(["qaStageFrame",i,"probe"]);
+ }
+ game.tick(1/60,{gas:.25});renderer.paint(game.frame(aspect,false));commands.push(["qaStageFrame",15,"cockpit"]);
+ game.tick(1/60,{gas:.25});renderer.paint(game.frame(aspect,"chase"));commands.push(["qaStageFrame",16,"return"]);
+}else if(process.env.RALLY_HAIRPIN_TRACE){
  const trace=JSON.parse(fs.readFileSync(process.env.RALLY_HAIRPIN_TRACE,'utf8'));
  if(selected!==trace.stage)throw Error("Trace stage mismatch");
  game.reset(false);game.d=1488;game.vel=55/3.6;game.gear=3;
@@ -72,7 +85,7 @@ if(process.env.RALLY_HAIRPIN_TRACE){
  for(let i=0;i<trace.frames.length;i++){
    const q=trace.frames[i];game.tick(1/trace.hz,{...q.controls,auto:true});
    if(Math.abs(game.d-q.state.d)>1e-8 || Math.abs(game.yaw-q.state.yaw)>1e-8)throw Error("Physics trace mismatch at "+i);
-   if(take.has(i)||process.env.RALLY_SPRAY_TRACE&&i%6===0){renderer.paint(game.frame(1000/360,"chase"));if(take.has(i))commands.push(["qaStageFrame",i,q.phase]);}
+   if(take.has(i)||process.env.RALLY_SPRAY_TRACE&&i%6===0){renderer.paint(game.frame(aspect,"chase"));if(take.has(i))commands.push(["qaStageFrame",i,q.phase]);}
  }
  if(game.hits!==0)throw Error("hairpin contact");
 }else if(process.env.RALLY_SPRAY_TRACE){
@@ -83,16 +96,16 @@ if(process.env.RALLY_HAIRPIN_TRACE){
  for(let i=0;i<168;i++){
   const t=i/120,cmd=t<.35?{gas:.45,turn:0}:t<.93?{turn:.78,slide:1}:{turn:-.6,gas:.38};
   game.tick(1/120,{...cmd,auto:true});
-  if(i%6===0||[48,110,150].includes(i)){renderer.paint(game.frame(1000/360,"chase"));if([0,48,110,150].includes(i))commands.push(["qaStageFrame",i,t<.35?"rolling":t<.93?"drift":"recovery"]);}
+  if(i%6===0||[48,110,150].includes(i)){renderer.paint(game.frame(aspect,"chase"));if([0,48,110,150].includes(i))commands.push(["qaStageFrame",i,t<.35?"rolling":t<.93?"drift":"recovery"]);}
  }
 }else if(sweep){
  const len=assets['course.json'].length,step=Number(process.env.RALLY_SWEEP_STEP||150);
  for(let d=0;d<=len;d+=step){
-  game.reset(false);game.d=d;game.t=d/20+1;game.vel=15;game.yaw=0;renderer.paint(game.frame(1000/360,process.env.RALLY_SEAT==="chase"?"chase":false));commands.push(['qaStageFrame',d,'ahead']);
+  game.reset(false);game.d=d;game.t=d/20+1;game.vel=15;game.yaw=0;renderer.paint(game.frame(aspect,process.env.RALLY_SEAT==="chase"?"chase":false));commands.push(['qaStageFrame',d,'ahead']);
   // At every fourth station, inspect the other side of the scenery as well.
-  if(d%(step*4)===0){game.yaw=1.15;renderer.paint(game.frame(1000/360,process.env.RALLY_SEAT==="chase"?"chase":false));commands.push(['qaStageFrame',d,'turn']);}
+  if(d%(step*4)===0){game.yaw=1.15;renderer.paint(game.frame(aspect,process.env.RALLY_SEAT==="chase"?"chase":false));commands.push(['qaStageFrame',d,'turn']);}
  }
- game.reset(false);game.d=len-1;game.t=len/20+1;renderer.paint(game.frame(1000/360,process.env.RALLY_SEAT==="chase"?"chase":false));commands.push(['qaStageFrame',len-1,'finish']);
+ game.reset(false);game.d=len-1;game.t=len/20+1;renderer.paint(game.frame(aspect,process.env.RALLY_SEAT==="chase"?"chase":false));commands.push(['qaStageFrame',len-1,'finish']);
 }else renderer.paint(frame);
-fs.closeSync(fd);fs.writeFileSync(out+'.json',JSON.stringify({commands,width:canvas.width,height:canvas.height,eye:frame.eye,d:scene,probeOrigin:frame.probeOrigin||null}));
+fs.closeSync(fd);fs.writeFileSync(out+'.json',JSON.stringify({commands,width:canvas.width,height:canvas.height,eye:frame.eye,d:scene,probeOrigin:frame.probeOrigin||null,car:ctx.qa.RallyStage.sedan.id,stage:assets["course.json"].stage?.id||"fir-pass",aspect}));
 console.log(commands.length,'actual draw/state commands;',Math.ceil(written/1024/1024),'MiB buffers;',canvas.width,canvas.height);

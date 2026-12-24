@@ -4670,7 +4670,7 @@ const works={
   "bytes": 1281265,
   "sha256": "9ba4924b0e0e37bc501ab112e8e27eec27bf4eb33ace7b275238463894bd3d44"
 };
-const fleet={works,...{"i20": {"file": "i20-2db412106d90.bin.gz", "vertices": 36672, "triangles": 37647, "sha256": "2db412106d90cea80da7174664e644fd3a36da9ba035cc4e252934531e109a69", "paint": "i20-paint.webp", "track": 0.758, "half": 1.2525, "radius": 0.327}, "a3": {"file": "a3-158bed89f3da.bin.gz", "vertices": 173225, "triangles": 225142, "sha256": "158bed89f3da9e6de87a155ad91ec376d8b96a1e7c10dcce81c1a55cf1268754", "paint": "a3-paint.webp", "track": 0.848, "half": 1.3245, "radius": 0.321}, "gr": {"file": "gr-02cb2f134a65.bin.gz", "vertices": 124543, "triangles": 146734, "sha256": "02cb2f134a6578f9f28fd1e700c4df158adbbaeb4a1cb18e91616aaae0789e1e", "paint": "gr-paint.webp", "track": 0.795, "half": 1.2725, "radius": 0.343}}};
+const fleet={works,...{"i20": {"file": "i20-2db412106d90.bin.gz", "vertices": 36672, "triangles": 37647, "sha256": "2db412106d90cea80da7174664e644fd3a36da9ba035cc4e252934531e109a69", "paint": "i20-paint.webp", "track": 0.758, "half": 1.2525, "radius": 0.327}, "a3": {"file": "a3-158bed89f3da.bin.gz", "vertices": 173225, "triangles": 225142, "sha256": "158bed89f3da9e6de87a155ad91ec376d8b96a1e7c10dcce81c1a55cf1268754", "paint": "a3-paint.webp", "track": 0.848, "half": 1.3245, "radius": 0.321}, "gr": {"file": "gr-9d1c7f9d772a.bin.gz", "vertices": 124543, "triangles": 146734, "sha256": "9d1c7f9d772a9137ce49edcdeb8e36fe3fd4358a6a1fa2503af71d2e3bfb1326", "paint": "gr-paint.webp", "track": 0.795, "half": 1.2725, "radius": 0.343}}};
 const profiles={
  works:[1,1,1,1],i20:[.956,1.055,1,.94],gr:[1.075,1.02,1.032,.98],a3:[1.024,.945,1.012,1.095]
 };
@@ -4797,13 +4797,20 @@ vec3 footprint(vec3 color,vec3 position,float lit){
  vec2 d=position.xy-carOrigin.xy;
  if(carOrigin.w<=.0||dot(d,d)>42.)return color;
  vec2 local=abs(vec2(dot(d,carHeading.xy),dot(d,carHeading.zw)));
- float hull=length(max(local-vec2(.58,1.56),vec2(.0)));
- float tire=length((local-vec2(.785,1.275))*vec2(1.1,.79));
- float ao=.48*(1.-smoothstep(.0,.74,hull))+.36*(1.-smoothstep(.06,.34,tire));
- ao*=1.-smoothstep(.0,.84,carOrigin.z);
+ // The undertray blocks skylight even without direct sun. Soft outer
+ // penumbra follows the whole actual car, while the narrow tyre contacts
+ // anchor the moving wheel centres. Both lift away on a jump.
+ vec2 bodyExtent=vec2(${glFloat((sedan.track??.785)+.16)},${glFloat((sedan.half??1.275)+.94)});
+ vec2 hubs=vec2(${glFloat(sedan.track??.785)},${glFloat(sedan.half??1.275)});
+ float hull=length(max(local-bodyExtent,vec2(0.)));
+ float tyre=length((local-hubs)*vec2(1.24,.82));
+ float outer=1.-smoothstep(.02,.83,hull);
+ float under=1.-smoothstep(.02,.36,length(max(local-bodyExtent*.87,vec2(0.))));
+ float contact=1.-smoothstep(.075,.42,tyre);
+ float ground=1.-smoothstep(.015,.78,carOrigin.z);
  float light=carOcclusion(position,.0018);
- color*=1.-(1.-light)*lit*min(.53,keyLight.g*.72);
- color*=1.-ao;
+ color*=1.-(1.-light)*lit*min(.64,keyLight.g*.82);
+ color*=1.-ground*clamp(.24*outer+.39*under+.30*contact,0.,.80);
  if(local.y>1.68&&dot(d,carHeading.zw)<.0){
    float area=length((local-vec2(.621,2.36))*vec2(1.7,.92));
    color+=vec3(.126,.009,.003)*carOrigin.w*exp(-2.6*area*area);
@@ -4889,7 +4896,15 @@ function makeVehicle(gl,mesh,stage,small,bind,compile){
   dust(x,reset);
   gl.depthMask(true);gl.disable(gl.BLEND);
  }
- return {prepare,cast,paint};
+ function reflection(current,previous,blend,size,blur,from,to){
+   gl.useProgram(car.p);
+   const u=car.u;
+   gl.uniform1i(u.probe,current);gl.uniform1i(u.oldProbe,previous);
+   gl.uniform4f(u.probeBlend,blend,size,0,blur);
+   gl.uniform4f(u.previousOrigin,...from,1);
+   gl.uniform4f(u.currentOrigin,...to,1);
+ }
+ return {prepare,cast,paint,reflection};
 }
 
 // The vertex stream comes directly from the evaluated Blender objects. Normals
@@ -4930,6 +4945,8 @@ precision highp float;
 in float irradiance;
 in vec2 paintUV;
 uniform sampler2D livery;
+uniform sampler2D probe,oldProbe;
+uniform vec4 probeBlend,previousOrigin,currentOrigin;
 in vec3 P,N,C,rest;
 flat in int part;
 uniform vec4 eye,info,state;
@@ -4937,82 +4954,137 @@ uniform sampler2D grit;
 out vec4 pixel;
 ${sceneryLight(k)}
 ${carShadowGLSL}
+const float pi=3.14159265;
+vec3 linearColour(vec3 c){return pow(max(c,vec3(0.)),vec3(2.2));}
+vec3 displayColour(vec3 c){
+ // Preserve luminance in saturated liveries and shoulder only the hot highlights.
+ c=max(c,vec3(0.));
+ float high=max(c.r,max(c.g,c.b));
+ c/=1.+.22*max(high-1.,0.);
+ return pow(c,vec3(1./2.2));
+}
+vec3 fresnel(vec3 f0,float v){return f0+(1.-f0)*pow(1.-clamp(v,0.,1.),5.);}
+float ggx(float nH,float rough){
+ float a=max(.055,rough*rough),a2=a*a;
+ float d=nH*nH*(a2-1.)+1.;
+ return a2/(pi*d*d);
+}
+float smith(float nV,float nL,float rough){
+ float a=rough*rough,k=(a+1.)*(a+1.)*.125;
+ return (nV/(nV*(1.-k)+k))*(nL/(nL*(1.-k)+k));
+}
+vec3 directBRDF(vec3 f0,float rough,float nV,float nL,float nH,float vH){
+ return fresnel(f0,vH)*ggx(nH,rough)*smith(nV,nL,rough)/max(.06,4.*nV*nL);
+}
+// Project into an immutable cubemap atlas. A 6% gutter prevents face seams;
+// parallax uses the encoded distance of the real nearby tree, road or wall.
+vec2 garageProbeCoord(vec3 r,float level,float facePx){
+ vec3 a=abs(r);float face,major;vec2 p;
+ if(a.z>max(a.x,a.y)){major=a.z;if(r.z>0.){face=4.;p=vec2(r.x,-r.y);}else{face=5.;p=r.xy;}}
+ else if(a.x>a.y){major=a.x;if(r.x>0.){face=1.;p=vec2(-r.y,r.z);}else{face=3.;p=vec2(r.y,r.z);}}
+ else{major=a.y;if(r.y>0.){face=0.;p=vec2(r.x,r.z);}else{face=2.;p=vec2(r.x,r.z);}}
+ float pad=(.5*exp2(ceil(level))+.5)/facePx;
+ vec2 uv=clamp(.5+p*(.471698/max(.0001,major)),vec2(pad),vec2(1.-pad));
+ return vec2((face+uv.x)/6.,uv.y);
+}
+vec3 garageSample(sampler2D tex,vec3 centre,vec3 dir,float level){
+ vec3 off=P-centre;
+ float a=textureLod(tex,garageProbeCoord(dir,level,probeBlend.y),level).a;
+ float radius=clamp(6.*a/max(.012,1.-a),.7,400.);
+ float d=dot(off,dir);
+ float travel=max(.15,sqrt(max(.04,radius*radius-dot(off,off)+d*d))-d);
+ return textureLod(tex,garageProbeCoord(off+dir*travel,level,probeBlend.y),level).rgb;
+}
+vec3 localIBL(vec3 dir,float rough){
+ if(probeBlend.y<1.)return tourLandscape(dir);
+ float level=.45+rough*3.25+probeBlend.w;
+ level=min(level,4.);
+ vec3 a=garageSample(oldProbe,previousOrigin.xyz,dir,level);
+ vec3 b=garageSample(probe,currentOrigin.xyz,dir,level);
+ return mix(a,b,probeBlend.x);
+}
 void main(){
- vec3 V=normalize(eye.xyz-P);
- vec3 n=normalize(N);
- if(dot(n,V)<.0)n=-n;
- float view=clamp(dot(n,V),.0,1.);
- float facing=pow(1.-view,4.);
- vec3 R=reflect(-V,n);
- float shade=shelter(P,n);
- shade*=carOcclusion(P+n*.008,.0026);
- float sun=max(dot(n,sunlight),0.)*shade;
- float specular=clamp(dot(reflect(-V,n),sunlight),.0,1.);
+ vec3 V=normalize(eye.xyz-P),n=normalize(N);
+ if(dot(n,V)<0.)n=-n;
+ float nV=max(.035,dot(n,V));
+ vec3 R=reflect(-V,n),H=normalize(V+sunlight);
+ float nL=max(dot(n,sunlight),0.),nH=max(dot(n,H),0.),vH=max(dot(V,H),.02);
+ float sunShadow=shelter(P,n),selfShadow=carOcclusion(P+n*.008,.0026);
+ float shade=sunShadow*selfShadow;
  float sky=smoothstep(-.32,.32,R.z);
- vec3 env=tourLandscape(R);
- vec3 bounce=${vec(splatter)}*(.30+.48*state.z);
- vec3 reflected=mix(bounce,env,sky)*(.51+.49*state.z);
- vec3 key=keyLight*sun;
- vec3 fill=ambientLight*(.682+.36*max(n.z,.0))*(.74+.26*state.z);
- if(part==14||part==7||part==6){fill*=.62;key*=.53;}
- fill*=.28+.86*irradiance;
- fill+=bounce*(.24*irradiance*(1.-n.z));
  vec3 tint=part==17?texture(livery,paintUV).rgb:C;
- float alpha=0.;
  vec2 st=vec2(rest.x+rest.y*.884,rest.z+rest.y*.37);
  vec3 cloud=texture(grit,st*.97).rgb;
  vec3 fine=texture(grit,st*4.1+cloud.rb*.078).rgb;
  float spots=.48*cloud.g+.19*fine.b+.33*fine.g;
- float grime=smoothstep(.481,.603,spots+(.428-rest.z)*.313+state.w*.042);
- float apron=1.-smoothstep(.135,.913,rest.z);
- float mud=clamp(apron*(.12+.11*state.w)+grime*.82,0.,.95);
- vec3 muck=${vec(splatter)}*(.64+.74*fine.r);
- ${wet?`mud*=.71;`:snow?`mud*=.80;`:k==="ger"?`mud*=.41;`:""}
- bool lacquer=part==17||part==0||part==12||part==13;
- bool chrome=part==3||part==14;
+ float apron=1.-smoothstep(.12,.91,rest.z);
+ float grime=smoothstep(.49,.61,spots+(.36-rest.z)*.30+state.w*.038);
+ float mud=clamp(apron*(.06+.125*state.w)+grime*.74,0.,.92);
+ ${wet?`mud*=.74;`:snow?`mud*=.80;`:k==="ger"?`mud*=.42;`:""}
+ bool paint=part==17||part==0||part==12||part==13;
+ bool metal=part==3||part==14;
  bool lens=(part>=8&&part<=11)||part==15||part==16;
- float coat=part==17?.115:part==0?.146:part==12?.087:part==1?.076:lens?.171:chrome?.49:.029;
- float smoothness=part==17?.82:part==0?.86:lens?.92:chrome?.73:part==1?.42:.18;
- float occlusion=.635+.365*smoothstep(.076,.601,rest.z);
- if(part==6||part==7){mud=0.;coat=.0;tint*=.53;}
- if(part==4||part==5){mud=.61*mud+.17;occlusion*=.816;}
- if(chrome||lens)mud*=.49;
- vec3 base=mix(tint,muck,mud);
- vec3 col=base*(fill+key*1.12+vec3(.056))*occlusion;
- if(part==6)col*=.40;
- float flash=pow(specular,mix(23.,310.,smoothness))*smoothness;
- float lobe=pow(specular,16.)*.137;
- vec3 glint=(flash*1.81+lobe)*keyLight*shade*(.37+smoothness);
- float fres=coat+(1.-coat)*facing*.723;
- col=mix(col,reflected,fres*(1.-mud*.85)*smoothstep(.007,.065,coat));
- col+=glint*(1.-mud*.78);
- if(lacquer){
-   col+=.044*fill*(.46+.54*n.z)*(1.-mud);
-   col+=max(vec3(0.),env-.51)*smoothstep(.16,.71,R.z)*(.063+.16*facing)*(1.-mud);
-   col*=vec3(1.035,.936,.911);
-   col+=.048*tint*shade;
-   ${wet?`col+=reflected*smoothstep(.64,.77,fine.b)*.158;`:""}
+ bool glass=part==2;
+ bool rubber=part==4||part==5;
+ if(part==6||part==7){mud=0.;tint*=.55;}
+ if(rubber)mud=.65*mud+.14;
+ if(metal||lens||glass)mud*=.35;
+ // Texture-varying roughness preserves matte carbon, tyre and decal detail.
+ float tone=max(tint.r,max(tint.g,tint.b));
+ // Very dark regions in the GLB authoring atlas include uncoated carbon
+ // and plastic appendages, not a second glossy coat of body paint.
+ float gloss=part==17?smoothstep(.06,.34,tone):1.;
+ float paintGloss=mix(.62,.245,gloss);
+ float rough=paint?paintGloss:metal?.29:lens?.21:glass?.16:rubber?.88:part==1?.62:.73;
+ rough=clamp(rough+mud*.37+(fine.r-.5)*.055,.15,.98);
+ float metalness=metal?.84:part==18?.16:0.;
+ vec3 dirt=${vec(splatter)}*(.64+.74*fine.r);
+ vec3 albedo=linearColour(mix(tint,dirt,mud));
+ float localAO=clamp(.18+.94*irradiance,.23,1.);
+ float groundAO=.75+.25*smoothstep(.03,.48,rest.z);
+ float ao=localAO*groundAO;
+ if(part==6||part==7)ao*=.52;
+ // Keep diffuse/coat energies distinct: diffuse uses both sky and floor
+ // bounce, whereas the glossy coat mirrors the REAL local scenery.
+ vec3 env=linearColour(localIBL(R,rough));
+ vec3 bounce=linearColour(${vec(splatter)});
+ vec3 fill=ambientLight*(.30+.49*smoothstep(-.15,.97,n.z))*(.78+.22*state.z)+bounce*.17*(1.-max(0.,n.z));
+ fill*=.70+.30*sunShadow;
+ vec3 key=keyLight*nL*shade;
+ vec3 f0=mix(vec3(.040),albedo,metalness);
+ vec3 F=fresnel(f0,nV);
+ vec3 diffuse=albedo*(1.-metalness)*(1.-F)*(fill+key*1.20)*ao;
+ vec3 envSpec=env*F*(.60+.40*ao)*(1.-.64*rough);
+ vec3 spec=directBRDF(f0,rough,nV,nL,nH,vH)*key*1.18;
+ // Vehicle paint has a thin clear coat over the actual livery; a gentle
+ // orange-peel modulation breaks perfect toy-like plastic highlights.
+ float clear=paint?(1.-mud*.87)*mix(.28,.91,gloss):0.;
+ float clearRough=clamp(.19+.12*mud+(fine.b-.5)*.037,.15,.36);
+ vec3 Fcoat=fresnel(vec3(.042),nV)*clear;
+ vec3 coated=env*Fcoat*(.83+.17*ao)*1.07;
+ vec3 coatSun=directBRDF(vec3(.04),clearRough,nV,nL,nH,vH)*key*clear*.92;
+ vec3 col=(diffuse+envSpec*(1.-.43*clear)+spec*(1.-.28*clear))*(1.-Fcoat)+coated+coatSun;
+ if(part==14)col+=env*.08*(.4+.6*ao);
+ float alpha=0.;
+ if(glass){
+   // Tinted transparency, grazing reflectance and front/rear scene detail,
+   // with the original mesh/cage still visible through the pane.
+   vec3 fg=fresnel(vec3(.041),nV);
+   col=env*(.24+.75*fg)+vec3(.004,.006,.009)+spec;
+   alpha=.65+.23*pow(1.-nV,3.)+.065*sky;
  }
- if(part==18&&rest.y<-.9&&C.r>C.g*1.35)col+=state.x*C*1.75;
- if(part==2){
-   // Back and side glass are drawn after opaque hardware, with depth test
-   // still enabled. The roll cage and crew remain visible through the tint.
-   col=reflected*(.372+.52*facing)+vec3(.019,.032,.047)+glint;
-   alpha=.53+.35*facing+.095*sky;
-   ${wet?`col+=.115*env*smoothstep(.68,.76,fine.r);`:""}
- }else if(lens){
-   float brake=part==9?1.:part==8?.31:.0;
+ if(part==18&&rest.y<-.9&&C.r>C.g*1.35)col+=state.x*linearColour(C)*1.75;
+ if(lens){
+   float brake=part==9?1.:part==8?.31:0.;
    float activeLight=${night?".48":wet?".25":".05"}+state.x*1.26;
-   col+=vec3(1.,.078,.016)*brake*activeLight;
-   if(part==10)col+=state.y*vec3(.84,.89,.93);
-   if(part==16)col+=vec3(${night?"1.5":wet?".571":".063"});
+   col+=vec3(.88,.027,.009)*brake*activeLight;
+   if(part==10)col+=state.y*vec3(.80,.84,.90);
+   if(part==16)col+=vec3(${night?"1.5":wet?".27":".016"});
    float fluting=smoothstep(.55,.93,sin(rest.x*470.))*(1.-smoothstep(.004,.022,fwidth(rest.x)));
-   col+=fluting*.073*reflected+glint*.53;
- }else if(part==13){
-   col+=C*${night?".37":".09"};
- }
- ${night?`col+=vec3(.064,.072,.098)*C+vec3(.048,.017,.015)*max(.0,-n.y);`:""}
- pixel=vec4(col,alpha);
+   col+=fluting*.052*env;
+ }else if(part==13)col+=albedo*${night?".23":".045"};
+ ${night?`col+=vec3(.008,.014,.038)*albedo+vec3(.010,.003,.002)*max(0.,-n.y);`:""}
+ pixel=vec4(displayColour(col),alpha);
 }`;
 }
 
@@ -5998,7 +6070,7 @@ vec2 probeCoord(vec3 r, float level, float facePx){
   if(r.x>0.){face=1.;p=vec2(-r.y,r.z);}else{face=3.;p=vec2(r.y,r.z);}
  }else{
   major=a.y;
-  if(r.y>0.){face=0.;p=vec2(r.x,r.z);}else{face=2.;p=vec2(-r.x,r.z);}
+  if(r.y>0.){face=0.;p=vec2(r.x,r.z);}else{face=2.;p=vec2(r.x,r.z);}
  }
  float pad=(.5*exp2(ceil(level))+.5)/facePx;
  vec2 uv=clamp(.5+p*(.471698/max(major,.0001)),vec2(pad),vec2(1.-pad));
@@ -6511,9 +6583,15 @@ let probeOld=0,probeLive=0,probeBuild=1,phase=0,snapshot=null,origins=[null,null
 let je=null;
 function advanceProbe(x,cut){
  if(cut||phase===0){
-  snapshot={...x,eye:[...x.probeWorldOrigin,x.vel]};
+  if(x.chase){
+   // Capture around the real external shell, not the moving driver's helmet.
+   const centre=new C(0,0,.86).applyMatrix4(new O().fromArray(x.vehicle.model));
+   const at=centre.toArray();
+   snapshot={...x,eye:[...at,x.vel],probeWorldOrigin:at,
+    rays:ul.map(face=>hl.clone().multiply(face.clone().setPosition(centre).invert()).elements)};
+  }else snapshot={...x,eye:[...x.probeWorldOrigin,x.vel]};
  }
- let start=cut?0:phase,stop=cut?6:phase+2,dest=cut?0:probeBuild,texture=probeParts[dest];
+ let start=cut?0:phase,stop=cut?6:Math.min(6,phase+(x.chase?1:2)),dest=cut?0:probeBuild,texture=probeParts[dest];
  // Snapshot uniforms (including lighting, wind and billboard eye) must match
  // for every face even while the real car advances between scheduled passes.
  I(snapshot,probePrograms);texture.use(0,start===0);
@@ -6526,7 +6604,14 @@ function advanceProbe(x,cut){
   if(cut){probeOld=probeLive=0;probeBuild=1;}
   else{let free=probeOld===probeLive?3-probeLive-probeBuild:probeOld;probeOld=probeLive;probeLive=probeBuild;probeBuild=free;}
  }
- I(x);t.useProgram(m.p);
+ I(x);
+ if(x.chase){
+  const travel=!je||cut?0:Math.hypot(...x.probeWorldOrigin.map((v,i)=>v-je.probeWorldOrigin[i]));
+  const blur=Math.min(.7,Math.max(x.vel,travel/Math.max(1/120,x.t-(je?.t||x.t)))/36);
+  exterior.reflection(probeSlots[probeLive],probeSlots[probeOld],probeOld===probeLive?1:phase/6,We,blur,origins[probeOld],origins[probeLive]);
+  return;
+ }
+ t.useProgram(m.p);
  t.uniform1i(m.u.probe,probeSlots[probeLive]);t.uniform1i(m.u.oldProbe,probeSlots[probeOld]);
  const travel=!je||cut?0:Math.hypot(...x.probeWorldOrigin.map((v,i)=>v-je.probeWorldOrigin[i]));
  // Filter width follows physical speed, not the number of frames the handset delivered.
@@ -6539,7 +6624,7 @@ function js(x){let L=x.chase?null:At.advance(x.t,x.vel,x.drive[2]);
  solar.update(x);
  const cut=!je||x.t<je.t||x.t-je.t>.40||Math.hypot(...x.probeWorldOrigin.map((v,i)=>v-je.probeWorldOrigin[i]))>6;
  if(x.chase){
-  exterior.prepare(x);I(x);
+  exterior.prepare(x);advanceProbe(x,cut||!je?.chase);I(x);
   if(!terrain||["fir","wal","swe","alp"].includes(terrain.typ)){Qe.use();kn(x,x.mirror,2);Qe.filter()}
   Nn.use();kn(x,x.world,0);exterior.paint(x,solar.matrix,cut||!je?.chase);
  }else{
@@ -6618,6 +6703,7 @@ class RallyNativeAudio{
    }
   };
   if(!d.active){this.gear=null;this.serial=d.hitSerial;this.landingSerial=d.landingSerial||0;this.armed=false;this.prevPedal=0;this.boost=0;this.lastTime=-1;return;}
+  const sm=d.sampleMix||{},sEngine=1-bounded(sm.engine,0,1,0),sWhine=1-bounded(sm.whine,0,1,0),sRelease=1-bounded(sm.release,0,1,0),sTurbo=1-bounded(sm.turbo,0,1,0);
   const speed=Math.min(2.2,Math.abs(bounded(d.vel,-200,200,0))*.029),rpm=bounded(d.rpm,450,9200,1250);
   const gas=d.shift>.04?.08:bounded(d.gas,0,1,0),gear=bounded(d.gear,-1,6,1),sr=bounded(d.hitSerial,0,1e12,0);
   const delta=this.lastTime>=0?Math.max(0,Math.min(1,now-this.lastTime)):1/60;this.lastTime=now;
@@ -6627,12 +6713,12 @@ class RallyNativeAudio{
   const pressure=this.boost*this.boost;
   target(this.motor.frequency,rpm/120,.038,.006);target(this.intake.frequency,rpm/120,.038,.006);
   target(this.ex.frequency,820+360*gas,.04,.6);
-  target(this.motorGain.gain,.104+.118*gas+.019*rev01);
-  target(this.intakeGain.gain,rev01*(.009+.094*gas));
+  target(this.motorGain.gain,(.104+.118*gas+.019*rev01)*sEngine);
+  target(this.intakeGain.gain,rev01*(.009+.094*gas)*sEngine);
   target(this.mesh.frequency,105+(7.55+.055*Math.abs(gear))*turns+100*s,.031,.08);
-  target(this.meshGain.gain,Math.min(1,s*1.65)*(.019+.038*gas+.011*rev01));
+  target(this.meshGain.gain,Math.min(1,s*1.65)*(.019+.038*gas+.011*rev01)*sWhine);
   target(this.turbo.frequency,1020+1120*this.boost+2.25*turns+22*s,.027,.16);
-  target(this.turboGain.gain,.039*pressure);target(this.spoolGain.gain,.36*pressure);
+  target(this.turboGain.gain,.039*pressure*sTurbo);target(this.spoolGain.gain,.36*pressure*sTurbo);
   const m=d.tyres;let roadLevel=.050+.215*speed;
   if(m)roadLevel=(roadLevel-(1-m.wet)*(.041+.061*speed))*(1-.65*m.soft);
   const ground=d.airborne?.055:1;
@@ -6654,13 +6740,13 @@ class RallyNativeAudio{
   if(changing){
    // Acoustic unloading only. Speed and the physical 164 ms shift window are owned by the car.
    E(this.drive.gain,[[0,.49,.008],[.086,.72,.026],[.12,1,.029]]);
-   if(gear>0&&this.gear>0&&gear<this.gear&&speed>.16&&rpm>3450){
+   if(gear>0&&this.gear>0&&gear<this.gear&&speed>.16&&rpm>3450&&sEngine>.025){
     E(this.blipGain.gain,[[0,.13*(.68+.32*rev01),.013],[.038,.106*(.68+.32*rev01),.014],[.080,0,.022]]);
    }
   }
   if(hit)E(this.duck.gain,[[0,.84,.009],[.030,1,.072]]);
   if(gas>.68&&this.boost>.33&&rpm>3700&&speed>.13)this.armed=true;
-  if(this.armed&&this.prevPedal>=.45&&gas<.45&&now-this.lastRelease>.22){
+  if(this.armed&&this.prevPedal>=.45&&gas<.45&&now-this.lastRelease>.22&&sRelease>.05){
    const a=Math.min(1,.33+this.boost*.77);this.armed=false;this.lastRelease=now;
    E(this.flutterGain.gain,[[0,.79*a,.006],[.013,0,.008],[.041,.55*a,.005],[.054,0,.010],[.088,.34*a,.006],[.103,0,.013],[.145,.12*a,.006],[.160,0,.017]]);
    E(this.flutterTone.gain,[[0,.046*a,.006],[.013,0,.010],[.043,.019*a,.006],[.056,0,.015]]);
@@ -6673,6 +6759,135 @@ class RallyNativeAudio{
  stop(){for(const n of this.nodes){try{n.stop();n.disconnect();}catch{}}for(const n of this.parts){try{n.disconnect();}catch{}}this.out.disconnect();}
 }
 
+/* RECORDED_DRIVETRAIN */
+// Profile data is generated from the user's WAV files. Demo runs are provenance
+// only, never full backing tracks mixed under arbitrary gameplay.
+const rallyRecordedProfiles={"works":{"name":"Impreza / Works Sedan","tracks":[{"name":"antilag_bang_1","kind":"bang","source":"antilag_bang_1.wav","source_sha256":"570095180270e09899073029673913a8d60db90a338a9eb6014abb79f57abdd3","duration":0.34997732426303857,"rate":44100,"asset":"works-antilag_bang_1-109b23a840d2.wav","rms":0.25594394344802857,"peak":0.891204833984375,"loop":false,"frames":15434,"sha256":"8e807d182abf860510a84c185452be10b70f6fd35f3faf73ee1a8ec064c59b67","join":0.0},{"name":"antilag_bang_2","kind":"bang","source":"antilag_bang_2.wav","source_sha256":"28ff75e8ace56d967f7fb3ee0f504f726c5bb93e23dca805b053d8e17e04e01c","duration":0.34997732426303857,"rate":44100,"asset":"works-antilag_bang_2-0cc20ac3dbaa.wav","rms":0.2666710100878943,"peak":0.891204833984375,"loop":false,"frames":15434,"sha256":"de7206033b54c3b0446988c65b5cb3c3a865f051098adc5953d485ddfad72957","join":0.0},{"name":"antilag_bang_3","kind":"bang","source":"antilag_bang_3.wav","source_sha256":"c54778c03e31aaed677ff3d0467e515bbc922e380c59ad16ba66b338fd9130b2","duration":0.34997732426303857,"rate":44100,"asset":"works-antilag_bang_3-74e26a1e72d5.wav","rms":0.24843200549857497,"peak":0.891204833984375,"loop":false,"frames":15434,"sha256":"2ef18b6acfa33ca3c0188d29bc9e6c29d5cddff365f163c1516cdc1c526f7fc6","join":0.0},{"name":"antilag_bang_4","kind":"bang","source":"antilag_bang_4.wav","source_sha256":"3bd056bc7b3e270a4d064cbed182d651b75dd50a86e193385c5f1d983881c1f1","duration":0.34997732426303857,"rate":44100,"asset":"works-antilag_bang_4-cb824766d9c0.wav","rms":0.2733029412679824,"peak":0.891204833984375,"loop":false,"frames":15434,"sha256":"7ed6bec6595f9c99146b66c844b43bb24520997a568dd886a35e728462684b14","join":0.0},{"name":"blowoff_flutter","kind":"flutter","source":"blowoff_flutter.wav","source_sha256":"2272403e0f38e81622b820a775c2165d8f3774f09c8a41bf44b8fdebf514bb6c","duration":0.6999773242630386,"rate":44100,"asset":"works-blowoff_flutter-5c83590b2a45.wav","rms":0.053128917330870704,"peak":0.707916259765625,"loop":false,"frames":30869,"sha256":"af4dd0e19e711dd6b85404185cde42f7f8953681a50ab1a8ca68284bc41c2ce2","join":0.0},{"name":"blowoff_psh","kind":"psh","source":"blowoff_psh.wav","source_sha256":"fa9b407c661e1041a2cf56af2c73bafb37a45aec7c41ac89d3fa79aa93feb021","duration":0.45,"rate":44100,"asset":"works-blowoff_psh-7a9d7a48b481.wav","rms":0.08268258464543403,"peak":0.707916259765625,"loop":false,"frames":19845,"sha256":"78c81c1fa3859f9e994aeed8a44587f02b05435392a9a253b9d661a458e3d14b","join":0.0},{"name":"demo_rally_run","kind":"reference","source":"demo_rally_run.wav","source_sha256":"6b7dd6a45f936651a21cfd392f38d53ccfdfa704a9809bb669b315cedee9dbb6","duration":13.89997732426304,"rate":44100},{"name":"derived_power_5500","kind":"power","source":"demo_rally_run.wav","source_sha256":"6b7dd6a45f936651a21cfd392f38d53ccfdfa704a9809bb669b315cedee9dbb6","duration":0.33,"rate":44100,"rpm":5451,"excerpt_s":[5.48,5.81],"guide_rpm":[4980,5900],"measured_rpm":5451.5,"pitch_ridge_median_error_pct":0.308,"pitch_span_ratio":[0.9143333410986695,1.0856548858430057],"harmonic_contrast":0.872,"edit":"varispeed glide compensation and circular overlap from original demo","overlap_frames":946,"phase_rotation_frames":570,"asset":"works-derived_power_5500-9373311110a6.wav","rms":0.43651046590201675,"peak":0.8070420104267317,"loop":true,"frames":13607,"sha256":"27873c3665307cb9cb057119122c2655ff1b69a00e0081b5f57f86e41b152fb8","join":4.8374777099069455e-05},{"name":"derived_power_6500","kind":"power","source":"demo_rally_run.wav","source_sha256":"6b7dd6a45f936651a21cfd392f38d53ccfdfa704a9809bb669b315cedee9dbb6","duration":0.37,"rate":44100,"rpm":6540,"excerpt_s":[7.24,7.61],"guide_rpm":[6250,6860],"measured_rpm":6540.44,"pitch_ridge_median_error_pct":0.293,"pitch_span_ratio":[0.9632220058909631,1.0367734861732512],"harmonic_contrast":0.819,"edit":"varispeed glide compensation and circular overlap from original demo","overlap_frames":962,"phase_rotation_frames":1415,"asset":"works-derived_power_6500-55c184e1dd79.wav","rms":0.42217526509006015,"peak":0.8440230547837062,"loop":true,"frames":15355,"sha256":"d28880d69b76c2d4647dae8214003c20f8a740657a18f052de583fae601abc48","join":2.283715562784172e-05},{"name":"derived_power_7100","kind":"power","source":"demo_rally_run.wav","source_sha256":"6b7dd6a45f936651a21cfd392f38d53ccfdfa704a9809bb669b315cedee9dbb6","duration":0.39,"rate":44100,"rpm":7097,"excerpt_s":[9.73,10.12],"guide_rpm":[6930,7270],"measured_rpm":7096.51,"pitch_ridge_median_error_pct":0.219,"pitch_span_ratio":[0.9743148754582031,1.0256821377257568],"harmonic_contrast":0.669,"edit":"varispeed glide compensation and circular overlap from original demo","overlap_frames":838,"phase_rotation_frames":1192,"asset":"works-derived_power_7100-587549c1756e.wav","rms":0.41860093093848283,"peak":0.8500370132957404,"loop":true,"frames":16361,"sha256":"0b1b8c1d93f3daae7efe642d469bedc78ffad70e5a0bebd18973d50bc01791af","join":2.1414459211216777e-05},{"name":"idle_loop","kind":"idle","source":"idle_loop.wav","source_sha256":"097482e958d297f1a6393b4490305c2b35dffd0ab307ffa2f4fbe7ed4b04e6d4","duration":4.0,"rate":44100,"rpm":1250,"overlap_frames":818,"phase_rotation_frames":13,"asset":"works-idle_loop-d5ee66b7602e.wav","rms":0.14886617385389417,"peak":0.50115966796875,"loop":true,"frames":175582,"sha256":"8cb54d1fadbe0ee61ba40eb62e5ceca3e6c91ccd332afb843d0043f4c89cba65","join":0.0},{"name":"launch_limiter_loop","kind":"limiter","source":"launch_limiter_loop.wav","source_sha256":"e3bd9c9c1532d1ed97e7a365347385639f150946523b9536b16804f8ee19fb40","duration":2.0,"rate":44100,"rpm":4500,"overlap_frames":794,"phase_rotation_frames":235,"asset":"works-launch_limiter_loop-9aa538c59003.wav","rms":0.25112563742849875,"peak":0.891204833984375,"loop":true,"frames":87406,"sha256":"35d3a70d1cd9a14da9e133de2cffe155fdbf8c320696f8da8d3a458eb86ed4f9","join":0.0},{"name":"off_throttle_2500_loop","kind":"coast","source":"off_throttle_2500_loop.wav","source_sha256":"caaf282f01d36a837b53235d20606ac92e33f18ae7d0b5656585708754aee901","duration":2.9760090702947846,"rate":44100,"rpm":2500,"overlap_frames":1170,"phase_rotation_frames":560,"asset":"works-off_throttle_2500_loop-1c6671e4fede.wav","rms":0.1772502318211367,"peak":0.4466552734375,"loop":true,"frames":130072,"sha256":"9404ebc45ca3cd86aa11c4a92b44790729d3cd1c421b4187ec5ad8e5d8b9774d","join":0.0}]},"a3":{"name":"Audi A3 (five-cylinder)","tracks":[{"name":"antilag_bang_1","kind":"bang","source":"antilag_bang_1(1).wav","source_sha256":"6d43c6d77365adbaf0967d5a83780a3b274d5ae79676d23dc328a3f0e2e8c1b1","duration":0.34997732426303857,"rate":44100,"asset":"a3-antilag_bang_1-618ca6c561a0.wav","rms":0.2063032061674473,"peak":0.888275146484375,"loop":false,"frames":15434,"sha256":"e4e6700c3d350d3be2f9a7f23e500fdadf249c753ff8e6cfad31d397ff5b5104","join":0.0},{"name":"antilag_bang_2","kind":"bang","source":"antilag_bang_2(1).wav","source_sha256":"e5d8f6fc70811cbadd212fa0365e5878dd73f7206274f3b653a90e4c5f6ebf55","duration":0.34997732426303857,"rate":44100,"asset":"a3-antilag_bang_2-f28149ac32c9.wav","rms":0.21238748296838045,"peak":0.891204833984375,"loop":false,"frames":15434,"sha256":"8f469f4269e4ae1891323caf61634346ecf43cb7705121c8738ab9710951ec6d","join":0.0},{"name":"antilag_bang_3","kind":"bang","source":"antilag_bang_3(1).wav","source_sha256":"c1b8c5e6fe25953d75d1bad2ecf00c35df17dfcf0231a7c973d9ca9eb72321a0","duration":0.34997732426303857,"rate":44100,"asset":"a3-antilag_bang_3-11b01a5c5eea.wav","rms":0.19307886100723665,"peak":0.891204833984375,"loop":false,"frames":15434,"sha256":"bb8fea12dd8e7c62ae317e9abb13b1a038944d842f7fd207cf36ec45d629dc57","join":0.0},{"name":"antilag_bang_4","kind":"bang","source":"antilag_bang_4(1).wav","source_sha256":"286fba2399215a6f483e5a4fa6a5946520d2da6f177155685274cfad04a5a5a9","duration":0.34997732426303857,"rate":44100,"asset":"a3-antilag_bang_4-a07fba7fb69d.wav","rms":0.22649543820556592,"peak":0.891204833984375,"loop":false,"frames":15434,"sha256":"d28fee0969715cfc66dec0671d9b0b37bfd2893447eccca16f35b67c76a9f42c","join":0.0},{"name":"audi_a3_five_demo","kind":"reference","source":"audi_a3_five_demo.wav","source_sha256":"5efad8ab030b806b2a070aeedccf39b413ac65f8e385c35e9f41270031f2e6b2","duration":13.279931972789116,"rate":44100},{"name":"derived_power_5700","kind":"power","source":"audi_a3_five_demo.wav","source_sha256":"5efad8ab030b806b2a070aeedccf39b413ac65f8e385c35e9f41270031f2e6b2","duration":0.3,"rate":44100,"rpm":5711,"excerpt_s":[4.46,4.76],"guide_rpm":[4930,6200],"measured_rpm":5711.14,"pitch_ridge_median_error_pct":0.356,"pitch_span_ratio":[0.8985907359447122,1.1013939338566396],"harmonic_contrast":0.699,"edit":"varispeed glide compensation and circular overlap from original demo","overlap_frames":1102,"phase_rotation_frames":1180,"asset":"a3-derived_power_5700-d69aaf468560.wav","rms":0.368183572817838,"peak":0.7630022372778533,"loop":true,"frames":12128,"sha256":"16e7a572ff52b129a212071f4ee044f19b263d7e21e9ab9d26c916d548e65a02","join":1.5944926705868667e-05},{"name":"derived_power_6400","kind":"power","source":"audi_a3_five_demo.wav","source_sha256":"5efad8ab030b806b2a070aeedccf39b413ac65f8e385c35e9f41270031f2e6b2","duration":0.33,"rate":44100,"rpm":6448,"excerpt_s":[6.48,6.81],"guide_rpm":[6200,6820],"measured_rpm":6448.47,"pitch_ridge_median_error_pct":0.469,"pitch_span_ratio":[0.9593919450566476,1.0406024742307924],"harmonic_contrast":0.563,"edit":"varispeed glide compensation and circular overlap from original demo","overlap_frames":1046,"phase_rotation_frames":1124,"asset":"a3-derived_power_6400-107880f92451.wav","rms":0.37126181711130657,"peak":0.8244919214694651,"loop":true,"frames":13507,"sha256":"708e9a9e8a0a97b8b3cbd69a5cb3b1c93e7ce9b551b23e04328181bc9a1f6275","join":4.704403888133868e-05},{"name":"derived_power_7300","kind":"power","source":"audi_a3_five_demo.wav","source_sha256":"5efad8ab030b806b2a070aeedccf39b413ac65f8e385c35e9f41270031f2e6b2","duration":0.29,"rate":44100,"rpm":7282,"excerpt_s":[7.0,7.29],"guide_rpm":[7040,7450],"measured_rpm":7282.43,"pitch_ridge_median_error_pct":0.362,"pitch_span_ratio":[0.9819943058252736,1.0180028783651756],"harmonic_contrast":0.547,"edit":"varispeed glide compensation and circular overlap from original demo","overlap_frames":1178,"phase_rotation_frames":538,"asset":"a3-derived_power_7300-6a0f3a1ea0cd.wav","rms":0.36864745993907533,"peak":0.8029687083968404,"loop":true,"frames":11611,"sha256":"fbd7095c1197ebb32a420c850f96423cac220fb4655c446fe7d1bdfa085df5cc","join":0.00010248202215815128},{"name":"blowoff_flutter","kind":"flutter","source":"blowoff_flutter(1).wav","source_sha256":"c0d0118e3e11313d057e2a458a4a5fc75e596e22f9745585717994294bdb4901","duration":0.65,"rate":44100,"asset":"a3-blowoff_flutter-17ea2108d369.wav","rms":0.03805809618388029,"peak":0.707916259765625,"loop":false,"frames":28665,"sha256":"07e1bda50baca6ca5c46e2b95aba01124e41dfe0d2fb959ab09c8326ec90f147","join":0.0},{"name":"blowoff_psh","kind":"psh","source":"blowoff_psh(1).wav","source_sha256":"307b67690ef202279314221ff01c2386dd7d8e8c78706c875e56b28a1b6f14f1","duration":0.4,"rate":44100,"asset":"a3-blowoff_psh-23eee99ad133.wav","rms":0.09543168639201043,"peak":0.707916259765625,"loop":false,"frames":17640,"sha256":"d9b327d82fadb899769a69bac31962fcb80e0f3c6c64fcd6b91014d09294862f","join":0.0},{"name":"gearbox_whine_loop","kind":"gearbox","source":"gearbox_whine_loop.wav","source_sha256":"99e3e144830dfc7aeadb196215a606549fdc9fdfecd7de878a70d20ecd25c2a5","duration":2.0,"rate":44100,"overlap_frames":882,"phase_rotation_frames":5,"asset":"a3-gearbox_whine_loop-16f40d0243b9.wav","rms":0.2263870606586349,"peak":0.35479736328125006,"loop":true,"frames":87318,"sha256":"a5ffb4400fa4332ddd37ea1ac612eb639da72a709163f97ebad7dd6b90497da9","join":0.00299072265625},{"name":"idle_loop","kind":"idle","source":"idle_loop(1).wav","source_sha256":"61be13d3333eb4513ac4eb07af43deb6c38d14a100ae5f483c3b13be41944cd0","duration":3.978956916099773,"rate":44100,"rpm":1250,"overlap_frames":1062,"phase_rotation_frames":246,"asset":"a3-idle_loop-f6b081ce76e0.wav","rms":0.1743912235991629,"peak":0.50115966796875,"loop":true,"frames":174410,"sha256":"b362415a7600bfc497ff6b8acf77c81b1d3d232db89724ad608c5f9f2ff6f1a1","join":0.0},{"name":"launch_limiter_loop","kind":"limiter","source":"launch_limiter_loop(1).wav","source_sha256":"c9b08cb49ba75ab8dbd8fe76a89174fad373b2e99e065bb049ac1fd72b958e1a","duration":2.0,"rate":44100,"rpm":5000,"overlap_frames":902,"phase_rotation_frames":897,"asset":"a3-launch_limiter_loop-2317763ad57a.wav","rms":0.21924436156478594,"peak":0.891204833984375,"loop":true,"frames":87298,"sha256":"262ad0e2f97ee4bf38690c0f566d31f8bb06f9916820cdf91086fa3db5c30d2e","join":3.0517578125e-05}]},"gr":{"name":"GR Yaris Rally1","tracks":[{"name":"antilag_bang_1","kind":"bang","source":"antilag_bang_1(2).wav","source_sha256":"bf5ff12aff065db9d45cd7e883625d2741df9e7130db1a7701f7e083141e4a19","duration":0.34997732426303857,"rate":44100,"asset":"gr-antilag_bang_1-4cb34affcd0a.wav","rms":0.20317591365077872,"peak":0.8714714358028913,"loop":false,"frames":15434,"sha256":"60cb4e7f381aed422609bd68cd9d89c87c122f1ed69c77daa8d7196fabc78e3a","join":0.0},{"name":"antilag_bang_2","kind":"bang","source":"antilag_bang_2(2).wav","source_sha256":"13b694001a0f1a111aab09b003bead9af5468f82e43e0174a38810841d61814a","duration":0.34997732426303857,"rate":44100,"asset":"gr-antilag_bang_2-a30da18ee687.wav","rms":0.2194258711179623,"peak":0.8857497770003193,"loop":false,"frames":15434,"sha256":"02cf915e9809a8f411a23bdac3e781661bb5b26db0880d57932e21437829c8cf","join":0.0},{"name":"antilag_bang_3","kind":"bang","source":"antilag_bang_3(2).wav","source_sha256":"c0cadbcfa0bb0d5a81543ce71fe7e105b8a53861d76457ed3a76991e19501a03","duration":0.34997732426303857,"rate":44100,"asset":"gr-antilag_bang_3-410b9f521fac.wav","rms":0.22921296666289306,"peak":0.8900520979493992,"loop":false,"frames":15434,"sha256":"7a31e4f332bc79acbf38e7d494868f7000a568c741d4b69a5e29fe69528df374","join":0.0},{"name":"antilag_bang_4","kind":"bang","source":"antilag_bang_4(2).wav","source_sha256":"0aac2eeb249752e91105b048882db82578abc5305246c9887e704b904a410fbc","duration":0.34997732426303857,"rate":44100,"asset":"gr-antilag_bang_4-504dff9a4e09.wav","rms":0.23327385713271617,"peak":0.888031005859375,"loop":false,"frames":15434,"sha256":"e1c8230a8a4f091d76fc6a8fecbd4684e99fef1167ae6be4e52fdb2d909bdbef","join":0.0},{"name":"blowoff_flutter","kind":"flutter","source":"blowoff_flutter(2).wav","source_sha256":"30003c1f0058d5b8b1662967f1c038214271bac84185657df7e8c4b62c03b304","duration":0.65,"rate":44100,"asset":"gr-blowoff_flutter-80e98b9e59c9.wav","rms":0.042719620971561977,"peak":0.707916259765625,"loop":false,"frames":28665,"sha256":"bb6b143787ee7f261688a7997f6f462c020ff7c67ad25d14027c8c5733a98a09","join":0.0},{"name":"blowoff_psh","kind":"psh","source":"blowoff_psh(2).wav","source_sha256":"844f048b3ff17c3c65ec0f3a2098baf29ff86cb60f54f118f5a2a27bb7901f9b","duration":0.4,"rate":44100,"asset":"gr-blowoff_psh-f7730799a0c6.wav","rms":0.10610145137089727,"peak":0.707916259765625,"loop":false,"frames":17640,"sha256":"b03a7caa40fb323edd62e911decbc5440b9f0efc594249e980fef0db84ad3b26","join":0.0},{"name":"gearbox_whine_loop","kind":"gearbox","source":"gearbox_whine_loop(1).wav","source_sha256":"99e3e144830dfc7aeadb196215a606549fdc9fdfecd7de878a70d20ecd25c2a5","duration":2.0,"rate":44100,"overlap_frames":882,"phase_rotation_frames":5,"asset":"gr-gearbox_whine_loop-16f40d0243b9.wav","rms":0.2263870606586349,"peak":0.35479736328125006,"loop":true,"frames":87318,"sha256":"a5ffb4400fa4332ddd37ea1ac612eb639da72a709163f97ebad7dd6b90497da9","join":0.00299072265625},{"name":"gr_yaris_rally1_demo","kind":"reference","source":"gr_yaris_rally1_demo.wav","source_sha256":"b2a2e463d4c2e26d302a5891e2eb034de2a3a9a87cc28ce24b8d3f42f6867d8e","duration":13.279931972789116,"rate":44100},{"name":"derived_power_7700","kind":"power","source":"gr_yaris_rally1_demo.wav","source_sha256":"b2a2e463d4c2e26d302a5891e2eb034de2a3a9a87cc28ce24b8d3f42f6867d8e","duration":0.26,"rate":44100,"rpm":7735,"excerpt_s":[4.49,4.75],"guide_rpm":[6800,8240],"measured_rpm":7735.21,"pitch_ridge_median_error_pct":0.931,"pitch_span_ratio":[0.8972268798516628,1.102755193561882],"harmonic_contrast":0.493,"edit":"varispeed glide compensation and circular overlap from original demo","overlap_frames":914,"phase_rotation_frames":1092,"asset":"gr-derived_power_7700-b420f800599b.wav","rms":0.431461961540177,"peak":0.781370768202396,"loop":true,"frames":10552,"sha256":"ed7f7f185a70a45fc0fecc3bc4a30e0580575c47a646d959900ea48b35993770","join":3.632714204837573e-05},{"name":"derived_power_8500","kind":"power","source":"gr_yaris_rally1_demo.wav","source_sha256":"b2a2e463d4c2e26d302a5891e2eb034de2a3a9a87cc28ce24b8d3f42f6867d8e","duration":0.33,"rate":44100,"rpm":8549,"excerpt_s":[6.43,6.76],"guide_rpm":[8200,8910],"measured_rpm":8548.5,"pitch_ridge_median_error_pct":0.611,"pitch_span_ratio":[0.9619579017679166,1.0380368701556417],"harmonic_contrast":0.53,"edit":"varispeed glide compensation and circular overlap from original demo","overlap_frames":834,"phase_rotation_frames":1432,"asset":"gr-derived_power_8500-754eb105de36.wav","rms":0.4310901188896223,"peak":0.8134005039836504,"loop":true,"frames":13719,"sha256":"98516c91ccc8ab5c8e4ae024e549750e015225473ecd29a01c9517bbd91903ba","join":1.534355629057016e-05},{"name":"derived_power_8900","kind":"power","source":"gr_yaris_rally1_demo.wav","source_sha256":"b2a2e463d4c2e26d302a5891e2eb034de2a3a9a87cc28ce24b8d3f42f6867d8e","duration":0.42,"rate":44100,"rpm":8922,"excerpt_s":[9.15,9.57],"guide_rpm":[8550,9150],"measured_rpm":8921.91,"pitch_ridge_median_error_pct":1.534,"pitch_span_ratio":[0.9797857749639325,1.0202120423101166],"harmonic_contrast":0.504,"edit":"varispeed glide compensation and circular overlap from original demo","overlap_frames":1122,"phase_rotation_frames":542,"asset":"gr-derived_power_8900-9ecdedd5baa6.wav","rms":0.42026535809997273,"peak":0.7694139724231648,"loop":true,"frames":17400,"sha256":"ae03f1bad6a0592b4494bc82371eaca24477057949aa83c13897754383cf77e3","join":7.948218612774394e-06},{"name":"launch_demo_excerpt","kind":"limiter","source":"gr_yaris_rally1_demo.wav","source_sha256":"b2a2e463d4c2e26d302a5891e2eb034de2a3a9a87cc28ce24b8d3f42f6867d8e","duration":1.25,"rate":44100,"rpm":6667,"excerpt_s":[3.05,4.3],"overlap_frames":1410,"phase_rotation_frames":700,"asset":"gr-launch_demo_excerpt-24719dca1fd9.wav","rms":0.35383234731553354,"peak":0.83441162109375,"loop":true,"frames":53715,"sha256":"b382b0678a7be4cd00b0c621270852f933baa5467eefd5c524c60a45690d838b","join":0.0},{"name":"hybrid_whine_loop","kind":"hybrid","source":"hybrid_whine_loop.wav","source_sha256":"d2dae01f5927a9301f656ce7a29a1721bd00a37e55e0f598b0ea21f366b23b66","duration":2.0,"rate":44100,"overlap_frames":1390,"phase_rotation_frames":423,"asset":"gr-hybrid_whine_loop-c0bb766dea82.wav","rms":0.18234879556847766,"peak":0.35479736328125,"loop":true,"frames":86810,"sha256":"1ecef05be11a8cc657ba0dcb1c22df3c107e4204f8f34b15605475d6c6d90e3a","join":6.103515625e-05},{"name":"idle_loop","kind":"idle","source":"idle_loop(2).wav","source_sha256":"f98da857be17a1bd6caa82f11f218808cac450b9b35e663349e7381b35549152","duration":3.978956916099773,"rate":44100,"rpm":1250,"overlap_frames":1382,"phase_rotation_frames":618,"asset":"gr-idle_loop-fd9f83581443.wav","rms":0.1738634537733871,"peak":0.50115966796875,"loop":true,"frames":174090,"sha256":"a519050a70ec98d98a968bbd3e546419294f495af8e614884aa9d4e2cf414429","join":0.0}]},"i20":{"name":"Hyundai i20 WRC","tracks":[{"name":"antilag_bang_1","kind":"bang","source":"antilag_bang_1(3).wav","source_sha256":"5a1a002bbe8b5ee0f941df5f750a92468bebb4b329e7573a808f055f555ff375","duration":0.34997732426303857,"rate":44100,"asset":"i20-antilag_bang_1-f1497e614524.wav","rms":0.22801748973564134,"peak":0.888092041015625,"loop":false,"frames":15434,"sha256":"e00089b6b70ae74a80a79c3425e3b6dd4071761b07a16034334053f7bf25a5a4","join":0.0},{"name":"antilag_bang_2","kind":"bang","source":"antilag_bang_2(3).wav","source_sha256":"c3e9b9fa26b46f3edf4451e896fb9251448dd34b83e96f4e36aee6985a411bd8","duration":0.34997732426303857,"rate":44100,"asset":"i20-antilag_bang_2-03caf6086f57.wav","rms":0.24043079534394712,"peak":0.8875732421875,"loop":false,"frames":15434,"sha256":"2dbf57ccbd5c02e63635b7a6e92ebf22309a3eeff26e4e10529df5df2e0adf75","join":0.0},{"name":"antilag_bang_3","kind":"bang","source":"antilag_bang_3(3).wav","source_sha256":"1050ee35bb6f7d235003d598808936e0e4a79d9690046b9cefaadf419eaf30ca","duration":0.34997732426303857,"rate":44100,"asset":"i20-antilag_bang_3-57cce4491e14.wav","rms":0.2502372326955965,"peak":0.8906923840650715,"loop":false,"frames":15434,"sha256":"e4aed85ce3a376c23c56455c4132c7c055e61a6f827e244e67662208918ce73f","join":0.0},{"name":"antilag_bang_4","kind":"bang","source":"antilag_bang_4(3).wav","source_sha256":"29427220e9ac49aac2d758bc014bfdefd378553fbf16b3cad18177ab708d78df","duration":0.34997732426303857,"rate":44100,"asset":"i20-antilag_bang_4-12c654958112.wav","rms":0.2227416237996208,"peak":0.891204833984375,"loop":false,"frames":15434,"sha256":"9de17f00bfccedd30320efc2b30f2d802a8b04b205cbfcbc2567e2d4a5c3bbd7","join":0.0},{"name":"blowoff_flutter","kind":"flutter","source":"blowoff_flutter(3).wav","source_sha256":"aadea1606ce98372ef617505f4bc6bea36587a3f9c7d1e64a944d514a93a64d2","duration":0.65,"rate":44100,"asset":"i20-blowoff_flutter-9963f6007657.wav","rms":0.03404996988335196,"peak":0.707916259765625,"loop":false,"frames":28665,"sha256":"786a5dd046b9cfae6e0ad8a162385818b19127e385da4d92a3dec0cd542fb9ab","join":0.0},{"name":"blowoff_psh","kind":"psh","source":"blowoff_psh(3).wav","source_sha256":"6bafc483a5a4bb51c0fcc277ef40e560dfe77f025338448bdecd56f69b33a26e","duration":0.4,"rate":44100,"asset":"i20-blowoff_psh-0136e6d3bfcb.wav","rms":0.09337504524008618,"peak":0.707916259765625,"loop":false,"frames":17640,"sha256":"6c4cd35229e51b99403b22073ef890d76e51cd1b8fcfc4143c53b767a5af6110","join":0.0},{"name":"gearbox_whine_loop","kind":"gearbox","source":"gearbox_whine_loop(2).wav","source_sha256":"99e3e144830dfc7aeadb196215a606549fdc9fdfecd7de878a70d20ecd25c2a5","duration":2.0,"rate":44100,"overlap_frames":882,"phase_rotation_frames":5,"asset":"i20-gearbox_whine_loop-16f40d0243b9.wav","rms":0.2263870606586349,"peak":0.35479736328125006,"loop":true,"frames":87318,"sha256":"a5ffb4400fa4332ddd37ea1ac612eb639da72a709163f97ebad7dd6b90497da9","join":0.00299072265625},{"name":"i20_wrc_demo","kind":"reference","source":"i20_wrc_demo.wav","source_sha256":"a7348db0ee2873b13ec8cbaf4e17b29079d9c0532a064befc65e126f6d1c8e85","duration":13.279931972789116,"rate":44100},{"name":"derived_power_5800","kind":"power","source":"i20_wrc_demo.wav","source_sha256":"a7348db0ee2873b13ec8cbaf4e17b29079d9c0532a064befc65e126f6d1c8e85","duration":0.3,"rate":44100,"rpm":5772,"excerpt_s":[4.47,4.77],"guide_rpm":[5470,6660],"measured_rpm":5772.0,"pitch_ridge_median_error_pct":1.43,"pitch_span_ratio":[0.9028116179512934,1.0971736899274598],"harmonic_contrast":0.516,"edit":"varispeed glide compensation and circular overlap from original demo","overlap_frames":1042,"phase_rotation_frames":1153,"asset":"i20-derived_power_5800-80b679dd9b12.wav","rms":0.42801406272816583,"peak":0.7751591877293572,"loop":true,"frames":12188,"sha256":"b7dae39a53bf15bfe8ecb60f792c217c49c96ca324b5152658f0f09a38576611","join":1.359060874950302e-08},{"name":"derived_power_6800","kind":"power","source":"i20_wrc_demo.wav","source_sha256":"a7348db0ee2873b13ec8cbaf4e17b29079d9c0532a064befc65e126f6d1c8e85","duration":0.39,"rate":44100,"rpm":6786,"excerpt_s":[5.56,5.95],"guide_rpm":[6510,7280],"measured_rpm":6785.62,"pitch_ridge_median_error_pct":0.736,"pitch_span_ratio":[0.938299011548345,1.0616938135009657],"harmonic_contrast":0.547,"edit":"varispeed glide compensation and circular overlap from original demo","overlap_frames":1366,"phase_rotation_frames":1146,"asset":"i20-derived_power_6800-495a66792e5a.wav","rms":0.40898546535005614,"peak":0.7505895483900275,"loop":true,"frames":15833,"sha256":"a67c7f5faa1273d2ff97ec32a5a0773151061e0c3a63f775f3568f33303ac5c3","join":3.141343433865629e-05},{"name":"derived_power_7100","kind":"power","source":"i20_wrc_demo.wav","source_sha256":"a7348db0ee2873b13ec8cbaf4e17b29079d9c0532a064befc65e126f6d1c8e85","duration":0.45,"rate":44100,"rpm":7081,"excerpt_s":[8.01,8.46],"guide_rpm":[6930,7550],"measured_rpm":7080.72,"pitch_ridge_median_error_pct":1.545,"pitch_span_ratio":[0.9626091580277291,1.037387073683838],"harmonic_contrast":0.456,"edit":"varispeed glide compensation and circular overlap from original demo","overlap_frames":1010,"phase_rotation_frames":642,"asset":"i20-derived_power_7100-c16650d30c07.wav","rms":0.41046999375698595,"peak":0.7732232063189066,"loop":true,"frames":18835,"sha256":"7002a8c18c4ff65973f31961826ba41afeae9e5061b3446d03a1d6f1ef957596","join":5.929781678948309e-05},{"name":"idle_loop","kind":"idle","source":"idle_loop(3).wav","source_sha256":"de2171f49ec809f78f028644d776894fb1e9e96fcf8f5d9164b85a83f4ea7563","duration":3.978956916099773,"rate":44100,"rpm":1250,"overlap_frames":1382,"phase_rotation_frames":318,"asset":"i20-idle_loop-5a1aa34efb05.wav","rms":0.18972738257229216,"peak":0.50115966796875,"loop":true,"frames":174090,"sha256":"8f7467bc92b0f84cce97b437f42596ec78e87cd494f61bad551a0706bd706d5a","join":0.0},{"name":"launch_limiter_loop","kind":"limiter","source":"launch_limiter_loop(2).wav","source_sha256":"aeab9515b0d8aa20c0b02318494ad17b50f66df0c871bd89b4fb257657d75bb2","duration":2.0,"rate":44100,"rpm":5000,"overlap_frames":870,"phase_rotation_frames":1100,"asset":"i20-launch_limiter_loop-58fa09d84d29.wav","rms":0.23519442516940073,"peak":0.891204833984375,"loop":true,"frames":87330,"sha256":"7fa911e5e20a7ed43dc7e38839e879d6ad9ae10e35b42bb9510752d781dcdc5c","join":3.0517578125e-05}]}};
+class RallyRecordedEngine {
+ constructor(ctx,out,id,onReady){
+  this.ctx=ctx;this.id=id;this.definition=rallyRecordedProfiles[id];this.tracks=new Map();
+  this.events=[];this.voices=new Set();this.bangIndex=0;this.flutterIndex=0;this.boost=0;
+  this.prevGear=null;this.prevPedal=0;this.lastEvent=-10;this.lastTick=null;this.armed=false;
+  this.bus=ctx.createGain();this.bus.gain.value=1;
+  if(ctx.createDynamicsCompressor){const comp=ctx.createDynamicsCompressor();comp.threshold.value=-8;comp.knee.value=9;
+   comp.ratio.value=3;comp.attack.value=.005;comp.release.value=.085;this.bus.connect(comp);comp.connect(out);}
+  else this.bus.connect(out);
+  const records=(this.definition?.tracks||[]).filter(t=>t.asset);
+  this.loading=Promise.allSettled(records.map(async t=>{
+    const response=await fetch('assets/recorded-engine/'+t.asset);
+    if(!response.ok)throw Error('Could not load '+t.name);
+    const b=await ctx.decodeAudioData(await response.arrayBuffer());if(ctx.state==='closed')return;
+    const entry={...t,buffer:b};
+    if(t.loop){
+     const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.loop=true;g.gain.value=0;
+     if(t.kind==='power'&&ctx.createBiquadFilter){
+      const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=9500;f.Q.value=.65;
+      s.connect(f);f.connect(g);entry.filter=f.frequency;entry.lastCutoff=9500;
+     }else s.connect(g);g.connect(this.bus);
+     s.start();entry.source=s;entry.gain=g.gain;entry.lastGain=0;entry.lastRate=1;
+    }
+    this.tracks.set(t.name,entry);
+   })).then(result=>{
+    this.failed=result.filter(r=>r.status==='rejected').length;
+    if(ctx.state!=='closed'){this.ready=true;onReady();}return this;
+   });
+ }
+ get(kind){return Array.from(this.tracks.values()).filter(t=>t.kind===kind);}
+ clamp(v,a=0,b=1){return Math.min(b,Math.max(a,v));}
+ smooth(x){x=this.clamp(x);return x*x*(3-2*x);}
+ bind(t,gain,rate,now,cutoff=9500){
+  if(!t?.source)return;
+  if(Math.abs(gain-t.lastGain)>.001){t.lastGain=gain;t.gain.setTargetAtTime(gain,now,.028);}
+  if(Math.abs(rate-t.lastRate)>.001){t.lastRate=rate;t.source.playbackRate.setTargetAtTime(rate,now,.025);}
+  if(t.filter&&Math.abs(cutoff-t.lastCutoff)>4){t.lastCutoff=cutoff;t.filter.setTargetAtTime(cutoff,now,.050);}
+ }
+ one(t,volume,now){
+  if(!t||this.ctx.state==='closed')return;
+  const c=this.ctx,s=c.createBufferSource(),g=c.createGain();s.buffer=t.buffer;s.connect(g);g.connect(this.bus);
+  g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(volume,now+.003);
+  const end=now+t.buffer.duration;
+  g.gain.setValueAtTime(volume,Math.max(now+.004,end-.006));g.gain.linearRampToValueAtTime(0,end);
+  const voice={s,g};this.voices.add(voice);s.onended=()=>{s.disconnect();g.disconnect();this.voices.delete(voice)};
+  s.start(now);
+  this.events.push({kind:t.kind,name:t.name,at:now,volume});
+  if(this.events.length>32)this.events.shift();
+ }
+ // Give the nearest measured band bounded pitch correction. With a missing
+ // neighbor, expose the uncovered interval to V30's existing sound rather
+ // than extending a single idle file into an invented high-load engine.
+ bands(list,rpm){
+  list=list.filter(t=>t.rpm).sort((a,b)=>a.rpm-b.rpm);if(!list.length)return [];
+  let lo=null,hi=null;for(const t of list){if(t.rpm<=rpm)lo=t;if(!hi&&t.rpm>=rpm)hi=t;}
+  const edge=t=>{const ratio=rpm/t.rpm,derived=t.kind==='power'&&t.edit;
+    return {t,w:Math.min(this.smooth((ratio-(derived?.15:.62))/(derived?.13:.22)),this.smooth((1.65-ratio)/.27))};};
+  if(!lo||!hi||lo===hi)return [edge(lo||hi)];
+  const mix=this.clamp(Math.log(rpm/lo.rpm)/Math.log(hi.rpm/lo.rpm));
+  return [{t:lo,w:edge(lo).w*(1-mix)},{t:hi,w:edge(hi).w*mix}];
+ }
+ update(d){
+  const empty={engine:0,whine:0,release:0,limiter:0,turbo:0};
+  if(!this.ready)return empty;
+  const now=this.ctx.currentTime,dt=this.lastTick===null?0:Math.min(.15,Math.max(0,now-this.lastTick));this.lastTick=now;
+  const gear=d.gear||1,rpm=this.clamp(d.rpm||1250,850,9000),pedal=this.clamp(d.gas||0),
+        speed=Math.abs(d.vel||0),changing=this.prevGear!==null&&this.prevGear!==gear,
+        shift=(d.shift||0)>.04,effective=shift?.06:pedal;
+  const plan=new Map();
+  const put=(t,w,amp,rate,cutoff=9500)=>{if(!t||w<.0001)return;const old=plan.get(t);plan.set(t,{w:w+(old?.w||0),amp,rate,cutoff});};
+  if(!d.active){
+   for(const t of this.tracks.values())this.bind(t,0,t.lastRate||1,now);
+   for(const voice of this.voices){try{const g=voice.g.gain;if(g.cancelAndHoldAtTime)g.cancelAndHoldAtTime(now);else g.cancelScheduledValues(now);g.setTargetAtTime(0,now,.008);voice.s.stop(now+.060);}catch{}}
+   this.armed=false;this.prevGear=null;this.prevPedal=0;this.boost=0;return empty;
+  }
+  const idle=this.get('idle')[0],limiter=this.get('limiter')[0];
+  const limLive=!!d.limiting||((d.launch||0)>.2&&pedal>.5&&rpm>3400);
+  let limMix=limiter&&limLive?1:0;
+  const load=this.smooth((effective-.08)/.46);
+  // A labeled idle clip is appropriate near idle, not under a racing load.
+  const idleMix=idle?this.smooth((2300-rpm)/740)*(1-this.smooth((speed-3)/7)*load*.64):0;
+  put(idle,idleMix*(1-limMix),.17+.05*load,this.clamp(rpm/(idle?.rpm||1250),.72,1.44));
+  const power=this.bands(this.get('power'),rpm),coast=this.bands(this.get('coast'),rpm);
+  const driveMix=(1-idleMix)*(1-limMix);
+  const realCoast=this.clamp(coast.reduce((sum,p)=>sum+p.w,0))*(1-load);
+  // When no isolated off-load recording exists, use the same genuine
+  // accelerating source at a softer level and filter its upper harmonics.
+  const throttleGain=shift?.48:1;
+  for(const p of power)put(p.t,p.w*driveMix*(1-realCoast),(.14+.135*load)*throttleGain,
+   this.clamp(rpm/p.t.rpm,p.t.edit?.23:.65,1.55),980+11200*load);
+  for(const p of coast)put(p.t,p.w*driveMix*(1-load),.155*throttleGain,this.clamp(rpm/p.t.rpm,.70,1.55));
+  put(limiter,limMix,.255,this.clamp(rpm/(limiter?.rpm||8500),.72,1.72));
+  let coverage=0;
+  for(const p of plan.values())coverage+=p.w;
+  const whine=this.get('gearbox')[0],meshMix=whine?this.smooth((speed-.45)/3):0;
+  // The gearbox recording follows shaft speed; a real shift unloads it in
+  // the same time window as the actual drivetrain, with a short gain ramp.
+  put(whine,meshMix,.032+Math.min(1,speed/32)*(.045+.025*load)*(shift?.30:1),
+   this.clamp((rpm/5200)*(.86+.035*Math.max(1,gear)),.46,1.82));
+  const hybrid=this.get('hybrid')[0],elec=hybrid?this.smooth((speed-1)/3)*this.smooth((pedal-.1)/.56):0;
+  put(hybrid,elec,.022+Math.min(1,speed/35)*.043,this.clamp(.68+speed/38,.58,1.7));
+  for(const t of this.tracks.values()){
+   if(!t.source)continue;const p=plan.get(t);
+   const w=p?(t.kind==='gearbox'||t.kind==='hybrid'?p.w:Math.sqrt(p.w)):0;
+   const gain=p?Math.min(1.55,p.amp/Math.max(.025,t.rms))*w:0;
+   this.bind(t,gain,p?.rate||t.lastRate||1,now,p?.cutoff||9500);
+  }
+  const boostGoal=pedal*this.smooth((rpm-2400)/2200)*this.smooth(speed/4);
+  this.boost+=(boostGoal-this.boost)*(1-Math.exp(-Math.max(.003,dt)*(boostGoal>this.boost?8.2:6.6)));
+  const pops=this.get('bang'),flutter=this.get('flutter')[0],psh=this.get('psh')[0],recordRelease=!!(flutter||psh||pops.length);
+  if(pedal>.65&&this.boost>.34&&rpm>3500&&speed>4&&!shift)this.armed=true;
+  if(this.armed&&(effective<.40||changing)&&this.prevPedal>.45&&now-this.lastEvent>.22){
+   this.armed=false;this.lastEvent=now;
+   const event=changing?(psh||flutter):(this.flutterIndex++%2===0?(flutter||psh):(psh||flutter)),strength=.44+this.boost*.42;
+   this.one(event,strength,now);
+   if(!changing&&!shift&&rpm>4300&&speed>8&&pops.length){
+    this.one(pops[this.bangIndex++%pops.length],strength*.77,now+.048);
+    if(this.boost>.60)this.one(pops[this.bangIndex++%pops.length],strength*.36,now+.17);
+   }
+  }
+  this.prevPedal=effective;this.prevGear=gear;
+  return {engine:this.clamp(coverage),whine:whine?meshMix:this.clamp(coverage)*this.smooth(speed/4)*(1-.3*limMix),release:recordRelease?1:0,limiter:limMix,turbo:this.clamp(coverage)*.92};
+ }
+}
+/* END_RECORDED_DRIVETRAIN */
 var Rn=class{
  constructor(){this.live=false;this.count=null;this.serial=0;this.landingCount=null;this.landingSerial=0;this.landingImpact=0;this.muted=false;this.paused=false;this.volume=undefined;this.sleep=0;this.timer=0;this.data=null;this.wasInterrupted=false;this.pageMuted=false;
   if(typeof addEventListener==='function'){
@@ -6681,7 +6896,7 @@ var Rn=class{
   }
  }
  limiterLevel(){
-  const on=this.active()&&this.atLimit;
+  const on=this.active()&&this.atLimit&&!(this.recordedMix?.limiter>.5);
   if(!this.limitGain||on===this.limitOn)return;
   this.limitOn=on;
   this.limitGain.gain.setTargetAtTime(on?1.28:0,this.ctx.currentTime,on?.012:.009);
@@ -6689,7 +6904,8 @@ var Rn=class{
  active(){return !!this.data&&!this.paused&&!this.muted&&!this.pageMuted&&!document.hidden;}
  send(){
   if(!this.node||!this.data)return;
-  const d={...this.data,active:this.active()};if(this.node.port)this.node.port.postMessage(d);else this.node.write(d);
+  const d={...this.data,active:this.active(),limiting:this.atLimit};d.sampleMix=this.recorded?.update(d);this.recordedMix=d.sampleMix;this.limiterLevel();
+  if(this.node.port)this.node.port.postMessage(d);else this.node.write(d);
  }
  level(force=false){
   this.limiterLevel();
@@ -6715,7 +6931,10 @@ var Rn=class{
     let balanced=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches;
     const c=this.ctx=new AC({latencyHint:balanced?'balanced':'interactive'});
     this.gain=c.createGain();this.gain.gain.value=0;this.gain.connect(c.destination);this.live=false;this.volume=undefined;
-    this.limitGain=null;this.limitOn=false;
+    this.limitGain=null;this.limitOn=false;this.recorded=null;this.recordedMix=null;
+    const id=typeof RallyStage!=='undefined'?RallyStage.sedan?.id:null;
+    if(rallyRecordedProfiles[id]&&typeof fetch==='function'&&c.decodeAudioData)
+     this.recorded=new RallyRecordedEngine(c,this.gain,id,()=>{if(c===this.ctx){this.send();this.level(true);}});
     if(typeof fetch==="function"&&c.decodeAudioData)fetch("assets/limiter-v27.wav")
      .then(r=>r.arrayBuffer()).then(b=>c.decodeAudioData(b)).then(buffer=>{
       if(c!==this.ctx||c.state==="closed")return;
@@ -6733,7 +6952,7 @@ var Rn=class{
     const useNative=()=>{try{this.fallback(c);}catch(e){console.warn('Rally audio unavailable:',e);}};
     if(c.audioWorklet&&globalThis.AudioWorkletNode){
      // Same-origin static path works on hosts that disallow blob: worklets.
-     c.audioWorklet.addModule('assets/rally-audio-16c0d8d3ce9b2ac1.js').then(()=>{
+     c.audioWorklet.addModule('assets/rally-audio-4ff254a4801ba00c.js').then(()=>{
       if(this.ctx!==c||c.state==='closed')return;
       const n=new AudioWorkletNode(c,'fir-pass-drive',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});
       n.connect(this.gain);this.node=n;this.live=true;
@@ -6752,7 +6971,7 @@ var Rn=class{
   this.atLimit=!!e.limiting;this.paused=!!paused;
   const hits=Number.isFinite(e.hits)?e.hits:0;if(this.count!==null&&hits>this.count)this.serial+=hits-this.count;this.count=hits;
   const land=Number.isFinite(e.landingCount)?e.landingCount:0;if(this.landingCount!==null&&land>this.landingCount){this.landingSerial+=land-this.landingCount;this.landingImpact=e.lastLanding||0}this.landingCount=land;
-  this.data={vel:Number.isFinite(e.vel)?Math.abs(e.vel):0,gear:Number.isFinite(e.gear)?e.gear:1,gas:Number.isFinite(e.gas)?e.gas:0,rpm:Number.isFinite(e.rev)?e.rev:1250,shift:Number.isFinite(e.shift)?e.shift:0,hitSerial:this.serial,landingSerial:this.landingSerial,landingImpact:this.landingImpact,airborne:!!e.airborne};
+  this.data={vel:Number.isFinite(e.vel)?Math.abs(e.vel):0,gear:Number.isFinite(e.gear)?e.gear:1,gas:Number.isFinite(e.gas)?e.gas:0,rpm:Number.isFinite(e.rev)?e.rev:1250,shift:Number.isFinite(e.shift)?e.shift:0,hitSerial:this.serial,landingSerial:this.landingSerial,landingImpact:this.landingImpact,airborne:!!e.airborne,launch:Number.isFinite(e.burnSpeed)?e.burnSpeed:0};
   const tyres=e.c?.stage&&rallyStageTyres(e.c.stage,e.d);if(tyres)this.data.tyres=tyres;
   if(this.live)this.send();this.level();
  }

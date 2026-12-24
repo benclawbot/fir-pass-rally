@@ -118,13 +118,20 @@ vec3 footprint(vec3 color,vec3 position,float lit){
  vec2 d=position.xy-carOrigin.xy;
  if(carOrigin.w<=.0||dot(d,d)>42.)return color;
  vec2 local=abs(vec2(dot(d,carHeading.xy),dot(d,carHeading.zw)));
- float hull=length(max(local-vec2(.58,1.56),vec2(.0)));
- float tire=length((local-vec2(.785,1.275))*vec2(1.1,.79));
- float ao=.48*(1.-smoothstep(.0,.74,hull))+.36*(1.-smoothstep(.06,.34,tire));
- ao*=1.-smoothstep(.0,.84,carOrigin.z);
+ // The undertray blocks skylight even without direct sun. Soft outer
+ // penumbra follows the whole actual car, while the narrow tyre contacts
+ // anchor the moving wheel centres. Both lift away on a jump.
+ vec2 bodyExtent=vec2(${glFloat((sedan.track??.785)+.16)},${glFloat((sedan.half??1.275)+.94)});
+ vec2 hubs=vec2(${glFloat(sedan.track??.785)},${glFloat(sedan.half??1.275)});
+ float hull=length(max(local-bodyExtent,vec2(0.)));
+ float tyre=length((local-hubs)*vec2(1.24,.82));
+ float outer=1.-smoothstep(.02,.83,hull);
+ float under=1.-smoothstep(.02,.36,length(max(local-bodyExtent*.87,vec2(0.))));
+ float contact=1.-smoothstep(.075,.42,tyre);
+ float ground=1.-smoothstep(.015,.78,carOrigin.z);
  float light=carOcclusion(position,.0018);
- color*=1.-(1.-light)*lit*min(.53,keyLight.g*.72);
- color*=1.-ao;
+ color*=1.-(1.-light)*lit*min(.64,keyLight.g*.82);
+ color*=1.-ground*clamp(.24*outer+.39*under+.30*contact,0.,.80);
  if(local.y>1.68&&dot(d,carHeading.zw)<.0){
    float area=length((local-vec2(.621,2.36))*vec2(1.7,.92));
    color+=vec3(.126,.009,.003)*carOrigin.w*exp(-2.6*area*area);
@@ -206,5 +213,13 @@ function makeVehicle(gl,mesh,stage,small,bind,compile){
   dust(x,reset);
   gl.depthMask(true);gl.disable(gl.BLEND);
  }
- return {prepare,cast,paint};
+ function reflection(current,previous,blend,size,blur,from,to){
+   gl.useProgram(car.p);
+   const u=car.u;
+   gl.uniform1i(u.probe,current);gl.uniform1i(u.oldProbe,previous);
+   gl.uniform4f(u.probeBlend,blend,size,0,blur);
+   gl.uniform4f(u.previousOrigin,...from,1);
+   gl.uniform4f(u.currentOrigin,...to,1);
+ }
+ return {prepare,cast,paint,reflection};
 }
