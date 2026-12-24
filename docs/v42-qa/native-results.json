@@ -1,0 +1,37 @@
+[
+  {
+    "scene": "fir-pass-works",
+    "changed_pixels": 27795,
+    "mean_changed_rgb_delta": 9.81,
+    "world_probe_identical": true,
+    "draw_list_identical": true
+  },
+  {
+    "scene": "fir-pass-i20",
+    "changed_pixels": 19145,
+    "mean_changed_rgb_delta": 3.54,
+    "world_probe_identical": true,
+    "draw_list_identical": true
+  },
+  {
+    "scene": "fafe-gr",
+    "changed_pixels": 25937,
+    "mean_changed_rgb_delta": 10.76,
+    "world_probe_identical": true,
+    "draw_list_identical": true
+  },
+  {
+    "scene": "vargasen-a3",
+    "changed_pixels": 19765,
+    "mean_changed_rgb_delta": 17.53,
+    "world_probe_identical": true,
+    "draw_list_identical": true
+  },
+  {
+    "scene": "turini-entrevaux-i20",
+    "changed_pixels": 9815,
+    "mean_changed_rgb_delta": 1.47,
+    "world_probe_identical": true,
+    "draw_list_identical": true
+  }
+]

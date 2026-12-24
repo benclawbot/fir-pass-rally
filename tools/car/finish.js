@@ -175,8 +175,11 @@ void main(){
  float tone=max(tint.r,max(tint.g,tint.b));
  // Very dark regions in the GLB authoring atlas include uncoated carbon
  // and plastic appendages, not a second glossy coat of body paint.
- float gloss=part==17?smoothstep(.06,.34,tone):1.;
- float paintGloss=mix(.62,.245,gloss);
+ float chroma=tone-min(tint.r,min(tint.g,tint.b));
+ // Saturated dark blue paint is not unpainted black carbon. Keep genuinely
+ // neutral dark livery regions low-gloss.
+ float gloss=part==17?max(smoothstep(.07,.32,tone),smoothstep(.045,.22,chroma)):1.;
+ float paintGloss=mix(.62,.19,gloss);
  float rough=paint?paintGloss:metal?.29:lens?.21:glass?.16:rubber?.88:part==1?.62:.73;
  rough=clamp(rough+mud*.37+(fine.r-.5)*.055,.15,.98);
  float metalness=metal?.84:part==18?.16:0.;
@@ -208,11 +211,21 @@ void main(){
  vec3 spec=directBRDF(f0,filteredLobe(rough,n),nV,nL,nH,vH)*key*1.18;
  // Vehicle paint has a thin clear coat over the actual livery; a gentle
  // orange-peel modulation breaks perfect toy-like plastic highlights.
- float clear=paint?(1.-mud*.87)*mix(.28,.91,gloss):0.;
- float clearRough=filteredLobe(clamp(${wet?".228":".135"}+.18*mud+(fine.b-.5)*.030,.13,.41),n);
- vec3 Fcoat=fresnel(vec3(.042),nV)*clear;
- vec3 coated=env*Fcoat*(.77+.23*ao)*1.28;
- vec3 coatSun=directBRDF(vec3(.04),clearRough,nV,nL,nH,vH)*key*clear*.92;
+ float clear=paint?(1.-mud*.87)*mix(.12,1.,gloss):0.;
+ float clearRough=filteredLobe(clamp(${wet?".090":".105"}+.28*mud+.26*(1.-gloss)+(fine.b-.5)*.020,.075,.48),n);
+ vec3 Fcoat=fresnel(vec3(.049),nV)*clear;
+ vec3 coated=vec3(0.);
+ if(paint){
+   // The base layer and smooth clearcoat need different filter footprints.
+   // Use the same complete, parallax-corrected world probes at a finer mip
+   // for the coat. Restore the compressed bright-sky range, without adding
+   // a fixed color or a screen-space highlight to the livery.
+   vec3 coatEnv=linearColour(localIBL(R,clearRough*.64));
+   float bright=max(coatEnv.r,max(coatEnv.g,coatEnv.b));
+   float radiance=1.45+2.65*smoothstep(.08,.62,bright);
+   coated=coatEnv*Fcoat*(.73+.27*ao)*radiance;
+ }
+ vec3 coatSun=directBRDF(vec3(.049),clearRough,nV,nL,nH,vH)*key*clear*1.08;
  vec3 col=(diffuse+envSpec*(1.-.43*clear)+spec*(1.-.28*clear))*(1.-Fcoat)+coated+coatSun;
  if(part==14)col+=env*.08*(.4+.6*ao);
  float alpha=0.;
