@@ -74,7 +74,19 @@ const game=new ctx.qa.Sn(assets['course.json']);game.reset(false);game.d=scene;g
 if(process.env.RALLY_PADDLE_SIDE){game.dir=Math.sign(Number(process.env.RALLY_PADDLE_SIDE));game.shift=Math.asin(Math.max(0,Math.min(1,Number(process.env.RALLY_PADDLE_PRESS||1))))*.182/Math.PI;}
 if(process.env.RALLY_CHASE_SETTINGS)game.chaseSettings=JSON.parse(process.env.RALLY_CHASE_SETTINGS);
 const canvas={getContext:()=>gl},renderer=ctx.qa.Hs(canvas,assets),frame=game.frame(aspect,process.env.RALLY_SEAT==="chase"?"chase":process.env.RALLY_SEAT==="driver"?true:false);
-if(process.env.RALLY_INTERIOR_TRACE==="1"){
+if(process.env.RALLY_PREVIEW_TRACE==="1"){
+ // Render the actual menu driving loop, at real contiguous simulation times.
+ game.reset(true);
+ const seats=process.env.RALLY_SEAT==="chase"?"chase":process.env.RALLY_SEAT==="behind"?false:true;
+ let prior=0;
+ for(const at of [0,2,4,6,8,12,16,19]){
+  const ticks=Math.round((at-prior)*120);
+  for(let j=0;j<ticks;j++)game.tick(1/120,{});
+  renderer.paint(game.frame(aspect,seats));
+  commands.push(["qaStageFrame",at*100, "preview"]);
+  prior=at;
+ }
+}else if(process.env.RALLY_INTERIOR_TRACE==="1"){
  // Same-position native render: neutral and opposing bounded extreme
  // settings for both cabin seats. No added projection/shader mock.
  for(const view of ["driver","behind"]){
