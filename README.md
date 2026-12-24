@@ -4,7 +4,7 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V40 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V41 · Desktop and mobile
 
 Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to the driver or behind-driver cockpit view fitted to the selected car.
 
@@ -27,6 +27,11 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V41 · Reflective rain puddles
+
+- Shallow irregular pools on Fir Pass and Sweet Lamb collect on flatter patches of road, reflecting the actual scenery and sky with animated rain ripples. The existing stream crossing remains intact. No handling or audio changes.
+- [Actual matched V40/V41 gameplay captures and verification](docs/v41-qa/reflective-puddles.md).
 
 ### V40 · Photographic stage lighting
 

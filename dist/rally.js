@@ -4313,6 +4313,7 @@ function roadShader(k){
   ger:[.586,.573,.533],swe:[.84,.885,.92],wal:[.354,.317,.27],alp:[.297,.301,.309]};
  const gravel=['por','fin','sar','wal'].includes(k);
  const wet=['fir','wal','alp','swe'].includes(k);
+ const raining=k==='fir'||k==='wal';
  const width={fin:2.83,por:2.93,sar:2.72,ger:3.52,swe:3.09,wal:2.91,alp:3.07,fir:2.32}[k];
  const scale={fin:.418,por:.369,sar:.428,ger:.392,swe:.295,wal:.58,alp:.41,fir:.52}[k];
  const rutWeight={fin:'.135',por:'.094',sar:'.145',wal:'.24'}[k];
@@ -4391,6 +4392,27 @@ uniform int passKind;
 out vec4 pixel;
 ${sceneryLight(k)}
 ${carShadowGLSL}
+${raining?`
+ // Pools are deterministic shallow basins in along-route metres. Each
+ // tapered, irregular basin fits inside its own slot, so there is no hard
+ // seam between slots. Neither the car nor the camera moves their edges.
+ float poolRand(float x){return fract(sin(x*12.9898+78.233)*43758.5453123);}
+ vec2 roadBasin(vec2 p,float side,float span,float salt,vec2 noise){
+  float slot=floor(p.y/span),id=slot+salt;
+  float chance=poolRand(id+2.1);
+  if(chance>(side>0.?0.76:0.61))return vec2(0.);
+  float roadHalf=${glFloat(width)};
+  float ry=1.10+2.25*poolRand(id+5.3),rx=.34+.61*poolRand(id+10.7);
+  float centerY=slot*span+ry+.4+(span-2.*(ry+.4))*poolRand(id+1.8);
+  float centerX=side*(.36+(roadHalf-.36-rx-.24)*poolRand(id+3.2));
+  float angle=.34*(poolRand(id+8.8)-.5),co=cos(angle),si=sin(angle);
+  vec2 q=mat2(co,-si,si,co)*(p-vec2(centerX,centerY))/vec2(rx,ry);
+  float shape=min(length(q),length((q-vec2(.27,.29))*vec2(1.24,1.13))+.17);
+  shape+=.095*sin(q.x*9.7+q.y*4.9+id*.71)+.042*sin(q.x*17.3-q.y*8.1)+.16*(noise.x-.5)+.08*(noise.y-.5);
+  float aa=clamp(fwidth(shape)*.65,.025,.12);
+  return vec2(1.-smoothstep(.90-aa,1.04+aa,shape),
+              1.-smoothstep(1.04-aa,1.27+aa,shape));
+ }`:""}
 void main(){
  vec3 ray=P-eye.xyz;
  float d=max(.001,length(ray));
@@ -4427,6 +4449,7 @@ void main(){
  float edge=abs(uv.x+.042*(large.g-.5)+.017*(rough.r-.5));
  vec3 c=${vec(tints[k])}*(.968+.98*(grain-.5)+.178*(rough.r-.5));
  float water=.0,smoothFilm=.0;
+ ${raining?"float puddle=.0,puddleRim=.0;":""}
  ${gravel?`
   float wear=${rutWeight}*(.564+1.35*variation);
   float hard=clamp(.52*rut+.57*swept+.33*stripes+.30*threads,0.,1.);
@@ -4459,6 +4482,19 @@ void main(){
   c=mix(c,vec3(.501,.431,.337)*(.94+.1*broken),ford*.93);
   `:""}
  `:material[k]}
+ ${raining?`
+ // Rain leaves a thin irregular film everywhere and collects in lower,
+ // nearly level patches. Reserve the deepest visual reflectance for pools.
+ vec2 basin=max(roadBasin(p,-1.,13.5,91.7,rough.rg),
+                roadBasin(p,1.,17.3,173.9,rough.gr));
+ float collector=(1.-smoothstep(.88,1.02,edge))*smoothstep(.91,.985,n.z);
+ ${k==="wal"?"collector*=1.-ford;":""}
+ puddle=basin.x*collector;puddleRim=basin.y*collector;
+ ${k==="wal"?"water=mix(water*.72,water,ford);smoothFilm=mix(smoothFilm*.81,smoothFilm,ford);":"water*=.61+.15*smoothFilm;smoothFilm*=.78;"}
+ c*=1.-.23*puddleRim-.13*puddle;
+ water=max(water,.985*puddle);
+ smoothFilm=mix(smoothFilm,.985,puddle);
+ `:""}
  // Normal-map gradients and the diffuse cavity response survive grazing
  // angles via hardware anisotropy. Shadow taps use the geometric normal.
  vec2 bump=(scan.rb-.5)*.93+(chips.rb-.5)*.46;
@@ -4472,12 +4508,22 @@ void main(){
    vec2 coord=reflected.xy/max(reflected.w,.01)*.5+.5;
    vec2 ripple=.037*bump+.044*(rough.rg-.5)+.097*(large.rb-.5);
    ${k==="wal"?`ripple+=.019*vec2(sin(P.x*18.+info.x*3.),sin(P.y*15.-info.x*3.7))*ford;`:""}
+   ${raining?`
+    // Small independent rain-drop rings affect the mirror normal only.
+    // The basin locations and boundaries never animate or swim.
+    vec2 dropCell=floor(P.xy*2.4),drop=fract(P.xy*2.4)-.5;
+    float phase=poolRand(dot(dropCell,vec2(17.2,47.9)))*6.283185;
+    float radius=length(drop),wave=sin(37.*radius-7.1*info.x+phase);
+    vec2 waveNormal=drop/max(.08,radius)*wave*(1.-smoothstep(.34,.70,radius));
+    ripple=mix(ripple,.015*waveNormal,.94*puddle);
+   `:""}
    vec2 at=clamp(coord+ripple*vec2(.57,1.)*(1.-.87*smoothFilm),.002,.998);
    float level=2.95-2.47*smoothFilm;
    vec2 dy=vec2(0.,.002+.012*(1.-smoothFilm));
    vec3 env=.50*textureLod(mirrorTex,at,level).rgb+.25*(textureLod(mirrorTex,at+dy,level).rgb+textureLod(mirrorTex,at-dy,level).rgb);
    float strength=water*(.27+.73*glance);
-   ${k==="fir"?`strength*=1.-.31*smoothstep(.38,.84,dot(env,vec3(.2126,.7152,.0722)));`:""}
+   ${raining?"strength=mix(strength,.52+.43*glance,puddle);":""}
+   ${k==="fir"?`strength*=1.-.31*smoothstep(.38,.84,dot(env,vec3(.2126,.7152,.0722)))*(1.-.59*puddle);`:""}
    ${k==="wal"?"strength*=1.-.24*ford;":""}
    c=mix(c,env,clamp(strength,.0,.94)*smoothstep(.01,.45,reflected.w));
    c+=${k==="alp"?".0025":".023"}*water;
@@ -4492,7 +4538,7 @@ void main(){
  float skyMask=blueCast*(1.-smoothstep(.015,.085,c.g-c.r));
  float luminance=dot(c,vec3(.2126,.7152,.0722));
  vec3 slate=luminance*vec3(.985,1.006,.987);
- c=mix(c,slate,max(.50*water*(1.-spill),skyMask));
+ c=mix(c,slate,max(.50*water*(1.-spill)*(1.-.58*puddle),skyMask));
  `:""}
  if(passKind==0)c=footprint(c,P,shadow);
  pixel=vec4(atmosphere(c,ray,d),passKind==1?d/(d+6.):1.);
