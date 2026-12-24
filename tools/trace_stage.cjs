@@ -75,7 +75,14 @@ if(process.env.RALLY_PADDLE_SIDE){game.dir=Math.sign(Number(process.env.RALLY_PA
 if(process.env.RALLY_CHASE_SETTINGS)game.chaseSettings=JSON.parse(process.env.RALLY_CHASE_SETTINGS);
 if(process.env.RALLY_INTERIOR_SETTINGS)game.interiorSettings=JSON.parse(process.env.RALLY_INTERIOR_SETTINGS);
 const canvas={getContext:()=>gl},renderer=ctx.qa.Hs(canvas,assets),frame=game.frame(aspect,process.env.RALLY_SEAT==="chase"?"chase":process.env.RALLY_SEAT==="driver"?true:false);
-if(process.env.RALLY_ROADSIDE_TRACE==="1"){
+if(process.env.RALLY_WIPER_TRACE){
+ const cases=JSON.parse(process.env.RALLY_WIPER_TRACE);
+ for(const [label,time,view] of cases){
+  game.t=time;game.rev=1300;game.vel=10;
+  const f=game.frame(aspect,view==="driver"?true:false);
+  renderer.paint(f);commands.push(["qaStageFrame",Math.round(time*100),label+"-"+view]);
+ }
+}else if(process.env.RALLY_ROADSIDE_TRACE==="1"){
  // Hit an actual Fir Pass red-and-white marker, then show its original and
  // tipped vertex positions from the same camera, all through Hs.paint.
  game.reset(false);game.d=432.00266;game.lat=-2.38804;game.vel=70/3.6;game.gear=3;

@@ -4,7 +4,7 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V44 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V45 · Desktop and mobile
 
 Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to the driver or behind-driver cockpit view fitted to the selected car.
 
@@ -27,6 +27,10 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V45 · Natural windshield wiper
+
+- The mounted telescoping blade parks just below the lower windshield edge in dry stages, makes a smooth near-180° sweep in rain, and clears the droplets using its actual changing rubber contact envelope. Central driving-glass coverage increased from 71.67% to 86.82%. [Actual render comparisons and measured sweep](docs/windscreen-wiper-v45.md).
 
 ### V44 · Rally braking, road feedback and route book
 
