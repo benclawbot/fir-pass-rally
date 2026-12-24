@@ -1,5 +1,7 @@
-"""Export maps from the actual V18 course arrays and screenshot cards from native renders.
-Run from repo root with the path to a directory containing <stage>-normal-scene.png."""
+"""Export maps from actual course arrays and screenshot cards from native renders.
+Run from repo root with the path to a directory containing <stage>-normal-scene.png.
+The photorealistic concept hero is reserved; use --gameplay-hero for a separate native-render banner.
+"""
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont,ImageOps
 import gzip,json,math,struct,sys
@@ -48,18 +50,19 @@ def map_image(stage,number):
  d.text((970,559),'IN-GAME ROUTE • NOT A REAL-WORLD NAVIGATION MAP',font=font(12),fill=muted,anchor='ra')
  img.save(OUT/f'{stage["id"]}-map.png')
 for i,st in enumerate(manifest,1):
- im=Image.open(RENDER/f'{st["id"]}-normal-scene.png').convert('RGB');assert im.size==(1000,360)
+ im=Image.open(RENDER/f'{st["id"]}-normal-scene.png').convert('RGB');assert im.width>=800 and im.height>=300
  im.save(OUT/f'{st["id"]}-screenshot.jpg',quality=94,subsampling=0)
- map_image(st,i)
-# Hero is a real V18 frame, with text displayed outside the gameplay screenshot.
-im=Image.open(OUT/'fir-pass-screenshot.jpg').convert('RGB');hero=ImageOps.fit(im,(1500,540));d=ImageDraw.Draw(hero)
-for y in range(540):
- if y>260:
-  alpha=(y-260)/280*.82
-  d.line((0,y,1500,y),fill=None) if False else None
-overlay=Image.new('RGBA',hero.size);od=ImageDraw.Draw(overlay)
-for y in range(540):od.line((0,y,1500,y),fill=(6,12,14,int(max(0,(y-150)/390)*230)))
-hero=Image.alpha_composite(hero.convert('RGBA'),overlay);d=ImageDraw.Draw(hero)
-d.text((50,325),'FIR PASS RALLY',font=font(74,True),fill='#ffffff');d.text((55,417),'WORLD TOUR   /   V18',font=font(25,True),fill='#f3c962')
-d.text((55,463),'8 stages • 6-speed sprint gearbox • 200 km/h limit',font=font(23),fill='#edf3ef')
-hero.convert('RGB').save(ROOT/'docs/hero.jpg',quality=92)
+ if "--screenshots-only" not in sys.argv[2:]: map_image(st,i)
+# Optional authentic engine-render hero; never replace the concept hero.
+if "--gameplay-hero" in sys.argv[2:]:
+ im=Image.open(OUT/'fir-pass-screenshot.jpg').convert('RGB');hero=ImageOps.fit(im,(1500,540));d=ImageDraw.Draw(hero)
+ for y in range(540):
+  if y>260:
+   alpha=(y-260)/280*.82
+   d.line((0,y,1500,y),fill=None) if False else None
+ overlay=Image.new('RGBA',hero.size);od=ImageDraw.Draw(overlay)
+ for y in range(540):od.line((0,y,1500,y),fill=(6,12,14,int(max(0,(y-150)/390)*230)))
+ hero=Image.alpha_composite(hero.convert('RGBA'),overlay);d=ImageDraw.Draw(hero)
+ d.text((50,325),'FIR PASS RALLY',font=font(74,True),fill='#ffffff');d.text((55,417),'WORLD TOUR  /  GAMEPLAY',font=font(25,True),fill='#f3c962')
+ d.text((55,463),'8 stages • 6-speed sprint gearbox • 200 km/h limit',font=font(23),fill='#edf3ef')
+ hero.convert('RGB').save(ROOT/'docs/v32-qa/gameplay-hero.jpg',quality=92)

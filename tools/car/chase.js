@@ -10,6 +10,22 @@ function unpackSedan(bytes){
  for(let i=0;i<count;i++)if(index[i]>=n)throw Error("Invalid works car indices");
  return {vertices:new Uint8Array(bytes,24,n*stride),index,solid};
 }
+// Independent visual camera preferences; no right-stick values enter physics.
+const chaseDefaults=Object.freeze({yaw:0,pitch:0,distance:1,offset:0});
+function normalizeChase(input={}){
+ const bound=(x,lo,hi,def)=>Number.isFinite(x)?Math.max(lo,Math.min(hi,x)):def;
+ return {yaw:bound(input?.yaw,-.48,.48,0),pitch:bound(input?.pitch,-.13,.22,0),
+  distance:bound(input?.distance,.78,1.48,1),offset:bound(input?.offset,-.8,.8,0)};
+}
+function adjustChase(value,x,y,dt,mode){
+ const a=normalizeChase(value),dead=v=>Math.sign(v)*Math.max(0,(Math.abs(v)-.16)/.84);
+ x=dead(Number.isFinite(x)?Math.max(-1,Math.min(1,x)):0);
+ y=dead(Number.isFinite(y)?Math.max(-1,Math.min(1,y)):0);
+ dt=Math.max(0,Math.min(.115,Number.isFinite(dt)?dt:0));
+ if(mode==="position"){a.offset+=x*.8*dt;a.distance+=y*.54*dt}
+ else {a.yaw+=x*.60*dt;a.pitch-=y*.31*dt}
+ return normalizeChase(a);
+}
 function chaseFrame(frame,car,aspect){
  const [cx,cy,cz,h,bank,width]=ie(car.c,car.d),speed=Math.hypot(car.vel,car.side),yaw=car.yaw;
  const air=car.air||0,kick=(car.landingShake||0)*Math.sin(47*car.t),stage=car.c.stage;
@@ -28,7 +44,7 @@ function chaseFrame(frame,car,aspect){
  const steer=car.roadWheelAngle??(car.steer*(.465/1.43)/(1+.0047*speed*speed));
  const tyre=[],pivots=[];
  for(const row of [-1,1])for(const s of [-1,1]){
-  const x=s*.785,y=row*1.275,r=.339;
+  const x=s*(sedan.track??.785),y=row*(sedan.half??1.275),r=sedan.radius??.339;
   const turn=row>0?Math.atan2(2.55*Math.sin(steer),2.55*Math.cos(steer)-x*Math.sin(steer)):0;
   const longitudinal=y*Math.cos(yaw)-x*Math.sin(yaw),across=x*Math.cos(yaw)+y*Math.sin(yaw);
   const ground=yn(car,longitudinal,across);
@@ -45,18 +61,37 @@ function chaseFrame(frame,car,aspect){
  const lead=ie(car.c,car.d+Math.min(12,5+.21*speed));
  const curve=clamp(lead[3]-h,-.45,.45);
  const roadYaw=clamp(yaw*.44+drift*.46-.025*car.slip,-.20,.20);
- // Move in physically, not via narrower FOV. Ease out in a large drift so
+ // Raised, wider chase boom at unchanged lens FOV. Ease out in a large drift so
  // the driver can see the front and rear of the car and both road edges.
  const wide=6.91+Math.min(speed,42)*.009+Math.max(0,1.39-aspect)*1.2;
  const driftRoom=clamp((Math.abs(yaw)+Math.abs(drift)-.18)*.20,0,.24);
- const arm=wide*(.75+driftRoom),back=ie(car.c,car.d-arm);
+ const arm=wide*(.86+driftRoom),back=ie(car.c,car.d-arm);
  const follow=clamp(.89*car.lat-arm*Math.sin(roadYaw),-Math.max(1.8,back[5]-.52),Math.max(1.8,back[5]-.52));
  const nearGround=back[2]+follow*back[4],targetZ=terrain+air*.69;
  const bounce=.011*kick+.066*car.crash*Math.sin(53*car.t)+.002*Math.sin(car.d*2);
- const camZ=Math.max(nearGround+1.68,.64*nearGround+.36*(terrain-arm*Math.sin(grade))+1.98+.34*air)+bounce;
+ const camZ=Math.max(nearGround+2.58,.64*nearGround+.36*(terrain-arm*Math.sin(grade))+2.86+.34*air)+bounce;
  const eye=new C(back[0]+follow*Math.cos(back[3]),back[1]-follow*Math.sin(back[3]),camZ);
  const aim=h+clamp(curve*.782+yaw*.458+drift*.36,-.452,.452);
- const target=new C(px+Math.sin(aim)*1.70,py+Math.cos(aim)*1.70,targetZ+.55+Math.sin(grade)*1.70);
+ const target=new C(px+Math.sin(aim)*2.65,py+Math.cos(aim)*2.65,targetZ+.48+Math.sin(grade)*2.65);
+ // Orbit around the chassis and move along the actual boom, never change FOV.
+ const tune=normalizeChase(car.chaseSettings);
+ if(tune.yaw||tune.pitch||tune.distance!==1||tune.offset){
+  const vx=eye.x-px,vy=eye.y-py,vz=eye.z-(base+.76);
+  const planar=Math.max(.01,Math.hypot(vx,vy)),radius=Math.hypot(planar,vz)*tune.distance;
+  const angle=Math.atan2(vy,vx)+tune.yaw,elev=clamp(Math.atan2(vz,planar)+tune.pitch,.10,.65);
+  const sideX=Math.cos(h),sideY=-Math.sin(h),reach=radius*Math.cos(elev);
+  eye.set(px+Math.cos(angle)*reach+sideX*tune.offset,
+          py+Math.sin(angle)*reach+sideY*tune.offset,base+.76+radius*Math.sin(elev));
+  // Keep the camera within the travelled corridor instead of behind trees
+  // or rock walls. Sample route height at the eye, not the chassis floor.
+  const station=car.d+(eye.x-px)*Math.sin(h)+(eye.y-py)*Math.cos(h);
+  const at=ie(car.c,station),nx=Math.cos(at[3]),ny=-Math.sin(at[3]);
+  const cross=(eye.x-at[0])*nx+(eye.y-at[1])*ny;
+  const safe=clamp(cross,-Math.max(1.25,at[5]-.24),Math.max(1.25,at[5]-.24));
+  eye.x+=(safe-cross)*nx;eye.y+=(safe-cross)*ny;
+  eye.z=Math.max(eye.z,at[2]+safe*at[4]+1.48);
+  target.x+=sideX*tune.offset*.68;target.y+=sideY*tune.offset*.68;
+ }
  const near=.086,fov=.412+Math.min(1,speed/49)*.038;
  const q=near*fov*clamp(1.45/aspect,1,2.28);
  const projection=new O().makePerspective(-q*aspect,q*aspect,q,-q,near,4096);
@@ -98,6 +133,304 @@ function chaseFrame(frame,car,aspect){
     burnSpeed:car.burnSpeed,rearWheelSpeed:car.burnSpeed||car.skid?.wheel||car.vel*(1-car.rearLock),frontWheelSpeed:car.skid?.frontWheel??car.vel,
     throttle:car.gas||0,grip:surface(stage,car.d).grip};
 }
+// Replay-only cameras. Every pose is a function of the recorded stage clock;
+// scrubbing/reversing the replay reproduces the same lens and camera position.
+// Static roadside lenses are planned from real taped positions, rather than
+// teleporting a tripod after the car. All shots look at the same chase mesh.
+const cinematicSequence=[
+ ["follow",4.8],["telephoto",3.4],["orbit",4.6],["low-pass",3.2],["aerial",5.8],
+ ["side-track",4.2],["head-on",3.6]
+];
+const cinematicCycle=cinematicSequence.reduce((s,r)=>s+r[1],0),cinematicCache=new WeakMap(),cineSceneAssets=new WeakMap(),cineCoverCache=new WeakMap();
+const cineClamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+function cineRoad(course,d,lat=0){
+ const [x,y,z,h,b,w]=ie(course,d),px=x+Math.cos(h)*lat,py=y-Math.sin(h)*lat;
+ return new C(px,py,course.heightAt?.(px,py)??z+b*lat);
+}
+function cineRecordedPoint(course,s){
+ const [x,y,z,h,b]=ie(course,s.d),lat=s.lat||0;
+ return new C(x+Math.cos(h)*lat,y-Math.sin(h)*lat,z+b*lat+.80+(s.heave||0)+(s.air||0));
+}
+// The loaded road mesh and indexed solid scenery are the collision source.
+// Test conservative bounding boxes for wall faces and expanded trunk/canopy
+// proxies. Sample ground along the view ray, including its immediate start.
+// The camera never needs to be placed behind an unsafe barrier.
+function cineObstacles(course,x,y){
+ return course.roadside?.cells.get(Math.floor(x/10)*1048576+Math.floor(y/10))||[];
+}
+// Build conservative foliage volumes from the exact loaded grove instances
+// and their existing card dimensions. Kept separate from driving collisions,
+// and constructed lazily on first replay, never during a timed run.
+function cineFoliage(course,x,y){
+ let cells=cineCoverCache.get(course);
+ if(!cells){
+  const a=cineSceneAssets.get(course);if(!a)return [];
+  cells=new Map();cineCoverCache.set(course,cells);
+  const g=new Float32Array(a["grove.raw"]),groups=a["grove.json"],cards=a["forest.json"]||[],plants=a["plants.json"]||[];
+  let j=0;
+  for(let group=0;group<Math.min(15,groups.length);group++){
+   const card=cards[group],mesh=plants[group];if(!card||!mesh){j+=groups[group]*12;continue}
+   for(let count=0;count<groups[group];count++,j+=12){
+    const x=g[j],y=g[j+1],z=g[j+2],scale=Math.hypot(g[j+4],g[j+5]),sy=g[j+6];
+    const radius=Math.max(card[0],mesh[4])*scale*(group<10?.83:.85)+.14;
+    const hi=z+Math.max(mesh[3],card[2]+.5*card[1])*sy;
+    const lo=z+Math.max(group<10?.13*(hi-z)/sy:-.08,card[2]-.49*card[1])*sy;
+    const item={x,y,radius,lo,hi};
+    for(let i=Math.floor((x-radius)/10);i<=Math.floor((x+radius)/10);i++)
+     for(let k=Math.floor((y-radius)/10);k<=Math.floor((y+radius)/10);k++){
+      const key=i*1048576+k;if(!cells.has(key))cells.set(key,[]);cells.get(key).push(item);
+     }
+   }
+  }
+ }
+ return cells.get(Math.floor(x/10)*1048576+Math.floor(y/10))||[];
+}
+function cineCover(course,x,y,extra=.18,zRay=Infinity){
+ let z=course.heightAt?.(x,y)??-Infinity;
+ for(const ob of cineObstacles(course,x,y)){
+  const b=ob.b;
+  const r=ob.kind==="trunk"?Math.max(.0,ob.r*.46):0;
+  if(x>=b[0]-extra-r&&x<=b[1]+extra+r&&y>=b[2]-extra-r&&y<=b[3]+extra+r)
+   z=Math.max(z,b[5]);
+ }
+ for(const o of cineFoliage(course,x,y)){
+  // Conical/rounded crowns are widest around their centre. The lowest
+  // fringe does not occupy a solid full-width cylinder across the roadway.
+  const h=cineClamp((zRay-o.lo)/Math.max(.1,o.hi-o.lo),0,1),r=o.radius*(.48+.52*Math.sin(Math.PI*h));
+  if((x-o.x)**2+(y-o.y)**2<(r+extra)**2&&zRay>=o.lo-.12&&zRay<o.hi+.12)z=Math.max(z,o.hi);
+ }
+ return z;
+}
+function cineClearance(course,eye,target){
+ const dist=eye.distanceTo(target),steps=Math.min(56,Math.max(4,Math.ceil(dist/.9)));
+ let needed=eye.z;
+ for(let i=0;i<steps;i++){
+  const f=i/steps,x=eye.x+(target.x-eye.x)*f,y=eye.y+(target.y-eye.y)*f;
+  // Do not lift for a point immediately inside the car; the chassis itself
+  // is not part of the roadside index. Reserve clear breathing room near eye.
+  const roof=cineCover(course,x,y,.14,eye.z+(target.z-eye.z)*f)+.22;
+  if(Number.isFinite(roof))needed=Math.max(needed,(roof-f*target.z)/(1-f));
+ }
+ return needed;
+}
+function cineShot(car){
+ const time=Math.max(0,Number.isFinite(car.replayTime)?car.replayTime:car.t||0);
+ const cycle=Math.floor(time/cinematicCycle);
+ let rest=time-cycle*cinematicCycle,offset=cycle*cinematicCycle,index=0;
+ while(index<cinematicSequence.length-1&&rest>=cinematicSequence[index][1]){
+  rest-=cinematicSequence[index][1];offset+=cinematicSequence[index++][1];
+ }
+ const [kind,length]=cinematicSequence[index],id=(cycle*cinematicSequence.length+index)*3;
+ const end=Math.max(offset+.001,Math.min(offset+length,car.replayDuration||car.replayTimeline?.duration||offset+length));
+ const progress=cineClamp((time-offset)/(end-offset),0,1),side=(id%2===0?1:-1);
+ return {kind,id,start:offset,end,progress,side};
+}
+function cineTripod(car,shot){
+ const tape=car.replayTimeline;
+ if(!tape||typeof tape.sample!=="function")return null;
+ let cache=cinematicCache.get(tape);
+ if(!cache){cache=new Map();cinematicCache.set(tape,cache)}
+ if(cache.has(shot.id))return cache.get(shot.id);
+ const c=car.c,low=shot.kind==="low-pass",head=shot.kind==="head-on";
+ const samples=Array.from({length:13},(_,i)=>tape.sample(shot.start+(shot.end-shot.start)*i/12)).filter(s=>s&&Number.isFinite(s.d));
+ if(samples.length<2){cache.set(shot.id,null);return null}
+ let best=null;
+ // Camera before/after the midpoint for three-quarter head-on or passing
+ // composition. Try both shoulder positions and elevations; reject any
+ // location that cannot see the entire shot. This is a real world-space
+ // static tripod with pan and zoom, not a fixed relative car offset.
+ const anchorOptions=low?[6,7,5,8].map(i=>samples[Math.min(i,samples.length-1)].d):
+  [12,21,6,0].map(m=>samples[samples.length-1].d+m);
+ for(const anchor of anchorOptions)for(const side of [shot.side,-shot.side]){
+  const at=ie(c,anchor);
+  const extra=low?[.45,1.3,2.3,-.28]:[.45,1.1,2.3,-.20];
+  for(const out of extra)for(const height of (low?[.96,1.38,1.90]:head?[1.50,2.20,3.05]:[1.35,1.90,2.55])){
+   const lat=side*(at[5]+out),eye=cineRoad(c,anchor,lat);
+   eye.z+=height;
+   if(cineCover(c,eye.x,eye.y,.25,eye.z)+.25>eye.z)continue;
+   let score=0,clear=true,minDist=Infinity,maxDist=0;
+   for(const s of samples){
+    const target=cineRecordedPoint(c,s),dist=eye.distanceTo(target);
+    if(dist<4.45||dist>(low?77:116)||cineClearance(c,eye,target)>eye.z+.02){clear=false;break}
+    score+=dist;minDist=Math.min(minDist,dist);maxDist=Math.max(maxDist,dist);
+   }
+   if(clear&&maxDist/minDist<(low?7.2:4.8)){
+    // Prefer the closest, lower, side-planned camera, and a genuine view of
+    // the front for head-on coverage rather than teleporting around the car.
+    const cost=score/samples.length+(low?7:5.8)*height+Math.abs(out)*.7+(side===shot.side?0:.9);
+    if(!best||cost<best.cost)best={eye,side,cost,anchor,minDist,maxDist,samples,lenses:new Map()};
+   }
+  }
+ }
+ cache.set(shot.id,best);return best;
+}
+// A moving rig is also planned as an entire shot. Sample the recorded
+// route at fixed times, choose one side/corridor and a bounded constant lift,
+// then interpolate the dolly path continuously; do not switch viewpoints
+// in the middle of an occluded turn.
+function cineDollyPose(course,state,shot,sideSign,fraction,override){
+ const s=state.d,at=ie(course,s),width=at[5],speed=Math.hypot(state.vel||0,state.side||0),u=shot.progress,e=u*u*(3-2*u);
+ let back,side,height,label=shot.kind;
+ switch(override||shot.kind){
+  // A short, road-centred gimbal is less likely to be obscured by trees
+  // at blind bends than a long boom. Keep a three-quarter view instead of
+  // defaulting immediately to a top-down camera on every forest shot.
+  case "center-track":
+   label=shot.kind==="head-on"||shot.kind==="low-pass"||shot.kind==="telephoto"?"front-gimbal":"rear-gimbal";
+   back=(label==="front-gimbal"?1:-1)*(6.2+2.1*Math.sin(Math.PI*u));
+   side=sideSign*width*.30*Math.sin(Math.PI*u);height=2.7+.8*Math.sin(Math.PI*u);break;
+  case "overhead":
+   label="overhead";back=-2.8-2*Math.sin(Math.PI*u);side=sideSign*width*.12+(state.lat||0);height=28+3*Math.sin(Math.PI*u);break;
+  case "aerial":
+   back=-21-6*Math.sin(Math.PI*u);side=sideSign*width*.34*Math.cos(Math.PI*u);height=16+5*Math.sin(Math.PI*u);break;
+  case "orbit":
+   back=-9+13*e;side=sideSign*(width-.35)*(.57+.43*Math.sin(Math.PI*u));height=3.4+1.5*Math.sin(Math.PI*u);break;
+  case "side-track":
+   back=-3+6*e;side=sideSign*(width+.18);height=3.1+.8*Math.cos(Math.PI*u);break;
+  case "low-pass":
+   label="low-track";back=7-2.5*e;side=sideSign*width*.78;height=1.55+.25*Math.sin(Math.PI*u);break;
+  case "head-on":
+   label="head-track";back=10+3*Math.sin(Math.PI*u);side=sideSign*width*.44;height=2.4;break;
+  case "telephoto":
+   label="long-track";back=24-11*e;side=sideSign*width*.62;height=2.2;break;
+  default:
+   back=-13-Math.min(8,speed*.07)+4*e;side=sideSign*width*.42*Math.sin(Math.PI*u);height=5.3+2.2*Math.sin(Math.PI*u);break;
+ }
+ const station=s+back,road=ie(course,station);
+ side=override==="overhead"?side:cineClamp(side*fraction,-road[5]-.16,road[5]+.16);
+ const eye=cineRoad(course,station,side);eye.z+=height;
+ return {eye,label};
+}
+function cineDollyPlan(car,shot){
+ const tape=car.replayTimeline;
+ if(!tape||typeof tape.sample!=="function")return {side:shot.side,fraction:1,lift:0};
+ let cache=cinematicCache.get(tape);
+ if(!cache){cache=new Map();cinematicCache.set(tape,cache)}
+ const key=-shot.id-1;if(cache.has(key))return cache.get(key);
+ const course=car.c,samples=Array.from({length:25},(_,i)=>{
+  const progress=i/24;return {progress,state:tape.sample(shot.start+(shot.end-shot.start)*progress)};
+ }).filter(r=>r.state&&Number.isFinite(r.state.d));
+ let best=null;
+ for(const override of [null,"center-track","overhead"]){
+  for(const side of [shot.side,-shot.side])for(const fraction of [1,.66,.30]){
+   let lift=.3,maxDistance=0,valid=true;
+   const limit=override==="overhead"?16:shot.kind==="aerial"?10:5.0;
+   // Raising one gimbal rail can move a ray INTO a crown that was previously
+   // above it. Recheck the entire final lift, never apply frame-local jumps.
+   for(let pass=0;pass<3;pass++){
+    let extra=0;
+    for(const {progress,state} of samples){
+     const target=cineRecordedPoint(course,state);
+     const {eye}=cineDollyPose(course,state,{...shot,progress},side,fraction,override);
+     eye.z+=lift;maxDistance=Math.max(maxDistance,eye.distanceTo(target));
+     const req=cineClearance(course,eye,target);extra=Math.max(extra,req-eye.z);
+     if(lift+extra>limit)break;
+    }
+    if(lift+extra>limit){valid=false;break}
+    if(extra<.05)break;
+    lift+=extra+.13;if(pass===2)valid=false;
+   }
+   if(!valid)continue;
+   const cost=lift*1.8+(1-fraction)*2.2+(side===shot.side?0:.6)+(override==="overhead"?18:override?8:0)+maxDistance*.005;
+   if(!best||cost<best.cost)best={side,fraction,lift,override,cost};
+  }
+  if(best)break;
+ }
+ if(!best){
+  // An off-road recovery may be surrounded by very tall scenery. Prefer a
+  // consistent overhead angle for the whole shot to a last-frame altitude
+  // jump. Actual foliage can still briefly obscure an off-course car.
+  let lift=0;
+  for(const {progress,state} of samples){
+   const {eye}=cineDollyPose(course,state,{...shot,progress},shot.side,1,"overhead");
+   lift=Math.max(lift,cineClearance(course,eye,cineRecordedPoint(course,state))-eye.z);
+  }
+  best={side:shot.side,fraction:1,lift:cineClamp(lift+.4,0,25),override:"overhead"};
+ }
+ cache.set(key,best);return best;
+}
+function cineTripodLens(tripod,course,aspect){
+ if(tripod.lenses.has(aspect))return tripod.lenses.get(aspect);
+ let q=.047;
+ for(const s of tripod.samples){
+  const center=cineRecordedPoint(course,s),heading=ie(course,s.d)[3]+(s.yaw||0);
+  const view=new O().lookAt(tripod.eye,center,new C(0,0,1)).setPosition(tripod.eye).invert();
+  for(const x of [-1.22,1.22])for(const y of [-2.48,2.48])for(const z of [-.97,1.04]){
+   const a=Math.cos(heading),b=Math.sin(heading),p=new C(center.x+a*x+b*y,center.y-b*x+a*y,center.z+z).applyMatrix4(view);
+   const depth=Math.max(.25,-p.z);
+   q=Math.max(q,Math.abs(p.x)/(depth*aspect*.77),Math.abs(p.y)/(depth*.77));
+  }
+ }
+ tripod.lenses.set(aspect,q);return q;
+}
+function cinematicFrame(frame,car,aspect){
+ let shot=cineShot(car);const s=car.d,c=car.c,m=frame.vehicle.model,center=new C(0,0,.79).applyMatrix4(new O().fromArray(m));
+ const at=ie(c,s),speed=frame.vehicle.speed;
+ let eye,label=shot.kind,tripod=null;
+ if(["telephoto","low-pass","head-on"].includes(shot.kind)){
+  tripod=cineTripod(car,shot);
+  // Tight switchbacks may not offer a clear three-second tripod shot. Cut
+  // that slot into two shorter broadcast shots when a real safe clearing
+  // exists for either half; otherwise keep one smooth moving fallback.
+  if(!tripod&&car.replayTimeline&&shot.end-shot.start>2.5){
+   const middle=(shot.start+shot.end)*.5,first={...shot,end:middle,id:shot.id+1},
+    second={...shot,start:middle,id:shot.id+2};
+   const a=cineTripod(car,first),b=cineTripod(car,second);
+   if(a||b){
+    const secondHalf=shot.progress>=.5;
+    shot=secondHalf?second:first;shot.progress=cineClamp((car.replayTime-shot.start)/(shot.end-shot.start),0,1);
+    tripod=secondHalf?b:a;
+   }
+  }
+ }
+ const u=shot.progress,eased=u*u*(3-2*u);
+ if(tripod){
+  eye=tripod.eye.clone();
+ }else{
+  const plan=cineDollyPlan(car,shot),pose=cineDollyPose(c,car,shot,plan.side,plan.fraction,plan.override);
+  eye=pose.eye;label=pose.label;eye.z+=plan.lift;
+  // A planned replay has a constant clearance lift on a genuinely smooth
+  // rail. Do not snap vertically when an individual ray crosses foliage.
+  // A standalone QA/free camera without a tape uses the immediate guard.
+  if(car.replayTimeline){
+   eye.z=Math.max(eye.z,(c.heightAt?.(eye.x,eye.y)??-Infinity)+.42);
+  }else eye.z+=cineClamp(cineClearance(c,eye,center)-eye.z,0,8);
+ }
+ // Target the car's actual rigid body centre, with a slight lead in wider
+ // establishing shots. Telephoto zoom follows the recorded car distance.
+ const aim=center.clone();
+ if(label==="aerial"||label==="follow"){
+  const ahead=ie(c,s+3),amount=label==="aerial"?.60:.38;
+  aim.x+=(ahead[0]-at[0])*amount;aim.y+=(ahead[1]-at[1])*amount;
+ }
+ // Never enter the chassis even if a stationary car is reversed onto the
+ // camera line or a recovery jumps to a new station.
+ if(!tripod&&eye.distanceTo(center)<3.7){const away=eye.clone().sub(center);if(away.length()<.001)away.set(0,-1,1);eye.copy(center).addScaledVector(away.normalize(),4.3)}
+ // A broadcast pan keeps the lens nearly fixed for genuine approach/pass/
+ // departure scale changes. Leave a little lead room, then let the car drift
+ // toward the opposite third of frame; it is not glued to the centre.
+ const fixedLens=tripod?cineTripodLens(tripod,c,aspect):0;
+ if(tripod){
+  const dir=center.clone().sub(eye),right=new C(dir.y,-dir.x,0).normalize();
+  const lead=(.23-.46*eased)*fixedLens*eye.distanceTo(center)*aspect;
+  aim.addScaledVector(right,lead);
+ }
+ const view=new O().lookAt(eye,aim,new C(0,0,1)).setPosition(eye),iv=view.clone().invert();
+ const near=.086,desired=tripod?.86:(label==="aerial"||label==="overhead")?.35:label==="follow"?.49:label==="low-pass"||label==="low-track"?.63:.56;
+ let q=0;
+ // Full animated-body envelope, not a billboard. Set the real camera FOV
+ // to requested shot scale while protecting roof, mirrors, bumper and wheels.
+ for(const x of [-1.22,1.22])for(const y of [-2.48,2.48])for(const z of [-.18,1.83]){
+  const p=new C(x,y,z).applyMatrix4(new O().fromArray(m)).applyMatrix4(iv),depth=Math.max(.28,-p.z);
+  q=Math.max(q,Math.abs(p.x)/(depth*aspect*desired),Math.abs(p.y)/(depth*desired));
+ }
+ q=Math.max(.047,q,fixedLens);
+ const projection=new O().makePerspective(-near*q*aspect,near*q*aspect,near*q,-near*q,near,4096),vp=projection.multiply(iv);
+ frame.eye=[...eye.toArray(),speed];
+ frame.world=vp.elements;frame.view=vp.elements;frame.inv=vp.clone().invert().elements;
+ frame.cinematic=true;frame.cinematicShot=label;frame.cinematicShotId=shot.id;frame.cinematicTripod=Boolean(tripod);
+}
+
 // A small second depth map follows the moving car. The static road shadow
 // atlas can stay snapped to the world while all four rotating wheels, the
 // wing and the rest of the mesh still cast correct shadows on each frame.

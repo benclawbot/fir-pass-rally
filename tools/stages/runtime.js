@@ -156,6 +156,7 @@ function prepareBackdrop(a){
  conditionBackdrop(a);
  RallyBarriers.prepare(a);
  if(a["earth.raw"]&&a["course.json"]&&!a["course.json"].heightAt)indexTerrain(a["course.json"],a["earth.raw"]);
+ if(a["course.json"]&&a["grove.raw"])cineSceneAssets.set(a["course.json"],Object.fromEntries(["grove.raw","grove.json","forest.json","plants.json"].map(k=>[k,a[k]])));
 }
 function conditionBackdrop(a){
  const asset=a["earth.raw"];
@@ -248,9 +249,43 @@ function landscapePages(buffer, rows){
  }
  return {road,land};
 }
-function landscapePlanes(vp,out){
- for(let p=0;p<6;p++){const a=p%3,s=p<3?1:-1;for(let j=0;j<4;j++)out[p*4+j]=vp[4*j+3]+s*vp[4*j+a];}
+function landscapePlanes(vp,out,guard=0){
+ for(let p=0;p<6;p++){
+  const a=p%3,s=p<3?1:-1,i=p*4;
+  for(let j=0;j<4;j++)out[i+j]=vp[4*j+3]+s*vp[4*j+a];
+  if(guard)out[i+3]+=guard*Math.hypot(out[i],out[i+1],out[i+2]);
+ }
  return out;
+}
+// All stage geometry is already uploaded on stage entry. Prepare the union
+// of present, expected future and recently travelled viewing volumes before
+// those pages are needed. Translate/rotate around the actual authored route
+// (rather than using a straight velocity ray that misses a blind bend).
+function preloadFrusta(vp,frame,course,compact){
+ const speed=Math.min(58,Math.abs(frame.vel||0)),guard=(compact?3.5:5)+Math.min(7,speed*.12);
+ const views=[landscapePlanes(vp,new Float64Array(24),guard)];
+ if(!course||speed<.4)return views;
+ const here=ie(course,frame.s),dir=frame.gear<0?-1:1,base=new O().fromArray(vp);
+ for(const horizon of (compact?[.55,1.12,-.60]:[.42,.82,1.12,-1.04])){
+  const at=ie(course,frame.s+dir*speed*horizon);
+  const move=new O().makeTranslation(at[0],at[1],at[2])
+   .multiply(new O().makeRotationZ(here[3]-at[3]))
+   .multiply(new O().makeTranslation(-here[0],-here[1],-here[2]));
+  views.push(landscapePlanes(base.clone().multiply(move.invert()).elements,
+    new Float64Array(24),guard));
+ }
+ return views;
+}
+function plantVisible(views,x,y,z,r,down,up){
+ for(const q of views){
+  let inside=true;
+  for(let i=0;i<24;i+=4){
+   const a=q[i],b=q[i+1],c=q[i+2];
+   if(a*x+b*y+c*z+q[i+3]+r*Math.hypot(a,b)+(c<0?down:up)*c<-.015){inside=false;break}
+  }
+  if(inside)return true;
+ }
+ return false;
 }
 function insideLandscape(page,planes){
  for(let i=0;i<24;i+=4){
@@ -259,9 +294,16 @@ function insideLandscape(page,planes){
  }
  return true;
 }
+// Preselect all pages that intersect the present or predicted/retained
+// view volumes. Static vertex/index buffers are already resident. Keep
+// these compact page references, but don't submit offscreen triangles.
+function prepareLandscape(pages,views){
+ return pages.filter(page=>views.some(v=>insideLandscape(page,v)));
+}
 function drawLandscape(pages,planes,draw){
  let first=-1,end=-1;
- for(const page of pages)if(insideLandscape(page,planes)){
+ const views=planes.length===24?[planes]:planes;
+ for(const page of pages)if(views.some(v=>insideLandscape(page,v))){
   if(end===page[0])end=page[1];
   else{if(first>=0)draw(first,end-first);first=page[0];end=page[1];}
  }
@@ -273,9 +315,12 @@ function plantPages(w){
  const out=[];
  for(let i=0;i<w.length;i+=768){
   const end=Math.min(i+768,w.length);
-  let xmin=Infinity,ymin=Infinity,xmax=-Infinity,ymax=-Infinity;
-  for(let a=i;a<end;a+=12){xmin=Math.min(xmin,w[a]);ymin=Math.min(ymin,w[a+1]);xmax=Math.max(xmax,w[a]);ymax=Math.max(ymax,w[a+1]);}
-  out.push([i,end,xmin,ymin,xmax,ymax]);
+  let xmin=Infinity,ymin=Infinity,xmax=-Infinity,ymax=-Infinity,zmin=Infinity,zmax=-Infinity,xy=0,zs=0;
+  for(let a=i;a<end;a+=12){
+   xmin=Math.min(xmin,w[a]);ymin=Math.min(ymin,w[a+1]);xmax=Math.max(xmax,w[a]);ymax=Math.max(ymax,w[a+1]);
+   zmin=Math.min(zmin,w[a+2]);zmax=Math.max(zmax,w[a+2]);xy=Math.max(xy,Math.hypot(w[a+4],w[a+5]));zs=Math.max(zs,w[a+6]);
+  }
+  out.push([i,end,xmin,ymin,xmax,ymax,zmin,zmax,xy,zs]);
  }
  return out;
 }
@@ -285,8 +330,8 @@ function treeModels(groups,course,compact){
  // A fixed regional canopy budget, independent of the camera: the remaining
  // trees keep their authored two-view crowns at every approach distance.
  const road=course.road,period=compact?105:50;
- const flags=groups.slice(0,10).map(w=>new Uint8Array(w.length/12)),winners=new Map();
- for(let g=0;g<flags.length;g++){
+ const flags=groups.map(w=>new Uint8Array(w.length/12)),winners=new Map();
+ for(let g=0;g<Math.min(10,flags.length);g++){
   const roots=groups[g];
   for(let i=0;i<roots.length;i+=12){
    const s=roots[i+3],r=road[Math.max(0,Math.min(road.length-1,Math.round(s+50)))];
@@ -299,6 +344,26 @@ function treeModels(groups,course,compact){
   }
  }
  for(const {g,i,distance} of winners.values())flags[g][i/12]=distance<8?2:1;
+ // Undergrowth also gets permanent authored detail levels. A moving eye
+ // can no longer turn an already visible 3D bush into a billboard (or vice
+ // versa). Compact devices have a smaller *spatial*, not distance-LOD, budget.
+ const bushes=new Map(),periodSmall=compact?12:7;
+ for(let g=10;g<Math.min(19,groups.length);g++){
+  const w=groups[g];
+  for(let i=0;i<w.length;i+=12){
+   const station=w[i+3],r=road[Math.max(0,Math.min(road.length-1,Math.round(station+50)))];
+   const dx=w[i]-r[0],dy=w[i+1]-r[1],dist=Math.hypot(dx,dy),side=dx*Math.cos(r[3])-dy*Math.sin(r[3])>=0?1:0;
+   if(g<15){
+    if(dist>r[5]+(compact?5:9))continue;
+    const key=2*Math.floor((station+100)/periodSmall)+side,score=dist+.8*Math.sin(w[i]*1.59+w[i+1]*.74);
+    if(!bushes.has(key)||score<bushes.get(key).score)bushes.set(key,{g,i,score,dist});
+   }else if(dist<r[5]+2.2){
+    const key=Math.abs(Math.sin(w[i]*12.9898+w[i+1]*78.233)*43758.5453)%1;
+    if(key<(compact?.10:.24))flags[g][i/12]=1;
+   }
+  }
+ }
+ for(const {g,i,dist} of bushes.values())flags[g][i/12]=!compact&&dist<7?2:1;
  return flags;
 }
 function coverage(d,near,far){
@@ -308,5 +373,5 @@ function coverage(d,near,far){
  // Assembled from the authoring modules by install_stage_tour.py.
  __ENVIRONMENT__
  const dryRain={beads:[],empty:new Float32Array(0),advance(){return this.empty}};
- return {all,find,active,parse,fetchPack,surface,suspension,inSight,prepareBackdrop,landscapePages,landscapePlanes,insideLandscape,drawLandscape,plantPages,treeModels,coverage,shade,maps,makeSun,groundCover,dryRain,files,sedan,chaseFrame,makeVehicle,chaseLens}
+ return {all,find,active,parse,fetchPack,surface,suspension,inSight,prepareBackdrop,landscapePages,landscapePlanes,preloadFrusta,plantVisible,insideLandscape,prepareLandscape,drawLandscape,plantPages,treeModels,coverage,shade,maps,makeSun,groundCover,dryRain,files,sedan,chaseFrame,cinematicFrame,chaseDefaults,normalizeChase,adjustChase,makeVehicle,chaseLens}
 })();

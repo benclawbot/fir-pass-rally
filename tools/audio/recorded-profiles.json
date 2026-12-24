@@ -255,6 +255,126 @@
         "frames": 130072,
         "sha256": "9404ebc45ca3cd86aa11c4a92b44790729d3cd1c421b4187ec5ad8e5d8b9774d",
         "join": 0.0
+      },
+      {
+        "name": "derived_coast_4100",
+        "kind": "coast",
+        "source": "demo_rally_run.wav",
+        "source_sha256": "6b7dd6a45f936651a21cfd392f38d53ccfdfa704a9809bb669b315cedee9dbb6",
+        "duration": 0.3099999999999987,
+        "rate": 44100,
+        "rpm": 4056,
+        "excerpt_s": [
+          11.47,
+          11.78
+        ],
+        "guide_rpm": [
+          4400,
+          3800
+        ],
+        "measured_rpm": 4056.37,
+        "pitch_ridge_median_error_pct": 0.24,
+        "pitch_span_ratio": [
+          0.9339498207625588,
+          1.0660598434673378
+        ],
+        "harmonic_contrast": 1.052,
+        "source_rms_window_ratio": 1.211,
+        "source_rpm_fall": [
+          4324.33,
+          3788.41
+        ],
+        "edit": "varispeed glide compensation and circular overlap from original decelerating demo",
+        "overlap_frames": 1006,
+        "phase_rotation_frames": 529,
+        "asset": "works-derived_coast_4100-77445ae90b27.wav",
+        "rms": 0.19534733455707212,
+        "peak": 0.4788670105532496,
+        "loop": true,
+        "frames": 12665,
+        "channels": 1,
+        "sha256": "2358b8371e13b102413cfb5de6f7a7fee424642ef362e5a9ab64ab16354fad0b",
+        "join": 7.42380493679029e-06
+      },
+      {
+        "name": "derived_coast_3400",
+        "kind": "coast",
+        "source": "demo_rally_run.wav",
+        "source_sha256": "6b7dd6a45f936651a21cfd392f38d53ccfdfa704a9809bb669b315cedee9dbb6",
+        "duration": 0.3000000000000007,
+        "rate": 44100,
+        "rpm": 3383,
+        "excerpt_s": [
+          11.87,
+          12.17
+        ],
+        "guide_rpm": [
+          3700,
+          3200
+        ],
+        "measured_rpm": 3383.08,
+        "pitch_ridge_median_error_pct": 0.258,
+        "pitch_span_ratio": [
+          0.9232599432640659,
+          1.0767516594055344
+        ],
+        "harmonic_contrast": 0.951,
+        "source_rms_window_ratio": 1.291,
+        "source_rpm_fall": [
+          3642.73,
+          3123.42
+        ],
+        "edit": "varispeed glide compensation and circular overlap from original decelerating demo",
+        "overlap_frames": 794,
+        "phase_rotation_frames": 708,
+        "asset": "works-derived_coast_3400-c941a064781b.wav",
+        "rms": 0.21897334540835559,
+        "peak": 0.5290466516439285,
+        "loop": true,
+        "frames": 12436,
+        "channels": 1,
+        "sha256": "8f0204fa624139668eaaeb5e6f09da1fb71aabc391c66cbfa8823b0da6eead37",
+        "join": 7.3723103277134605e-06
+      },
+      {
+        "name": "derived_coast_2900",
+        "kind": "coast",
+        "source": "demo_rally_run.wav",
+        "source_sha256": "6b7dd6a45f936651a21cfd392f38d53ccfdfa704a9809bb669b315cedee9dbb6",
+        "duration": 0.3000000000000007,
+        "rate": 44100,
+        "rpm": 2900,
+        "excerpt_s": [
+          12.17,
+          12.47
+        ],
+        "guide_rpm": [
+          3100,
+          2750
+        ],
+        "measured_rpm": 2900.23,
+        "pitch_ridge_median_error_pct": 0.506,
+        "pitch_span_ratio": [
+          0.9168707685630634,
+          1.0831418001142028
+        ],
+        "harmonic_contrast": 0.737,
+        "source_rms_window_ratio": 1.297,
+        "source_rpm_fall": [
+          3141.36,
+          2659.1
+        ],
+        "edit": "varispeed glide compensation and circular overlap from original decelerating demo",
+        "overlap_frames": 866,
+        "phase_rotation_frames": 539,
+        "asset": "works-derived_coast_2900-5b3d2fe61ae1.wav",
+        "rms": 0.22418851022776567,
+        "peak": 0.4599065399727503,
+        "loop": true,
+        "frames": 12364,
+        "channels": 1,
+        "sha256": "b43407337246faae37f2ac5a703ece2cc47f09e16bccc95776fcffc8d31a46ae",
+        "join": 4.098099746774331e-07
       }
     ]
   },
@@ -513,6 +633,86 @@
         "frames": 87298,
         "sha256": "262ad0e2f97ee4bf38690c0f566d31f8bb06f9916820cdf91086fa3db5c30d2e",
         "join": 3.0517578125e-05
+      },
+      {
+        "name": "derived_coast_3900",
+        "kind": "coast",
+        "source": "audi_a3_five_demo.wav",
+        "source_sha256": "5efad8ab030b806b2a070aeedccf39b413ac65f8e385c35e9f41270031f2e6b2",
+        "duration": 0.29999999999999893,
+        "rate": 44100,
+        "rpm": 3943,
+        "excerpt_s": [
+          12.14,
+          12.44
+        ],
+        "guide_rpm": [
+          4100,
+          3500
+        ],
+        "measured_rpm": 3943.28,
+        "pitch_ridge_median_error_pct": 1.725,
+        "pitch_span_ratio": [
+          0.8490493791012896,
+          1.150973443792707
+        ],
+        "harmonic_contrast": 0.607,
+        "source_rms_window_ratio": 1.493,
+        "source_rpm_fall": [
+          4538.61,
+          3347.95
+        ],
+        "edit": "varispeed glide compensation and circular overlap from original decelerating demo",
+        "overlap_frames": 1418,
+        "phase_rotation_frames": 1446,
+        "asset": "a3-derived_coast_3900-8448daa59d22.wav",
+        "rms": 0.13203260606450995,
+        "peak": 0.34493916552518994,
+        "loop": true,
+        "frames": 11812,
+        "channels": 1,
+        "sha256": "c0e2e04fadf2837bcbca418aba06bb784ce4e85122519096cd56a01da8735bb7",
+        "join": 0.0
+      },
+      {
+        "name": "derived_coast_2700",
+        "kind": "coast",
+        "source": "audi_a3_five_demo.wav",
+        "source_sha256": "5efad8ab030b806b2a070aeedccf39b413ac65f8e385c35e9f41270031f2e6b2",
+        "duration": 0.3200000000000003,
+        "rate": 44100,
+        "rpm": 2713,
+        "excerpt_s": [
+          12.7,
+          13.02
+        ],
+        "guide_rpm": [
+          3100,
+          2600
+        ],
+        "measured_rpm": 2713.33,
+        "pitch_ridge_median_error_pct": 0.994,
+        "pitch_span_ratio": [
+          0.9023712278697396,
+          1.09764261036869
+        ],
+        "harmonic_contrast": 0.517,
+        "source_rms_window_ratio": 1.364,
+        "source_rpm_fall": [
+          2978.26,
+          2448.39
+        ],
+        "edit": "varispeed glide compensation and circular overlap from original decelerating demo",
+        "overlap_frames": 1290,
+        "phase_rotation_frames": 117,
+        "asset": "a3-derived_coast_2700-95c06bf390ca.wav",
+        "rms": 0.2231137486017667,
+        "peak": 0.5200440219376466,
+        "loop": true,
+        "frames": 12822,
+        "channels": 1,
+        "sha256": "221d2bae42c4a2b6cf15d497e5cd2282a5b13d9a23761556f4e6953d09301d14",
+        "join": 1.0980034325647203e-05
       }
     ]
   },
@@ -792,6 +992,86 @@
         "frames": 174090,
         "sha256": "a519050a70ec98d98a968bbd3e546419294f495af8e614884aa9d4e2cf414429",
         "join": 0.0
+      },
+      {
+        "name": "derived_coast_4400",
+        "kind": "coast",
+        "source": "gr_yaris_rally1_demo.wav",
+        "source_sha256": "b2a2e463d4c2e26d302a5891e2eb034de2a3a9a87cc28ce24b8d3f42f6867d8e",
+        "duration": 0.3100000000000005,
+        "rate": 44100,
+        "rpm": 4359,
+        "excerpt_s": [
+          12.41,
+          12.72
+        ],
+        "guide_rpm": [
+          4900,
+          4110
+        ],
+        "measured_rpm": 4358.78,
+        "pitch_ridge_median_error_pct": 0.332,
+        "pitch_span_ratio": [
+          0.9105263259791835,
+          1.0894867654940827
+        ],
+        "harmonic_contrast": 0.543,
+        "source_rms_window_ratio": 1.417,
+        "source_rpm_fall": [
+          4748.84,
+          3968.73
+        ],
+        "edit": "varispeed glide compensation and circular overlap from original decelerating demo",
+        "overlap_frames": 1154,
+        "phase_rotation_frames": 1295,
+        "asset": "gr-derived_coast_4400-514737be4a15.wav",
+        "rms": 0.13962892304213326,
+        "peak": 0.45159758293940855,
+        "loop": true,
+        "frames": 12517,
+        "channels": 1,
+        "sha256": "032d8d61eaeb48150aafdfbca94f6112c5945160a14ed9d0eca65b2dc842b2b6",
+        "join": 3.289877491932658e-05
+      },
+      {
+        "name": "derived_coast_3600",
+        "kind": "coast",
+        "source": "gr_yaris_rally1_demo.wav",
+        "source_sha256": "b2a2e463d4c2e26d302a5891e2eb034de2a3a9a87cc28ce24b8d3f42f6867d8e",
+        "duration": 0.29999999999999893,
+        "rate": 44100,
+        "rpm": 3603,
+        "excerpt_s": [
+          12.71,
+          13.01
+        ],
+        "guide_rpm": [
+          4020,
+          3350
+        ],
+        "measured_rpm": 3602.78,
+        "pitch_ridge_median_error_pct": 0.952,
+        "pitch_span_ratio": [
+          0.8999571212601943,
+          1.1000580046664359
+        ],
+        "harmonic_contrast": 0.456,
+        "source_rms_window_ratio": 1.296,
+        "source_rpm_fall": [
+          3963.27,
+          3242.29
+        ],
+        "edit": "varispeed glide compensation and circular overlap from original decelerating demo",
+        "overlap_frames": 1034,
+        "phase_rotation_frames": 1362,
+        "asset": "gr-derived_coast_3600-cbe24fcfd7da.wav",
+        "rms": 0.10599770613026638,
+        "peak": 0.38289105987427874,
+        "loop": true,
+        "frames": 12196,
+        "channels": 1,
+        "sha256": "6200d50462ba3d3d63831ee277c371f957b6610df546978352a0bc41fb8b4304",
+        "join": 2.9942155969180095e-06
       }
     ]
   },
@@ -1050,6 +1330,86 @@
         "frames": 87330,
         "sha256": "7fa911e5e20a7ed43dc7e38839e879d6ad9ae10e35b42bb9510752d781dcdc5c",
         "join": 3.0517578125e-05
+      },
+      {
+        "name": "derived_coast_3900",
+        "kind": "coast",
+        "source": "i20_wrc_demo.wav",
+        "source_sha256": "a7348db0ee2873b13ec8cbaf4e17b29079d9c0532a064befc65e126f6d1c8e85",
+        "duration": 0.3000000000000007,
+        "rate": 44100,
+        "rpm": 3930,
+        "excerpt_s": [
+          12.11,
+          12.41
+        ],
+        "guide_rpm": [
+          4430,
+          3620
+        ],
+        "measured_rpm": 3929.63,
+        "pitch_ridge_median_error_pct": 1.058,
+        "pitch_span_ratio": [
+          0.9022287484418482,
+          1.0977860340273926
+        ],
+        "harmonic_contrast": 0.544,
+        "source_rms_window_ratio": 1.57,
+        "source_rpm_fall": [
+          4313.89,
+          3545.36
+        ],
+        "edit": "varispeed glide compensation and circular overlap from original decelerating demo",
+        "overlap_frames": 978,
+        "phase_rotation_frames": 1151,
+        "asset": "i20-derived_coast_3900-bb887d4536c2.wav",
+        "rms": 0.22228981715557578,
+        "peak": 0.5686790078184832,
+        "loop": true,
+        "frames": 12252,
+        "channels": 1,
+        "sha256": "b1ebb7e5e8b3a0a1c8b6f0b16d0aa639eaeddd95cfdd30dcc3005bcb5772b3a8",
+        "join": 7.1309205900704775e-06
+      },
+      {
+        "name": "derived_coast_3300",
+        "kind": "coast",
+        "source": "i20_wrc_demo.wav",
+        "source_sha256": "a7348db0ee2873b13ec8cbaf4e17b29079d9c0532a064befc65e126f6d1c8e85",
+        "duration": 0.3000000000000007,
+        "rate": 44100,
+        "rpm": 3267,
+        "excerpt_s": [
+          12.42,
+          12.72
+        ],
+        "guide_rpm": [
+          3680,
+          3100
+        ],
+        "measured_rpm": 3267.1,
+        "pitch_ridge_median_error_pct": 1.55,
+        "pitch_span_ratio": [
+          0.9042452353146352,
+          1.0957692422730112
+        ],
+        "harmonic_contrast": 0.414,
+        "source_rms_window_ratio": 1.353,
+        "source_rpm_fall": [
+          3579.99,
+          2954.21
+        ],
+        "edit": "varispeed glide compensation and circular overlap from original decelerating demo",
+        "overlap_frames": 1106,
+        "phase_rotation_frames": 372,
+        "asset": "i20-derived_coast_3300-f91040b6251f.wav",
+        "rms": 0.21311261921876842,
+        "peak": 0.5081877396024786,
+        "loop": true,
+        "frames": 12124,
+        "channels": 1,
+        "sha256": "d773ff28a7316931f9cd49e92d47893f05eed23d1f9c63146189976832a90780",
+        "join": 1.9783924466720837e-06
       }
     ]
   }

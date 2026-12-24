@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fir Pass Rally source-only coast QA</title><style>body{font:16px system-ui;background:#16212c;color:white;margin:22px;max-width:900px}button{padding:14px;font:700 16px system-ui;background:#ffca49;color:#192838;border:0;border-radius:7px}pre{overflow:auto;white-space:pre-wrap}</style>
+<h1>Native sample playback QA</h1><p>Muted monitor: only the uploaded engine sample buffers and their actual production Web Audio graph. Four engine profiles, 44.1 and 48 kHz.</p><button id="run">Run native graph checks</button><pre id="report">Ready</pre>
+<script src="audio.js"></script><script>
+const sleep=n=>new Promise(ok=>setTimeout(ok,n)),button=document.getElementById('run'),report=document.getElementById('report');
+const check=(v,msg)=>{if(!v)throw Error(msg)};
+async function checkProfile(c,id){
+ const an=c.createAnalyser(),sink=c.createGain();an.fftSize=2048;sink.gain.value=0;an.connect(sink);sink.connect(c.destination);
+ const rec=new RallyRecordedEngine(c,an,id,()=>{});await rec.loading;
+ check(rec.ready&&rec.failed===0,id+' failed sample decoding');
+ const xs=new Float32Array(an.fftSize);
+ const amp=()=>{an.getFloatTimeDomainData(xs);let sum=0,peak=0;for(const x of xs){sum+=x*x;peak=Math.max(peak,Math.abs(x))}return {rms:Math.sqrt(sum/xs.length),peak}};
+ const base={active:true,rpm:1250,vel:0,gas:0,gear:1,shift:0};
+ let d={...base};const set=async(next,frames=8)=>{Object.assign(d,next);let m;for(let i=0;i<frames;i++){m=rec.update(d);await sleep(30)}let levels=[];for(let i=0;i<5;i++){levels.push(amp());await sleep(22)}
+ return {mix:m,rms:levels.reduce((sum,x)=>sum+x.rms,0)/levels.length,peak:Math.max(...levels.map(x=>x.peak))};};
+ const idle=await set({},8);check(idle.rms>.02&&idle.peak<1,id+' native idle');
+ const clips=rec.get('coast').filter(t=>t.edit),coast=[];
+ for(const t of clips){
+   const low=await set({rpm:t.rpm,gas:0,gear:3,vel:15,shift:0});
+   check(low.mix.engine>.98&&low.rms>.02&&low.peak<1&&t.lastGain>0&&Math.abs(t.lastRate-1)<.015,id+' coast at '+t.rpm);
+   const eOf=k=>rec.get(k).reduce((sum,x)=>sum+(x.lastGain*x.rms)**2,0),fraction=eOf('coast')/(eOf('coast')+eOf('power'));
+   check(fraction>.98,id+' not actual coast loop');
+   const high=await set({gas:1});
+   check(high.rms>.02&&high.peak<1&&rec.get('coast').every(v=>v.lastGain===0),id+' load blend at '+t.rpm);
+   coast.push({rpm:t.rpm,coastRMS:+low.rms.toFixed(3),loadRMS:+high.rms.toFixed(3),fraction:+fraction.toFixed(3),peak:+Math.max(low.peak,high.peak).toFixed(3)});
+ }
+ await set({rpm:6300,vel:30,gas:1,gear:3},14);rec.events.length=0;
+ const lift=await set({rpm:5700,gas:0},8);
+ check(rec.events.some(e=>e.kind==='flutter'||e.kind==='psh')&&rec.events.some(e=>e.kind==='bang'),id+' missing authentic release');
+ const ev=rec.events.map(e=>e.kind);
+ rec.update({...base,active:false});await sleep(120);
+ for(const t of rec.tracks.values()){try{t.source?.stop();t.source?.disconnect()}catch{}}
+ rec.bus.disconnect();an.disconnect();sink.disconnect();
+ return {id,rate:c.sampleRate,decoded:rec.tracks.size,coast,events:ev,idle:+idle.rms.toFixed(3),liftRMS:+lift.rms.toFixed(3),liftPeak:+lift.peak.toFixed(3)}
+}
+button.onclick=async()=>{
+ button.disabled=true;const results=[];
+ try{
+   const contexts=[44100,48000].map(rate=>new AudioContext({sampleRate:rate}));
+   await Promise.all(contexts.map(c=>c.resume()));
+   for(const c of contexts){
+     for(const id of ['works','a3','gr','i20']){
+       report.textContent='Checking '+id+' at '+c.sampleRate+' Hz…\n'+JSON.stringify(results,null,2);
+       results.push(await checkProfile(c,id));
+     }
+     await c.close();
+   }
+   report.textContent='PASS eight native graphs\n'+JSON.stringify(results,null,2);
+ }catch(e){report.textContent='FAIL '+(e.stack||e.message)+'\n'+JSON.stringify(results,null,2)}
+};
+</script></html>

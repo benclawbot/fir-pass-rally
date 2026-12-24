@@ -16,7 +16,7 @@ function wav(b){
 }
 const peakStats=(a,n)=>{let p=0,s=0,d=0;for(let i=0;i<n;i++){p=Math.max(p,Math.abs(a[i]));s+=a[i]*a[i];if(i)d=Math.max(d,Math.abs(a[i]-a[i-1]))}return {peak:p,rms:Math.sqrt(s/n),step:d};};
 let samples=0,loops=0,maxSeam=0,minRms=1,minDerived=1,measured=[];
-const assets=new Map();
+const assets=new Map();let coastDerived=0;
 for(const id of ids){const t=profiles[id].tracks;assert(t.length>=13);assert.equal(t.filter(x=>x.kind==='reference').length,1);
  for(const e of t.filter(e=>e.asset)){
   const name='assets/recorded-engine/'+e.asset,bytes=fs.readFileSync(path.join(dist,name)),b=wav(bytes);
@@ -24,11 +24,12 @@ for(const id of ids){const t=profiles[id].tracks;assert(t.length>=13);assert.equ
   const x=b.getChannelData(0),s=peakStats(x,x.length);assert(Math.abs(s.rms-e.rms)<.0001&&s.peak<=.94);minRms=Math.min(minRms,s.rms);
   if(e.loop){loops++;const wrap=Math.abs(x[0]-x[x.length-1]);maxSeam=Math.max(maxSeam,wrap);assert(wrap<.004,e.name+' discontinuous wrap '+wrap);}
   else assert(Math.abs(x[0])+Math.abs(x[x.length-1])<.0001);
+  if(e.kind==='coast'&&e.edit){coastDerived++;const ref=t.find(x=>x.kind==='reference');assert.equal(e.source_sha256,ref.source_sha256);assert(e.source_rpm_fall[0]>e.source_rpm_fall[1]&&e.source_rms_window_ratio<1.9&&e.pitch_ridge_median_error_pct<2.2&&e.duration>.25);assert(wav(bytes).sampleRate===e.rate);}
   if(e.kind==='power'){assert(e.excerpt_s&&e.pitch_ridge_median_error_pct<1.8);assert(e.duration>.25);minDerived=Math.min(minDerived,s.rms);}
  }
 }
-assert.equal(samples,49);assert.equal(loops,25);
-console.log('Decoded asset proof',JSON.stringify({samples,loops,maxSeam,minRms,minDerived,derived:12}));
+assert.equal(samples,58);assert.equal(loops,34);assert.equal(coastDerived,9);
+console.log('Decoded asset proof',JSON.stringify({samples,loops,maxSeam,minRms,minDerived,derived:12,coastDerived}));
 class Param {
  constructor(value=0){this.value=value;this.events=[];}
  setTargetAtTime(v,t,k){assert(Number.isFinite(v)&&Number.isFinite(t)&&k>0);this.events.push({v,t,k});this.value=v;}
@@ -78,9 +79,31 @@ function load(fail){const requested=[],fakeFetch=async file=>{requested.push(fil
    amp=Math.sqrt(amp);if(last)transitionMax=Math.max(transitionMax,Math.abs(amp-last));last=amp;coverageCount++;
   }
   assert(minCoverage>.69,id+' unexpected uncovered ordinary RPM range '+minCoverage);assert(minLoadCoverage>.98,id+' missing accelerating recording '+minLoadCoverage);
+  const coastProof=[];
   const c=update({rpm:2500,gas:0,vel:12});assert(c.engine>.8);
+  // At a measured coasting anchor the actual edited falling-pitch PCM is
+  // in control, not an unrelated high-load loop with a 980 Hz filter.
+  const realCoasts=rec.get('coast').filter(t=>t.edit);
+  assert(realCoasts.length>=2);
+  const eOf=k=>rec.get(k).reduce((sum,t)=>sum+(t.lastGain*t.rms)**2,0);
+  for(const clip of realCoasts){
+   const mix=update({rpm:clip.rpm,gas:0,vel:18,gear:3,shift:0});
+   const coast=eOf('coast'),power=eOf('power');assert(mix.engine>.98&&coast/(coast+power)>.98);
+   assert(Math.abs(clip.lastRate-1)<.015,id+' source coil lost pitch anchor '+clip.rpm);
+   coastProof.push({rpm:clip.rpm,coastEnergyFraction:+(coast/(coast+power)).toFixed(3),relativeRMS:+Math.sqrt(coast).toFixed(4)});
+   update({rpm:clip.rpm,gas:1});assert(eOf('coast')<1e-9&&eOf('power')>0);
+  }
   const whine=update({rpm:5500,gas:1,vel:31,shift:0},22);
   assert(whine.whine>.96);
+  let sharedWhineDb=null;
+  const mesh=rec.get('gearbox')[0];
+  if(mesh){const newGain=mesh.lastGain*mesh.rms,oldGain=.032+31/32*(.045+.025);
+   sharedWhineDb=20*Math.log10(newGain/oldGain);assert(sharedWhineDb<-3&&sharedWhineDb>-4.2);}
+  const flutter=rec.get('flutter')[0],eventTrim=rec.events.length;
+  rec.one(flutter,.7,ctx.currentTime);const e=rec.events.at(-1);assert(e.volume*flutter.peak<.83);assert(e.volume*flutter.rms>=.7*flutter.rms);
+  const flutterTrimDb=20*Math.log10(e.volume/.7);assert(flutterTrimDb<=2.3);
+  assert.equal(rec.events.length,eventTrim+1);
+  rec.events.length=0;
   rec.events.length=0;update({gear:4,shift:.164,gas:1,vel:36,rpm:7800});
   assert(rec.events.some(e=>e.kind==='psh'||e.kind==='flutter'),id+' missing shift sample');
   assert(!rec.events.some(e=>e.kind==='bang'),id+' fake anti-lag under upshift');
@@ -108,12 +131,12 @@ function load(fail){const requested=[],fakeFetch=async file=>{requested.push(fil
   assert(gears.size>=5,id+' actual gear progression missing');assert(maxRPM>8200,id+' real engine never approached its redline');assert(minReal>.96);
   assert(rec.events.some(e=>e.kind==='psh'||e.kind==='flutter'),id+' real shifting did not route samples');
   assert(sent.every(d=>d.sampleMix&&Number.isFinite(d.sampleMix.engine)));assert(sent.some(d=>d.gear===5&&d.rpm>4500));
-  measured.push({actualGears:Array.from(gears),maximumActualRPM:Math.round(maxRPM),minActualSourceCoverage:+minReal.toFixed(3),id,clips:rec.tracks.size,minCoverage:+minCoverage.toFixed(3),minLoadCoverage:+minLoadCoverage.toFixed(3),minRate:+minRate.toFixed(3),maxRate:+maxRate.toFixed(3),estimatedTransitionRmsMax:+transitionMax.toFixed(3),coverageCount,events:rec.events.map(e=>e.kind)});
+  measured.push({actualGears:Array.from(gears),maximumActualRPM:Math.round(maxRPM),minActualSourceCoverage:+minReal.toFixed(3),id,clips:rec.tracks.size,minCoverage:+minCoverage.toFixed(3),minLoadCoverage:+minLoadCoverage.toFixed(3),minRate:+minRate.toFixed(3),maxRate:+maxRate.toFixed(3),estimatedTransitionRmsMax:+transitionMax.toFixed(3),coverageCount,coastProof,sharedWhineDb,flutterTrimDb,events:rec.events.map(e=>e.kind)});
   // A failed network sample does not silence the old engine.
   const broken=load(id+'-(idle_|derived_power_|off_throttle_)'),ctx2=new Context(),r2=new broken.C(ctx2,ctx2.createGain(),id,()=>{});await r2.loading;
   assert.equal(r2.failed,id==='works'?5:4);assert(!r2.get('idle').length);let fallback=r2.update({...state,active:true,rpm:1250,gas:0,vel:0,limiting:false});
   assert(fallback.engine<.2,'missing idle must leave the existing source audible');
  }
  console.log(JSON.stringify(measured,null,2));
- console.log('PASS 49 actual WAV decodes, 25 seamless loops, 12 measured source excerpts, 1,872 sample-coverage checkpoints, four independent profiles, RPM/throttle/limit/shift/lift/one-shot routing and failed-file fallback.');
+ console.log('PASS 58 actual WAV decodes, 34 seamless loops, 12 measured power and nine measured coasting excerpts, 1,872 sample-coverage checkpoints, four independent profiles, RPM/throttle/limit/shift/lift/one-shot routing and failed-file fallback.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

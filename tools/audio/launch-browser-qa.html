@@ -1,0 +1,22 @@
+<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fir Pass V32 launch audio QA</title><style>body{font:16px system-ui;background:#151b22;color:#f6f8fa;padding:20px}button{padding:12px;font:inherit;background:#ffca54;border:0;border-radius:6px}pre{white-space:pre-wrap}</style><h1>Stationary launch audio test</h1><p>Selected car: <span id="car"></span></p><button id="run">Run brake-first launch test</button><pre id="result">Ready</pre><script src="audio.js"></script><script>
+const $=id=>document.getElementById(id),delay=ms=>new Promise(r=>setTimeout(r,ms));
+$('car').textContent=RallyStage.sedan.id;
+$('run').onclick=async()=>{try{
+ $('run').disabled=true;$('result').textContent='Loading samples';sound.wake();
+ const raw=await fetch('course.json').then(r=>r.json()),course={...raw,length:3200,solid:[],road:Array.from({length:3450},(_,i)=>[0,i-50,0,0,0,96])};
+ const car=new qa.Sn(course);car.reset(false);car.d=100;sound.update(car,false);
+ for(let j=0;j<150&&!(sound.live&&sound.recorded?.ready&&sound.ctx?.state==='running');j++)await delay(80);
+ if(!sound.live||!sound.recorded?.ready)throw Error('Audio unavailable');
+ const an=sound.ctx.createAnalyser();an.fftSize=2048;sound.gain.connect(an);
+ const a=new Float32Array(an.fftSize),level=()=>{an.getFloatTimeDomainData(a);let sq=0,peak=0;for(const x of a){sq+=x*x;peak=Math.max(peak,Math.abs(x))}return {rms:Math.sqrt(sq/a.length),peak}};
+ const tick=async(cmd,n)=>{for(let k=0;k<n;k++){for(let j=0;j<4;j++){car.tick(1/120,cmd);sound.update(car,false)}await delay(33)}}
+ await tick({brake:1,gas:0,auto:true},16);const initial={gear:car.gear,rpm:car.rev};
+ await tick({brake:1,gas:.55,auto:true},35);const half={gear:car.gear,rpm:Math.round(car.rev),speed:car.vel,limiting:car.limiting,sampleLimiter:sound.recordedMix.limiter,level:level()};
+ const d=car.d;await tick({brake:1,gas:1,auto:true},42);const full={gear:car.gear,rpm:Math.round(car.rev),speed:car.vel,distance:car.d-d,limiting:car.limiting,sampleLimiter:sound.recordedMix.limiter,level:level()};
+ await tick({brake:1,gas:0,auto:true},40);const lift={gear:car.gear,rpm:Math.round(car.rev),speed:car.vel,limiting:car.limiting};
+ await tick({brake:1,gas:1,auto:true},33);await tick({brake:0,gas:1,auto:true},30);const launch={speedKmh:car.vel*3.6,launchActive:!!car.burnSpeed,level:level()};
+ const passed=initial.gear===-1&&half.gear===1&&half.rpm>4500&&!half.limiting&&half.level.rms>.005&&full.rpm>8600&&full.speed===0&&full.distance===0&&full.limiting&&full.sampleLimiter===1&&full.level.rms>.005&&lift.gear===1&&!lift.limiting&&launch.speedKmh>20;
+ $('result').textContent=JSON.stringify({passed,car:RallyStage.sedan.id,tracks:sound.recorded.tracks.size,rate:sound.ctx.sampleRate,worklet:!!sound.node.port,initial,half,full,lift,launch},null,2);
+ sound.toggle();
+}catch(e){$('result').textContent='ERROR '+e.stack}};
+</script></html>

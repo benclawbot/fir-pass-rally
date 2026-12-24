@@ -207,9 +207,8 @@ void main(){
      c=mix(c,vec3(.662,.66,.605)*(.38+.97*tex.r),silver*.83);`:""}
    }else{c*=.683;}
    `:`
-   if(tag==2&&passKind!=0){
-    c=C*vec3(.914,.906,.914);
-   }else if(tag==2){
+   // Terrain vertex channels are material metadata, not display RGB.
+   if(tag==2){
     ${terrainMaterial(k)}
    ${houseMaterials}
    ${trackside(k)}

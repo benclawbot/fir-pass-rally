@@ -4,7 +4,7 @@
 'use strict';
 const fs=require('fs'),vm=require('vm'),zlib=require('zlib'),assert=require('assert/strict');const {course}=require('./test_handbrake_rotation.cjs');
 const entry=fs.readFileSync('dist/index.html','utf8').match(/<script src="(rally-[a-f0-9]{16}\.js)"/)[1];
-const BASE='dist/rally-fc4c4474d0b12e2d.js',NEXT=process.env.RALLY_TEST_SOURCE||'dist/'+entry;
+const BASE='dist/rally-fc4c4474d0b12e2d.js',NEXT=process.env.RALLY_TEST_SOURCE||'dist/rally-c3e60fd32b7d1410.js';
 const clip=x=>Math.round(x*100)/100;
 function load(f,id){const s=fs.readFileSync(f,'utf8'),q={console,TextDecoder,URLSearchParams,location:{search:'?car='+id}};vm.runInNewContext(s.slice(0,s.indexOf(';function Es(r,e,t)'))+';globalThis.qa={Sn,ie,RallyStage};})();',q);q.qa.cache=new Map();return q.qa;}
 function points(q){let b=zlib.gunzipSync(fs.readFileSync('dist/assets/'+q.RallyStage.sedan.file)),n=b.readUInt32LE(8),step=b.readUInt32LE(20),start=24;

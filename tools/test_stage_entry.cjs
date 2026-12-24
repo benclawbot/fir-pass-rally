@@ -28,7 +28,7 @@ function context(slug){const log=[],sels={},controls={},draws={n:0};let id=0,nav
  fetch:async url=>{const f=url.split('?')[0];assert.ok(f.startsWith('assets/')&&!f.includes('..'));log.push(f);return new Response(fs.readFileSync(path.join('dist',f)))},createImageBitmap:async()=>({close(){}})};
  c.window=c;vm.createContext(c);vm.runInContext(src,c);return{c,doc,log,draws,node,full,audio,track,pad,touch:controls,keyEvent(name,code){hs.get(name)?.({code,target:{tagName:'BODY'},preventDefault(){}})},gesture(name){for(const fn of docEvents[name]||[])fn({isTrusted:true})},rejectAutoplay(){lateReject?.(Object.assign(Error('Autoplay denied late'),{name:'NotAllowedError'}))},connect(){connected=true},disconnect(){connected=false},get plays(){return plays},get pauses(){return pauses},get nav(){return nav},store}
 }
-(async()=>{for(const slug of process.argv.includes('--early-music')?['fafe']:process.argv.includes('--gamepad')?['','fafe']:['',...catalog.map(x=>x.id)]){const sys=context(slug);
+(async()=>{for(const slug of process.argv.includes('--early-music')?['fafe']:process.argv.includes('--gamepad')?['','fafe']:process.argv.includes('--replay-quick')?['','fafe']:['',...catalog.map(x=>x.id)]){const sys=context(slug);
  if(process.argv.includes('--early-music')){
   assert.equal(sys.plays,1,'autoplay must be requested before stage fetch completes');
   assert.equal(sys.c.stageTest,undefined,'stage still loading');
@@ -66,11 +66,65 @@ function context(slug){const log=[],sels={},controls={},draws={n:0};let id=0,nav
   press(14);expect('garage-open');press(14);expect('stage-open');press(14);expect('drive');press(0);assert.equal(c.stageTest.run.demo,false);assert.ok(track.paused);
   // Normal driving controls remain analog and triggers are untouched.
   pad.axes[0]=.8;pad.buttons[7].value=.85;pad.buttons[1].value=1;const controls=poll();assert.ok(controls.turn>.6&&controls.gas===.85&&controls.slide===1,'B/Circle is handbrake during live driving');release();
-  // Confirm pressure reaches gameplay through the actual registered inputs.
-  // Most B/Circle buttons are digital; the right stick is continuously variable.
-  for(const p of [0,.25,.5,.75,1]){pad.axes[3]=.12+.88*p;assert.ok(Math.abs(poll().slide-p)<1e-8,'right stick must preserve graded pressure')}
-  release();pad.buttons[1].value=.38;assert.equal(poll().slide,.38);release();
-  pad.axes[3]=-.75;assert.equal(poll().slide,0,'pushing right stick forward is not a handbrake');release();
+  // B/Circle supports graded pressure when the pad reports it. Right stick
+  // and R3 are now exclusively available to the camera, never the car.
+  for(const amount of [0,.25,.5,.75,1]){pad.buttons[1].value=amount;assert.equal(poll().slide,amount);}
+  release();
+  for(const [x,y] of [[0,-1],[0,1],[.8,.8],[-.8,-.8]]){
+   pad.axes[2]=x;pad.axes[3]=y;pad.buttons[11].value=1;
+   const held=poll();assert.equal(held.slide,0,'right stick must not handbrake');assert.equal(held.back,0,'R3 must not reverse');assert.equal(held.turn,0);assert.equal(held.gas,0);assert.equal(held.brake,0);release();
+  }
+  // Real frame loop: right stick edits the chase view only. R3 is a
+  // click/release mode switch; long hold returns to the default. Menu never edits it.
+  let cameraTime=c.performance.now()+5;
+  const frames=(n)=>{for(let j=0;j<n;j++){cameraTime+=1000/60;c.nextFrame(cameraTime);}};
+  const chase=()=>JSON.parse(JSON.stringify(c.stageTest.chase));
+  const initial=chase();assert.equal(initial.mode,'angle');assert.equal(initial.distance,1);
+  pad.axes[2]=.9;pad.axes[3]=-.8;frames(16);pad.axes[2]=pad.axes[3]=0;frames(1);
+  const angled=chase();assert(angled.yaw>.08&&angled.pitch>.04);assert.equal(angled.distance,1);assert.equal(angled.offset,0);
+  pad.buttons[11].value=1;frames(1);pad.buttons[11].value=0;frames(1);
+  assert.equal(chase().mode,'position');
+  pad.axes[2]=-.9;pad.axes[3]=.9;frames(22);pad.axes[2]=pad.axes[3]=0;frames(1);
+  const placed=chase();assert(placed.distance>1.1&&placed.offset<-.15);assert.equal(placed.yaw,angled.yaw);assert.equal(placed.pitch,angled.pitch);
+  assert.equal(JSON.parse(sys.store.get('firPass.chaseCamera')).distance,placed.distance);
+  pad.buttons[9].value=1;frames(1);pad.buttons[9].value=0;frames(1);assert(c.stageTest.data.paused);
+  pad.axes[2]=pad.axes[3]=1;pad.buttons[11].value=1;frames(3);pad.axes[2]=pad.axes[3]=0;pad.buttons[11].value=0;frames(1);
+  assert.deepEqual(chase(),placed,'pause menu must not adjust camera');
+  pad.buttons[1].value=1;frames(1);pad.buttons[1].value=0;frames(1);assert(!c.stageTest.data.paused);
+  pad.buttons[11].value=1;frames(55);pad.buttons[11].value=0;frames(1);assert.deepEqual(chase(),initial);
+  // Restore wall-clock rAF time before the following shift/menu regression.
+  c.nextFrame(c.performance.now());
+  console.log('PASS R3 click, orbit, elevation, pan, distance, persistence and hold-to-reset on real frame loop');
+  const car=c.stageTest.run,prep=(gear=2,speed=10)=>{car.gear=gear;car.vel=speed;car.shift=car.deny=car.override=0;};
+  prep();press(0);assert.equal(car.gear,3,'A/Cross upshift');assert.equal(c.stageTest.data.auto,auto,'A must not toggle mode');
+  prep(3);press(2);assert.equal(car.gear,2,'X/Square downshift');assert.equal(c.stageTest.data.auto,auto,'X must not toggle mode');
+  prep();press(5);assert.equal(car.gear,3,'RB/R1 remains paddle up');prep(3);press(4);assert.equal(car.gear,2,'LB/L1 remains paddle down');
+  prep();pad.buttons[0].value=1;pad.buttons[5].value=1;poll();assert.equal(car.gear,3);
+  car.shift=0;poll();assert.equal(car.gear,3,'shift button hold does not repeat');pad.buttons[0].value=0;poll();assert.equal(car.gear,3,'alias held does not double shift');release();
+  prep();pad.buttons[0].value=1;pad.buttons[2].value=1;poll();assert.equal(car.gear,2,'opposing held shift directions cancel');release();
+  prep();sys.keyEvent('keydown','KeyE');sys.keyEvent('keyup','KeyE');assert.equal(car.gear,3,'keyboard upshift preserved');
+  prep(3);const downTouch=sys.touch.KeyQ;downTouch.onpointerdown({pointerId:3});downTouch.onlostpointercapture();assert.equal(car.gear,2,'touch downshift preserved');
+  prep();pad.buttons[6].value=.64;assert.equal(poll().brake,.64,'LT/L2 stays analog');release();
+  pad.buttons[6].value=.54;pad.buttons[7].value=.84;
+  {const both=poll();assert.equal(both.gas,.84,'RT/R2 still delivered while braking');assert.equal(both.brake,.54,'LT/L2 still delivered while accelerating');}
+  release();
+  sys.keyEvent('keydown','KeyW');sys.keyEvent('keydown','KeyS');
+  {const both=poll();assert.equal(both.gas,1);assert.equal(both.brake,1);}
+  sys.keyEvent('keyup','KeyW');sys.keyEvent('keyup','KeyS');
+  sys.touch.KeyW.onpointerdown({pointerId:4});sys.touch.KeyS.onpointerdown({pointerId:5});
+  {const both=poll();assert.equal(both.gas,1);assert.equal(both.brake,1);}
+  sys.touch.KeyW.onlostpointercapture();assert.equal(poll().brake,1);sys.touch.KeyS.onlostpointercapture();release();
+  // No R3 reverse shortcut required: automatic brake-at-stop and sequential
+  // manual reverse both use the actual existing transmission.
+  prep(1,0);car.reverse=0;pad.buttons[6].value=1;
+  for(let i=0;i<65;i++)car.tick(1/120,poll());
+  assert.equal(car.gear,-1,'hold LT/L2 at stop in automatic to reverse');release();
+  sys.keyEvent('keydown','KeyG');sys.keyEvent('keyup','KeyG');assert.equal(c.stageTest.data.auto,false);
+  prep(1,0);press(2);assert.equal(car.gear,-1,'manual X/Square shifts first to reverse');
+  pad.buttons[7].value=.8;for(let i=0;i<25;i++)car.tick(1/120,poll());assert.ok(car.vel<0,'RT/R2 accelerates in manual reverse');release();
+  sys.keyEvent('keydown','KeyG');sys.keyEvent('keyup','KeyG');assert.equal(c.stageTest.data.auto,auto);
+  prep();
+  const oldView=c.stageTest.data.view;press(3);assert.notEqual(c.stageTest.data.view,oldView,'Y/Triangle camera cycle is independent');
   sys.keyEvent('keydown','Space');sys.keyEvent('keydown','KeyD');assert.ok(poll().slide===1&&poll().turn===1,'Space + steer');
   sys.keyEvent('keyup','Space');sys.keyEvent('keyup','KeyD');assert.equal(poll().slide,0);
   const hand=sys.touch.Space,steer=sys.touch.KeyA;hand.onpointerdown({pointerId:1});steer.onpointerdown({pointerId:2});
@@ -78,8 +132,20 @@ function context(slug){const log=[],sels={},controls={},draws={n:0};let id=0,nav
   hand.onlostpointercapture();assert.ok(poll().slide===0&&poll().turn===-1,'release only handbrake');
   steer.onlostpointercapture();release();
 
-  press(9);assert.ok(c.stageTest.data.paused);expect('resume');stick(1,0);expect('recover');stick(1,0);expect('restart');stick(1,0);expect('watch');stick(1,0);expect('stage-pause');press(0);assert.ok(!node('#stage-tour').hidden);press(1);assert.ok(c.stageTest.data.paused);press(1);assert.equal(c.stageTest.data.paused,false);
-  const g=c.stageTest.run;g.d=g.c.length-.005;g.vel=16;g.running=true;g.clock=85;c.nextFrame(c.performance.now()+40);assert.ok(g.done);poll();expect('again');press(15);expect('replay');press(15);expect('stage-finish');press(0);assert.ok(!node('#stage-tour').hidden);press(1);assert.ok(g.done);press(1);assert.ok(g.demo);await Promise.resolve();assert.equal(track.paused,false);
+  press(9);assert.ok(c.stageTest.data.paused);expect('resume');stick(1,0);expect('recover');stick(1,0);expect('restart');stick(1,0);expect('watch');stick(1,0);expect('stage-pause');press(0);assert.ok(!node('#stage-tour').hidden);press(1);assert.ok(c.stageTest.data.paused);
+  expect('resume');for(const id of ['recover','restart','watch','stage-pause','garage-pause','mode-pause']){stick(1,0);expect(id);}
+  const gearBefore=car.gear;
+  press(0);assert.notEqual(c.stageTest.data.auto,auto);assert.equal(car.gear,gearBefore,'menu A does not shift');
+  press(0);assert.equal(c.stageTest.data.auto,auto);
+  press(1);assert.equal(c.stageTest.data.paused,false);
+  const g=c.stageTest.run;g.d=g.c.length-.005;g.vel=16;g.running=true;g.clock=85;c.nextFrame(c.performance.now()+40);assert.ok(g.done);poll();expect('again');press(15);expect('replay');press(15);expect('stage-finish');press(0);assert.ok(!node('#stage-tour').hidden);press(1);assert.ok(g.done);const completed=[g.d,g.clock,g.gear,g.hits,g.t],best=sys.store.get(slug?'firPass.tour.v1.'+slug:'firPass.v1');
+  press(1);assert.ok(c.stageTest.replay&&g.done&&!g.demo);assert.ok(!node('#replay-panel').hidden&&node('#finish').hidden);assert.equal(track.paused,true);expect('replay-play');
+  press(9);assert.equal(c.stageTest.replay.playing,false);press(3);assert.equal(c.stageTest.replay.view,'chase');press(0);assert.equal(c.stageTest.replay.playing,true);
+  press(1);assert.equal(c.stageTest.replay,null);assert.ok(g.done&&!g.demo&&!node('#finish').hidden);assert.deepEqual([g.d,g.clock,g.gear,g.hits,g.t],completed);
+  assert.equal(sys.store.get(slug?'firPass.tour.v1.'+slug:'firPass.v1'),best);assert.ok(track.paused);
+  // Stage preview remains a separate deliberate action on a new race.
+  press(0);assert.ok(!g.demo&&!g.done);press(9);expect('resume');stick(1,0);stick(1,0);stick(1,0);expect('watch');press(0);
+  assert.ok(g.demo);await Promise.resolve();assert.equal(track.paused,false);
   sys.disconnect();poll();assert.equal(node('#drive').getAttribute('data-pad-focus'),undefined);
   console.log(slug||'fir-pass',': GAMEPAD preview → stage list → select → confirm → settings → drive → pause → stages → finish → replay passed');continue;
  }
@@ -95,5 +161,18 @@ function context(slug){const log=[],sels={},controls={},draws={n:0};let id=0,nav
  else{assert.equal(doc.fullscreenElement,doc.documentElement);}
  act('full');assert.equal(doc.fullscreenElement,null);assert.equal(full.exits,1);const attempts=full.requests;act('restart');assert.equal(full.requests,attempts);
  act('pause');assert.ok(c.stageTest.data.paused);assert.ok(track.paused,'no music in a paused race');act('stage-pause');assert.equal(node('#stage-tour').hidden,false);act('stage-back');assert.ok(c.stageTest.data.paused);act('resume');c.stageTest.run.lat=7;c.stageTest.action('Backspace');assert.equal(c.stageTest.run.lat,0);
- const g=c.stageTest.run;g.d=g.c.length-.005;g.vel=16;g.running=true;g.clock=85;c.nextFrame(c.performance.now()+40);assert.ok(g.done);assert.ok(!node('#finish').hidden);assert.ok(sys.store.has(slug?'firPass.tour.v1.'+slug:'firPass.v1'));act('stage-finish');act('stage-back');act('replay');assert.ok(g.demo);await Promise.resolve();assert.equal(track.paused,false);assert.ok(audio.frames.at(-1)?.active===false,'engine muted in preview');console.log(slug||'fir-pass',': index → verified pack → preview → picker → drive → pause → recover → finish → personal best → replay;',draws.n,'draw submissions')
+ const g=c.stageTest.run;g.d=g.c.length-.005;g.vel=16;g.running=true;g.clock=85;c.nextFrame(c.performance.now()+40);assert.ok(g.done);assert.ok(!node('#finish').hidden);assert.ok(sys.store.has(slug?'firPass.tour.v1.'+slug:'firPass.v1'));act('stage-finish');act('stage-back');const completed=[g.d,g.clock,g.gear,g.hits,g.recoveries,g.t],pbkey=slug?'firPass.tour.v1.'+slug:'firPass.v1',pb=sys.store.get(pbkey);
+ act('replay');assert.ok(g.done&&!g.demo&&c.stageTest.tape.playable);assert.ok(!node('#replay-panel').hidden&&node('#finish').hidden);assert.ok(track.paused,'menu music off during actual replay');
+ assert.equal(c.stageTest.replay.view,'cinematic');assert.equal(c.stageTest.replay.time,0);
+ act('replay-view-driver');assert.equal(c.stageTest.replay.view,'driver');act('replay-view-behind');assert.equal(c.stageTest.replay.view,'behind');act('replay-view-chase');assert.equal(c.stageTest.replay.view,'chase');
+ act('replay-play');assert.equal(c.stageTest.replay.playing,false);assert.equal(audio.frames.at(-1)?.active,false,'audio paused');
+ const dur=c.stageTest.replay.duration;node('#replay-timeline').oninput({target:{value:String(dur)}});assert.equal(c.stageTest.replay.time,dur);assert.equal(c.stageTest.replay.s,g.c.length);assert.equal(c.stageTest.replay.playing,false);
+ node('#replay-timeline').oninput({target:{value:String(dur*.25)}});assert.equal(c.stageTest.replay.time,dur*.25);
+ act('replay-restart');assert.equal(c.stageTest.replay.time,0);assert.equal(c.stageTest.replay.playing,true);
+ c.nextFrame(c.performance.now()+20);assert.ok(c.stageTest.replay.time>0);
+ act('replay-sound');assert.equal(node('#replay-sound').getAttribute('aria-pressed'),'false');assert.equal(audio.frames.at(-1)?.active,false);
+ act('replay-sound');assert.equal(node('#replay-sound').getAttribute('aria-pressed'),'true');act('replay-exit');assert.equal(c.stageTest.replay,null);
+ assert.ok(g.done&&!g.demo&&!node('#finish').hidden);assert.deepEqual([g.d,g.clock,g.gear,g.hits,g.recoveries,g.t],completed);
+ assert.equal(sys.store.get(pbkey),pb);assert.ok(track.paused);assert.equal(audio.frames.at(-1)?.active,false);
+ act('again');assert.ok(!g.done&&!g.demo);assert.equal(c.stageTest.tape.playable,false);act('pause');act('watch');assert.ok(g.demo);await Promise.resolve();assert.equal(track.paused,false);assert.equal(audio.frames.at(-1)?.active,false);console.log(slug||'fir-pass',': index → verified pack → preview → picker → drive → pause → recover → finish → personal best → replay;',draws.n,'draw submissions')
 }})().catch(e=>{console.error(e);process.exitCode=1});

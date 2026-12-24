@@ -1,0 +1,82 @@
+[
+  {
+    "car": "works",
+    "unbrakedIdentical": true,
+    "left": {
+      "oldVisiblePixels": 2279,
+      "newVisiblePixels": 2451,
+      "offLuma": 38.85,
+      "partialLuma": 74.2,
+      "fullLuma": 88.39,
+      "oldOnLuma": 70.47
+    },
+    "right": {
+      "oldVisiblePixels": 2285,
+      "newVisiblePixels": 2426,
+      "offLuma": 39.31,
+      "partialLuma": 75.29,
+      "fullLuma": 89.45,
+      "oldOnLuma": 71.59
+    }
+  },
+  {
+    "car": "a3",
+    "unbrakedIdentical": true,
+    "left": {
+      "oldVisiblePixels": 2,
+      "newVisiblePixels": 1506,
+      "offLuma": 60.3,
+      "partialLuma": 85.25,
+      "fullLuma": 94.57,
+      "oldOnLuma": 64.07
+    },
+    "right": {
+      "oldVisiblePixels": 4,
+      "newVisiblePixels": 1426,
+      "offLuma": 63.47,
+      "partialLuma": 88.28,
+      "fullLuma": 97.17,
+      "oldOnLuma": 67.21
+    }
+  },
+  {
+    "car": "gr",
+    "unbrakedIdentical": true,
+    "left": {
+      "oldVisiblePixels": 606,
+      "newVisiblePixels": 628,
+      "offLuma": 43.21,
+      "partialLuma": 77.37,
+      "fullLuma": 97.36,
+      "oldOnLuma": 93.97
+    },
+    "right": {
+      "oldVisiblePixels": 601,
+      "newVisiblePixels": 619,
+      "offLuma": 46.62,
+      "partialLuma": 80.15,
+      "fullLuma": 99.11,
+      "oldOnLuma": 96.29
+    }
+  },
+  {
+    "car": "i20",
+    "unbrakedIdentical": true,
+    "left": {
+      "oldVisiblePixels": 0,
+      "newVisiblePixels": 1551,
+      "offLuma": 68.06,
+      "partialLuma": 98.51,
+      "fullLuma": 103.27,
+      "oldOnLuma": 68.47
+    },
+    "right": {
+      "oldVisiblePixels": 0,
+      "newVisiblePixels": 1532,
+      "offLuma": 78.63,
+      "partialLuma": 106.16,
+      "fullLuma": 109.03,
+      "oldOnLuma": 78.87
+    }
+  }
+]

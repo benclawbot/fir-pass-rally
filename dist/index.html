@@ -110,8 +110,7 @@ td:last-child,#pad{color:var(--gold)}
 #garage button{color:white;background:#ffffff0a;border:1px solid #ffffff32;padding:9px 14px;border-radius:6px;font:700 14px Arial;cursor:pointer}
 #garage button:hover,#garage button:focus-visible,#garage button[data-pad-focus]{outline:2px solid var(--gold);outline-offset:2px}
 #garage #accept-car{background:var(--gold);color:#161a1c;min-width:134px;padding:13px 17px}
-#bay{position:relative;background:radial-gradient(ellipse at 50% 66%,#546268,#233036 51%,#192226);margin:14px 0;border-radius:8px;overflow:hidden}
-#bay:before{content:"";position:absolute;inset:61% 14% 4%;background:radial-gradient(ellipse,#020609c9,transparent 65%)}
+#bay{position:relative;background:radial-gradient(ellipse at 50% 62%,#424a4e,#293135 61%,#1b2226);margin:14px 0;border-radius:8px;overflow:hidden}
 #garage #showroom{position:relative;width:100%;height:clamp(180px,36vh,355px);display:block;cursor:grab;touch-action:none}
 #garage #showroom:active{cursor:grabbing}
 #car-status{position:absolute;top:42%;width:100%;text-align:center;pointer-events:none}
@@ -128,6 +127,34 @@ td:last-child,#pad{color:var(--gold)}
 @media(max-width:690px){#cars{grid-template-columns:1fr 1fr;gap:7px}#cars button{padding:8px}#cars strong{font-size:14px}#cars img{display:none}#garage #showroom{height:26dvh}#demo .stage-actions{flex-wrap:wrap;gap:5px}.turn-controls{font-size:12px}}
 @media(max-height:520px) and (min-width:691px){#cars img,#cars span{display:none}#garage #showroom{height:38dvh}#bay{margin:6px 0}#garage{padding:10px}#garage footer{margin-top:6px}}
 
+/* PLAYER_REPLAY_CSS */
+#replay-panel{position:fixed;inset:0;z-index:7;pointer-events:none;color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(9px,2.4vw,22px);text-shadow:0 2px 7px #000}
+#replay-panel .replay-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+#replay-panel .replay-tag{display:inline-flex;align-items:center;gap:7px;font:700 10px var(--mono);letter-spacing:.12em;color:var(--gold);background:#081015d9;padding:7px 10px;border-left:2px solid var(--gold)}
+#replay-panel .replay-tag:before{content:"";width:7px;height:7px;background:var(--gold);border-radius:50%;box-shadow:0 0 10px #ffcc4d}
+#replay-panel h2{font:800 italic clamp(18px,4vw,32px) Arial;margin:5px 0 2px;text-shadow:0 2px 10px #000}
+#replay-result{font:600 11px var(--mono);color:#eee}
+#replay-panel button,#replay-panel input{pointer-events:auto;touch-action:manipulation}
+#replay-panel button{border:1px solid #fff5;border-radius:7px;background:#111b20ec;color:#f7f7f7;height:44px;min-width:44px;padding:0 13px;font:700 12px Arial;white-space:nowrap}
+#replay-panel button[aria-pressed=true],#replay-panel #replay-play{color:#141719;border-color:var(--gold);background:var(--gold);text-shadow:none}
+#replay-panel button#replay-sound[aria-pressed=true]{color:#ffd255;background:#141a1fe8;border-color:#ffd25580}
+#replay-panel button:focus-visible,#replay-panel button[data-pad-focus],#replay-panel input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#replay-panel .replay-metrics{text-align:right;font:700 13px var(--mono);white-space:nowrap}
+#replay-clock{display:block;font-size:clamp(18px,3.5vw,29px);color:white;text-shadow:0 2px 6px #000}
+#replay-speed,#replay-gear{display:inline-block;background:#081015da;padding:5px 8px;margin-top:5px;border-radius:4px}
+#replay-panel .replay-console{pointer-events:auto;align-self:center;width:min(980px,100%);padding:10px 13px;background:linear-gradient(180deg,#081116db,#080e11f0);border:1px solid #ffffff30;border-radius:12px;box-shadow:0 10px 35px #0008;touch-action:manipulation}
+#replay-panel .replay-time-row{display:flex;align-items:center;gap:10px;font:600 12px var(--mono);color:white}
+#replay-timeline{width:100%;min-width:0;flex:1;height:23px;accent-color:var(--gold);touch-action:pan-y;cursor:pointer}
+#replay-panel .replay-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#replay-panel .replay-controls>div{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#replay-panel .replay-foot{margin-top:8px;display:flex;justify-content:space-between;gap:8px;font:600 10px var(--mono);color:#d2d9dd}
+#replay-exit{border-color:#ffffff65!important}
+#replay:disabled{opacity:.44;cursor:not-allowed}
+#finish-replay-note:empty{display:none}
+#finish-replay-note{font:600 11px var(--mono);color:#d0d5d7}
+@media(max-width:680px){#replay-panel .replay-console{padding:7px 9px}#replay-panel .replay-controls{gap:6px;justify-content:center}#replay-panel button{padding:0 10px;min-width:42px}#replay-panel .replay-foot{font-size:9px}#replay-panel .replay-metrics{font-size:11px}}
+@media(max-height:500px) and (orientation:landscape){#replay-panel{padding:8px 12px}#replay-panel .replay-console{padding:5px 10px;width:min(980px,100%)}#replay-panel button{height:40px;padding:0 9px}#replay-panel .replay-controls{justify-content:center;gap:8px}#replay-panel .replay-foot{display:none}#replay-panel .replay-tag{padding:4px 7px}#replay-panel h2{font-size:20px}#replay-result{font-size:10px}}
+/* END_PLAYER_REPLAY_CSS */
 </style></head>
 <body><audio id="menu-track" preload="auto" loop src="assets/nightly-build-sprint-7b55dc3ddca6999b.mp3"></audio><canvas id="road" aria-label="Fir Pass 3D rally stage"></canvas>
 <div id="boot"><section><div class="stamp">SS 01 &nbsp; / &nbsp; FOREST RALLY</div><h1>Fir Pass</h1><div id="load"><i></i></div><p id="message">Loading the stage…</p></section></div>
@@ -154,22 +181,39 @@ td:last-child,#pad{color:var(--gold)}
 <div class="stamp">SS 01 &nbsp; / &nbsp; FIR PASS</div><h1>Stage paused</h1>
 <table><thead><tr><th>Control</th><th>Keyboard</th><th>Joypad</th></tr></thead><tbody>
 <tr><td>Steer</td><td>A / D or ← / →</td><td>Left stick</td></tr>
-<tr><td>Throttle / brake</td><td>W / S or ↑ / ↓</td><td>RT / LT</td></tr>
-<tr><td>Paddles − / +</td><td>Q / E</td><td>LB / RB</td></tr>
-<tr><td>Rear handbrake</td><td>Hold Space</td><td>B / ○ or pull right stick ↓ for analog</td></tr>
+<tr><td>Throttle / brake</td><td>W / S or ↑ / ↓</td><td>RT / LT · R2 / L2</td></tr>
+<tr><td>Shift down / up</td><td>Q / E</td><td>X / A · □ / ✕ (also LB / RB · L1 / R1)</td></tr>
+<tr><td>Rear handbrake</td><td>Hold Space</td><td>B / ○</td></tr>
 <tr><td>Change view</td><td>C</td><td>Y / △</td></tr>
-<tr><td>Auto / manual</td><td>G</td><td>X / □</td></tr>
-<tr><td>Hold to reverse</td><td>Z</td><td>Right stick click</td></tr>
+<tr><td>Chase angle / height</td><td>—</td><td>Right stick ←/→ · ↑/↓</td></tr>
+<tr><td>Chase distance / position</td><td>—</td><td>Click R3, move right stick; hold R3 to reset</td></tr>
+<tr><td>Auto / manual</td><td>G</td><td>Gearbox button in menu</td></tr>
+<tr><td>Reverse</td><td>Z</td><td>LT / L2 at stop (auto); shift down from 1st (manual)</td></tr>
 <tr><td>Recover car</td><td>Backspace</td><td>D-pad down</td></tr>
 <tr><td>Restart</td><td>R</td><td>View / Share</td></tr>
 <tr><td>Road feedback</td><td>J</td><td>Left stick click</td></tr>
 <tr><td>Pause / resume</td><td>Esc</td><td>Menu</td></tr>
 <tr><td>Hide controls</td><td>H</td><td>D-pad up</td></tr>
 </tbody></table>
-<p>Auto lets you override a gear with the paddles. Hold the brake at a stop to reverse. In manual, shift down from first and use the throttle. Recovery keeps your stage time.</p><p id="pad">Press a joypad button to connect.</p>
-<div class="actions"><button class="primary" id="resume">Resume</button><button class="secondary" id="recover">Recover</button><button class="secondary" id="restart">Restart</button><button class="secondary" id="watch">Replay film</button><button class="secondary" id="stage-pause">Stages</button><button class="secondary" id="garage-pause">Cars</button></div>
+<p>Auto allows shift overrides. Hold the brake at a stop to reverse; in manual, shift down from first and use the throttle. Recovery keeps your stage time.</p><p id="pad">Press a joypad button to connect.</p>
+<div class="actions"><button class="primary" id="resume">Resume</button><button class="secondary" id="recover">Recover</button><button class="secondary" id="restart">Restart</button><button class="secondary" id="watch">Stage preview</button><button class="secondary" id="stage-pause">Stages</button><button class="secondary" id="garage-pause">Cars</button><button class="secondary" id="mode-pause">Gearbox: auto</button></div>
 </article></div>
-<div id="finish" hidden><article><div class="stamp">FIR PASS &nbsp; / &nbsp; FINISH</div><h1 id="result"></h1><p id="best"></p><p class="pad-guide">Joypad: stick / D-pad to move · A / ✕ to select · B / ○ to replay</p><div class="actions"><button class="primary" id="again">Drive again</button><button class="secondary" id="replay">Replay film</button><button class="secondary" id="stage-finish">Stages</button><button class="secondary" id="garage-finish">Cars</button></div></article></div>
+<div id="finish" hidden><article><div class="stamp">FIR PASS &nbsp; / &nbsp; FINISH</div><h1 id="result"></h1><p id="best"></p><p id="finish-replay-note"></p><p class="pad-guide">Joypad: stick / D-pad to move · A / ✕ to select · B / ○ to replay</p><div class="actions"><button class="primary" id="again">Drive again</button><button class="secondary" id="replay" disabled>Replay run</button><button class="secondary" id="stage-finish">Stages</button><button class="secondary" id="garage-finish">Cars</button></div></article></div>
+<section id="replay-panel" aria-label="Completed rally replay" hidden>
+ <div class="replay-top">
+  <div><span class="replay-tag">RUN REPLAY · ACTUAL DRIVE</span><h2 id="replay-stage">Fir Pass</h2><span id="replay-result"></span></div>
+  <div class="replay-metrics"><span id="replay-clock">00:00.00</span><span id="replay-gear">G1</span> <span id="replay-speed">0 km/h</span></div>
+ </div>
+ <div class="replay-console">
+  <div class="replay-time-row"><span id="replay-elapsed">00:00.00</span><input id="replay-timeline" type="range" min="0" max="1" step="any" value="0" aria-label="Replay timeline"><span id="replay-total">00:00.00</span></div>
+  <div class="replay-controls">
+   <div aria-label="Playback controls"><button id="replay-play" type="button" aria-label="Pause replay">Pause</button><button id="replay-restart" type="button">Restart</button><button id="replay-back5" type="button" aria-label="Back five seconds">−5s</button><button id="replay-next5" type="button" aria-label="Forward five seconds">+5s</button></div>
+   <div aria-label="Replay camera"><button id="replay-view-cinematic" type="button" aria-pressed="true">Cinematic</button><button id="replay-view-chase" type="button" aria-pressed="false">Chase</button><button id="replay-view-driver" type="button" aria-pressed="false">Cockpit</button><button id="replay-view-behind" type="button" aria-pressed="false">Behind driver</button></div>
+   <div><button id="replay-sound" type="button" aria-pressed="true">Sound on</button><button id="replay-exit" type="button">Exit replay</button></div>
+  </div>
+  <div class="replay-foot"><span id="replay-status" aria-live="polite">Playing</span><span>P / Menu: pause · C / Y: view · ← / →: seek · Esc / B: exit</span></div>
+ </div>
+</section>
 <dialog id="garage" aria-labelledby="garage-title">
 <header><h2 id="garage-title">Choose your car</h2><button id="close-car">Back</button></header>
 <div id="bay"><canvas id="showroom" tabindex="0" aria-label="3D car preview. Drag or use left and right arrows to rotate."></canvas><span id="car-status" role="status"></span>
@@ -183,5 +227,5 @@ td:last-child,#pad{color:var(--gold)}
 <div class="stage-card"><small id="stage-ranking"></small><div id="stage-map"></div><small id="stage-region"></small><h2 id="stage-title"></h2><b id="stage-surface"></b><p id="stage-summary"></p><div id="stage-pb"></div><button id="stage-confirm" class="primary">Load stage</button></div></div>
 <p class="pad-guide">Joypad: left stick / D-pad to move · A / ✕ to select · B / ○ to go back</p><p class="route-note">The seven World Tour routes are compact, original interpretations, not full-length replicas. Loading another stage restarts the run.</p>
 </section></div>
-<!-- END_STAGE_TOUR --><script src="rally-5ae5bfbe703d8e7a.js"></script>
+<!-- END_STAGE_TOUR --><script src="rally-b7b7b197648497c2.js"></script>
 </body></html>

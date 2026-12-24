@@ -8,6 +8,7 @@ in vec2 uv;
 uniform sampler2D frameTex;
 uniform highp sampler2D sceneDepth;
 uniform vec4 info,eye,drive;
+uniform int cinematic;
 out vec4 pixel;
 float hash(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
 float metres(vec2 p){return .086/(1.-texture(sceneDepth,p).r*(1.-.086/4096.));}
@@ -45,7 +46,7 @@ void main(){
  vec2 away=uv-vec2(.5,.57);
  float shutter=clamp(eye.w*.0054/max(z,2.8),0.,.038);
  vec2 delta=away*shutter;
- if(shutter>.003&&frame.a>.83){
+ if(cinematic==0&&shutter>.003&&frame.a>.83){
    vec4 a1=texture(frameTex,uv-delta*.53),b1=texture(frameTex,uv-delta*.242);
    vec4 a2=texture(frameTex,uv+delta*.45),b2=texture(frameTex,uv+delta*.246);
    vec3 v=(a1.rgb+b1.rgb+a2.rgb+b2.rgb)*.25;

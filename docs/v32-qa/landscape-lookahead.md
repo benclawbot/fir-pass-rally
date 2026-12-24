@@ -1,0 +1,13 @@
+# Landscape visibility: 1.12-second route lookahead
+
+The stage mesh, textures and foliage are downloaded and uploaded at stage entry. The reported pop-in was not a network-loading issue: tightly cropped visibility volumes, hard station windows in reflection passes, and distance-driven undergrowth representation allowed visible areas to fill in abruptly as the car approached.
+
+The renderer now prepares candidate pages from current, future and recently traversed route-relative frusta (up to 1.12 s forward, at up to 58 m/s). At 200 km/h that anticipates roughly 62 m along the route; the camera prediction follows bends rather than only a straight-line extrapolation. Candidate pages are retained across the short approach/retreat envelope; there is no additional external asset download. Main, wet-road reflections, local environment probes and shadow receivers use world-space terrain pages. Larger vegetation has fixed spatial detail and stable crossed silhouettes; tiny ground cover uses gradual fades rather than abrupt shape changes. Offscreen triangles are no longer blindly submitted just because a candidate has been prepared.
+
+![Same-station native comparison, before and after lookahead improvements](landscape-lookahead.jpg)
+
+In a compact-render 14-frame steady chase trace, the optimized renderer increased aggregate submitted indices/vertices by 17.1% (1.867→2.186 million), draw calls 262→303 and dynamic uploads .487→1.077 MB/frame. The main scene draw-call count decreased from 204 to 195; the additional cost is primarily fuller scenery coverage in the reflection/mirror passes. Native 17-frame replay linked 17 shaders with zero GL errors. Physical mobile GPU frame rate is not claimed; full timeline camera cuts and extreme moves reselect current world pages immediately.
+
+The final optimized coverage test `node tools/test_landscape_lookahead.cjs` sampled 3,056 real stage/frame/profile combinations (all eight stages, driver/behind/chase/cinematic, up to 200 km/h). Across 80,289,282 currently visible authored terrain-quad observations, zero were missing from the current submitted pages. At 1.12 seconds into the future, instantaneous visibility had covered 88.18%; predicted and retained envelopes cover 98.84% on average (worst stage/profile 97.80%), excluding intentional cinematic cuts. All stage buffers are already resident, so an unpredicted change in camera is rendered immediately rather than waiting for a fetch.
+
+The original continuity regression passed the final optimized source too: 10,650 production camera frames, 11,814,408 repeated visible tree observations, zero tree model swaps or late interior appearances; 494,172 authored quads aligned and 1,100,708 road/verge vertices unchanged.

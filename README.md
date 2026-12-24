@@ -1,12 +1,16 @@
 # Fir Pass Rally
 
-![The four-car garage with the Toyota GR Yaris Rally1 on the rotating stand](docs/garage.jpg)
+![Fir Pass Rally cinematic hero — photorealistic concept art](docs/hero.jpg)
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V31 · Desktop and mobile
+*Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
+
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V32 · Desktop and mobile
 
 Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to either shared cockpit view.
 
 ## Choose your car
+
+![Current race meshes in the updated rotating garage](docs/v32-qa/garage-fleet.jpg)
 
 Open **Cars** from the stage preview, pause menu or finish screen. Drag the 3D model, use the right stick or turn on automatic rotation. Changing cars restarts the stage in chase view. The browser remembers your pick.
 
@@ -23,6 +27,21 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V32 · Cinematic replay, garage, camera and audio update
+
+- Replay your actual completed run with four views, including a broadcast-style automatic director with roadside tripods, panning, side tracking and aerial shots. Seek, pause or replay again while preserving your finish result. [See cinematic renders and validation](docs/v32-qa/replay.md).
+- The garage uses the exact current race geometry and checked liveries, with improved materials, sorted glass and newly rendered thumbnails. [Garage proof](docs/v32-qa/garage.md).
+- Nine source-derived coast loops extend the four distinct engine banks; improved load, whine and turbo mixing. The new Sound-generated ambient/impact pack remains pending plugin access. [Audio measurements and remaining Sound asset request](docs/recorded-engine-v32.md).
+- Raised default chase angle with a 23% smaller average screen width than V31. Right stick controls orbit/elevation. Click R3 to switch to distance/pan; hold R3 to reset. Chase preferences persist locally.
+- The surrounding landscape is prepared along the predicted route 1.12 seconds ahead, including terrain, roadside structures and stable foliage. Full offscreen geometry is not blindly submitted; the visible terrain, mirrors and probes use world-space pages. [Lookahead coverage and cost](docs/v32-qa/landscape-lookahead.md).
+- Reflections now sample the real textured terrain instead of the encoded vertex material metadata, removing unrelated purple/blue tint while retaining paint detail.
+- Four distinct rear-lamp layouts respond progressively to brake pressure. Automatic brake-first staging no longer gets trapped in reverse; repeated throttle blips while holding the brake stay parked and actual recorded limiter audio starts at physical redline.
+- Face-button shifting follows the [EA WRC controller preset](docs/v32-qa/controller-layout.md). Shoulder paddles are still supported. The right stick is purely camera control.
+
+[Actual comparison and QA](docs/v32-qa/visuals.md).
+
+![Actual cinematic replay shots](docs/v32-qa/cinematic-replay.jpg)
 
 ### V31 · Local vehicle lighting and individual engine sounds
 
@@ -53,7 +72,7 @@ Press **C**, tap the camera button or press **Y / Triangle** to change views. Ch
 
 Landscape geometry and the forest retain their shape throughout the approach, including the original Fir Pass. Distant solid terrain no longer turns into a sky photograph, and trees keep the same world-space model instead of swapping profiles near the camera.
 
-Rear-wheel lock now follows brake torque, load transfer and surface grip, leaving the front wheels steerable. The car carries its actual momentum through the slide and recovers progressively. Hold Space, HB on touch, or B/Circle; pull down the right stick for proportional pressure.
+Rear-wheel lock now follows brake torque, load transfer and surface grip, leaving the front wheels steerable. The car carries its actual momentum through the slide and recovers progressively. Hold Space, HB on touch, or B/Circle. Analogue face-button pressure is preserved on controllers that report it.
 
 ![Actual native-renderer V22 Monte Lerno test sequence](docs/v22-qa/handbrake-sequence.jpg)
 
@@ -197,11 +216,14 @@ Map landmarks: 1. Bowl jump (620 m) · 2. Water splash (840 m) · 3. Moorland cl
 | Action | Keyboard | Gamepad |
 |---|---|---|
 | Steer | A/D or arrows | Left stick |
-| Accelerate / brake | W/S | RT/LT |
-| Shift down / up | Q/E | LB/RB |
-| Rear handbrake | Hold Space | B/Circle or pull right stick down (analogue) |
+| Accelerate / brake | W/S | RT/LT (R2/L2) |
+| Shift down / up | Q/E | X/A (Square/Cross); LB/RB (L1/R1) also work |
+| Rear handbrake | Hold Space | B/Circle |
 | Change camera | C | Y/Triangle |
-| Auto/manual | G | X/Square |
+| Adjust chase angle | — | Right stick left/right (orbit), up/down (elevation) |
+| Chase distance/pan | — | Click R3 to switch; move right stick; hold R3 to reset |
+| Auto/manual | G | Gearbox button in preview or pause menu |
+| Reverse | Z | Brake at stop in auto; shift down from first in manual |
 | Pause | Escape | Menu |
 | Navigate menus | Touch/mouse | Left stick or D-pad |
 | Select / back | Touch/mouse | A/Cross / B/Circle |
@@ -216,7 +238,7 @@ Requires a current browser with WebGL 2 and Web Audio. No npm build or server-si
 python3 -m http.server 8080 --directory dist
 ```
 
-Open http://localhost:8080/. The readable runtime is `dist/rally.js`. The page loads its identical, content-hashed copy `rally-fc4c4474d0b12e2d.js`.
+Open http://localhost:8080/. The readable runtime is `dist/rally.js`. The page loads its identical, content-hashed copy `rally-b7b7b197648497c2.js`.
 
 ## How it works
 

@@ -41,6 +41,11 @@ class RallyRecordedEngine {
  }
  one(t,volume,now){
   if(!t||this.ctx.state==='closed')return;
+  // The uploaded flutter clips have low RMS despite identical peaks to
+  // the pshh clips. Apply a modest measured gain trim, retaining source
+  // dynamics/headroom instead of replacing or layering a fabricated event.
+  const ref=t.kind==='flutter'?.055:t.kind==='psh'?.090:t.kind==='bang'?.235:t.rms;
+  volume=Math.min(volume*this.clamp(ref/Math.max(.016,t.rms),.78,1.30),.82/Math.max(.05,t.peak));
   const c=this.ctx,s=c.createBufferSource(),g=c.createGain();s.buffer=t.buffer;s.connect(g);g.connect(this.bus);
   g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(volume,now+.003);
   const end=now+t.buffer.duration;
@@ -57,7 +62,9 @@ class RallyRecordedEngine {
   list=list.filter(t=>t.rpm).sort((a,b)=>a.rpm-b.rpm);if(!list.length)return [];
   let lo=null,hi=null;for(const t of list){if(t.rpm<=rpm)lo=t;if(!hi&&t.rpm>=rpm)hi=t;}
   const edge=t=>{const ratio=rpm/t.rpm,derived=t.kind==='power'&&t.edit;
-    return {t,w:Math.min(this.smooth((ratio-(derived?.15:.62))/(derived?.13:.22)),this.smooth((1.65-ratio)/.27))};};
+    const coast=t.kind==='coast'&&t.edit;
+    const low=derived?.15:coast?.55:.62,rise=derived?.13:coast?.19:.22;
+    return {t,w:Math.min(this.smooth((ratio-low)/rise),this.smooth((1.65-ratio)/.27))};};
   if(!lo||!hi||lo===hi)return [edge(lo||hi)];
   const mix=this.clamp(Math.log(rpm/lo.rpm)/Math.log(hi.rpm/lo.rpm));
   return [{t:lo,w:edge(lo).w*(1-mix)},{t:hi,w:edge(hi).w*mix}];
@@ -77,8 +84,9 @@ class RallyRecordedEngine {
    this.armed=false;this.prevGear=null;this.prevPedal=0;this.boost=0;return empty;
   }
   const idle=this.get('idle')[0],limiter=this.get('limiter')[0];
-  const limLive=!!d.limiting||((d.launch||0)>.2&&pedal>.5&&rpm>3400);
-  let limMix=limiter&&limLive?1:0;
+  // The launch clip is a limiter, not a backing track for the entire rev
+  // rise. Play the actual power bands until physical redline, then crossfade.
+  const limMix=limiter&&d.limiting?1:0;
   const load=this.smooth((effective-.08)/.46);
   // A labeled idle clip is appropriate near idle, not under a racing load.
   const idleMix=idle?this.smooth((2300-rpm)/740)*(1-this.smooth((speed-3)/7)*load*.64):0;
@@ -91,14 +99,19 @@ class RallyRecordedEngine {
   const throttleGain=shift?.48:1;
   for(const p of power)put(p.t,p.w*driveMix*(1-realCoast),(.14+.135*load)*throttleGain,
    this.clamp(rpm/p.t.rpm,p.t.edit?.23:.65,1.55),980+11200*load);
-  for(const p of coast)put(p.t,p.w*driveMix*(1-load),.155*throttleGain,this.clamp(rpm/p.t.rpm,.70,1.55));
-  put(limiter,limMix,.255,this.clamp(rpm/(limiter?.rpm||8500),.72,1.72));
+  // Genuine falling-pitch source material now covers the lift/partial-load
+  // range for all four. Keep the selected profile's spectrum intact.
+  for(const p of coast)put(p.t,p.w*driveMix*(1-load),.155*throttleGain,this.clamp(rpm/p.t.rpm,p.t.edit?.55:.70,1.55));
+  put(limiter,limMix,.255,this.clamp(rpm/(limiter?.rpm||8500),.72,2.05));
   let coverage=0;
   for(const p of plan.values())coverage+=p.w;
   const whine=this.get('gearbox')[0],meshMix=whine?this.smooth((speed-.45)/3):0;
   // The gearbox recording follows shaft speed; a real shift unloads it in
   // the same time window as the actual drivetrain, with a short gain ramp.
-  put(whine,meshMix,.032+Math.min(1,speed/32)*(.045+.025*load)*(shift?.30:1),
+  // The supplied 1.4 kHz whine is byte-identical for A3, Yaris and i20.
+  // Subordinate that shared tone to the genuine combustion recording,
+  // especially on-throttle, rather than inventing a distinct transmission.
+  put(whine,meshMix,.024+Math.min(1,speed/32)*(.028+.018*load)*(shift?.30:1),
    this.clamp((rpm/5200)*(.86+.035*Math.max(1,gear)),.46,1.82));
   const hybrid=this.get('hybrid')[0],elec=hybrid?this.smooth((speed-1)/3)*this.smooth((pedal-.1)/.56):0;
   put(hybrid,elec,.022+Math.min(1,speed/35)*.043,this.clamp(.68+speed/38,.58,1.7));

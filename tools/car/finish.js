@@ -31,6 +31,43 @@ function vehicleFS(k){
  const snow=k==="swe",night=k==="alp",wet=k==="fir"||k==="wal"||night;
  const splatter={fir:[.21,.197,.169],fin:[.49,.402,.299],por:[.516,.367,.207],sar:[.524,.362,.212],
   alp:[.37,.387,.372],ger:[.38,.362,.311],wal:[.252,.191,.138],swe:[.744,.795,.827]}[k];
+ // Real rear light meshes in the imported liveries are material 18 lenses
+ // beneath clear/smoked material-2 covers. Restrict the emissive mask to each
+ // model's measured lamp clusters; no paint, decals, bumper reflectors or
+ // windscreen can become a stop lamp.
+ const id=sedan.id||"works";
+ const brakeLayout=id==="i20"?`
+  float outer=smoothstep(.48,.57,abs(rest.x))*smoothstep(1.49,1.57,-rest.y);
+  vec2 uv=vec2(abs(rest.x),rest.z);
+  float rUpper=length((uv-vec2(.687,.889))/vec2(.106,.073));
+  float rLower=length((uv-vec2(.642,.751))/vec2(.114,.057));
+  float upper=(1.-smoothstep(.75,1.05,rUpper))*(.20+.80*(1.-smoothstep(.10,.44,abs(rUpper-.50))));
+  float lower=(1.-smoothstep(.79,1.08,rLower))*(.23+.77*(1.-smoothstep(.11,.44,abs(rLower-.48))));
+  float high=(1.-smoothstep(.31,.35,abs(rest.x)))*smoothstep(1.285,1.302,rest.z)*smoothstep(1.43,1.48,-rest.y);
+  emissive=part==18?redLens*max(outer*max(upper,lower),high):part==2?.92*outer*max(upper,lower):0.;
+ `:id==="a3"?`
+  float main=smoothstep(.285,.335,abs(rest.x))*smoothstep(1.58,1.74,-rest.y)
+       *smoothstep(.715,.751,rest.z)*(1.-smoothstep(.852,.905,rest.z));
+  // The lens surface tapers from the inner boot point to the outer
+  // housing. Keep its dark smoked surround and illuminate two narrow
+  // curved red light guides on the actual rear lamp cover. The small
+  // LED pitch is filtered at a distance instead of flickering.
+  float lx=abs(rest.x);
+  float topZ=.846+.025*smoothstep(.32,.74,lx);
+  float bottomZ=.817-.066*smoothstep(.38,.73,lx);
+  float upper=(1.-smoothstep(.009,.022,abs(rest.z-topZ)))*smoothstep(.32,.36,lx);
+  float lower=(1.-smoothstep(.007,.018,abs(rest.z-bottomZ)))*smoothstep(.36,.43,lx);
+  float tip=(1.-smoothstep(.011,.032,abs(lx-.75)))*smoothstep(.762,.79,rest.z)*(1.-smoothstep(.854,.878,rest.z));
+  float guide=max(upper,max(.76*lower,.75*tip));
+  float dashes=mix(.80,1.,smoothstep(.18,.68,fract(lx*48.))*(1.-smoothstep(.010,.027,fwidth(lx))));
+  float litMask=main*(.035+.91*guide*dashes);
+  emissive=part==18?redLens*litMask:part==2?.98*litMask:0.;
+ `:id==="gr"?`
+  float outer=smoothstep(.48,.55,abs(rest.x))*smoothstep(1.30,1.40,-rest.y)
+       *smoothstep(.85,.907,rest.z)*(1.-smoothstep(1.08,1.13,rest.z));
+  float high=(1.-smoothstep(.11,.17,abs(rest.x)))*smoothstep(1.245,1.272,rest.z)*smoothstep(1.34,1.38,-rest.y);
+  emissive=part==18?redLens*max(outer,high):0.;
+ `:"";
  return `#version 300 es
 precision highp float;
 in float irradiance;
@@ -164,11 +201,27 @@ void main(){
    col=env*(.24+.75*fg)+vec3(.004,.006,.009)+spec;
    alpha=.65+.23*pow(1.-nV,3.)+.065*sky;
  }
- if(part==18&&rest.y<-.9&&C.r>C.g*1.35)col+=state.x*linearColour(C)*1.75;
+ // Analogue pedal pressure controls only real stop emitters. Keep the
+ // existing red running lights, lens reflections, and unbraked livery.
+ float stop=smoothstep(.015,.76,clamp(state.x,0.,1.));
+ ${id==="gr"?"stop*=stop;":""}
+ float redLens=smoothstep(.035,.19,C.r)*smoothstep(.02,.20,C.r-max(C.g,C.b));
+ float emissive=0.;
+ ${brakeLayout}
+ if(emissive>.0){
+   float lit=emissive*stop;
+   // Bright scarlet emitting core with enough underlying lens reflections
+   // to retain real material detail at partial pressure and the dark edges.
+   col*=1.-${id==="gr"?".08":".34"}*lit;
+   col+=${id==="gr"?"vec3(3.40,.068,.020)":"vec3(2.45,.029,.011)"}*lit*(.88+.12*clamp(C.r*2.,0.,1.));
+   if(glass)alpha=max(alpha,.88*lit);
+ }
  if(lens){
    float brake=part==9?1.:part==8?.31:0.;
-   float activeLight=${night?".48":wet?".25":".05"}+state.x*1.26;
+   float activeLight=${night?".48":wet?".25":".05"};
    col+=vec3(.88,.027,.009)*brake*activeLight;
+   float stopCell=part==9?1.:part==8?.44*smoothstep(.49,.57,rest.z):0.;
+   col+=vec3(2.85,.062,.019)*stopCell*stop;
    if(part==10)col+=state.y*vec3(.80,.84,.90);
    if(part==16)col+=vec3(${night?"1.5":wet?".27":".016"});
    float fluting=smoothstep(.55,.93,sin(rest.x*470.))*(1.-smoothstep(.004,.022,fwidth(rest.x)));

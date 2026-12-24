@@ -108,7 +108,7 @@ vec3 atmosphere(vec3 c,vec3 ray,float dist){
 // camera, wet mirror and moving environment probes. Trees are alpha-tested
 // using the same boughs as the visible meshes. No photogrammetry at runtime.
 function makeSun(gl,stage,small,bind,compile,terrainVS,plantVS,batches,terrainVAO,
-                 plantVAO,groups,plantInfo,setInstances){
+                 plantVAO,groups,plantInfo,setInstances,terrainPages){
  const k=stage?.typ||'fir',axis=climates[k][0],size=small?1024:2048;
  const depth=gl.createTexture(),target=gl.createFramebuffer();
  bind('sunDepth');gl.bindTexture(gl.TEXTURE_2D,depth);
@@ -140,7 +140,7 @@ function makeSun(gl,stage,small,bind,compile,terrainVS,plantVS,batches,terrainVA
  const matrix=new Float32Array(16);
  matrix[15]=1;
  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
- let center=null;
+ let center=null;const shadowScratch=new Float32Array(Math.max(...groups.slice(0,15).map(g=>g.length),12));
  function update(frame){
   const eye=frame.eye;
   if(center&&Math.hypot(eye[0]-center[0],eye[1]-center[1],eye[2]-center[2])<14)return;
@@ -157,18 +157,30 @@ function makeSun(gl,stage,small,bind,compile,terrainVS,plantVS,batches,terrainVA
   gl.useProgram(solid.p);gl.uniformMatrix4fv(solid.u.vp,false,matrix);
   if(solid.u.eye)gl.uniform4fv(solid.u.eye,eye);
   gl.bindVertexArray(terrainVAO);
-  for(const row of batches)if(inSight(row,frame,110)){
+  // Use the real world-space shadow receiver volume, not a station range
+  // that drops adjacent switchback hillsides and their shadows.
+  const planes=landscapePlanes(matrix,new Float64Array(24),4);
+  if(terrainPages){
+   const draw=(first,count)=>gl.drawElements(gl.TRIANGLES,count*1.5,gl.UNSIGNED_INT,first*6);
+   drawLandscape(terrainPages.road,planes,draw);drawLandscape(terrainPages.land,planes,draw);
+  }else for(const row of batches)if(inSight(row,frame,132)){
    gl.drawElements(gl.TRIANGLES,row[3]*1.5,gl.UNSIGNED_INT,row[1]*6);
   }
   gl.useProgram(leaf.p);gl.uniformMatrix4fv(leaf.u.vp,false,matrix);
   gl.uniform4f(leaf.u.info,0,0,0,0);
   gl.bindVertexArray(plantVAO);
   for(let g=0;g<15;g++){
-   const src=groups[g],start=lower(src,frame.s-126),end=lower(src,frame.s+126);
-   if(end===start)continue;
-   setInstances(src.subarray(start*12,end*12));
-   const [base,n]=plantInfo[g];
-   gl.drawArraysInstanced(gl.TRIANGLES,base,n,end-start);
+   const src=groups[g], [base,n,,height,wide]=plantInfo[g];
+   let count=0;
+   const data=shadowScratch;
+   for(let j=0;j<src.length;j+=12){
+    const radius=1.15*wide*Math.hypot(src[j+4],src[j+5]),up=height*src[j+6],down=-.6*src[j+6];
+    if(!plantVisible([planes],src[j],src[j+1],src[j+2],radius,down,up))continue;
+    data.set(src.subarray(j,j+12),count*12);count++;
+   }
+   if(!count)continue;
+   setInstances(data.subarray(0,count*12));
+   gl.drawArraysInstanced(gl.TRIANGLES,base,n,count);
   }
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
  }
