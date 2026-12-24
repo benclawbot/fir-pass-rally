@@ -48,7 +48,11 @@ def decorate(spec,center,point,quad,box,turbine,flag,buckets,cid,qmake,counts):
         a=point(s,t,z)
         q=h*UP
         quad(s,[a-x,a+x,a+x+q,a-x+q],color,tag,UNIT if not flip else UNIT[1::-1]+UNIT[3:1:-1])
-    def chevrons(s,signset,right):
+    def chevrons(s,signset):
+        # Author a +U-pointing face relative to the route actually on the
+        # ground, never a hand-entered left/right flag or the side of the road.
+        a,m,b=(center(u) for u in (s-16,s,s+16))
+        right=(m[1]-a[1])*(b[0]-m[0])>(m[0]-a[0])*(b[1]-m[1])
         pole(s,signset-.68,-.12,.95,.062)
         pole(s,signset+.68,-.12,.95,.062)
         plate(s,signset,2.07,.61,.574,RED,34,not right,.20 if right else -.20)
@@ -168,7 +172,7 @@ def decorate(spec,center,point,quad,box,turbine,flag,buckets,cid,qmake,counts):
                 for sign in [-1,1]:delineator(s,side(s,sign*.57))
         for s,t in [(1199,-6.12),(1200.32,-5.91),(1201.66,-5.59),(1202.93,-5.45),(1207,5.74),(1208.31,5.73),(1209.62,5.84)]:
             bale(s,t,.614)
-        chevrons(1207,-5.921,True)
+        chevrons(1207,-5.921)
         rails(529,575,4.59)
         rails(1166,1196,-4.11)
         crowd(548,568,-1,8.194,2)
@@ -176,7 +180,7 @@ def decorate(spec,center,point,quad,box,turbine,flag,buckets,cid,qmake,counts):
         barrier(740,808,-.719)
         for s,t in [(761,-4.36),(804,4.1)]:
             pole(s,t,-.15,2.077,.061);plate(s-.078,t,.751,.751,1.73,RED,39)
-        chevrons(785,-5.147,True)
+        chevrons(785,-5.147)
         for s,t,h in [(789,37,23.2),(1774,21.76,15.04),(1791,-38,20.2),(1818,31,23.8)]:
             turbine(s,t,h)
         for sign,offset,a,b in [(-1,7.32,1690,1814),(1,7.62,1710,1816)]:
@@ -200,7 +204,7 @@ def decorate(spec,center,point,quad,box,turbine,flag,buckets,cid,qmake,counts):
         ribbon(835,863,-3.77,.901,.072,32,RED)
         for s in [815,825,834,1483,1501,1511]:
             delineator(s,side(s,-.513))
-        chevrons(1507,4.871,False)
+        chevrons(1507,4.871)
     if k=='alp':
         for start,stop in [(20,163),(218,331),(438,565),(623,811),(897,1085),(1154,1308),(1372,1597),(1706,1904)]:
             barrier(start,stop,-.742)
@@ -230,7 +234,7 @@ def decorate(spec,center,point,quad,box,turbine,flag,buckets,cid,qmake,counts):
         for s,_,delta in spec['turns']:
             if s<260:continue
             sign=-1 if delta>0 else 1
-            chevrons(s-1,side(s,sign*1.837),delta>0)
+            chevrons(s-1,side(s,sign*1.837))
             for j in range(4):
                 a=s-20-j*2.051
                 t=side(a,sign*.985)

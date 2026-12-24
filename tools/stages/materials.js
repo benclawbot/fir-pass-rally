@@ -105,9 +105,9 @@ function trackside(k){
   if(strand>meshWidth)discard;
   c=C;
  }else if(tag==34){
-  // Short road-side chevrons.
-  float arrow=fract(uv.x*3.-.66*abs(uv.y-.5));
-  c=mix(C,vec3(.914,.912,.87),step(.5,arrow));
+  // Each midline tip lies further along +U than its two arms.
+  float arrow=fract(uv.x*3.+.66*abs(uv.y-.5));
+  c=dot(n,ray)<0.?mix(C,vec3(.914,.912,.87),step(.5,arrow)):vec3(.42,.43,.42);
  }else if(tag==35){
   // Jump distance marker. Values 15 to 40 in 5 m increments.
   float number=floor(C.r+.5),col=step(.5,uv.x);

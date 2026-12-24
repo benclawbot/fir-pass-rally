@@ -1,0 +1,11 @@
+# Install Fir Pass Rally as an app
+
+The previous game supplied an intentionally empty favicon and no application manifest. The game now advertises a stable app identity, its own full-color launcher icons (192/512 px standard and maskable, Apple touch icon, favicon), landscape standalone display, and a scoped secure service worker.
+
+On eligible Android Chromium browsers an **Install app** button appears in the stage preview when the browser has an installation offer. It opens the native prompt only after a tap. Browsers with no offer still run the game normally; the browser menu can offer its own installation or Home Screen action.
+
+The worker registration is tied to the exact content-addressed runtime already named by index.html. No extra version edit is required when releasing a new runtime. The worker verifies the runtime's SHA-256 prefix during installation, waits for previous clients to close before replacing their worker, checks online HTML fresh from the network, and never reads cached mutable resources for a client on another release. Failed registration never blocks ordinary online gameplay.
+
+The initial service-worker install caches just the shell, current runtime, PWA metadata and icons, not maps, vehicles, music or all the historic releases. It retains only observed first-party scene assets for the exact release, with an 80 MiB / 144 entry runtime cache limit, 12 MiB maximum individual response size, and oldest-first eviction. Previously visited and retained routes can reopen offline; a default launch falls back to the last retained stage when necessary. Unvisited or evicted assets still need the internet. Offline music isn't guaranteed and isn't cached by the worker. Storage eviction, platform policy, HTTPS and browser support affect install/availability.
+
+Regression: `node tools/test_pwa.cjs`. Production script tests exercise manifest/PNG dimensions, hash-matched shell, online and offline navigation, first-visit capture only, fresh release isolation, same-origin filtering, ignoring third-party, music, Range responses and non-asset HTML, byte cap, and install-prompt visibility/user gesture. The native Android install prompt was not tested on a physical handset.

@@ -15,7 +15,33 @@ var RallyStage=(()=>{
   if(course.stage?.id!==stage.id||course.length!==stage.length||course.road?.length<course.length+100||course.demo?.length!==601||
      !Array.isArray(ranges)||ranges.some(x=>x[1]<0||x[2]<0||x[3]<x[2]||(x[1]+x[3])*48>g)||
      groups?.length!==19||groups.reduce((a,b)=>a+b,0)*48!==t)throw Error("Stage pack index does not match this stage");
-  return {"course.json":course,"ranges.json":ranges,"grove.json":groups,"earth.raw":buffer.slice(at,at+g),"grove.raw":buffer.slice(at+g)};
+  const earth=buffer.slice(at,at+g);
+  orientTurnBoards(course.road,ranges,new Float32Array(earth));
+  return {"course.json":course,"ranges.json":ranges,"grove.json":groups,"earth.raw":earth,"grove.raw":buffer.slice(at+g)};
+ }
+ // Interpret the authenticated scenery in the driver's frame once, before GPU
+ // upload. Existing packs include manually mirrored junctions; future artists
+ // can rotate the physical plate without changing which way its paint points.
+ function orientTurnBoards(road,ranges,p){
+  for(const [station,first,paved,total] of ranges){
+   for(let i=(first+paved)*12,lim=(first+total)*12;i<lim;i+=48){
+    if(p[i+11]!==34)continue; // only the front face of a directional board
+    const x=(p[i]+p[i+12])*.5,y=(p[i+1]+p[i+13])*.5,mid=Math.round(station)+50;
+    let at=mid,best=Infinity;
+    // A 24 m scenery cell identifies this branch even on stacked switchbacks.
+    for(let j=Math.max(0,mid-14);j<=Math.min(road.length-1,mid+14);j++){
+     const d=(road[j][0]-x)**2+(road[j][1]-y)**2;if(d<best){best=d;at=j;}
+    }
+    const a=road[Math.max(0,at-16)],m=road[at],b=road[Math.min(road.length-1,at+16)];
+    const dx=m[0]-a[0],dy=m[1]-a[1];
+    // With +Z up, (dy,-dx) is right when approaching along (dx,dy).
+    const turn=dy*(b[0]-m[0])-dx*(b[1]-m[1]);
+    const edge=dy*(p[i+12]-p[i])-dx*(p[i+13]-p[i+1]);
+    if(Math.abs(turn)<1e-4||Math.abs(edge)<1e-4)continue;
+    const u0=turn*edge>0?0:1;
+    p[i+6]=p[i+42]=u0;p[i+18]=p[i+30]=1-u0;
+   }
+  }
  }
  async function fetchPack(stage){
   const r=await fetch("assets/stage-tour/"+stage.pack);if(!r.ok)throw Error(stage.name+" stage could not load");
@@ -128,6 +154,7 @@ function supportFloor(car){
 }
 function prepareBackdrop(a){
  conditionBackdrop(a);
+ RallyBarriers.prepare(a);
  if(a["earth.raw"]&&a["course.json"]&&!a["course.json"].heightAt)indexTerrain(a["course.json"],a["earth.raw"]);
 }
 function conditionBackdrop(a){

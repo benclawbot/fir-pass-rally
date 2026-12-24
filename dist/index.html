@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#0b1013">
-<link rel="icon" href="data:,"><title>Fir Pass • Rally Stage 01</title>
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><title>Fir Pass Rally · World Tour</title><script src="pwa.js" defer></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-user-select:none;user-select:none}
 :root{color-scheme:dark;--gold:#ffd255;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--edge:clamp(17px,2.55vw,52px)}
@@ -100,6 +100,7 @@ td:last-child,#pad{color:var(--gold)}
 #menu-music-line a{pointer-events:auto;color:#e8e8e8;text-decoration:underline;text-underline-offset:2px}
 #menu-music-enable{border:1px solid #ffffff65;border-radius:5px;background:#091013a0;padding:6px 10px;pointer-events:auto;color:#ffd255;font-weight:700;font-size:12px}
 #menu-music-enable[data-entry="true"]{height:44px;min-width:142px;padding:0 20px;border:0;background:var(--gold);color:#101314;font-size:14px}
+#install-app{height:32px;padding:0 12px;background:#101619d9;border:1px solid #ffd25580;border-radius:5px;color:#ffd255;font:700 11px var(--mono)}
 #garage-open{height:32px;padding:0 12px;background:#101619d9;border:1px solid #ffffff55;border-radius:5px;font:700 11px var(--mono)}
 #garage::backdrop{background:#020709bc;backdrop-filter:blur(8px)}
 #garage{padding:clamp(12px,2vw,25px);color:white;background:#12191c;border:1px solid #ffffff24;border-radius:14px;width:min(950px,96vw);max-height:96dvh;overflow:auto;box-shadow:0 24px 90px #0009}
@@ -142,7 +143,7 @@ td:last-child,#pad{color:var(--gold)}
 <div id="touch" hidden><div class="row"><button data-key="KeyA">◀</button><button data-key="KeyD">▶</button><button class="shift" data-key="KeyQ">−</button></div>
 <div class="row pedals"><div class="stack"><button class="shift" data-key="KeyE">+</button><button class="shift" data-key="Space" aria-label="Hold rear handbrake" title="Hold rear handbrake">HB</button></div><div class="stack"><button class="shift" data-key="KeyZ">REV</button><button class="shift" data-key="KeyS">BRK</button></div><button data-key="KeyW">GAS</button></div></div>
 <footer>
-<div id="demo"><label><i class="dot"></i>Stage preview</label><div class="stage-actions"><button class="primary" id="drive">Drive stage <svg viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button><button id="menu-music-enable" hidden>Enter rally</button><button id="stage-open">STAGES</button><button class="secondary" id="garage-open">CARS</button></div><div id="menu-music-line"><span>Music: <a href="https://neonhusky.dev/tracks/nightly-build-sprint/" target="_blank" rel="noopener noreferrer">Nightly Build Sprint · Neon Husky</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span></div></div>
+<div id="demo"><label><i class="dot"></i>Stage preview</label><div class="stage-actions"><button class="primary" id="drive">Drive stage <svg viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button><button id="menu-music-enable" hidden>Enter rally</button><button id="stage-open">STAGES</button><button class="secondary" id="garage-open">CARS</button><button id="install-app" type="button" hidden>INSTALL APP</button></div><div id="menu-music-line"><span>Music: <a href="https://neonhusky.dev/tracks/nightly-build-sprint/" target="_blank" rel="noopener noreferrer">Nightly Build Sprint · Neon Husky</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span></div></div>
 <div id="instruments" hidden><div id="gear">1</div><div class="readout"><b id="speed">0</b>km/h</div></div>
 <div id="hints"><span><kbd>WASD</kbd> Drive</span><span><kbd>Q</kbd><kbd>E</kbd> Shift</span><span><kbd>C</kbd> View</span><span><kbd>Esc</kbd> Controls</span></div>
 <div id="stat" hidden><span id="clock">00:00.00</span><span id="distance" class="mono"></span></div>
@@ -182,5 +183,5 @@ td:last-child,#pad{color:var(--gold)}
 <div class="stage-card"><small id="stage-ranking"></small><div id="stage-map"></div><small id="stage-region"></small><h2 id="stage-title"></h2><b id="stage-surface"></b><p id="stage-summary"></p><div id="stage-pb"></div><button id="stage-confirm" class="primary">Load stage</button></div></div>
 <p class="pad-guide">Joypad: left stick / D-pad to move · A / ✕ to select · B / ○ to go back</p><p class="route-note">The seven World Tour routes are compact, original interpretations, not full-length replicas. Loading another stage restarts the run.</p>
 </section></div>
-<!-- END_STAGE_TOUR --><script src="rally-fc4c4474d0b12e2d.js"></script>
+<!-- END_STAGE_TOUR --><script src="rally-c3e60fd32b7d1410.js"></script>
 </body></html>

@@ -45,21 +45,46 @@ function chaseFrame(frame,car,aspect){
  const lead=ie(car.c,car.d+Math.min(12,5+.21*speed));
  const curve=clamp(lead[3]-h,-.45,.45);
  const roadYaw=clamp(yaw*.44+drift*.46-.025*car.slip,-.20,.20);
- const arm=6.91+Math.min(speed,42)*.009+Math.max(0,1.39-aspect)*1.2;
- const back=ie(car.c,car.d-arm);
+ // Move in physically, not via narrower FOV. Ease out in a large drift so
+ // the driver can see the front and rear of the car and both road edges.
+ const wide=6.91+Math.min(speed,42)*.009+Math.max(0,1.39-aspect)*1.2;
+ const driftRoom=clamp((Math.abs(yaw)+Math.abs(drift)-.18)*.20,0,.24);
+ const arm=wide*(.75+driftRoom),back=ie(car.c,car.d-arm);
  const follow=clamp(.89*car.lat-arm*Math.sin(roadYaw),-Math.max(1.8,back[5]-.52),Math.max(1.8,back[5]-.52));
  const nearGround=back[2]+follow*back[4],targetZ=terrain+air*.69;
  const bounce=.011*kick+.066*car.crash*Math.sin(53*car.t)+.002*Math.sin(car.d*2);
- const camZ=Math.max(nearGround+1.68,.64*nearGround+.36*(terrain-arm*Math.sin(grade))+2.38+.34*air)+bounce;
+ const camZ=Math.max(nearGround+1.68,.64*nearGround+.36*(terrain-arm*Math.sin(grade))+1.98+.34*air)+bounce;
  const eye=new C(back[0]+follow*Math.cos(back[3]),back[1]-follow*Math.sin(back[3]),camZ);
  const aim=h+clamp(curve*.782+yaw*.458+drift*.36,-.452,.452);
- const target=new C(px+Math.sin(aim)*3.86,py+Math.cos(aim)*3.86,targetZ+.867+Math.sin(grade)*3.86);
- const view=new O().lookAt(eye,target,new C(0,0,1)).setPosition(eye);
- view.multiply(Re(Mn,-.135*car.roll-.084*bank));
+ const target=new C(px+Math.sin(aim)*1.70,py+Math.cos(aim)*1.70,targetZ+.55+Math.sin(grade)*1.70);
  const near=.086,fov=.412+Math.min(1,speed/49)*.038;
  const q=near*fov*clamp(1.45/aspect,1,2.28);
  const projection=new O().makePerspective(-q*aspect,q*aspect,q,-q,near,4096);
- const vp=projection.multiply(view.clone().invert());
+ const getView=()=>new O().lookAt(eye,target,new C(0,0,1)).setPosition(eye).multiply(Re(Mn,-.135*car.roll-.084*bank));
+ let view=getView(),vp=projection.clone().multiply(view.clone().invert());
+ // The common box encloses all four models' bodies, rotating wheels and
+ // suspension travel. On a crest or sharp cross-slope, bias the aim just
+ // enough to keep the rear bumper and tyres inside the actual frustum.
+ const corners=[];
+ for(const x of [-1.17,1.17])for(const y of [-2.45,2.45])for(const z of [-.15,1.75])corners.push(new C(x,y,z).applyMatrix4(model));
+ for(let k=0;k<3;k++){
+  let lowX=Infinity,highX=-Infinity,lowY=Infinity,highY=-Infinity;
+  for(const p of corners){const n=p.clone().applyMatrix4(vp);lowX=Math.min(lowX,n.x);highX=Math.max(highX,n.x);lowY=Math.min(lowY,n.y);highY=Math.max(highY,n.y)}
+  const size=Math.max((highX-lowX)/1.82,(highY-lowY)/1.82);
+  const sx=Math.max(highX-.91,0)+Math.min(lowX+.91,0);
+  const sy=Math.max(highY-.91,0)+Math.min(lowY+.91,0);
+  if(size<=1 && Math.abs(sx)+Math.abs(sy)<.001)break;
+  const depth=eye.distanceTo(target),v=view.elements;
+  if(size>1){
+   // Rare framing fallback: extend the camera away from the body rather
+   // than zooming the lens. Retain the minimum elevation above the road.
+   const away=eye.clone().sub(new C(px,py,base+.80)).normalize();
+   eye.addScaledVector(away,Math.min(2.1,(size-1)*depth*.86));
+  }
+  target.addScaledVector(new C(v[0],v[1],v[2]),sx*depth*q/near*aspect*.74);
+  target.addScaledVector(new C(v[4],v[5],v[6]),sy*depth*q/near*.74);
+  view=getView();vp=projection.clone().multiply(view.clone().invert());
+ }
  frame.chase=true;
  frame.fp=false;
  frame.eye=[...eye.toArray(),speed];

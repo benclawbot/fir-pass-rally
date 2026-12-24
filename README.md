@@ -2,7 +2,7 @@
 
 ![The four-car garage with the Toyota GR Yaris Rally1 on the rotating stand](docs/garage.jpg)
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V29 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V30 · Desktop and mobile
 
 Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to either shared cockpit view.
 
@@ -23,6 +23,14 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V30 · Solid barriers, correct directions, predictable handling, closer chase camera and installable app
+
+- Install from a compatible Android browser using the browser menu, or the game’s Install App button when offered. A dedicated launcher icon and versioned service worker are included. See [PWA installation notes](docs/v30-qa/pwa-install.md).
+- The collision system uses visible side barriers and walls rather than treating every roadside object as an isolated small point.
+- The chase camera brings the car visibly closer, without zooming the lens or cropping the bumper; both cockpit views remain unchanged. See [the native before/after captures](docs/v30-qa/chase-camera.md).
+- Directional boards follow the actual road bend and camera-facing orientation. Both left and right arrows are checked across the entire World Tour. See [the Panzerplatte reproduction](docs/v30-qa/turn-signs.md).
+- Rear-axle grip and steering response have been rebalanced during normal steering, lift-off and trail braking. The dedicated handbrake still locks the rear and permits deliberate entry rotation. See [collision and handling validation](docs/v30-qa/handling-and-barriers.md).
 
 ### Driving updates since V23
 
@@ -223,7 +231,7 @@ The browser animates the selected exterior and its four wheel joints from live v
 
 ## Development & verification
 
-V29 matches Sites commit `e5e3fe47ece8d09fd294ca85288b668b6f4ba935`. The garage tests compare acceleration and steering and check braking in both directions on eight stages.
+V30 is the solid-barrier, turn-sign and handling update. The garage tests compare acceleration and steering and check braking in both directions on eight stages.
 
 V23 builds on V21 (Sites source `bcf443bce6f021c989e08443725cdb530f2c78f4`). It retains the eight stage routes, ballistic jumps, damped landings and impact audio while correcting terrain continuity and rear-axle skid dynamics. The original V21 gallery is retained for comparison. V23 adds surface-specific rear-tyre dust, stones, snow powder and wet spray driven by local wheel velocity and yaw, transferred into world space.
 
@@ -237,6 +245,12 @@ node tools/test_stage_entry.cjs --gamepad
 node tools/test_stage_entry.cjs --early-music
 node tools/test_pad_menu_geometry.cjs
 node tools/test_stage_tour.cjs
+node tools/test_side_barriers.cjs
+node tools/test_full_geometry_drive.cjs
+node tools/test_turn_signs.cjs
+node tools/test_handling_v30.cjs
+node tools/test_pwa.cjs
+node tools/test_chase_closeup.cjs
 node tools/test_handbrake_drift.cjs
 node tools/test_handbrake_rotation.cjs
 node tools/test_landscape_continuity.cjs
