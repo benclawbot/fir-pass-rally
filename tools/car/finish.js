@@ -87,8 +87,10 @@ vec3 linearColour(vec3 c){return pow(max(c,vec3(0.)),vec3(2.2));}
 vec3 displayColour(vec3 c){
  // Preserve luminance in saturated liveries and shoulder only the hot highlights.
  c=max(c,vec3(0.));
+ #ifndef RALLY_HDR
  float high=max(c.r,max(c.g,c.b));
  c/=1.+.22*max(high-1.,0.);
+ #endif
  return pow(c,vec3(1./2.2));
 }
 vec3 fresnel(vec3 f0,float v){return f0+(1.-f0)*pow(1.-clamp(v,0.,1.),5.);}
@@ -222,7 +224,12 @@ void main(){
    // a fixed color or a screen-space highlight to the livery.
    vec3 coatEnv=linearColour(localIBL(R,clearRough*.64));
    float bright=max(coatEnv.r,max(coatEnv.g,coatEnv.b));
+   #ifdef RALLY_HDR
+   // The float probe already contains unclipped sky/sun radiance.
+   float radiance=1.55+1.45*smoothstep(.08,.62,bright);
+   #else
    float radiance=1.45+2.65*smoothstep(.08,.62,bright);
+   #endif
    coated=coatEnv*Fcoat*(.73+.27*ao)*radiance;
  }
  vec3 coatSun=directBRDF(vec3(.049),clearRough,nV,nL,nH,vH)*key*clear*1.08;

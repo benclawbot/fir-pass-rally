@@ -228,7 +228,7 @@ flat in int tuft;
 flat in float coverAlpha,crownRepeat,profileFade;
 uniform vec4 eye,drive,plane,info;
 uniform int passKind;
-uniform sampler2D forestMap,vergeMap,grit,trees;
+uniform sampler2D forestMap,vergeMap,grit,trees,groundMap;
 out vec4 pixel;
 ${sceneryLight(k)}
 void main(){
@@ -273,11 +273,12 @@ void main(){
  float shadow=sceneryVisibility(P,n,passKind);
  float blade=smoothstep(.046,.46,m.g)*m.a;
  vec3 flux=incident(P,n,shadow,tuft==1?.83:.52);
+ if(passKind==0)flux+=scanBounce(textureLod(groundMap,P.xy*.12,3.).rgb,n,shadow);
  // Real alpha-cut foliage, not a glowing outline: scatter appears inside
  // the blade where light arrives from behind, not in bark or sky pixels.
  if(tuft!=1)flux+=leafFlux(n,ray/d,shadow,blade);
  c=sceneryDiffuse(c,flux);
- pixel=vec4(atmosphere(c,ray,d),passKind==1?d/(d+6.):1.);
+ pixel=vec4(atmosphere(c,ray,d,passKind),passKind==1?d/(d+6.):1.);
 }`;
  if(program==="Forest floor"||program==="Foliage"){
   const plants=program==="Foliage";
@@ -310,6 +311,7 @@ void main(){`)+body+`
  vec3 normal=tag==2&&n.z<.0?-n:n;
  float direct=sceneryVisibility(P,normal,passKind);
  vec3 flux=incident(P,normal,direct,${plants?"tag==3?.76:.30":"tag==30?.82:.19"});
+ if(passKind==0||passKind==1)flux+=scanBounce(textureLod(groundMap,P.xy*.12,3.).rgb,normal,direct);
  ${plants?"if(tag==3)flux+=leafFlux(normal,ray/max(d,.001),direct,smoothstep(.034,.40,luminance(c)));":""}
  c=sceneryDiffuse(c,flux);
  ${night?`
@@ -318,7 +320,7 @@ void main(){`)+body+`
  `:""}
  if(tag==38)c=C;
  ${plants?"":"if(tag==2&&passKind==0)c=footprint(c,P,direct);"}
- pixel=vec4(atmosphere(c,ray,max(.001,d)),passKind==1?d/(d+6.):1.);
+ pixel=vec4(atmosphere(c,ray,max(.001,d),passKind),passKind==1?d/(d+6.):1.);
 }`;
  }
  if(program==="Windscreen"){

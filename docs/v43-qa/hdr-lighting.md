@@ -1,0 +1,17 @@
+# V43 — Photographic light transport
+
+![V42 left and V43 right, same car and camera positions](lighting-comparison.jpg)
+
+The earlier stage pipeline tone-mapped direct light before storing a display-referred RGBA8 scene and reflection capture. On compatible WebGL2 devices V43 instead stores scene color, the wet-road mirror, both completed stage probes and scratch, outside view, wiper view and cabin probe in RGBA16F. Transparent composition and mip filtering use linear light; the unchanged alpha channel retains distance/coverage. Legacy material working colors are adapted at intermediate texture reads, with the original asset samples and depth/mask formats unmodified. The final existing camera pass applies exposure in linear light, a hue-preserving shoulder and SDR encoding. Devices without EXT_color_buffer_float use the existing eight-bit compatibility path.
+
+Direct daylight and shadow irradiance were calibrated independently, with an actual local ground-scan Lambertian bounce approximation, a stage-aligned sky aureole, refined leaf transmission and a stronger shaded/sunlit contrast. The sunny forest scattering approximation integrates six samples of the real canopy shadow atlas along the world ray, rather than using painted screen-space light streaks. Nighttime separates high spot and dipped falloff and includes restrained air scattering from the car's actual headlight pose. Rain retains the V41 puddle shapes while mixing reflected and diffuse color in linear light. The V42 clearcoat uses the real, unclipped probe; dust and powder retain highlights until the final scene resolve.
+
+![Matched forest and Sardinian scenes looking toward the stage sunlight](backlit-comparison.jpg)
+
+![Native frame from the moving 50 km/h drift test](moving-dust.jpg)
+
+## Verification
+Nine production native GLES frames cover all eight stages including rain cockpit and chase, sunny forest, bright Portugal, snow and night. All linked 17 programs on Mesa software GLES, with eight actual half-float color allocations. [Collected radiance measurements](native-results.json) prove the over-white highlights remain above one in the render target (e.g. 11.16 in the Fafe scene and 36.75 in the night scene); these are internal values, not display nits. The final screenshots are unretouched SDR canvas captures. The RGBA8 compatibility renderer was separately compiled/rendered on daytime Finland and nighttime Turini. Actual moving dust fixture compiled and replayed 14,746 GLES commands without errors; geometry and physics were not altered. The 17-frame moving reflection-probe test (10,161 commands) confirmed complete immutable captures, one face per steady chase frame, and clean camera-cut recapture. Stage entry, brake lights, spray simulation, camera exposure and PWA tests retain prior behavior.
+
+## Limitations
+This is a real half-float HDR rendering pipeline with approximate local bounce and sampled atmospheric single scattering. It is not a full multi-bounce global illumination solver, path tracer or hardware HDR-display mode. Matching the supplied Unreal screenshots also requires much richer geometry (rock silhouettes, individual branches and surface scan detail), not just a light-transport upgrade. Those assets are not replaced here. Physical Android GPU frame rate and thermal behavior are unverified; renderer changes add no geometry or extra scene passes, but increase color-buffer bandwidth and shader sampling.

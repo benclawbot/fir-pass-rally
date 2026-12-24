@@ -4,7 +4,7 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V42 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V43 · Desktop and mobile
 
 Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to the driver or behind-driver cockpit view fitted to the selected car.
 
@@ -27,6 +27,12 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V43 · HDR photographic light
+
+- On WebGL2 devices exposing float colour buffers, the scene, mirrors and moving reflection probes use half-float linear light. Highlight compression is deferred to the final SDR camera resolve; RGBA8 compatibility is retained where the float extension is absent.
+- Stronger directional daylight, actual shadow-atlas single scattering in sunny forest air, local ground-scan bounce, high-range real environment reflections, bright backlit dust and improved headlight falloff. This is a lightweight real-time approximation, not Unreal Engine Lumen, Nanite, or full path-traced GI.
+- [Actual matching camera renders, moving dust, measurements and limitations](docs/v43-qa/hdr-lighting.md).
 
 ### V42 · Glossy vehicle paint
 

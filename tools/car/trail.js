@@ -213,7 +213,13 @@ function makeTrail(gl,k,small,compile){
     pixel.a=1.-exp(-tau);}
   float peak=max(max(scattered.r,scattered.g),scattered.b);
   float shoulderRGB=peak>.81?(.81+.19*(1.-exp(-max(0.,peak-.81)/.19)))/peak:1.;
+  #ifdef RALLY_HDR
+  // The overlapping dust and powder integrate in unclipped linear light.
+  // No premature per-particle display-white compression.
+  pixel.rgb=scattered;
+  #else
   pixel.rgb=scattered*shoulderRGB;
+  #endif
  }`);
  const vao=gl.createVertexArray(),vbo=gl.createBuffer();
  gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);

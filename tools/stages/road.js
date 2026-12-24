@@ -112,7 +112,7 @@ void main(){
  if(n.z<.0)n=-n;
  if(passKind==1){
   vec3 cheap=sceneryDiffuse(${vec(tints[k])},incident(P,n,sceneryVisibility(P,n,passKind),.54));
-  pixel=vec4(atmosphere(cheap,ray,d),d/(d+6.));return;
+  pixel=vec4(atmosphere(cheap,ray,d,passKind),d/(d+6.));return;
  }
  vec2 p=vec2(uv.x*${glFloat(width)},uv.y);
  vec3 large=texture(grit,p*vec2(.106,.029)).rgb;
@@ -217,7 +217,12 @@ void main(){
    ${raining?"strength=mix(strength,.52+.43*glance,puddle);":""}
    ${k==="fir"?`strength*=1.-.31*smoothstep(.38,.84,dot(env,vec3(.2126,.7152,.0722)))*(1.-.59*puddle);`:""}
    ${k==="wal"?"strength*=1.-.24*ford;":""}
-   c=mix(c,env,clamp(strength,.0,.94)*smoothstep(.01,.45,reflected.w));
+   float reflectWeight=clamp(strength,.0,.94)*smoothstep(.01,.45,reflected.w);
+   #ifdef RALLY_HDR
+   c=sqrt(mix(c*c,env*env,reflectWeight));
+   #else
+   c=mix(c,env,reflectWeight);
+   #endif
    c+=${k==="alp"?".0025":".023"}*water;
   }
   ${k==="alp"?`c+=headlamps(P)*(.012+.049*water+.038*pow(max(0.,grain),4.));`:
@@ -233,6 +238,6 @@ void main(){
  c=mix(c,slate,max(.50*water*(1.-spill)*(1.-.58*puddle),skyMask));
  `:""}
  if(passKind==0)c=footprint(c,P,shadow);
- pixel=vec4(atmosphere(c,ray,d),passKind==1?d/(d+6.):1.);
+ pixel=vec4(atmosphere(c,ray,d,passKind),passKind==1?d/(d+6.):1.);
 }`;
 }

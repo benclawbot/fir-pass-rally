@@ -29,7 +29,7 @@ desc={'DrawBuffers':'ip','ReadBuffer':'u','BlendFunc':'uu','DepthMask':'b','Acti
 fn={n.lower()[0]+n[1:]:gf(n,t) for n,t in desc.items()};gens={k:gf('Gen'+k+'s','ip') for k in ('Texture','Buffer','VertexArray','Renderbuffer','Framebuffer')}
 shaderSource=gf('ShaderSource','uipp');getloc=gf('GetUniformLocation','us',I);geterr=gf('GetError','',U);read=gf('ReadPixels','iiiiuup')
 binary=lambda d:P(C.addressof(C.c_char.from_buffer(stream,d['b'])))
-handles={};locs={};txref={};fbref={};sizes={};texture=0;fbo=0;unit=0;links=0
+handles={};locs={};txref={};fbref={};sizes={};formats={};texture=0;fbo=0;unit=0;links=0
 def img_for(x):
  name=x['image']
  if name=='dash':
@@ -57,20 +57,24 @@ for step,cmd in enumerate(trace['commands']):
  name,*aa=cmd
  if name=='qaStageFrame':
   d,label=aa;canvasTex=txref[13];w,h=sizes[canvasTex];pixels=np.empty((h,w,4),'u1')
-  fn['bindFramebuffer'](0x8d40,fbref[canvasTex]);read(0,0,w,h,0x1908,0x1401,pixels.ctypes.data)
+  # The HDR game has already presented a tone-mapped default framebuffer.
+  # Read that output, not the unexposed half-float render target.
+  fn['bindFramebuffer'](0x8d40,0 if formats.get(canvasTex)==0x881a else fbref[canvasTex]);read(0,0,w,h,0x1908,0x1401,pixels.ctypes.data)
   Image.fromarray(pixels[::-1].copy()).convert('RGB').save(f'{prefix}-{d:04d}-{label}.jpg',quality=89)
   fn['bindFramebuffer'](0x8d40,fbo);assert geterr()==0
   continue
  if name=='qaFrame':
   idx,label,samplers=aa;canvasTex=txref[13];w,h=sizes[canvasTex];pixels=np.empty((h,w,4),'u1')
-  fn['bindFramebuffer'](0x8d40,fbref[canvasTex]);read(0,0,w,h,0x1908,0x1401,pixels.ctypes.data)
+  fn['bindFramebuffer'](0x8d40,0 if formats.get(canvasTex)==0x881a else fbref[canvasTex]);read(0,0,w,h,0x1908,0x1401,pixels.ctypes.data)
   # Parked chase camera is constant in body space throughout this fixture.
   # Include entire projected helmet and a small windshield/road reference area.
   frames.append(pixels[::-1, :int(.65*w), :3].copy())
   # A capture's checksum cannot change while serving as a completed display source.
   for key in ('curr','prev'):
    slot=samplers.get(key,12);tex=txref[slot];w,h=sizes[tex];pixels=np.empty((h,w,4),'u1')
-   fn['bindFramebuffer'](0x8d40,fbref[tex]);read(0,0,w,h,0x1908,0x1401,pixels.ctypes.data)
+   linear=formats.get(tex)==0x881a
+   if linear:pixels=np.empty((h,w,4),'f4')
+   fn['bindFramebuffer'](0x8d40,fbref[tex]);read(0,0,w,h,0x1908,0x1406 if linear else 0x1401,pixels.ctypes.data)
    import zlib;env_key.append((idx,key,slot,zlib.crc32(pixels)))
   fn['bindFramebuffer'](0x8d40,fbo)
   assert geterr()==0
@@ -121,7 +125,7 @@ for step,cmd in enumerate(trace['commands']):
  if name=='texImage2D':
   if len(a)==6:
    target,lev,internal,fmt,typ,x=a;img=img_for(x);a=[target,lev,internal,img.shape[1],img.shape[0],0,fmt,typ,img.ctypes.data]
-  sizes[txref[unit]]=(a[3],a[4])
+  sizes[txref[unit]]=(a[3],a[4]);formats[txref[unit]]=a[2]
  if name=='bufferData':
   target,value,usage=a;a=[target,value['n'],binary(value),usage] if isinstance(value,dict) else [target,value,None,usage]
  if name=='bufferSubData':
@@ -136,10 +140,22 @@ if frames:
  np.savez_compressed(prefix+'-'+mode+'-sequence.npz',frames=np.array(frames),atlas=np.array(env_key))
  print('Stored',len(frames),'actual native frames;',feedback_checks,'active framebuffer/sampler checks',flush=True)
 print('linked',links,'programs;',step+1,'commands without GL errors',flush=True)
-def save(target,w,h,label):
- fn['bindFramebuffer'](0x8d40,target);pixels=np.empty((h,w,4),'u1');read(0,0,w,h,0x1908,0x1401,pixels.ctypes.data);assert geterr()==0
+def save(target,w,h,label,linear=False):
+ fn['bindFramebuffer'](0x8d40,target)
+ if linear:
+  values=np.empty((h,w,4),'f4');read(0,0,w,h,0x1908,0x1406,values.ctypes.data);assert geterr()==0
+  assert np.isfinite(values).all()
+  rgb=np.maximum(0,values[:,:,:3]);peak=rgb.max(2)
+  print('HDR',label,'peak',float(peak.max()),'over-white pixels',int((peak>1).sum()),flush=True)
+  # Debug captures only: HDR intermediates are converted for viewing, not
+  # mistaken for the real final (SDR) canvas output.
+  gain=np.ones_like(peak);mask=peak>.68
+  gain[mask]=(.68+.32*(1-np.exp(-(peak[mask]-.68)/.32)))/peak[mask]
+  pixels=np.rint(255*np.clip(np.dstack(((rgb*gain[:,:,None])**(1/2.2),values[:,:,3])),0,1)).astype('u1')
+ else:
+  pixels=np.empty((h,w,4),'u1');read(0,0,w,h,0x1908,0x1401,pixels.ctypes.data);assert geterr()==0
  if w and h:Image.fromarray(pixels[::-1].copy()).save(prefix+'-'+mode+'-'+label+'.png')
 save(0,W,H,'scene')
 for unit,label in [(12,'environment'),(13,'colour'),(16,'cabin')]:
  if unit in txref:
-  tx=txref[unit];save(fbref[tx],*sizes[tx],label)
+  tx=txref[unit];save(fbref[tx],*sizes[tx],label,formats.get(tx)==0x881a)
