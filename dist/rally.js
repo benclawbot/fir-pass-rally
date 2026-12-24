@@ -3618,7 +3618,8 @@ var RallyStage=(()=>{
   const c=car.c,d=car.d,stage=c.stage,k=stage?.typ||"fir",surfaceMat=mat||surface(stage,d);
   const sat=x=>Math.max(0,Math.min(1,x)),ground=car.airborne?0:1;
   // Presence of a paved surface is independent from its grip (wet tarmac and ice can both be smooth).
-  const paved=.025,loose=.14+.85*surfaceMat.rough,shoulder=sat(car.off||0);
+  // A light tyre hum on smooth pavement; exposed stone and loose gravel stay stronger.
+  const paved=.105,loose=.14+.85*surfaceMat.rough,shoulder=sat(car.off||0);
   let texture=paved,concrete=0;
   if(k==="por"){
    const gravel=sat((.95-surfaceMat.grip)/(.95-.73));
@@ -3627,7 +3628,8 @@ var RallyStage=(()=>{
    concrete=sat((.96-surfaceMat.grip)/(.96-.84));
    texture=paved+.095*concrete;
   }else if(k==="swe"){
-   texture=.11+.27*sat((surfaceMat.grip-.42)/(.57-.42));
+   // Polished ice has little grain; the studded, packed-snow ruts have more.
+   texture=.16+.31*sat((surfaceMat.grip-.42)/(.57-.42));
   }else if(k!=="fir"&&k!=="alp")texture=loose;
   texture=sat(texture+(1-texture)*shoulder);
   const moving=sat(Math.abs(speed)/16)*ground,rows=c.road;
@@ -6796,7 +6798,7 @@ function rallySteeringDemand(input,level){
  return input===0||level===0?input:Math.sign(input)*Math.pow(Math.abs(input),Math.exp(-.265*level));
 }
 function rallySkidStep(car,dt,S,cmd){
- const {steer,drive,pedal,pressure,grip,rough,grade,resist,assist=true,balance=0}=cmd;
+ const {steer,drive,pedal,pressure,grip,rough,grade,resist,assist=true,balance=0,powerTurn=0}=cmd;
  const state=car.skid,af=1.17,ar=1.38,wb=af+ar,iz=1.98*RallyStage.sedan.inertia;
  // Ordinary lift/trail braking uses a rear-stable tyre setup. Retain the
  // locked-rear force response while a real handbrake slide is caught.
@@ -6808,6 +6810,10 @@ function rallySkidStep(car,dt,S,cmd){
  // Leave straight-line brake balance and the rolling / locked hub state intact.
  const lateralDemand=Y(Math.abs(Math.tan(steer))*S*S/(wb*9.81*Math.max(.45,grip)),0,1);
  const trailLoad=Y(pedal*1.65,0,1)*lateralDemand;
+ // V46: as the driver requests steering in a service-brake turn,
+ // preserve lateral reserve rather than using the straight-stop tune.
+ // Service assist is separate from hydraulic lever and direct mode.
+ const turnBrake=assist?trailLoad*(1-Y(pressure/.09,0,1))*(1-Y((state.drift||0)/.16,0,1))*Y((Math.abs(S)-7)/7,0,1)*(1-Y((Math.abs(Math.atan2(car.side,Math.max(2,S)))-.055)/.060,0,1)):0;
  const leverLoad=pressure*lateralDemand*Y((Math.abs(S)-9)/7,0,1);
  // The legacy Fir course intentionally has no stage metadata, but is a
  // rain-soaked tarmac stage. Narrow only the service-brake longitudinal
@@ -6826,11 +6832,17 @@ function rallySkidStep(car,dt,S,cmd){
   // Tune front/rear lateral reserve and cornering stiffness only as the
   // tyres work sideways. A straight stop retains the original capacities.
   const axleTune=balance*Y((Math.abs(steer)*Math.abs(u)+Math.abs(v)+1.2*Math.abs(rate))/2.6,0,1);
-  const cf=9.81*(.945+(-.021+.111*bite)*roadBalance+.045*pressure)*(1-.095*trailLoad-.16*leverLoad)*mu*frontShare*(1+.13*axleTune),cr=9.81*(1.08+.23*roadBalance)*mu*(1-frontShare)*(1-.13*axleTune);
+  const cf=9.81*(.945+(-.021+.111*bite)*roadBalance+.045*pressure)*(1-.095*trailLoad-.16*leverLoad)*mu*frontShare*(1+.13*axleTune),cr=9.81*(1.08+.23*roadBalance*(1-powerTurn-.15*turnBrake)-.05*powerTurn)*mu*(1-frontShare)*(1-.13*axleTune);
   const stiffnessF=(9.2+2.7*bite*roadBalance)*(1+.16*axleTune);
   const frontV=v+af*rate,rearV=v-ar*rate;
   const longF=cw*u+sw*frontV,sideF=cw*frontV-sw*u;
-  const frontDrive=drive*(.54+.46*pressure),rearDrive=drive*.46*(1-pressure);
+  // V46: rear-biased differential under meaningful power while cornering.
+  // Braking, coasting and a real handbrake retain the existing drivetrain.
+  // Longitudinal demand consumes the same rear friction budget as lateral
+  // force; no additional yaw moment or sideways velocity is injected.
+  const rearOverSpin=Math.max(0,(omega-u)/Math.max(3.8,Math.abs(u)));
+  const torqueTransfer=.36*powerTurn*(1-.62*Y((rearOverSpin-.15)/.38,0,1));
+  const frontDrive=drive*(.54+.46*pressure-torqueTransfer*(1-pressure)),rearDrive=drive*(.46+torqueTransfer)*(1-pressure);
   // Brake hydraulics deliver pedal torque, not surface-scaled chassis force.
   // The optional player-friendly threshold assist modulates service torque
   // to preserve rolling contact at high demand. Direct brake pressure can
@@ -6857,13 +6869,13 @@ function rallySkidStep(car,dt,S,cmd){
    // combined braking/cornering forces rather than applying fixed torque
    // to the already loaded front. Preserve lateral reserve under steering.
    const rearCorner=Math.tanh(8*rearV/Math.max(3.8,Math.abs(u)));
-   const capF=cf*brakeLongGrip*Math.sqrt(.97-.48*corner*corner);
+   const capF=cf*brakeLongGrip*Math.sqrt(.97-(.48+.27*turnBrake)*corner*corner);
    const capR=cr*brakeLongGrip*Math.sqrt(.94-.56*rearCorner*rearCorner)*(1-.07*trailLoad);
    const sum=Math.max(.0001,capF+capR);
    const demanded=Math.min(1,service/sum);
    const slipNowF=(Math.abs(longF)-Math.abs(omegaF))/Math.max(3.8,Math.abs(longF));
    const slipNowR=(Math.abs(u)-Math.abs(omega))/Math.max(3.8,Math.abs(u));
-   const targetF=.183-.055*Math.abs(corner),targetR=.177-.040*Math.abs(rearCorner);
+   const targetF=.183-(.055+.028*turnBrake)*Math.abs(corner),targetR=.177-.040*Math.abs(rearCorner);
    const releaseF=Y((slipNowF-targetF)/.085,0,1);
    const releaseR=Y((slipNowR-targetR)/.085,0,1);
    const demandF=capF*demanded*(1-.86*releaseF);
@@ -6894,7 +6906,7 @@ function rallySkidStep(car,dt,S,cmd){
   // Rear tyre force uses the same combined-slip ceiling. The hydraulic
   // lever is graded, acts on the rear hubs only and disconnects drive there.
   const den=Math.max(3.8,Math.abs(u),.55*Math.abs(omega));
-  const sx=9.4*(omega-u)/den,sy=-(10.8+2.2*roadBalance+2.6*trailLoad)*(1-.18*axleTune)*rearV/den,demand=Math.hypot(sx,sy);
+  const sx=9.4*(omega-u)/den,sy=-(10.8+2.2*roadBalance+2.6*trailLoad-.45*turnBrake)*(1-.18*axleTune)*(1-.28*powerTurn)*rearV/den,demand=Math.hypot(sx,sy);
   const sliding=Y((demand-.95)/4.7,0,1);
   const scale=cr*(1-.15*sliding)*Math.tanh(demand)/Math.max(demand,.0001);
   const fxR=brakeLongGrip*sx*scale,fyR=sy*scale;
@@ -6984,7 +6996,14 @@ function ls(r,e){let{gas:t=0,brake:n=0,turn:i=0,slide:s=0,auto:a=!0,back:o=0,bra
  const prevPressure=this.handPressure||0;
  this.handPressure=ne(prevPressure,s,1-yt(-r*(s>prevPressure?24:44)));
  if(this.handPressure<.0008)this.handPressure=0;
- if(!this.skid && this.vel>2 && (this.handPressure>.015 || (n>.04 || (this.vel>7 && Math.abs(i)>.27 && this.gas>.55 && t<.14))))
+ // A deliberate throttle increase mid-corner enters the same real axle
+ // solver used for trail-braking, rather than the old drive-blind yaw target.
+ const powerBeta=Math.atan2(-this.side,Math.max(2,this.vel));
+ const powerCatch=Y(-i*this.slip*3.2,0,1);
+ const powerRequest=this.gear>0&&n<.06&&this.handPressure<.025&&!this.airborne?
+   Y((t-.32)/.60,0,1)*Y((Math.abs(i)-.25)/.55,0,1)*Y((this.vel-5.5)/6.5,0,1)
+   *(1-.78*powerCatch)*(1-.52*Y((Math.abs(powerBeta)-.15)/.25,0,1)):0;
+ if(!this.skid && this.vel>2 && (powerRequest>.12 || this.handPressure>.015 || (n>.04 || (this.vel>7 && Math.abs(i)>.27 && this.gas>.55 && t<.14))))
   this.skid={wheel:this.vel,frontWheel:this.vel,accel:-this.pitch/.0028,settle:0};
  let h=this.off=Y((_e(this.lat)-l[5]+.82)/1.52,0,1);
  const backRequest=o>.06||autoBrakeOnly;
@@ -7088,7 +7107,10 @@ let d=this.gear<0,p=(this.rev>=8820?0:t)*(this.shift>.044?.19:1)*(d?-6.8:10.7*Ra
   // Use the very same rack position for the cockpit rim and gloves. Replay
   // records the small correction; the original filtered input stays untouched.
   if(this.skid.entrySpeed>0)this.rackTrim=Y(1.43*w/travel,-1.43,1.43)-this.steer;
-  yawStep=rallySkidStep(this,r,S,{steer:w,drive:p,pedal:n,pressure,grip,rough:h,grade,resist:resistance,assist,balance});
+  const targetPower=powerRequest*(1-Y((this.skid.drift||0)/.1,0,1));
+  this.skid.powerTurn=ne(this.skid.powerTurn||0,targetPower,1-yt(-r*(targetPower>(this.skid.powerTurn||0)?9:18)));
+  const powerTurn=this.skid.powerTurn*(1-Y(n/.06,0,1))*(1-Y(pressure/.025,0,1));
+  yawStep=rallySkidStep(this,r,S,{steer:w,drive:p,pedal:n,pressure,grip,rough:h,grade,resist:resistance,assist,balance,powerTurn});
   this.pitch=ne(this.pitch,Y(-this.skid.accel*.0028,-.025,.053),1-yt(-6*r));
   const speed=Math.hypot(this.vel,this.side),beta=Math.abs(Math.atan2(this.side,Math.max(.01,this.vel)));
   const setup=balance*Y((c-2)/12,0,1),steadyLimit=15.8*grip/ge(2,c)*(1+.10*setup);
@@ -9422,7 +9444,7 @@ function loadRoadFeel(){
  try{const saved=localStorage.getItem("firPass.feel");if(["0","0.5","1"].includes(saved))return Number(saved)}catch{}
  return defaultRoadFeel;
 }
-let feel=loadRoadFeel(),nextBuzz=0,buzzing=false,buzzTarget=null,impact=0,impactEnd=0,impactLength=1,brakeAssist=true;
+let feel=loadRoadFeel(),nextBuzz=0,nextPhoneBed=0,nextPhoneBump=0,buzzing=false,buzzTarget=null,impact=0,impactEnd=0,impactLength=1,brakeAssist=true;
 try{brakeAssist=localStorage.getItem("firPass.brakeAssist")!=="off"}catch{}
 function roadActuator(){
  const primary=Oe?.vibrationActuator;
@@ -9433,7 +9455,7 @@ function phoneVibration(){
  return !Oe&&typeof Pn!=="undefined"&&Pn&&typeof navigator!=="undefined"&&typeof navigator.vibrate==="function";
 }
 function stopRoad(){
- nextBuzz=impact=impactEnd=0;
+ nextBuzz=nextPhoneBed=nextPhoneBump=impact=impactEnd=0;
  if(buzzing)try{
   if(buzzTarget==="phone")navigator.vibrate(0);
   else if(buzzTarget?.reset)buzzTarget.reset()?.catch?.(()=>{});
@@ -9456,11 +9478,11 @@ function cycleVibration(){
 function Ln(level,ms){
  const now=performance.now();
  if(level<impact*Y((impactEnd-now)/impactLength,0,1))return;
- impact=level;impactLength=ms;impactEnd=now+ms;nextBuzz=0;
+ impact=level;impactLength=ms;impactEnd=now+ms;nextBuzz=nextPhoneBump=0;
 }
 function roadMotors(car,now){
  const speed=Math.max(car.burnSpeed||0,Math.hypot(car.vel,car.side));
- if(car.airborne||speed<.3)return [0,0];
+ if(car.airborne||speed<.3)return [0,0,0,0];
  const road=RallyStage.surface(car.c.stage,car.d);
  const local=RallyStage.roadFeelProfile(car,speed,road),rough=local.texture;
  const rolling=Y(speed/4,0,1)*(.58+.42*Y(speed/32,0,1));
@@ -9478,13 +9500,16 @@ function roadMotors(car,now){
  const abs=Y((car.skid?.absDuty||0)*4,0,1)*Y((frontLock-.15)/.45,0,1)*(.52+.48*Math.sin(now*.063));
  const fine=.010+rough*(.15+.36*grain)+.15*local.bump+.12*local.joint+.32*scrub+.21*lock+.24*abs;
  const heavy=.006+rough*(.085+.18*grain)+.43*stroke+.43*local.bump+.24*local.joint+(.032+.208*rough)*car.brake+.22*scrub+.14*lock+.15*abs;
- return [rolling*fine,rolling*heavy];
+ // Split underlying texture from actual transients: a phone has no amplitude control,
+ // and sparse pavement cues must never delay a bump, slide, shift or contact.
+ const event=rolling*Math.max(.75*local.bump,.70*local.joint,.62*stroke,.69*scrub,.68*lock,.40*abs);
+ return [rolling*fine,rolling*heavy,rolling*rough,event];
 }
 function updateRoad(now){
  const motor=roadActuator(),phone=phoneVibration();
  if((!motor&&!phone)||!feel||Se||T.done||T.demo||document.hidden||T.airborne){stopRoad();return}
  if(now<nextBuzz)return;
- const [fine,heavy]=roadMotors(T,now);
+ const [fine,heavy,bed,event]=roadMotors(T,now);
  const hit=impact*Y((impactEnd-now)/impactLength,0,1);
  if(!fine&&!hit){stopRoad();return}
  const weak=feel*Y(fine+.68*hit,0,1),strong=feel*Y(heavy+hit,0,1);
@@ -9495,16 +9520,20 @@ function updateRoad(now){
    if(motor.playEffect)motor.playEffect("dual-rumble",{startDelay:0,duration:105,weakMagnitude:weak,strongMagnitude:strong})?.catch?.(()=>{});
    else motor.pulse(Math.max(weak,strong),105)?.catch?.(()=>{});
   }else{
-   // Phones have no motor-amplitude API. Repeated minimum-length pulses still
-   // buzz strongly on smooth asphalt. Keep sampling quietly so a bump, shift,
-   // lock or landing can wake the motor immediately, including in Low mode.
-   const signal=Math.max(fine,heavy,hit);
-   if(signal<.073&&!hit){
-    if(buzzing&&buzzTarget==="phone")navigator.vibrate(0);
-    buzzing=false;buzzTarget=null;nextBuzz=now+28;return;
-   }
-   nextBuzz=now+140;buzzing=true;buzzTarget="phone";
-   const accepted=navigator.vibrate(Math.round(12+66*Math.max(weak,strong)));
+   // Phones expose time, not strength. Split pulse density from the sampling
+   // deadline: a real bump or impact can pre-empt a quiet stretch of tarmac.
+   const transient=hit>0||event>.17;
+   const packed=Y((bed-.07)/.31,0,1),loose=Y((bed-.38)/.22,0,1);
+   const interval=transient?138:(520-365*packed-20*loose)*(feel===.5?1.34:1);
+   nextBuzz=now+15;
+   if((!transient&&bed<.05)||now<(transient?nextPhoneBump:nextPhoneBed))return;
+   nextPhoneBed=now+interval;
+   if(transient)nextPhoneBump=now+138;
+   buzzing=true;buzzTarget="phone";
+   // Average the rolling load for a stable pulse length; sampling tyre grain
+   // only when a pulse fires aliases different roads at different frame rates.
+   const ms=transient?12+66*Math.max(weak,strong):12+feel*(1.2+22*bed+1.4*packed*(1-loose)+14*Math.min(.17,event));
+   const accepted=navigator.vibrate(Math.round(ms));
    if(accepted===false){buzzing=false;buzzTarget=null;nextBuzz=now+1000}
   }
  }catch{buzzing=false;buzzTarget=null;nextBuzz=now+1000}

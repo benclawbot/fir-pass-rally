@@ -4,7 +4,7 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V45 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V46 · Desktop and mobile
 
 Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to the driver or behind-driver cockpit view fitted to the selected car.
 
@@ -27,6 +27,12 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V46 · Power-on rotation, trail braking and road feel
+
+- Throttle during meaningful cornering now uses the actual combined-slip axle solver and rear-biased torque allocation, with progressive transfer back toward the front when the rear spins or the driver countersteers. Loose surfaces rotate more under power; firm tarmac retains a more restrained response.
+- Assisted heavy braking with steering reserves more front contact-patch capacity for lateral grip. The extra cornering priority tapers as sideslip builds and speed falls; straight service-brake stopping distances, direct pressure and hydraulic rear lock are unchanged. [Measured dynamics](docs/v46-qa/cornering.md).
+- Light pulsed vibration returns on smooth tarmac, packed snow is more tactile, and gravel remains roughest. Actual impacts, lock, landing and bump cues are retained. [Surface feedback measurements](docs/surface-feedback-v46.md).
 
 ### V45 · Natural windshield wiper
 

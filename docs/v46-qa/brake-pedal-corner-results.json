@@ -1,0 +1,6076 @@
+{
+  "trials": 288,
+  "summary": [
+    {
+      "pedal": 0.45,
+      "oldHeadingDeg": 13.320624999999998,
+      "currentHeadingDeg": 14.157916666666667,
+      "oldExitKmh": 79.81333333333338,
+      "currentExitKmh": 79.98031250000001
+    },
+    {
+      "pedal": 0.75,
+      "oldHeadingDeg": 10.553749999999997,
+      "currentHeadingDeg": 12.837604166666667,
+      "oldExitKmh": 74.7969791666667,
+      "currentExitKmh": 76.24666666666664
+    },
+    {
+      "pedal": 1,
+      "oldHeadingDeg": 10.535312499999998,
+      "currentHeadingDeg": 12.831145833333336,
+      "oldExitKmh": 74.71343750000004,
+      "currentExitKmh": 76.18375000000002
+    }
+  ],
+  "rows": [
+    {
+      "id": "works",
+      "name": "wet",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 21.26,
+          "rate": 41.39,
+          "beta": 4.93,
+          "lock": 0.07,
+          "dist": 16.01,
+          "speed": 60.04,
+          "front": 4.95
+        },
+        {
+          "yaw": 16.7,
+          "rate": 34.36,
+          "beta": 4.17,
+          "lock": 0.16,
+          "dist": 15.12,
+          "speed": 53.35,
+          "front": 3.94
+        },
+        {
+          "yaw": 16.7,
+          "rate": 34.37,
+          "beta": 4.17,
+          "lock": 0.16,
+          "dist": 15.11,
+          "speed": 53.31,
+          "front": 3.94
+        }
+      ],
+      "current": [
+        {
+          "yaw": 22.23,
+          "rate": 44.55,
+          "beta": 5.95,
+          "lock": 0.07,
+          "dist": 16.01,
+          "speed": 60,
+          "front": 5
+        },
+        {
+          "yaw": 20.25,
+          "rate": 42.6,
+          "beta": 5.86,
+          "lock": 0.16,
+          "dist": 15.26,
+          "speed": 55.15,
+          "front": 4.44
+        },
+        {
+          "yaw": 20.25,
+          "rate": 42.62,
+          "beta": 5.85,
+          "lock": 0.16,
+          "dist": 15.25,
+          "speed": 55.12,
+          "front": 4.44
+        }
+      ]
+    },
+    {
+      "id": "works",
+      "name": "wet",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 17.51,
+          "rate": 32.82,
+          "beta": 5.1,
+          "lock": 0.07,
+          "dist": 20.36,
+          "speed": 78.93,
+          "front": 4.57
+        },
+        {
+          "yaw": 13.72,
+          "rate": 28.35,
+          "beta": 4.62,
+          "lock": 0.17,
+          "dist": 19.38,
+          "speed": 71.39,
+          "front": 3.53
+        },
+        {
+          "yaw": 13.72,
+          "rate": 28.38,
+          "beta": 4.62,
+          "lock": 0.17,
+          "dist": 19.37,
+          "speed": 71.36,
+          "front": 3.53
+        }
+      ],
+      "current": [
+        {
+          "yaw": 18.29,
+          "rate": 35.81,
+          "beta": 5.95,
+          "lock": 0.06,
+          "dist": 20.36,
+          "speed": 78.86,
+          "front": 4.61
+        },
+        {
+          "yaw": 16.44,
+          "rate": 34.52,
+          "beta": 6.1,
+          "lock": 0.16,
+          "dist": 19.51,
+          "speed": 72.99,
+          "front": 3.95
+        },
+        {
+          "yaw": 16.44,
+          "rate": 34.54,
+          "beta": 6.1,
+          "lock": 0.16,
+          "dist": 19.5,
+          "speed": 72.96,
+          "front": 3.95
+        }
+      ]
+    },
+    {
+      "id": "works",
+      "name": "wet",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 14.77,
+          "rate": 28.43,
+          "beta": 5.3,
+          "lock": 0.07,
+          "dist": 24.68,
+          "speed": 97.6,
+          "front": 4.16
+        },
+        {
+          "yaw": 11.02,
+          "rate": 23.74,
+          "beta": 4.57,
+          "lock": 0.17,
+          "dist": 23.65,
+          "speed": 89.58,
+          "front": 3.02
+        },
+        {
+          "yaw": 11.02,
+          "rate": 23.75,
+          "beta": 4.57,
+          "lock": 0.17,
+          "dist": 23.64,
+          "speed": 89.55,
+          "front": 3.02
+        }
+      ],
+      "current": [
+        {
+          "yaw": 15.42,
+          "rate": 31.08,
+          "beta": 5.98,
+          "lock": 0.06,
+          "dist": 24.68,
+          "speed": 97.55,
+          "front": 4.2
+        },
+        {
+          "yaw": 13.24,
+          "rate": 29.87,
+          "beta": 5.88,
+          "lock": 0.16,
+          "dist": 23.76,
+          "speed": 90.95,
+          "front": 3.41
+        },
+        {
+          "yaw": 13.24,
+          "rate": 29.88,
+          "beta": 5.88,
+          "lock": 0.16,
+          "dist": 23.75,
+          "speed": 90.91,
+          "front": 3.41
+        }
+      ]
+    },
+    {
+      "id": "works",
+      "name": "gravel",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 17.41,
+          "rate": 33.08,
+          "beta": 5.45,
+          "lock": 0.08,
+          "dist": 16.09,
+          "speed": 60.32,
+          "front": 3.81
+        },
+        {
+          "yaw": 13.54,
+          "rate": 27.81,
+          "beta": 4.29,
+          "lock": 0.16,
+          "dist": 15.32,
+          "speed": 54.88,
+          "front": 3.11
+        },
+        {
+          "yaw": 13.54,
+          "rate": 27.81,
+          "beta": 4.29,
+          "lock": 0.16,
+          "dist": 15.32,
+          "speed": 54.88,
+          "front": 3.11
+        }
+      ],
+      "current": [
+        {
+          "yaw": 18.35,
+          "rate": 35.64,
+          "beta": 6.4,
+          "lock": 0.08,
+          "dist": 16.09,
+          "speed": 60.36,
+          "front": 3.86
+        },
+        {
+          "yaw": 16.68,
+          "rate": 35.01,
+          "beta": 5.88,
+          "lock": 0.16,
+          "dist": 15.47,
+          "speed": 56.7,
+          "front": 3.52
+        },
+        {
+          "yaw": 16.68,
+          "rate": 35.01,
+          "beta": 5.88,
+          "lock": 0.16,
+          "dist": 15.47,
+          "speed": 56.7,
+          "front": 3.52
+        }
+      ]
+    },
+    {
+      "id": "works",
+      "name": "gravel",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 14.51,
+          "rate": 27.33,
+          "beta": 5.42,
+          "lock": 0.07,
+          "dist": 20.41,
+          "speed": 79.12,
+          "front": 3.51
+        },
+        {
+          "yaw": 11.17,
+          "rate": 23.5,
+          "beta": 4.47,
+          "lock": 0.17,
+          "dist": 19.56,
+          "speed": 72.81,
+          "front": 2.76
+        },
+        {
+          "yaw": 11.17,
+          "rate": 23.5,
+          "beta": 4.47,
+          "lock": 0.17,
+          "dist": 19.56,
+          "speed": 72.81,
+          "front": 2.76
+        }
+      ],
+      "current": [
+        {
+          "yaw": 15.26,
+          "rate": 29.81,
+          "beta": 6.2,
+          "lock": 0.07,
+          "dist": 20.41,
+          "speed": 79.13,
+          "front": 3.55
+        },
+        {
+          "yaw": 13.55,
+          "rate": 29.15,
+          "beta": 5.83,
+          "lock": 0.16,
+          "dist": 19.69,
+          "speed": 74.43,
+          "front": 3.11
+        },
+        {
+          "yaw": 13.55,
+          "rate": 29.15,
+          "beta": 5.83,
+          "lock": 0.16,
+          "dist": 19.69,
+          "speed": 74.43,
+          "front": 3.11
+        }
+      ]
+    },
+    {
+      "id": "works",
+      "name": "gravel",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 12.31,
+          "rate": 24.04,
+          "beta": 5.4,
+          "lock": 0.07,
+          "dist": 24.71,
+          "speed": 97.73,
+          "front": 3.17
+        },
+        {
+          "yaw": 8.97,
+          "rate": 19.96,
+          "beta": 4.27,
+          "lock": 0.17,
+          "dist": 23.82,
+          "speed": 90.89,
+          "front": 2.34
+        },
+        {
+          "yaw": 8.97,
+          "rate": 19.96,
+          "beta": 4.27,
+          "lock": 0.17,
+          "dist": 23.82,
+          "speed": 90.89,
+          "front": 2.34
+        }
+      ],
+      "current": [
+        {
+          "yaw": 12.9,
+          "rate": 26.43,
+          "beta": 6.02,
+          "lock": 0.07,
+          "dist": 24.71,
+          "speed": 97.71,
+          "front": 3.21
+        },
+        {
+          "yaw": 10.85,
+          "rate": 25.45,
+          "beta": 5.43,
+          "lock": 0.16,
+          "dist": 23.93,
+          "speed": 92.26,
+          "front": 2.66
+        },
+        {
+          "yaw": 10.85,
+          "rate": 25.45,
+          "beta": 5.43,
+          "lock": 0.16,
+          "dist": 23.93,
+          "speed": 92.26,
+          "front": 2.66
+        }
+      ]
+    },
+    {
+      "id": "works",
+      "name": "tarmac",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 20.27,
+          "rate": 38.64,
+          "beta": 4.41,
+          "lock": 0.06,
+          "dist": 16.02,
+          "speed": 60.05,
+          "front": 4.78
+        },
+        {
+          "yaw": 15.89,
+          "rate": 32.18,
+          "beta": 4.09,
+          "lock": 0.15,
+          "dist": 14.82,
+          "speed": 50.59,
+          "front": 3.79
+        },
+        {
+          "yaw": 15.75,
+          "rate": 32.4,
+          "beta": 4.01,
+          "lock": 0.17,
+          "dist": 14.74,
+          "speed": 50.19,
+          "front": 3.77
+        }
+      ],
+      "current": [
+        {
+          "yaw": 21.09,
+          "rate": 41.69,
+          "beta": 5.3,
+          "lock": 0.06,
+          "dist": 16.01,
+          "speed": 59.97,
+          "front": 4.81
+        },
+        {
+          "yaw": 19.43,
+          "rate": 40.71,
+          "beta": 5.77,
+          "lock": 0.14,
+          "dist": 14.97,
+          "speed": 52.66,
+          "front": 4.26
+        },
+        {
+          "yaw": 19.37,
+          "rate": 40.96,
+          "beta": 5.71,
+          "lock": 0.16,
+          "dist": 14.91,
+          "speed": 52.36,
+          "front": 4.25
+        }
+      ]
+    },
+    {
+      "id": "works",
+      "name": "tarmac",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 16.64,
+          "rate": 30.2,
+          "beta": 4.62,
+          "lock": 0.06,
+          "dist": 20.36,
+          "speed": 78.91,
+          "front": 4.39
+        },
+        {
+          "yaw": 13.26,
+          "rate": 27.35,
+          "beta": 4.64,
+          "lock": 0.15,
+          "dist": 19.06,
+          "speed": 68.48,
+          "front": 3.41
+        },
+        {
+          "yaw": 13.2,
+          "rate": 27.68,
+          "beta": 4.62,
+          "lock": 0.17,
+          "dist": 18.97,
+          "speed": 68.04,
+          "front": 3.4
+        }
+      ],
+      "current": [
+        {
+          "yaw": 17.3,
+          "rate": 32.75,
+          "beta": 5.34,
+          "lock": 0.06,
+          "dist": 20.36,
+          "speed": 78.86,
+          "front": 4.42
+        },
+        {
+          "yaw": 15.94,
+          "rate": 33.56,
+          "beta": 6.12,
+          "lock": 0.15,
+          "dist": 19.2,
+          "speed": 70.29,
+          "front": 3.8
+        },
+        {
+          "yaw": 15.93,
+          "rate": 33.83,
+          "beta": 6.11,
+          "lock": 0.16,
+          "dist": 19.12,
+          "speed": 69.96,
+          "front": 3.8
+        }
+      ]
+    },
+    {
+      "id": "works",
+      "name": "tarmac",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 13.98,
+          "rate": 25.91,
+          "beta": 4.84,
+          "lock": 0.06,
+          "dist": 24.68,
+          "speed": 97.56,
+          "front": 3.98
+        },
+        {
+          "yaw": 10.67,
+          "rate": 22.9,
+          "beta": 4.56,
+          "lock": 0.16,
+          "dist": 23.33,
+          "speed": 86.58,
+          "front": 2.92
+        },
+        {
+          "yaw": 10.6,
+          "rate": 23.14,
+          "beta": 4.53,
+          "lock": 0.17,
+          "dist": 23.23,
+          "speed": 86.1,
+          "front": 2.9
+        }
+      ],
+      "current": [
+        {
+          "yaw": 14.54,
+          "rate": 28.16,
+          "beta": 5.43,
+          "lock": 0.06,
+          "dist": 24.68,
+          "speed": 97.52,
+          "front": 4.02
+        },
+        {
+          "yaw": 12.83,
+          "rate": 28.94,
+          "beta": 5.85,
+          "lock": 0.15,
+          "dist": 23.43,
+          "speed": 88.11,
+          "front": 3.29
+        },
+        {
+          "yaw": 12.79,
+          "rate": 29.12,
+          "beta": 5.83,
+          "lock": 0.16,
+          "dist": 23.36,
+          "speed": 87.74,
+          "front": 3.28
+        }
+      ]
+    },
+    {
+      "id": "works",
+      "name": "snow",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 11.49,
+          "rate": 21.65,
+          "beta": 4.71,
+          "lock": 0.11,
+          "dist": 16.22,
+          "speed": 61.67,
+          "front": 2.38
+        },
+        {
+          "yaw": 10.13,
+          "rate": 20.78,
+          "beta": 3.9,
+          "lock": 0.15,
+          "dist": 16.08,
+          "speed": 60.94,
+          "front": 2.21
+        },
+        {
+          "yaw": 10.13,
+          "rate": 20.78,
+          "beta": 3.9,
+          "lock": 0.15,
+          "dist": 16.08,
+          "speed": 60.94,
+          "front": 2.21
+        }
+      ],
+      "current": [
+        {
+          "yaw": 12.98,
+          "rate": 26.07,
+          "beta": 5.56,
+          "lock": 0.1,
+          "dist": 16.26,
+          "speed": 62.36,
+          "front": 2.57
+        },
+        {
+          "yaw": 12.55,
+          "rate": 26.59,
+          "beta": 5.19,
+          "lock": 0.14,
+          "dist": 16.2,
+          "speed": 62.34,
+          "front": 2.52
+        },
+        {
+          "yaw": 12.55,
+          "rate": 26.59,
+          "beta": 5.19,
+          "lock": 0.14,
+          "dist": 16.2,
+          "speed": 62.34,
+          "front": 2.52
+        }
+      ]
+    },
+    {
+      "id": "works",
+      "name": "snow",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 9.63,
+          "rate": 18.2,
+          "beta": 4.63,
+          "lock": 0.11,
+          "dist": 20.5,
+          "speed": 80.04,
+          "front": 2.12
+        },
+        {
+          "yaw": 8.19,
+          "rate": 17.48,
+          "beta": 3.76,
+          "lock": 0.16,
+          "dist": 20.33,
+          "speed": 78.97,
+          "front": 1.92
+        },
+        {
+          "yaw": 8.19,
+          "rate": 17.48,
+          "beta": 3.76,
+          "lock": 0.16,
+          "dist": 20.33,
+          "speed": 78.97,
+          "front": 1.92
+        }
+      ],
+      "current": [
+        {
+          "yaw": 10.64,
+          "rate": 21.81,
+          "beta": 5.3,
+          "lock": 0.11,
+          "dist": 20.53,
+          "speed": 80.54,
+          "front": 2.26
+        },
+        {
+          "yaw": 10.01,
+          "rate": 22.26,
+          "beta": 4.85,
+          "lock": 0.15,
+          "dist": 20.43,
+          "speed": 80.21,
+          "front": 2.19
+        },
+        {
+          "yaw": 10.01,
+          "rate": 22.26,
+          "beta": 4.85,
+          "lock": 0.15,
+          "dist": 20.43,
+          "speed": 80.21,
+          "front": 2.19
+        }
+      ]
+    },
+    {
+      "id": "works",
+      "name": "snow",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 8.06,
+          "rate": 15.97,
+          "beta": 4.4,
+          "lock": 0.11,
+          "dist": 24.78,
+          "speed": 98.37,
+          "front": 1.85
+        },
+        {
+          "yaw": 6.5,
+          "rate": 14.81,
+          "beta": 3.42,
+          "lock": 0.16,
+          "dist": 24.58,
+          "speed": 97.07,
+          "front": 1.61
+        },
+        {
+          "yaw": 6.5,
+          "rate": 14.81,
+          "beta": 3.42,
+          "lock": 0.16,
+          "dist": 24.58,
+          "speed": 97.07,
+          "front": 1.61
+        }
+      ],
+      "current": [
+        {
+          "yaw": 8.75,
+          "rate": 19.05,
+          "beta": 4.91,
+          "lock": 0.11,
+          "dist": 24.79,
+          "speed": 98.73,
+          "front": 1.96
+        },
+        {
+          "yaw": 7.87,
+          "rate": 19.07,
+          "beta": 4.31,
+          "lock": 0.15,
+          "dist": 24.66,
+          "speed": 98.09,
+          "front": 1.83
+        },
+        {
+          "yaw": 7.87,
+          "rate": 19.07,
+          "beta": 4.31,
+          "lock": 0.15,
+          "dist": 24.66,
+          "speed": 98.09,
+          "front": 1.83
+        }
+      ]
+    },
+    {
+      "id": "works",
+      "name": "ice",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 7.73,
+          "rate": 16.39,
+          "beta": 3.73,
+          "lock": 0.14,
+          "dist": 16.71,
+          "speed": 66.09,
+          "front": 1.52
+        },
+        {
+          "yaw": 7.36,
+          "rate": 15.49,
+          "beta": 3.41,
+          "lock": 0.14,
+          "dist": 16.74,
+          "speed": 66.32,
+          "front": 1.48
+        },
+        {
+          "yaw": 7.36,
+          "rate": 15.49,
+          "beta": 3.41,
+          "lock": 0.14,
+          "dist": 16.74,
+          "speed": 66.32,
+          "front": 1.48
+        }
+      ],
+      "current": [
+        {
+          "yaw": 9.08,
+          "rate": 19.94,
+          "beta": 4.51,
+          "lock": 0.13,
+          "dist": 16.77,
+          "speed": 66.82,
+          "front": 1.69
+        },
+        {
+          "yaw": 9.08,
+          "rate": 19.97,
+          "beta": 4.4,
+          "lock": 0.13,
+          "dist": 16.82,
+          "speed": 67.31,
+          "front": 1.7
+        },
+        {
+          "yaw": 9.08,
+          "rate": 19.97,
+          "beta": 4.4,
+          "lock": 0.13,
+          "dist": 16.82,
+          "speed": 67.31,
+          "front": 1.7
+        }
+      ]
+    },
+    {
+      "id": "works",
+      "name": "ice",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 6.22,
+          "rate": 13.94,
+          "beta": 3.41,
+          "lock": 0.15,
+          "dist": 20.97,
+          "speed": 84.23,
+          "front": 1.3
+        },
+        {
+          "yaw": 5.88,
+          "rate": 13.07,
+          "beta": 3.12,
+          "lock": 0.15,
+          "dist": 21,
+          "speed": 84.48,
+          "front": 1.27
+        },
+        {
+          "yaw": 5.88,
+          "rate": 13.07,
+          "beta": 3.12,
+          "lock": 0.15,
+          "dist": 21,
+          "speed": 84.48,
+          "front": 1.27
+        }
+      ],
+      "current": [
+        {
+          "yaw": 7.2,
+          "rate": 16.86,
+          "beta": 4.05,
+          "lock": 0.14,
+          "dist": 21.01,
+          "speed": 84.86,
+          "front": 1.44
+        },
+        {
+          "yaw": 7.14,
+          "rate": 16.78,
+          "beta": 3.93,
+          "lock": 0.14,
+          "dist": 21.06,
+          "speed": 85.31,
+          "front": 1.45
+        },
+        {
+          "yaw": 7.14,
+          "rate": 16.78,
+          "beta": 3.93,
+          "lock": 0.14,
+          "dist": 21.06,
+          "speed": 85.31,
+          "front": 1.45
+        }
+      ]
+    },
+    {
+      "id": "works",
+      "name": "ice",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 4.92,
+          "rate": 11.59,
+          "beta": 2.99,
+          "lock": 0.15,
+          "dist": 25.22,
+          "speed": 102.37,
+          "front": 1.08
+        },
+        {
+          "yaw": 4.63,
+          "rate": 10.64,
+          "beta": 2.72,
+          "lock": 0.15,
+          "dist": 25.25,
+          "speed": 102.63,
+          "front": 1.05
+        },
+        {
+          "yaw": 4.63,
+          "rate": 10.64,
+          "beta": 2.72,
+          "lock": 0.15,
+          "dist": 25.25,
+          "speed": 102.63,
+          "front": 1.05
+        }
+      ],
+      "current": [
+        {
+          "yaw": 5.61,
+          "rate": 14.1,
+          "beta": 3.46,
+          "lock": 0.14,
+          "dist": 25.25,
+          "speed": 102.86,
+          "front": 1.19
+        },
+        {
+          "yaw": 5.51,
+          "rate": 13.85,
+          "beta": 3.33,
+          "lock": 0.14,
+          "dist": 25.29,
+          "speed": 103.28,
+          "front": 1.19
+        },
+        {
+          "yaw": 5.51,
+          "rate": 13.85,
+          "beta": 3.33,
+          "lock": 0.14,
+          "dist": 25.29,
+          "speed": 103.28,
+          "front": 1.19
+        }
+      ]
+    },
+    {
+      "id": "works",
+      "name": "concrete",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 18.27,
+          "rate": 34.46,
+          "beta": 4.8,
+          "lock": 0.07,
+          "dist": 16.06,
+          "speed": 60.2,
+          "front": 4.17
+        },
+        {
+          "yaw": 14.13,
+          "rate": 28.77,
+          "beta": 3.99,
+          "lock": 0.16,
+          "dist": 15.11,
+          "speed": 53.07,
+          "front": 3.33
+        },
+        {
+          "yaw": 14.13,
+          "rate": 28.79,
+          "beta": 3.99,
+          "lock": 0.16,
+          "dist": 15.09,
+          "speed": 53.03,
+          "front": 3.33
+        }
+      ],
+      "current": [
+        {
+          "yaw": 19.19,
+          "rate": 37.5,
+          "beta": 5.75,
+          "lock": 0.07,
+          "dist": 16.06,
+          "speed": 60.18,
+          "front": 4.21
+        },
+        {
+          "yaw": 17.43,
+          "rate": 36.49,
+          "beta": 5.57,
+          "lock": 0.16,
+          "dist": 15.26,
+          "speed": 55.04,
+          "front": 3.77
+        },
+        {
+          "yaw": 17.43,
+          "rate": 36.52,
+          "beta": 5.57,
+          "lock": 0.16,
+          "dist": 15.25,
+          "speed": 55,
+          "front": 3.77
+        }
+      ]
+    },
+    {
+      "id": "works",
+      "name": "concrete",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 15.08,
+          "rate": 27.46,
+          "beta": 4.85,
+          "lock": 0.07,
+          "dist": 20.39,
+          "speed": 79.04,
+          "front": 3.83
+        },
+        {
+          "yaw": 11.69,
+          "rate": 24.3,
+          "beta": 4.32,
+          "lock": 0.17,
+          "dist": 19.34,
+          "speed": 70.95,
+          "front": 2.97
+        },
+        {
+          "yaw": 11.69,
+          "rate": 24.33,
+          "beta": 4.32,
+          "lock": 0.17,
+          "dist": 19.33,
+          "speed": 70.9,
+          "front": 2.97
+        }
+      ],
+      "current": [
+        {
+          "yaw": 15.79,
+          "rate": 30.22,
+          "beta": 5.62,
+          "lock": 0.06,
+          "dist": 20.39,
+          "speed": 79,
+          "front": 3.86
+        },
+        {
+          "yaw": 14.18,
+          "rate": 30.13,
+          "beta": 5.69,
+          "lock": 0.16,
+          "dist": 19.48,
+          "speed": 72.71,
+          "front": 3.34
+        },
+        {
+          "yaw": 14.18,
+          "rate": 30.16,
+          "beta": 5.69,
+          "lock": 0.16,
+          "dist": 19.47,
+          "speed": 72.67,
+          "front": 3.34
+        }
+      ]
+    },
+    {
+      "id": "works",
+      "name": "concrete",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 12.7,
+          "rate": 23.73,
+          "beta": 4.93,
+          "lock": 0.07,
+          "dist": 24.7,
+          "speed": 97.67,
+          "front": 3.46
+        },
+        {
+          "yaw": 9.36,
+          "rate": 20.4,
+          "beta": 4.18,
+          "lock": 0.17,
+          "dist": 23.6,
+          "speed": 89.01,
+          "front": 2.52
+        },
+        {
+          "yaw": 9.35,
+          "rate": 20.42,
+          "beta": 4.18,
+          "lock": 0.17,
+          "dist": 23.59,
+          "speed": 88.96,
+          "front": 2.52
+        }
+      ],
+      "current": [
+        {
+          "yaw": 13.27,
+          "rate": 26.08,
+          "beta": 5.54,
+          "lock": 0.06,
+          "dist": 24.7,
+          "speed": 97.64,
+          "front": 3.5
+        },
+        {
+          "yaw": 11.33,
+          "rate": 26.01,
+          "beta": 5.36,
+          "lock": 0.16,
+          "dist": 23.71,
+          "speed": 90.5,
+          "front": 2.86
+        },
+        {
+          "yaw": 11.33,
+          "rate": 26.03,
+          "beta": 5.36,
+          "lock": 0.16,
+          "dist": 23.7,
+          "speed": 90.46,
+          "front": 2.86
+        }
+      ]
+    },
+    {
+      "id": "works",
+      "name": "rock",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 14.78,
+          "rate": 27.01,
+          "beta": 5.41,
+          "lock": 0.09,
+          "dist": 16.14,
+          "speed": 60.7,
+          "front": 3.11
+        },
+        {
+          "yaw": 11.89,
+          "rate": 24.32,
+          "beta": 4.12,
+          "lock": 0.16,
+          "dist": 15.68,
+          "speed": 57.74,
+          "front": 2.67
+        },
+        {
+          "yaw": 11.89,
+          "rate": 24.32,
+          "beta": 4.12,
+          "lock": 0.16,
+          "dist": 15.68,
+          "speed": 57.74,
+          "front": 2.67
+        }
+      ],
+      "current": [
+        {
+          "yaw": 15.85,
+          "rate": 30.16,
+          "beta": 6.24,
+          "lock": 0.09,
+          "dist": 16.15,
+          "speed": 60.97,
+          "front": 3.21
+        },
+        {
+          "yaw": 14.7,
+          "rate": 30.86,
+          "beta": 5.57,
+          "lock": 0.15,
+          "dist": 15.82,
+          "speed": 59.37,
+          "front": 3.04
+        },
+        {
+          "yaw": 14.7,
+          "rate": 30.86,
+          "beta": 5.57,
+          "lock": 0.15,
+          "dist": 15.82,
+          "speed": 59.37,
+          "front": 3.04
+        }
+      ]
+    },
+    {
+      "id": "works",
+      "name": "rock",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 12.45,
+          "rate": 23.15,
+          "beta": 5.3,
+          "lock": 0.09,
+          "dist": 20.45,
+          "speed": 79.4,
+          "front": 2.87
+        },
+        {
+          "yaw": 9.71,
+          "rate": 20.42,
+          "beta": 4.12,
+          "lock": 0.16,
+          "dist": 19.93,
+          "speed": 75.71,
+          "front": 2.35
+        },
+        {
+          "yaw": 9.71,
+          "rate": 20.42,
+          "beta": 4.12,
+          "lock": 0.16,
+          "dist": 19.93,
+          "speed": 75.71,
+          "front": 2.35
+        }
+      ],
+      "current": [
+        {
+          "yaw": 13.2,
+          "rate": 25.3,
+          "beta": 6.03,
+          "lock": 0.09,
+          "dist": 20.45,
+          "speed": 79.49,
+          "front": 2.91
+        },
+        {
+          "yaw": 11.83,
+          "rate": 25.72,
+          "beta": 5.36,
+          "lock": 0.15,
+          "dist": 20.04,
+          "speed": 77.16,
+          "front": 2.67
+        },
+        {
+          "yaw": 11.83,
+          "rate": 25.72,
+          "beta": 5.36,
+          "lock": 0.15,
+          "dist": 20.04,
+          "speed": 77.16,
+          "front": 2.67
+        }
+      ]
+    },
+    {
+      "id": "works",
+      "name": "rock",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 10.55,
+          "rate": 20.63,
+          "beta": 5.15,
+          "lock": 0.09,
+          "dist": 24.74,
+          "speed": 97.93,
+          "front": 2.57
+        },
+        {
+          "yaw": 7.76,
+          "rate": 17.39,
+          "beta": 3.86,
+          "lock": 0.17,
+          "dist": 24.18,
+          "speed": 93.79,
+          "front": 1.98
+        },
+        {
+          "yaw": 7.76,
+          "rate": 17.39,
+          "beta": 3.86,
+          "lock": 0.17,
+          "dist": 24.18,
+          "speed": 93.79,
+          "front": 1.98
+        }
+      ],
+      "current": [
+        {
+          "yaw": 11.14,
+          "rate": 22.78,
+          "beta": 5.75,
+          "lock": 0.09,
+          "dist": 24.74,
+          "speed": 97.98,
+          "front": 2.61
+        },
+        {
+          "yaw": 9.39,
+          "rate": 22.33,
+          "beta": 4.89,
+          "lock": 0.16,
+          "dist": 24.27,
+          "speed": 95.01,
+          "front": 2.26
+        },
+        {
+          "yaw": 9.39,
+          "rate": 22.33,
+          "beta": 4.89,
+          "lock": 0.16,
+          "dist": 24.27,
+          "speed": 95.01,
+          "front": 2.26
+        }
+      ]
+    },
+    {
+      "id": "works",
+      "name": "mud",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 13.6,
+          "rate": 24.76,
+          "beta": 5.22,
+          "lock": 0.1,
+          "dist": 16.16,
+          "speed": 60.96,
+          "front": 2.84
+        },
+        {
+          "yaw": 11.25,
+          "rate": 23,
+          "beta": 4.05,
+          "lock": 0.16,
+          "dist": 15.83,
+          "speed": 58.9,
+          "front": 2.5
+        },
+        {
+          "yaw": 11.25,
+          "rate": 23,
+          "beta": 4.05,
+          "lock": 0.16,
+          "dist": 15.83,
+          "speed": 58.9,
+          "front": 2.5
+        }
+      ],
+      "current": [
+        {
+          "yaw": 14.81,
+          "rate": 28.54,
+          "beta": 6.03,
+          "lock": 0.09,
+          "dist": 16.18,
+          "speed": 61.39,
+          "front": 2.97
+        },
+        {
+          "yaw": 13.91,
+          "rate": 29.28,
+          "beta": 5.44,
+          "lock": 0.15,
+          "dist": 15.96,
+          "speed": 60.45,
+          "front": 2.85
+        },
+        {
+          "yaw": 13.91,
+          "rate": 29.28,
+          "beta": 5.44,
+          "lock": 0.15,
+          "dist": 15.96,
+          "speed": 60.45,
+          "front": 2.85
+        }
+      ]
+    },
+    {
+      "id": "works",
+      "name": "mud",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 11.49,
+          "rate": 21.09,
+          "beta": 5.15,
+          "lock": 0.1,
+          "dist": 20.47,
+          "speed": 79.55,
+          "front": 2.59
+        },
+        {
+          "yaw": 9.15,
+          "rate": 19.3,
+          "beta": 3.99,
+          "lock": 0.16,
+          "dist": 20.07,
+          "speed": 76.88,
+          "front": 2.19
+        },
+        {
+          "yaw": 9.15,
+          "rate": 19.3,
+          "beta": 3.99,
+          "lock": 0.16,
+          "dist": 20.07,
+          "speed": 76.88,
+          "front": 2.19
+        }
+      ],
+      "current": [
+        {
+          "yaw": 12.3,
+          "rate": 23.85,
+          "beta": 5.82,
+          "lock": 0.09,
+          "dist": 20.47,
+          "speed": 79.79,
+          "front": 2.67
+        },
+        {
+          "yaw": 11.16,
+          "rate": 24.43,
+          "beta": 5.17,
+          "lock": 0.15,
+          "dist": 20.18,
+          "speed": 78.27,
+          "front": 2.49
+        },
+        {
+          "yaw": 11.16,
+          "rate": 24.43,
+          "beta": 5.17,
+          "lock": 0.15,
+          "dist": 20.18,
+          "speed": 78.27,
+          "front": 2.49
+        }
+      ]
+    },
+    {
+      "id": "works",
+      "name": "mud",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 9.72,
+          "rate": 18.91,
+          "beta": 4.97,
+          "lock": 0.1,
+          "dist": 24.75,
+          "speed": 98.04,
+          "front": 2.31
+        },
+        {
+          "yaw": 7.29,
+          "rate": 16.43,
+          "beta": 3.7,
+          "lock": 0.16,
+          "dist": 24.32,
+          "speed": 94.98,
+          "front": 1.84
+        },
+        {
+          "yaw": 7.29,
+          "rate": 16.43,
+          "beta": 3.7,
+          "lock": 0.16,
+          "dist": 24.32,
+          "speed": 94.98,
+          "front": 1.84
+        }
+      ],
+      "current": [
+        {
+          "yaw": 10.31,
+          "rate": 21.18,
+          "beta": 5.52,
+          "lock": 0.09,
+          "dist": 24.76,
+          "speed": 98.15,
+          "front": 2.36
+        },
+        {
+          "yaw": 8.83,
+          "rate": 21.13,
+          "beta": 4.68,
+          "lock": 0.16,
+          "dist": 24.41,
+          "speed": 96.13,
+          "front": 2.1
+        },
+        {
+          "yaw": 8.83,
+          "rate": 21.13,
+          "beta": 4.68,
+          "lock": 0.16,
+          "dist": 24.41,
+          "speed": 96.13,
+          "front": 2.1
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "wet",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 20.14,
+          "rate": 40.32,
+          "beta": 4.03,
+          "lock": 0.07,
+          "dist": 16.03,
+          "speed": 60.24,
+          "front": 4.89
+        },
+        {
+          "yaw": 15.64,
+          "rate": 33.96,
+          "beta": 3.53,
+          "lock": 0.16,
+          "dist": 15.08,
+          "speed": 52.87,
+          "front": 3.85
+        },
+        {
+          "yaw": 15.64,
+          "rate": 33.99,
+          "beta": 3.53,
+          "lock": 0.17,
+          "dist": 15.07,
+          "speed": 52.81,
+          "front": 3.85
+        }
+      ],
+      "current": [
+        {
+          "yaw": 20.92,
+          "rate": 43.42,
+          "beta": 4.88,
+          "lock": 0.07,
+          "dist": 16.03,
+          "speed": 60.18,
+          "front": 4.94
+        },
+        {
+          "yaw": 18.86,
+          "rate": 42.34,
+          "beta": 4.83,
+          "lock": 0.16,
+          "dist": 15.21,
+          "speed": 54.68,
+          "front": 4.36
+        },
+        {
+          "yaw": 18.85,
+          "rate": 42.37,
+          "beta": 4.83,
+          "lock": 0.16,
+          "dist": 15.2,
+          "speed": 54.63,
+          "front": 4.36
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "wet",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 16.6,
+          "rate": 31.96,
+          "beta": 4.41,
+          "lock": 0.06,
+          "dist": 20.38,
+          "speed": 79.09,
+          "front": 4.5
+        },
+        {
+          "yaw": 12.88,
+          "rate": 28.24,
+          "beta": 4.11,
+          "lock": 0.17,
+          "dist": 19.33,
+          "speed": 70.88,
+          "front": 3.44
+        },
+        {
+          "yaw": 12.88,
+          "rate": 28.27,
+          "beta": 4.11,
+          "lock": 0.17,
+          "dist": 19.32,
+          "speed": 70.82,
+          "front": 3.44
+        }
+      ],
+      "current": [
+        {
+          "yaw": 17.23,
+          "rate": 34.59,
+          "beta": 5.11,
+          "lock": 0.06,
+          "dist": 20.38,
+          "speed": 79.04,
+          "front": 4.54
+        },
+        {
+          "yaw": 15.35,
+          "rate": 34.55,
+          "beta": 5.33,
+          "lock": 0.16,
+          "dist": 19.46,
+          "speed": 72.5,
+          "front": 3.87
+        },
+        {
+          "yaw": 15.35,
+          "rate": 34.58,
+          "beta": 5.33,
+          "lock": 0.16,
+          "dist": 19.44,
+          "speed": 72.45,
+          "front": 3.87
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "wet",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 13.91,
+          "rate": 27.24,
+          "beta": 4.67,
+          "lock": 0.06,
+          "dist": 24.7,
+          "speed": 97.74,
+          "front": 4.07
+        },
+        {
+          "yaw": 10.25,
+          "rate": 23.17,
+          "beta": 4.09,
+          "lock": 0.17,
+          "dist": 23.61,
+          "speed": 89.08,
+          "front": 2.92
+        },
+        {
+          "yaw": 10.25,
+          "rate": 23.19,
+          "beta": 4.09,
+          "lock": 0.17,
+          "dist": 23.6,
+          "speed": 89.02,
+          "front": 2.92
+        }
+      ],
+      "current": [
+        {
+          "yaw": 14.44,
+          "rate": 29.56,
+          "beta": 5.23,
+          "lock": 0.06,
+          "dist": 24.7,
+          "speed": 97.71,
+          "front": 4.11
+        },
+        {
+          "yaw": 12.21,
+          "rate": 29.12,
+          "beta": 5.17,
+          "lock": 0.16,
+          "dist": 23.71,
+          "speed": 90.44,
+          "front": 3.3
+        },
+        {
+          "yaw": 12.21,
+          "rate": 29.14,
+          "beta": 5.17,
+          "lock": 0.16,
+          "dist": 23.7,
+          "speed": 90.39,
+          "front": 3.3
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "gravel",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 16.55,
+          "rate": 32.73,
+          "beta": 4.69,
+          "lock": 0.08,
+          "dist": 16.1,
+          "speed": 60.42,
+          "front": 3.79
+        },
+        {
+          "yaw": 12.68,
+          "rate": 27.59,
+          "beta": 3.71,
+          "lock": 0.16,
+          "dist": 15.28,
+          "speed": 54.4,
+          "front": 3.05
+        },
+        {
+          "yaw": 12.68,
+          "rate": 27.59,
+          "beta": 3.71,
+          "lock": 0.16,
+          "dist": 15.28,
+          "speed": 54.4,
+          "front": 3.05
+        }
+      ],
+      "current": [
+        {
+          "yaw": 17.35,
+          "rate": 35.46,
+          "beta": 5.5,
+          "lock": 0.07,
+          "dist": 16.1,
+          "speed": 60.44,
+          "front": 3.84
+        },
+        {
+          "yaw": 15.53,
+          "rate": 34.9,
+          "beta": 4.98,
+          "lock": 0.16,
+          "dist": 15.42,
+          "speed": 56.22,
+          "front": 3.47
+        },
+        {
+          "yaw": 15.53,
+          "rate": 34.9,
+          "beta": 4.98,
+          "lock": 0.16,
+          "dist": 15.42,
+          "speed": 56.22,
+          "front": 3.47
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "gravel",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 13.75,
+          "rate": 26.71,
+          "beta": 4.77,
+          "lock": 0.07,
+          "dist": 20.42,
+          "speed": 79.22,
+          "front": 3.47
+        },
+        {
+          "yaw": 10.44,
+          "rate": 23.38,
+          "beta": 3.98,
+          "lock": 0.17,
+          "dist": 19.51,
+          "speed": 72.29,
+          "front": 2.7
+        },
+        {
+          "yaw": 10.44,
+          "rate": 23.38,
+          "beta": 3.98,
+          "lock": 0.17,
+          "dist": 19.51,
+          "speed": 72.29,
+          "front": 2.7
+        }
+      ],
+      "current": [
+        {
+          "yaw": 14.37,
+          "rate": 29.23,
+          "beta": 5.44,
+          "lock": 0.07,
+          "dist": 20.42,
+          "speed": 79.21,
+          "front": 3.51
+        },
+        {
+          "yaw": 12.58,
+          "rate": 29.02,
+          "beta": 5.11,
+          "lock": 0.16,
+          "dist": 19.64,
+          "speed": 73.92,
+          "front": 3.05
+        },
+        {
+          "yaw": 12.58,
+          "rate": 29.02,
+          "beta": 5.11,
+          "lock": 0.16,
+          "dist": 19.64,
+          "speed": 73.92,
+          "front": 3.05
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "gravel",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 11.58,
+          "rate": 23.13,
+          "beta": 4.81,
+          "lock": 0.07,
+          "dist": 24.72,
+          "speed": 97.82,
+          "front": 3.12
+        },
+        {
+          "yaw": 8.28,
+          "rate": 19.46,
+          "beta": 3.8,
+          "lock": 0.17,
+          "dist": 23.77,
+          "speed": 90.38,
+          "front": 2.27
+        },
+        {
+          "yaw": 8.28,
+          "rate": 19.46,
+          "beta": 3.8,
+          "lock": 0.17,
+          "dist": 23.77,
+          "speed": 90.38,
+          "front": 2.27
+        }
+      ],
+      "current": [
+        {
+          "yaw": 12.06,
+          "rate": 25.28,
+          "beta": 5.32,
+          "lock": 0.07,
+          "dist": 24.72,
+          "speed": 97.8,
+          "front": 3.15
+        },
+        {
+          "yaw": 9.93,
+          "rate": 24.61,
+          "beta": 4.76,
+          "lock": 0.16,
+          "dist": 23.87,
+          "speed": 91.74,
+          "front": 2.57
+        },
+        {
+          "yaw": 9.93,
+          "rate": 24.61,
+          "beta": 4.76,
+          "lock": 0.16,
+          "dist": 23.87,
+          "speed": 91.74,
+          "front": 2.57
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "tarmac",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 19.25,
+          "rate": 37.98,
+          "beta": 3.64,
+          "lock": 0.06,
+          "dist": 16.04,
+          "speed": 60.23,
+          "front": 4.72
+        },
+        {
+          "yaw": 14.96,
+          "rate": 31.93,
+          "beta": 3.49,
+          "lock": 0.14,
+          "dist": 14.78,
+          "speed": 50.11,
+          "front": 3.72
+        },
+        {
+          "yaw": 14.76,
+          "rate": 32.14,
+          "beta": 3.37,
+          "lock": 0.17,
+          "dist": 14.68,
+          "speed": 49.61,
+          "front": 3.69
+        }
+      ],
+      "current": [
+        {
+          "yaw": 19.9,
+          "rate": 40.49,
+          "beta": 4.35,
+          "lock": 0.06,
+          "dist": 16.04,
+          "speed": 60.18,
+          "front": 4.75
+        },
+        {
+          "yaw": 18.14,
+          "rate": 40.62,
+          "beta": 4.76,
+          "lock": 0.14,
+          "dist": 14.93,
+          "speed": 52.16,
+          "front": 4.2
+        },
+        {
+          "yaw": 18.04,
+          "rate": 40.86,
+          "beta": 4.67,
+          "lock": 0.16,
+          "dist": 14.84,
+          "speed": 51.78,
+          "front": 4.18
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "tarmac",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 15.82,
+          "rate": 29.8,
+          "beta": 4.04,
+          "lock": 0.06,
+          "dist": 20.38,
+          "speed": 79.07,
+          "front": 4.33
+        },
+        {
+          "yaw": 12.52,
+          "rate": 27.21,
+          "beta": 4.16,
+          "lock": 0.15,
+          "dist": 19.02,
+          "speed": 67.99,
+          "front": 3.35
+        },
+        {
+          "yaw": 12.39,
+          "rate": 27.61,
+          "beta": 4.1,
+          "lock": 0.17,
+          "dist": 18.91,
+          "speed": 67.42,
+          "front": 3.32
+        }
+      ],
+      "current": [
+        {
+          "yaw": 16.35,
+          "rate": 31.89,
+          "beta": 4.63,
+          "lock": 0.05,
+          "dist": 20.38,
+          "speed": 79.03,
+          "front": 4.35
+        },
+        {
+          "yaw": 14.92,
+          "rate": 33.69,
+          "beta": 5.36,
+          "lock": 0.15,
+          "dist": 19.15,
+          "speed": 69.78,
+          "front": 3.74
+        },
+        {
+          "yaw": 14.88,
+          "rate": 34,
+          "beta": 5.34,
+          "lock": 0.16,
+          "dist": 19.06,
+          "speed": 69.36,
+          "front": 3.73
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "tarmac",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 13.21,
+          "rate": 25.13,
+          "beta": 4.31,
+          "lock": 0.06,
+          "dist": 24.69,
+          "speed": 97.7,
+          "front": 3.9
+        },
+        {
+          "yaw": 9.98,
+          "rate": 22.38,
+          "beta": 4.1,
+          "lock": 0.15,
+          "dist": 23.29,
+          "speed": 86.11,
+          "front": 2.84
+        },
+        {
+          "yaw": 9.85,
+          "rate": 22.69,
+          "beta": 4.04,
+          "lock": 0.17,
+          "dist": 23.17,
+          "speed": 85.48,
+          "front": 2.81
+        }
+      ],
+      "current": [
+        {
+          "yaw": 13.67,
+          "rate": 27.04,
+          "beta": 4.79,
+          "lock": 0.05,
+          "dist": 24.69,
+          "speed": 97.67,
+          "front": 3.93
+        },
+        {
+          "yaw": 11.86,
+          "rate": 28.3,
+          "beta": 5.16,
+          "lock": 0.15,
+          "dist": 23.39,
+          "speed": 87.58,
+          "front": 3.19
+        },
+        {
+          "yaw": 11.8,
+          "rate": 28.51,
+          "beta": 5.12,
+          "lock": 0.17,
+          "dist": 23.29,
+          "speed": 87.12,
+          "front": 3.18
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "snow",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 10.93,
+          "rate": 21.6,
+          "beta": 4.28,
+          "lock": 0.1,
+          "dist": 16.21,
+          "speed": 61.51,
+          "front": 2.35
+        },
+        {
+          "yaw": 9.45,
+          "rate": 20.61,
+          "beta": 3.43,
+          "lock": 0.16,
+          "dist": 16.05,
+          "speed": 60.59,
+          "front": 2.16
+        },
+        {
+          "yaw": 9.45,
+          "rate": 20.61,
+          "beta": 3.43,
+          "lock": 0.16,
+          "dist": 16.05,
+          "speed": 60.59,
+          "front": 2.16
+        }
+      ],
+      "current": [
+        {
+          "yaw": 12.18,
+          "rate": 25.82,
+          "beta": 4.94,
+          "lock": 0.1,
+          "dist": 16.24,
+          "speed": 62.14,
+          "front": 2.54
+        },
+        {
+          "yaw": 11.64,
+          "rate": 26.27,
+          "beta": 4.51,
+          "lock": 0.15,
+          "dist": 16.16,
+          "speed": 61.97,
+          "front": 2.48
+        },
+        {
+          "yaw": 11.64,
+          "rate": 26.27,
+          "beta": 4.51,
+          "lock": 0.15,
+          "dist": 16.16,
+          "speed": 61.97,
+          "front": 2.48
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "snow",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 9.15,
+          "rate": 18.15,
+          "beta": 4.23,
+          "lock": 0.11,
+          "dist": 20.5,
+          "speed": 79.91,
+          "front": 2.1
+        },
+        {
+          "yaw": 7.58,
+          "rate": 17.29,
+          "beta": 3.33,
+          "lock": 0.16,
+          "dist": 20.29,
+          "speed": 78.59,
+          "front": 1.88
+        },
+        {
+          "yaw": 7.58,
+          "rate": 17.29,
+          "beta": 3.33,
+          "lock": 0.16,
+          "dist": 20.29,
+          "speed": 78.59,
+          "front": 1.88
+        }
+      ],
+      "current": [
+        {
+          "yaw": 9.95,
+          "rate": 21.41,
+          "beta": 4.77,
+          "lock": 0.11,
+          "dist": 20.52,
+          "speed": 80.34,
+          "front": 2.23
+        },
+        {
+          "yaw": 9.21,
+          "rate": 21.79,
+          "beta": 4.26,
+          "lock": 0.15,
+          "dist": 20.39,
+          "speed": 79.81,
+          "front": 2.13
+        },
+        {
+          "yaw": 9.21,
+          "rate": 21.79,
+          "beta": 4.26,
+          "lock": 0.15,
+          "dist": 20.39,
+          "speed": 79.81,
+          "front": 2.13
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "snow",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 7.6,
+          "rate": 15.72,
+          "beta": 4.02,
+          "lock": 0.11,
+          "dist": 24.78,
+          "speed": 98.28,
+          "front": 1.83
+        },
+        {
+          "yaw": 5.94,
+          "rate": 14.23,
+          "beta": 3.03,
+          "lock": 0.16,
+          "dist": 24.55,
+          "speed": 96.71,
+          "front": 1.55
+        },
+        {
+          "yaw": 5.94,
+          "rate": 14.23,
+          "beta": 3.03,
+          "lock": 0.16,
+          "dist": 24.55,
+          "speed": 96.71,
+          "front": 1.55
+        }
+      ],
+      "current": [
+        {
+          "yaw": 8.13,
+          "rate": 18.34,
+          "beta": 4.42,
+          "lock": 0.11,
+          "dist": 24.79,
+          "speed": 98.56,
+          "front": 1.91
+        },
+        {
+          "yaw": 7.13,
+          "rate": 18.2,
+          "beta": 3.77,
+          "lock": 0.16,
+          "dist": 24.62,
+          "speed": 97.69,
+          "front": 1.77
+        },
+        {
+          "yaw": 7.13,
+          "rate": 18.2,
+          "beta": 3.77,
+          "lock": 0.16,
+          "dist": 24.62,
+          "speed": 97.69,
+          "front": 1.77
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "ice",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 7.15,
+          "rate": 16.05,
+          "beta": 3.3,
+          "lock": 0.14,
+          "dist": 16.69,
+          "speed": 65.85,
+          "front": 1.49
+        },
+        {
+          "yaw": 6.81,
+          "rate": 15.16,
+          "beta": 3.01,
+          "lock": 0.14,
+          "dist": 16.72,
+          "speed": 66.09,
+          "front": 1.45
+        },
+        {
+          "yaw": 6.81,
+          "rate": 15.16,
+          "beta": 3.01,
+          "lock": 0.14,
+          "dist": 16.72,
+          "speed": 66.09,
+          "front": 1.45
+        }
+      ],
+      "current": [
+        {
+          "yaw": 8.36,
+          "rate": 19.4,
+          "beta": 3.96,
+          "lock": 0.14,
+          "dist": 16.75,
+          "speed": 66.56,
+          "front": 1.66
+        },
+        {
+          "yaw": 8.35,
+          "rate": 19.43,
+          "beta": 3.85,
+          "lock": 0.13,
+          "dist": 16.8,
+          "speed": 67.04,
+          "front": 1.67
+        },
+        {
+          "yaw": 8.35,
+          "rate": 19.43,
+          "beta": 3.85,
+          "lock": 0.13,
+          "dist": 16.8,
+          "speed": 67.04,
+          "front": 1.67
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "ice",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 5.67,
+          "rate": 13.45,
+          "beta": 3.01,
+          "lock": 0.15,
+          "dist": 20.94,
+          "speed": 83.98,
+          "front": 1.26
+        },
+        {
+          "yaw": 5.37,
+          "rate": 12.58,
+          "beta": 2.75,
+          "lock": 0.15,
+          "dist": 20.97,
+          "speed": 84.23,
+          "front": 1.23
+        },
+        {
+          "yaw": 5.37,
+          "rate": 12.58,
+          "beta": 2.75,
+          "lock": 0.15,
+          "dist": 20.97,
+          "speed": 84.23,
+          "front": 1.23
+        }
+      ],
+      "current": [
+        {
+          "yaw": 6.54,
+          "rate": 16.18,
+          "beta": 3.54,
+          "lock": 0.14,
+          "dist": 20.99,
+          "speed": 84.58,
+          "front": 1.4
+        },
+        {
+          "yaw": 6.48,
+          "rate": 16.07,
+          "beta": 3.42,
+          "lock": 0.14,
+          "dist": 21.03,
+          "speed": 85.02,
+          "front": 1.4
+        },
+        {
+          "yaw": 6.48,
+          "rate": 16.07,
+          "beta": 3.42,
+          "lock": 0.14,
+          "dist": 21.03,
+          "speed": 85.02,
+          "front": 1.4
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "ice",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 4.44,
+          "rate": 10.86,
+          "beta": 2.62,
+          "lock": 0.15,
+          "dist": 25.19,
+          "speed": 102.13,
+          "front": 1.03
+        },
+        {
+          "yaw": 4.19,
+          "rate": 9.98,
+          "beta": 2.4,
+          "lock": 0.15,
+          "dist": 25.22,
+          "speed": 102.4,
+          "front": 1
+        },
+        {
+          "yaw": 4.19,
+          "rate": 9.98,
+          "beta": 2.4,
+          "lock": 0.15,
+          "dist": 25.22,
+          "speed": 102.4,
+          "front": 1
+        }
+      ],
+      "current": [
+        {
+          "yaw": 5.03,
+          "rate": 13.14,
+          "beta": 3.01,
+          "lock": 0.15,
+          "dist": 25.23,
+          "speed": 102.58,
+          "front": 1.14
+        },
+        {
+          "yaw": 4.94,
+          "rate": 12.85,
+          "beta": 2.89,
+          "lock": 0.14,
+          "dist": 25.27,
+          "speed": 103,
+          "front": 1.14
+        },
+        {
+          "yaw": 4.94,
+          "rate": 12.85,
+          "beta": 2.89,
+          "lock": 0.14,
+          "dist": 25.27,
+          "speed": 103,
+          "front": 1.14
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "concrete",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 17.38,
+          "rate": 33.98,
+          "beta": 4.06,
+          "lock": 0.07,
+          "dist": 16.08,
+          "speed": 60.35,
+          "front": 4.13
+        },
+        {
+          "yaw": 13.25,
+          "rate": 28.63,
+          "beta": 3.43,
+          "lock": 0.16,
+          "dist": 15.06,
+          "speed": 52.58,
+          "front": 3.26
+        },
+        {
+          "yaw": 13.24,
+          "rate": 28.66,
+          "beta": 3.42,
+          "lock": 0.17,
+          "dist": 15.05,
+          "speed": 52.51,
+          "front": 3.26
+        }
+      ],
+      "current": [
+        {
+          "yaw": 18.13,
+          "rate": 36.9,
+          "beta": 4.85,
+          "lock": 0.07,
+          "dist": 16.08,
+          "speed": 60.31,
+          "front": 4.17
+        },
+        {
+          "yaw": 16.24,
+          "rate": 36.42,
+          "beta": 4.68,
+          "lock": 0.16,
+          "dist": 15.21,
+          "speed": 54.54,
+          "front": 3.71
+        },
+        {
+          "yaw": 16.24,
+          "rate": 36.45,
+          "beta": 4.67,
+          "lock": 0.16,
+          "dist": 15.2,
+          "speed": 54.48,
+          "front": 3.71
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "concrete",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 14.34,
+          "rate": 27.07,
+          "beta": 4.27,
+          "lock": 0.06,
+          "dist": 20.4,
+          "speed": 79.17,
+          "front": 3.78
+        },
+        {
+          "yaw": 10.96,
+          "rate": 24.32,
+          "beta": 3.85,
+          "lock": 0.17,
+          "dist": 19.29,
+          "speed": 70.41,
+          "front": 2.91
+        },
+        {
+          "yaw": 10.96,
+          "rate": 24.35,
+          "beta": 3.85,
+          "lock": 0.17,
+          "dist": 19.28,
+          "speed": 70.34,
+          "front": 2.91
+        }
+      ],
+      "current": [
+        {
+          "yaw": 14.91,
+          "rate": 29.43,
+          "beta": 4.9,
+          "lock": 0.06,
+          "dist": 20.41,
+          "speed": 79.14,
+          "front": 3.81
+        },
+        {
+          "yaw": 13.21,
+          "rate": 30.16,
+          "beta": 4.99,
+          "lock": 0.16,
+          "dist": 19.43,
+          "speed": 72.17,
+          "front": 3.28
+        },
+        {
+          "yaw": 13.21,
+          "rate": 30.19,
+          "beta": 4.99,
+          "lock": 0.16,
+          "dist": 19.41,
+          "speed": 72.11,
+          "front": 3.28
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "concrete",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 11.99,
+          "rate": 23.04,
+          "beta": 4.41,
+          "lock": 0.06,
+          "dist": 24.71,
+          "speed": 97.78,
+          "front": 3.39
+        },
+        {
+          "yaw": 8.67,
+          "rate": 20.05,
+          "beta": 3.73,
+          "lock": 0.17,
+          "dist": 23.55,
+          "speed": 88.48,
+          "front": 2.45
+        },
+        {
+          "yaw": 8.67,
+          "rate": 20.08,
+          "beta": 3.72,
+          "lock": 0.17,
+          "dist": 23.54,
+          "speed": 88.41,
+          "front": 2.45
+        }
+      ],
+      "current": [
+        {
+          "yaw": 12.46,
+          "rate": 25.05,
+          "beta": 4.9,
+          "lock": 0.06,
+          "dist": 24.71,
+          "speed": 97.75,
+          "front": 3.43
+        },
+        {
+          "yaw": 10.41,
+          "rate": 25.34,
+          "beta": 4.71,
+          "lock": 0.16,
+          "dist": 23.66,
+          "speed": 89.95,
+          "front": 2.77
+        },
+        {
+          "yaw": 10.41,
+          "rate": 25.36,
+          "beta": 4.71,
+          "lock": 0.16,
+          "dist": 23.65,
+          "speed": 89.89,
+          "front": 2.77
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "rock",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 14.12,
+          "rate": 27.35,
+          "beta": 4.8,
+          "lock": 0.09,
+          "dist": 16.14,
+          "speed": 60.71,
+          "front": 3.11
+        },
+        {
+          "yaw": 11.12,
+          "rate": 24.16,
+          "beta": 3.61,
+          "lock": 0.16,
+          "dist": 15.64,
+          "speed": 57.32,
+          "front": 2.62
+        },
+        {
+          "yaw": 11.12,
+          "rate": 24.16,
+          "beta": 3.61,
+          "lock": 0.16,
+          "dist": 15.64,
+          "speed": 57.32,
+          "front": 2.62
+        }
+      ],
+      "current": [
+        {
+          "yaw": 15.01,
+          "rate": 30.24,
+          "beta": 5.51,
+          "lock": 0.08,
+          "dist": 16.15,
+          "speed": 60.91,
+          "front": 3.19
+        },
+        {
+          "yaw": 13.67,
+          "rate": 30.67,
+          "beta": 4.79,
+          "lock": 0.15,
+          "dist": 15.77,
+          "speed": 58.94,
+          "front": 2.99
+        },
+        {
+          "yaw": 13.67,
+          "rate": 30.67,
+          "beta": 4.79,
+          "lock": 0.15,
+          "dist": 15.77,
+          "speed": 58.94,
+          "front": 2.99
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "rock",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 11.82,
+          "rate": 23.11,
+          "beta": 4.74,
+          "lock": 0.09,
+          "dist": 20.45,
+          "speed": 79.43,
+          "front": 2.85
+        },
+        {
+          "yaw": 9.04,
+          "rate": 20.33,
+          "beta": 3.67,
+          "lock": 0.16,
+          "dist": 19.88,
+          "speed": 75.26,
+          "front": 2.3
+        },
+        {
+          "yaw": 9.04,
+          "rate": 20.33,
+          "beta": 3.67,
+          "lock": 0.16,
+          "dist": 19.88,
+          "speed": 75.26,
+          "front": 2.3
+        }
+      ],
+      "current": [
+        {
+          "yaw": 12.46,
+          "rate": 25.32,
+          "beta": 5.38,
+          "lock": 0.08,
+          "dist": 20.46,
+          "speed": 79.5,
+          "front": 2.89
+        },
+        {
+          "yaw": 10.94,
+          "rate": 25.42,
+          "beta": 4.71,
+          "lock": 0.16,
+          "dist": 19.99,
+          "speed": 76.7,
+          "front": 2.61
+        },
+        {
+          "yaw": 10.94,
+          "rate": 25.42,
+          "beta": 4.71,
+          "lock": 0.16,
+          "dist": 19.99,
+          "speed": 76.7,
+          "front": 2.61
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "rock",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 9.93,
+          "rate": 20.08,
+          "beta": 4.62,
+          "lock": 0.09,
+          "dist": 24.74,
+          "speed": 97.97,
+          "front": 2.54
+        },
+        {
+          "yaw": 7.13,
+          "rate": 16.93,
+          "beta": 3.43,
+          "lock": 0.17,
+          "dist": 24.14,
+          "speed": 93.36,
+          "front": 1.92
+        },
+        {
+          "yaw": 7.13,
+          "rate": 16.93,
+          "beta": 3.43,
+          "lock": 0.17,
+          "dist": 24.14,
+          "speed": 93.36,
+          "front": 1.92
+        }
+      ],
+      "current": [
+        {
+          "yaw": 10.41,
+          "rate": 22.2,
+          "beta": 5.13,
+          "lock": 0.08,
+          "dist": 24.74,
+          "speed": 98,
+          "front": 2.57
+        },
+        {
+          "yaw": 8.57,
+          "rate": 21.47,
+          "beta": 4.29,
+          "lock": 0.16,
+          "dist": 24.23,
+          "speed": 94.54,
+          "front": 2.18
+        },
+        {
+          "yaw": 8.57,
+          "rate": 21.47,
+          "beta": 4.29,
+          "lock": 0.16,
+          "dist": 24.23,
+          "speed": 94.54,
+          "front": 2.18
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "mud",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 13.01,
+          "rate": 24.97,
+          "beta": 4.71,
+          "lock": 0.1,
+          "dist": 16.16,
+          "speed": 60.9,
+          "front": 2.83
+        },
+        {
+          "yaw": 10.51,
+          "rate": 22.84,
+          "beta": 3.55,
+          "lock": 0.16,
+          "dist": 15.79,
+          "speed": 58.5,
+          "front": 2.45
+        },
+        {
+          "yaw": 10.51,
+          "rate": 22.84,
+          "beta": 3.55,
+          "lock": 0.16,
+          "dist": 15.79,
+          "speed": 58.5,
+          "front": 2.45
+        }
+      ],
+      "current": [
+        {
+          "yaw": 14,
+          "rate": 28.51,
+          "beta": 5.36,
+          "lock": 0.09,
+          "dist": 16.18,
+          "speed": 61.27,
+          "front": 2.95
+        },
+        {
+          "yaw": 12.93,
+          "rate": 29.04,
+          "beta": 4.69,
+          "lock": 0.15,
+          "dist": 15.91,
+          "speed": 60.04,
+          "front": 2.81
+        },
+        {
+          "yaw": 12.93,
+          "rate": 29.04,
+          "beta": 4.69,
+          "lock": 0.15,
+          "dist": 15.91,
+          "speed": 60.04,
+          "front": 2.81
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "mud",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 10.93,
+          "rate": 21.3,
+          "beta": 4.65,
+          "lock": 0.09,
+          "dist": 20.47,
+          "speed": 79.55,
+          "front": 2.58
+        },
+        {
+          "yaw": 8.5,
+          "rate": 19.2,
+          "beta": 3.54,
+          "lock": 0.16,
+          "dist": 20.03,
+          "speed": 76.46,
+          "front": 2.14
+        },
+        {
+          "yaw": 8.5,
+          "rate": 19.2,
+          "beta": 3.54,
+          "lock": 0.16,
+          "dist": 20.03,
+          "speed": 76.46,
+          "front": 2.14
+        }
+      ],
+      "current": [
+        {
+          "yaw": 11.59,
+          "rate": 23.68,
+          "beta": 5.24,
+          "lock": 0.09,
+          "dist": 20.47,
+          "speed": 79.71,
+          "front": 2.64
+        },
+        {
+          "yaw": 10.3,
+          "rate": 24.06,
+          "beta": 4.55,
+          "lock": 0.15,
+          "dist": 20.14,
+          "speed": 77.83,
+          "front": 2.43
+        },
+        {
+          "yaw": 10.3,
+          "rate": 24.06,
+          "beta": 4.55,
+          "lock": 0.15,
+          "dist": 20.14,
+          "speed": 77.83,
+          "front": 2.43
+        }
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "mud",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 9.16,
+          "rate": 18.63,
+          "beta": 4.48,
+          "lock": 0.09,
+          "dist": 24.75,
+          "speed": 98.05,
+          "front": 2.29
+        },
+        {
+          "yaw": 6.69,
+          "rate": 15.94,
+          "beta": 3.28,
+          "lock": 0.17,
+          "dist": 24.29,
+          "speed": 94.57,
+          "front": 1.78
+        },
+        {
+          "yaw": 6.69,
+          "rate": 15.94,
+          "beta": 3.28,
+          "lock": 0.17,
+          "dist": 24.29,
+          "speed": 94.57,
+          "front": 1.78
+        }
+      ],
+      "current": [
+        {
+          "yaw": 9.64,
+          "rate": 20.64,
+          "beta": 4.96,
+          "lock": 0.09,
+          "dist": 24.76,
+          "speed": 98.11,
+          "front": 2.32
+        },
+        {
+          "yaw": 8.04,
+          "rate": 20.26,
+          "beta": 4.1,
+          "lock": 0.16,
+          "dist": 24.37,
+          "speed": 95.68,
+          "front": 2.03
+        },
+        {
+          "yaw": 8.04,
+          "rate": 20.26,
+          "beta": 4.1,
+          "lock": 0.16,
+          "dist": 24.37,
+          "speed": 95.68,
+          "front": 2.03
+        }
+      ]
+    },
+    {
+      "id": "gr",
+      "name": "wet",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 22.29,
+          "rate": 43.28,
+          "beta": 5.06,
+          "lock": 0.07,
+          "dist": 15.99,
+          "speed": 59.92,
+          "front": 5.19
+        },
+        {
+          "yaw": 17.6,
+          "rate": 35.76,
+          "beta": 4.38,
+          "lock": 0.16,
+          "dist": 15.04,
+          "speed": 52.7,
+          "front": 4.13
+        },
+        {
+          "yaw": 17.59,
+          "rate": 35.81,
+          "beta": 4.37,
+          "lock": 0.16,
+          "dist": 15.02,
+          "speed": 52.61,
+          "front": 4.12
+        }
+      ],
+      "current": [
+        {
+          "yaw": 23.28,
+          "rate": 46.53,
+          "beta": 6.12,
+          "lock": 0.07,
+          "dist": 15.99,
+          "speed": 59.86,
+          "front": 5.23
+        },
+        {
+          "yaw": 21.34,
+          "rate": 44.08,
+          "beta": 6.22,
+          "lock": 0.16,
+          "dist": 15.18,
+          "speed": 54.53,
+          "front": 4.63
+        },
+        {
+          "yaw": 21.33,
+          "rate": 44.14,
+          "beta": 6.21,
+          "lock": 0.16,
+          "dist": 15.16,
+          "speed": 54.45,
+          "front": 4.63
+        }
+      ]
+    },
+    {
+      "id": "gr",
+      "name": "wet",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 18.34,
+          "rate": 34.19,
+          "beta": 5.23,
+          "lock": 0.06,
+          "dist": 20.34,
+          "speed": 78.82,
+          "front": 4.8
+        },
+        {
+          "yaw": 14.5,
+          "rate": 29.59,
+          "beta": 4.86,
+          "lock": 0.17,
+          "dist": 19.3,
+          "speed": 70.76,
+          "front": 3.71
+        },
+        {
+          "yaw": 14.5,
+          "rate": 29.65,
+          "beta": 4.86,
+          "lock": 0.17,
+          "dist": 19.28,
+          "speed": 70.67,
+          "front": 3.71
+        }
+      ],
+      "current": [
+        {
+          "yaw": 19.15,
+          "rate": 37.22,
+          "beta": 6.12,
+          "lock": 0.06,
+          "dist": 20.34,
+          "speed": 78.75,
+          "front": 4.83
+        },
+        {
+          "yaw": 17.36,
+          "rate": 35.69,
+          "beta": 6.47,
+          "lock": 0.16,
+          "dist": 19.43,
+          "speed": 72.37,
+          "front": 4.13
+        },
+        {
+          "yaw": 17.36,
+          "rate": 35.74,
+          "beta": 6.47,
+          "lock": 0.16,
+          "dist": 19.41,
+          "speed": 72.29,
+          "front": 4.13
+        }
+      ]
+    },
+    {
+      "id": "gr",
+      "name": "wet",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 15.49,
+          "rate": 29.72,
+          "beta": 5.46,
+          "lock": 0.06,
+          "dist": 24.67,
+          "speed": 97.51,
+          "front": 4.38
+        },
+        {
+          "yaw": 11.71,
+          "rate": 24.94,
+          "beta": 4.84,
+          "lock": 0.17,
+          "dist": 23.57,
+          "speed": 88.95,
+          "front": 3.19
+        },
+        {
+          "yaw": 11.7,
+          "rate": 24.98,
+          "beta": 4.84,
+          "lock": 0.17,
+          "dist": 23.55,
+          "speed": 88.86,
+          "front": 3.19
+        }
+      ],
+      "current": [
+        {
+          "yaw": 16.18,
+          "rate": 32.4,
+          "beta": 6.18,
+          "lock": 0.06,
+          "dist": 24.67,
+          "speed": 97.46,
+          "front": 4.42
+        },
+        {
+          "yaw": 14.07,
+          "rate": 31.12,
+          "beta": 6.26,
+          "lock": 0.16,
+          "dist": 23.68,
+          "speed": 90.33,
+          "front": 3.59
+        },
+        {
+          "yaw": 14.07,
+          "rate": 31.15,
+          "beta": 6.26,
+          "lock": 0.16,
+          "dist": 23.66,
+          "speed": 90.25,
+          "front": 3.59
+        }
+      ]
+    },
+    {
+      "id": "gr",
+      "name": "gravel",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 18.31,
+          "rate": 34.63,
+          "beta": 5.64,
+          "lock": 0.07,
+          "dist": 16.07,
+          "speed": 60.21,
+          "front": 4.01
+        },
+        {
+          "yaw": 14.25,
+          "rate": 28.83,
+          "beta": 4.5,
+          "lock": 0.16,
+          "dist": 15.24,
+          "speed": 54.24,
+          "front": 3.25
+        },
+        {
+          "yaw": 14.25,
+          "rate": 28.83,
+          "beta": 4.5,
+          "lock": 0.16,
+          "dist": 15.24,
+          "speed": 54.23,
+          "front": 3.25
+        }
+      ],
+      "current": [
+        {
+          "yaw": 19.28,
+          "rate": 37.22,
+          "beta": 6.63,
+          "lock": 0.08,
+          "dist": 16.07,
+          "speed": 60.23,
+          "front": 4.05
+        },
+        {
+          "yaw": 17.57,
+          "rate": 36.09,
+          "beta": 6.23,
+          "lock": 0.16,
+          "dist": 15.4,
+          "speed": 56.1,
+          "front": 3.67
+        },
+        {
+          "yaw": 17.57,
+          "rate": 36.1,
+          "beta": 6.23,
+          "lock": 0.16,
+          "dist": 15.39,
+          "speed": 56.09,
+          "front": 3.67
+        }
+      ]
+    },
+    {
+      "id": "gr",
+      "name": "gravel",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 15.26,
+          "rate": 28.5,
+          "beta": 5.6,
+          "lock": 0.07,
+          "dist": 20.4,
+          "speed": 79.03,
+          "front": 3.7
+        },
+        {
+          "yaw": 11.81,
+          "rate": 24.45,
+          "beta": 4.71,
+          "lock": 0.17,
+          "dist": 19.48,
+          "speed": 72.17,
+          "front": 2.9
+        },
+        {
+          "yaw": 11.81,
+          "rate": 24.45,
+          "beta": 4.71,
+          "lock": 0.17,
+          "dist": 19.48,
+          "speed": 72.17,
+          "front": 2.9
+        }
+      ],
+      "current": [
+        {
+          "yaw": 16.03,
+          "rate": 31.02,
+          "beta": 6.42,
+          "lock": 0.07,
+          "dist": 20.4,
+          "speed": 79.02,
+          "front": 3.73
+        },
+        {
+          "yaw": 14.32,
+          "rate": 30.12,
+          "beta": 6.18,
+          "lock": 0.16,
+          "dist": 19.62,
+          "speed": 73.83,
+          "front": 3.26
+        },
+        {
+          "yaw": 14.32,
+          "rate": 30.12,
+          "beta": 6.18,
+          "lock": 0.16,
+          "dist": 19.62,
+          "speed": 73.83,
+          "front": 3.26
+        }
+      ]
+    },
+    {
+      "id": "gr",
+      "name": "gravel",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 12.97,
+          "rate": 25.18,
+          "beta": 5.61,
+          "lock": 0.07,
+          "dist": 24.7,
+          "speed": 97.65,
+          "front": 3.36
+        },
+        {
+          "yaw": 9.53,
+          "rate": 20.91,
+          "beta": 4.53,
+          "lock": 0.17,
+          "dist": 23.74,
+          "speed": 90.25,
+          "front": 2.47
+        },
+        {
+          "yaw": 9.53,
+          "rate": 20.92,
+          "beta": 4.53,
+          "lock": 0.17,
+          "dist": 23.73,
+          "speed": 90.24,
+          "front": 2.47
+        }
+      ],
+      "current": [
+        {
+          "yaw": 13.6,
+          "rate": 27.6,
+          "beta": 6.27,
+          "lock": 0.07,
+          "dist": 24.7,
+          "speed": 97.63,
+          "front": 3.39
+        },
+        {
+          "yaw": 11.54,
+          "rate": 26.55,
+          "beta": 5.78,
+          "lock": 0.16,
+          "dist": 23.85,
+          "speed": 91.66,
+          "front": 2.8
+        },
+        {
+          "yaw": 11.54,
+          "rate": 26.55,
+          "beta": 5.78,
+          "lock": 0.16,
+          "dist": 23.85,
+          "speed": 91.66,
+          "front": 2.8
+        }
+      ]
+    },
+    {
+      "id": "gr",
+      "name": "tarmac",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 21.2,
+          "rate": 40.23,
+          "beta": 4.51,
+          "lock": 0.06,
+          "dist": 15.99,
+          "speed": 59.94,
+          "front": 4.99
+        },
+        {
+          "yaw": 16.85,
+          "rate": 33.29,
+          "beta": 4.34,
+          "lock": 0.13,
+          "dist": 14.75,
+          "speed": 50.04,
+          "front": 3.99
+        },
+        {
+          "yaw": 16.58,
+          "rate": 33.67,
+          "beta": 4.2,
+          "lock": 0.17,
+          "dist": 14.63,
+          "speed": 49.42,
+          "front": 3.94
+        }
+      ],
+      "current": [
+        {
+          "yaw": 22.04,
+          "rate": 43.29,
+          "beta": 5.42,
+          "lock": 0.06,
+          "dist": 15.99,
+          "speed": 59.86,
+          "front": 5.03
+        },
+        {
+          "yaw": 20.51,
+          "rate": 41.92,
+          "beta": 6.16,
+          "lock": 0.13,
+          "dist": 14.91,
+          "speed": 52.08,
+          "front": 4.45
+        },
+        {
+          "yaw": 20.41,
+          "rate": 42.35,
+          "beta": 6.06,
+          "lock": 0.16,
+          "dist": 14.81,
+          "speed": 51.64,
+          "front": 4.43
+        }
+      ]
+    },
+    {
+      "id": "gr",
+      "name": "tarmac",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 17.38,
+          "rate": 31.29,
+          "beta": 4.72,
+          "lock": 0.05,
+          "dist": 20.34,
+          "speed": 78.82,
+          "front": 4.6
+        },
+        {
+          "yaw": 14.15,
+          "rate": 28.24,
+          "beta": 4.95,
+          "lock": 0.14,
+          "dist": 19.01,
+          "speed": 68.03,
+          "front": 3.61
+        },
+        {
+          "yaw": 13.96,
+          "rate": 28.89,
+          "beta": 4.87,
+          "lock": 0.17,
+          "dist": 18.87,
+          "speed": 67.28,
+          "front": 3.57
+        }
+      ],
+      "current": [
+        {
+          "yaw": 18.06,
+          "rate": 33.87,
+          "beta": 5.46,
+          "lock": 0.05,
+          "dist": 20.34,
+          "speed": 78.76,
+          "front": 4.63
+        },
+        {
+          "yaw": 16.87,
+          "rate": 34.47,
+          "beta": 6.52,
+          "lock": 0.14,
+          "dist": 19.14,
+          "speed": 69.74,
+          "front": 3.99
+        },
+        {
+          "yaw": 16.83,
+          "rate": 34.96,
+          "beta": 6.5,
+          "lock": 0.16,
+          "dist": 19.03,
+          "speed": 69.23,
+          "front": 3.97
+        }
+      ]
+    },
+    {
+      "id": "gr",
+      "name": "tarmac",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 14.62,
+          "rate": 26.9,
+          "beta": 4.96,
+          "lock": 0.06,
+          "dist": 24.66,
+          "speed": 97.49,
+          "front": 4.18
+        },
+        {
+          "yaw": 11.53,
+          "rate": 23.83,
+          "beta": 4.91,
+          "lock": 0.14,
+          "dist": 23.29,
+          "speed": 86.2,
+          "front": 3.13
+        },
+        {
+          "yaw": 11.26,
+          "rate": 24.28,
+          "beta": 4.8,
+          "lock": 0.17,
+          "dist": 23.13,
+          "speed": 85.34,
+          "front": 3.07
+        }
+      ],
+      "current": [
+        {
+          "yaw": 15.21,
+          "rate": 29.2,
+          "beta": 5.58,
+          "lock": 0.05,
+          "dist": 24.66,
+          "speed": 97.44,
+          "front": 4.22
+        },
+        {
+          "yaw": 13.68,
+          "rate": 29.97,
+          "beta": 6.26,
+          "lock": 0.14,
+          "dist": 23.38,
+          "speed": 87.59,
+          "front": 3.47
+        },
+        {
+          "yaw": 13.6,
+          "rate": 30.3,
+          "beta": 6.21,
+          "lock": 0.16,
+          "dist": 23.26,
+          "speed": 87.01,
+          "front": 3.45
+        }
+      ]
+    },
+    {
+      "id": "gr",
+      "name": "snow",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 12.25,
+          "rate": 22.41,
+          "beta": 4.99,
+          "lock": 0.1,
+          "dist": 16.2,
+          "speed": 61.47,
+          "front": 2.51
+        },
+        {
+          "yaw": 10.64,
+          "rate": 21.42,
+          "beta": 4.07,
+          "lock": 0.15,
+          "dist": 16.02,
+          "speed": 60.45,
+          "front": 2.31
+        },
+        {
+          "yaw": 10.64,
+          "rate": 21.42,
+          "beta": 4.07,
+          "lock": 0.15,
+          "dist": 16.02,
+          "speed": 60.45,
+          "front": 2.31
+        }
+      ],
+      "current": [
+        {
+          "yaw": 13.73,
+          "rate": 26.73,
+          "beta": 5.89,
+          "lock": 0.1,
+          "dist": 16.24,
+          "speed": 62.1,
+          "front": 2.69
+        },
+        {
+          "yaw": 13.2,
+          "rate": 27.37,
+          "beta": 5.46,
+          "lock": 0.15,
+          "dist": 16.14,
+          "speed": 61.9,
+          "front": 2.63
+        },
+        {
+          "yaw": 13.2,
+          "rate": 27.37,
+          "beta": 5.46,
+          "lock": 0.15,
+          "dist": 16.14,
+          "speed": 61.9,
+          "front": 2.63
+        }
+      ]
+    },
+    {
+      "id": "gr",
+      "name": "snow",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 10.33,
+          "rate": 18.93,
+          "beta": 4.92,
+          "lock": 0.1,
+          "dist": 20.49,
+          "speed": 79.9,
+          "front": 2.26
+        },
+        {
+          "yaw": 8.65,
+          "rate": 18.03,
+          "beta": 3.95,
+          "lock": 0.16,
+          "dist": 20.26,
+          "speed": 78.47,
+          "front": 2.02
+        },
+        {
+          "yaw": 8.65,
+          "rate": 18.03,
+          "beta": 3.95,
+          "lock": 0.16,
+          "dist": 20.26,
+          "speed": 78.47,
+          "front": 2.02
+        }
+      ],
+      "current": [
+        {
+          "yaw": 11.33,
+          "rate": 22.44,
+          "beta": 5.63,
+          "lock": 0.1,
+          "dist": 20.51,
+          "speed": 80.34,
+          "front": 2.39
+        },
+        {
+          "yaw": 10.58,
+          "rate": 22.98,
+          "beta": 5.12,
+          "lock": 0.15,
+          "dist": 20.37,
+          "speed": 79.76,
+          "front": 2.29
+        },
+        {
+          "yaw": 10.58,
+          "rate": 22.98,
+          "beta": 5.12,
+          "lock": 0.15,
+          "dist": 20.37,
+          "speed": 79.76,
+          "front": 2.29
+        }
+      ]
+    },
+    {
+      "id": "gr",
+      "name": "snow",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 8.71,
+          "rate": 16.8,
+          "beta": 4.71,
+          "lock": 0.11,
+          "dist": 24.77,
+          "speed": 98.27,
+          "front": 1.99
+        },
+        {
+          "yaw": 6.89,
+          "rate": 15.42,
+          "beta": 3.62,
+          "lock": 0.16,
+          "dist": 24.52,
+          "speed": 96.57,
+          "front": 1.7
+        },
+        {
+          "yaw": 6.89,
+          "rate": 15.42,
+          "beta": 3.62,
+          "lock": 0.16,
+          "dist": 24.52,
+          "speed": 96.57,
+          "front": 1.7
+        }
+      ],
+      "current": [
+        {
+          "yaw": 9.41,
+          "rate": 19.84,
+          "beta": 5.26,
+          "lock": 0.1,
+          "dist": 24.78,
+          "speed": 98.58,
+          "front": 2.09
+        },
+        {
+          "yaw": 8.37,
+          "rate": 19.9,
+          "beta": 4.58,
+          "lock": 0.15,
+          "dist": 24.6,
+          "speed": 97.64,
+          "front": 1.93
+        },
+        {
+          "yaw": 8.37,
+          "rate": 19.9,
+          "beta": 4.58,
+          "lock": 0.15,
+          "dist": 24.6,
+          "speed": 97.64,
+          "front": 1.93
+        }
+      ]
+    },
+    {
+      "id": "gr",
+      "name": "ice",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 8.12,
+          "rate": 16.87,
+          "beta": 3.9,
+          "lock": 0.14,
+          "dist": 16.67,
+          "speed": 65.74,
+          "front": 1.58
+        },
+        {
+          "yaw": 7.72,
+          "rate": 15.94,
+          "beta": 3.56,
+          "lock": 0.14,
+          "dist": 16.7,
+          "speed": 65.97,
+          "front": 1.54
+        },
+        {
+          "yaw": 7.72,
+          "rate": 15.94,
+          "beta": 3.56,
+          "lock": 0.14,
+          "dist": 16.7,
+          "speed": 65.97,
+          "front": 1.54
+        }
+      ],
+      "current": [
+        {
+          "yaw": 9.56,
+          "rate": 20.56,
+          "beta": 4.74,
+          "lock": 0.13,
+          "dist": 16.73,
+          "speed": 66.5,
+          "front": 1.76
+        },
+        {
+          "yaw": 9.55,
+          "rate": 20.59,
+          "beta": 4.63,
+          "lock": 0.13,
+          "dist": 16.78,
+          "speed": 67,
+          "front": 1.77
+        },
+        {
+          "yaw": 9.55,
+          "rate": 20.59,
+          "beta": 4.63,
+          "lock": 0.13,
+          "dist": 16.78,
+          "speed": 67,
+          "front": 1.77
+        }
+      ]
+    },
+    {
+      "id": "gr",
+      "name": "ice",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 6.56,
+          "rate": 14.41,
+          "beta": 3.59,
+          "lock": 0.15,
+          "dist": 20.92,
+          "speed": 83.87,
+          "front": 1.36
+        },
+        {
+          "yaw": 6.2,
+          "rate": 13.53,
+          "beta": 3.28,
+          "lock": 0.15,
+          "dist": 20.95,
+          "speed": 84.12,
+          "front": 1.33
+        },
+        {
+          "yaw": 6.2,
+          "rate": 13.53,
+          "beta": 3.28,
+          "lock": 0.15,
+          "dist": 20.95,
+          "speed": 84.12,
+          "front": 1.33
+        }
+      ],
+      "current": [
+        {
+          "yaw": 7.61,
+          "rate": 17.47,
+          "beta": 4.28,
+          "lock": 0.14,
+          "dist": 20.97,
+          "speed": 84.53,
+          "front": 1.51
+        },
+        {
+          "yaw": 7.55,
+          "rate": 17.39,
+          "beta": 4.15,
+          "lock": 0.14,
+          "dist": 21.02,
+          "speed": 84.99,
+          "front": 1.52
+        },
+        {
+          "yaw": 7.55,
+          "rate": 17.39,
+          "beta": 4.15,
+          "lock": 0.14,
+          "dist": 21.02,
+          "speed": 84.99,
+          "front": 1.52
+        }
+      ]
+    },
+    {
+      "id": "gr",
+      "name": "ice",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 5.21,
+          "rate": 12.12,
+          "beta": 3.15,
+          "lock": 0.15,
+          "dist": 25.17,
+          "speed": 102,
+          "front": 1.14
+        },
+        {
+          "yaw": 4.9,
+          "rate": 11.15,
+          "beta": 2.87,
+          "lock": 0.15,
+          "dist": 25.2,
+          "speed": 102.27,
+          "front": 1.1
+        },
+        {
+          "yaw": 4.9,
+          "rate": 11.15,
+          "beta": 2.87,
+          "lock": 0.15,
+          "dist": 25.2,
+          "speed": 102.27,
+          "front": 1.1
+        }
+      ],
+      "current": [
+        {
+          "yaw": 5.97,
+          "rate": 14.76,
+          "beta": 3.68,
+          "lock": 0.14,
+          "dist": 25.21,
+          "speed": 102.52,
+          "front": 1.25
+        },
+        {
+          "yaw": 5.86,
+          "rate": 14.53,
+          "beta": 3.54,
+          "lock": 0.14,
+          "dist": 25.25,
+          "speed": 102.95,
+          "front": 1.26
+        },
+        {
+          "yaw": 5.86,
+          "rate": 14.53,
+          "beta": 3.54,
+          "lock": 0.14,
+          "dist": 25.25,
+          "speed": 102.95,
+          "front": 1.26
+        }
+      ]
+    },
+    {
+      "id": "gr",
+      "name": "concrete",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 19.16,
+          "rate": 35.89,
+          "beta": 4.91,
+          "lock": 0.07,
+          "dist": 16.04,
+          "speed": 60.1,
+          "front": 4.37
+        },
+        {
+          "yaw": 14.88,
+          "rate": 29.78,
+          "beta": 4.18,
+          "lock": 0.16,
+          "dist": 15.02,
+          "speed": 52.43,
+          "front": 3.49
+        },
+        {
+          "yaw": 14.86,
+          "rate": 29.83,
+          "beta": 4.16,
+          "lock": 0.16,
+          "dist": 15,
+          "speed": 52.33,
+          "front": 3.48
+        }
+      ],
+      "current": [
+        {
+          "yaw": 20.09,
+          "rate": 39,
+          "beta": 5.91,
+          "lock": 0.07,
+          "dist": 16.04,
+          "speed": 60.05,
+          "front": 4.41
+        },
+        {
+          "yaw": 18.35,
+          "rate": 37.62,
+          "beta": 5.9,
+          "lock": 0.15,
+          "dist": 15.19,
+          "speed": 54.45,
+          "front": 3.93
+        },
+        {
+          "yaw": 18.35,
+          "rate": 37.69,
+          "beta": 5.88,
+          "lock": 0.16,
+          "dist": 15.17,
+          "speed": 54.36,
+          "front": 3.93
+        }
+      ]
+    },
+    {
+      "id": "gr",
+      "name": "concrete",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 15.8,
+          "rate": 28.48,
+          "beta": 4.97,
+          "lock": 0.06,
+          "dist": 20.38,
+          "speed": 78.96,
+          "front": 4.02
+        },
+        {
+          "yaw": 12.35,
+          "rate": 25.22,
+          "beta": 4.54,
+          "lock": 0.16,
+          "dist": 19.26,
+          "speed": 70.31,
+          "front": 3.12
+        },
+        {
+          "yaw": 12.35,
+          "rate": 25.28,
+          "beta": 4.54,
+          "lock": 0.17,
+          "dist": 19.24,
+          "speed": 70.2,
+          "front": 3.12
+        }
+      ],
+      "current": [
+        {
+          "yaw": 16.53,
+          "rate": 31.25,
+          "beta": 5.77,
+          "lock": 0.06,
+          "dist": 20.38,
+          "speed": 78.91,
+          "front": 4.06
+        },
+        {
+          "yaw": 14.97,
+          "rate": 31.08,
+          "beta": 6.02,
+          "lock": 0.16,
+          "dist": 19.41,
+          "speed": 72.11,
+          "front": 3.5
+        },
+        {
+          "yaw": 14.97,
+          "rate": 31.14,
+          "beta": 6.02,
+          "lock": 0.16,
+          "dist": 19.39,
+          "speed": 72.02,
+          "front": 3.5
+        }
+      ]
+    },
+    {
+      "id": "gr",
+      "name": "concrete",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 13.33,
+          "rate": 24.69,
+          "beta": 5.08,
+          "lock": 0.06,
+          "dist": 24.69,
+          "speed": 97.6,
+          "front": 3.65
+        },
+        {
+          "yaw": 9.93,
+          "rate": 21.29,
+          "beta": 4.42,
+          "lock": 0.17,
+          "dist": 23.52,
+          "speed": 88.37,
+          "front": 2.67
+        },
+        {
+          "yaw": 9.93,
+          "rate": 21.33,
+          "beta": 4.41,
+          "lock": 0.17,
+          "dist": 23.5,
+          "speed": 88.26,
+          "front": 2.66
+        }
+      ],
+      "current": [
+        {
+          "yaw": 13.93,
+          "rate": 27.07,
+          "beta": 5.71,
+          "lock": 0.06,
+          "dist": 24.69,
+          "speed": 97.56,
+          "front": 3.68
+        },
+        {
+          "yaw": 12.04,
+          "rate": 27.06,
+          "beta": 5.69,
+          "lock": 0.16,
+          "dist": 23.64,
+          "speed": 89.9,
+          "front": 3.02
+        },
+        {
+          "yaw": 12.03,
+          "rate": 27.09,
+          "beta": 5.69,
+          "lock": 0.16,
+          "dist": 23.62,
+          "speed": 89.81,
+          "front": 3.02
+        }
+      ]
+    },
+    {
+      "id": "gr",
+      "name": "rock",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 15.65,
+          "rate": 28.44,
+          "beta": 5.64,
+          "lock": 0.09,
+          "dist": 16.12,
+          "speed": 60.58,
+          "front": 3.29
+        },
+        {
+          "yaw": 12.51,
+          "rate": 25.14,
+          "beta": 4.31,
+          "lock": 0.16,
+          "dist": 15.61,
+          "speed": 57.17,
+          "front": 2.8
+        },
+        {
+          "yaw": 12.51,
+          "rate": 25.14,
+          "beta": 4.31,
+          "lock": 0.16,
+          "dist": 15.61,
+          "speed": 57.17,
+          "front": 2.8
+        }
+      ],
+      "current": [
+        {
+          "yaw": 16.69,
+          "rate": 31.1,
+          "beta": 6.55,
+          "lock": 0.09,
+          "dist": 16.13,
+          "speed": 60.76,
+          "front": 3.36
+        },
+        {
+          "yaw": 15.47,
+          "rate": 31.79,
+          "beta": 5.87,
+          "lock": 0.15,
+          "dist": 15.75,
+          "speed": 58.84,
+          "front": 3.17
+        },
+        {
+          "yaw": 15.47,
+          "rate": 31.79,
+          "beta": 5.87,
+          "lock": 0.15,
+          "dist": 15.75,
+          "speed": 58.84,
+          "front": 3.17
+        }
+      ]
+    },
+    {
+      "id": "gr",
+      "name": "rock",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 13.18,
+          "rate": 24.31,
+          "beta": 5.53,
+          "lock": 0.08,
+          "dist": 20.44,
+          "speed": 79.31,
+          "front": 3.04
+        },
+        {
+          "yaw": 10.25,
+          "rate": 21.16,
+          "beta": 4.34,
+          "lock": 0.16,
+          "dist": 19.85,
+          "speed": 75.13,
+          "front": 2.47
+        },
+        {
+          "yaw": 10.25,
+          "rate": 21.16,
+          "beta": 4.34,
+          "lock": 0.16,
+          "dist": 19.85,
+          "speed": 75.13,
+          "front": 2.47
+        }
+      ],
+      "current": [
+        {
+          "yaw": 13.96,
+          "rate": 26.48,
+          "beta": 6.3,
+          "lock": 0.08,
+          "dist": 20.44,
+          "speed": 79.39,
+          "front": 3.08
+        },
+        {
+          "yaw": 12.5,
+          "rate": 26.56,
+          "beta": 5.66,
+          "lock": 0.15,
+          "dist": 19.97,
+          "speed": 76.64,
+          "front": 2.79
+        },
+        {
+          "yaw": 12.5,
+          "rate": 26.56,
+          "beta": 5.66,
+          "lock": 0.15,
+          "dist": 19.97,
+          "speed": 76.64,
+          "front": 2.79
+        }
+      ]
+    },
+    {
+      "id": "gr",
+      "name": "rock",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 11.2,
+          "rate": 21.75,
+          "beta": 5.4,
+          "lock": 0.08,
+          "dist": 24.73,
+          "speed": 97.85,
+          "front": 2.74
+        },
+        {
+          "yaw": 8.23,
+          "rate": 18.13,
+          "beta": 4.09,
+          "lock": 0.17,
+          "dist": 24.1,
+          "speed": 93.22,
+          "front": 2.09
+        },
+        {
+          "yaw": 8.23,
+          "rate": 18.13,
+          "beta": 4.09,
+          "lock": 0.17,
+          "dist": 24.1,
+          "speed": 93.22,
+          "front": 2.09
+        }
+      ],
+      "current": [
+        {
+          "yaw": 11.82,
+          "rate": 23.95,
+          "beta": 6.03,
+          "lock": 0.08,
+          "dist": 24.73,
+          "speed": 97.89,
+          "front": 2.77
+        },
+        {
+          "yaw": 9.99,
+          "rate": 23.3,
+          "beta": 5.2,
+          "lock": 0.16,
+          "dist": 24.2,
+          "speed": 94.48,
+          "front": 2.38
+        },
+        {
+          "yaw": 9.99,
+          "rate": 23.3,
+          "beta": 5.2,
+          "lock": 0.16,
+          "dist": 24.2,
+          "speed": 94.48,
+          "front": 2.38
+        }
+      ]
+    },
+    {
+      "id": "gr",
+      "name": "mud",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 14.45,
+          "rate": 25.88,
+          "beta": 5.49,
+          "lock": 0.09,
+          "dist": 16.15,
+          "speed": 60.81,
+          "front": 3
+        },
+        {
+          "yaw": 11.82,
+          "rate": 23.75,
+          "beta": 4.23,
+          "lock": 0.16,
+          "dist": 15.76,
+          "speed": 58.35,
+          "front": 2.62
+        },
+        {
+          "yaw": 11.82,
+          "rate": 23.75,
+          "beta": 4.23,
+          "lock": 0.16,
+          "dist": 15.76,
+          "speed": 58.35,
+          "front": 2.62
+        }
+      ],
+      "current": [
+        {
+          "yaw": 15.63,
+          "rate": 29.37,
+          "beta": 6.35,
+          "lock": 0.09,
+          "dist": 16.16,
+          "speed": 61.17,
+          "front": 3.11
+        },
+        {
+          "yaw": 14.64,
+          "rate": 30.15,
+          "beta": 5.73,
+          "lock": 0.15,
+          "dist": 15.89,
+          "speed": 59.95,
+          "front": 2.97
+        },
+        {
+          "yaw": 14.64,
+          "rate": 30.15,
+          "beta": 5.73,
+          "lock": 0.15,
+          "dist": 15.89,
+          "speed": 59.95,
+          "front": 2.97
+        }
+      ]
+    },
+    {
+      "id": "gr",
+      "name": "mud",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 12.22,
+          "rate": 22.24,
+          "beta": 5.4,
+          "lock": 0.09,
+          "dist": 20.45,
+          "speed": 79.46,
+          "front": 2.75
+        },
+        {
+          "yaw": 9.66,
+          "rate": 19.96,
+          "beta": 4.19,
+          "lock": 0.16,
+          "dist": 20,
+          "speed": 76.34,
+          "front": 2.3
+        },
+        {
+          "yaw": 9.66,
+          "rate": 19.96,
+          "beta": 4.19,
+          "lock": 0.16,
+          "dist": 20,
+          "speed": 76.34,
+          "front": 2.3
+        }
+      ],
+      "current": [
+        {
+          "yaw": 13.02,
+          "rate": 24.61,
+          "beta": 6.13,
+          "lock": 0.09,
+          "dist": 20.46,
+          "speed": 79.62,
+          "front": 2.81
+        },
+        {
+          "yaw": 11.8,
+          "rate": 25.22,
+          "beta": 5.46,
+          "lock": 0.15,
+          "dist": 20.12,
+          "speed": 77.77,
+          "front": 2.61
+        },
+        {
+          "yaw": 11.8,
+          "rate": 25.22,
+          "beta": 5.46,
+          "lock": 0.15,
+          "dist": 20.12,
+          "speed": 77.77,
+          "front": 2.61
+        }
+      ]
+    },
+    {
+      "id": "gr",
+      "name": "mud",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 10.38,
+          "rate": 20.03,
+          "beta": 5.23,
+          "lock": 0.09,
+          "dist": 24.74,
+          "speed": 97.97,
+          "front": 2.47
+        },
+        {
+          "yaw": 7.74,
+          "rate": 17.11,
+          "beta": 3.92,
+          "lock": 0.16,
+          "dist": 24.25,
+          "speed": 94.43,
+          "front": 1.95
+        },
+        {
+          "yaw": 7.74,
+          "rate": 17.11,
+          "beta": 3.92,
+          "lock": 0.16,
+          "dist": 24.25,
+          "speed": 94.43,
+          "front": 1.95
+        }
+      ],
+      "current": [
+        {
+          "yaw": 10.99,
+          "rate": 22.15,
+          "beta": 5.83,
+          "lock": 0.09,
+          "dist": 24.75,
+          "speed": 98.04,
+          "front": 2.51
+        },
+        {
+          "yaw": 9.39,
+          "rate": 22.05,
+          "beta": 4.97,
+          "lock": 0.16,
+          "dist": 24.34,
+          "speed": 95.62,
+          "front": 2.22
+        },
+        {
+          "yaw": 9.39,
+          "rate": 22.05,
+          "beta": 4.97,
+          "lock": 0.16,
+          "dist": 24.34,
+          "speed": 95.62,
+          "front": 2.22
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "name": "wet",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 22.37,
+          "rate": 42.56,
+          "beta": 5.67,
+          "lock": 0.07,
+          "dist": 15.99,
+          "speed": 59.86,
+          "front": 5.06
+        },
+        {
+          "yaw": 17.69,
+          "rate": 34.77,
+          "beta": 4.69,
+          "lock": 0.16,
+          "dist": 15.13,
+          "speed": 53.52,
+          "front": 4.06
+        },
+        {
+          "yaw": 17.68,
+          "rate": 34.79,
+          "beta": 4.69,
+          "lock": 0.16,
+          "dist": 15.12,
+          "speed": 53.48,
+          "front": 4.06
+        }
+      ],
+      "current": [
+        {
+          "yaw": 23.46,
+          "rate": 45.47,
+          "beta": 6.82,
+          "lock": 0.07,
+          "dist": 15.99,
+          "speed": 59.82,
+          "front": 5.1
+        },
+        {
+          "yaw": 21.51,
+          "rate": 42.46,
+          "beta": 6.74,
+          "lock": 0.16,
+          "dist": 15.27,
+          "speed": 55.28,
+          "front": 4.54
+        },
+        {
+          "yaw": 21.51,
+          "rate": 42.48,
+          "beta": 6.73,
+          "lock": 0.16,
+          "dist": 15.27,
+          "speed": 55.25,
+          "front": 4.54
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "name": "wet",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 18.45,
+          "rate": 34,
+          "beta": 5.71,
+          "lock": 0.07,
+          "dist": 20.34,
+          "speed": 78.76,
+          "front": 4.69
+        },
+        {
+          "yaw": 14.55,
+          "rate": 28.7,
+          "beta": 5.05,
+          "lock": 0.17,
+          "dist": 19.39,
+          "speed": 71.59,
+          "front": 3.65
+        },
+        {
+          "yaw": 14.55,
+          "rate": 28.72,
+          "beta": 5.05,
+          "lock": 0.17,
+          "dist": 19.38,
+          "speed": 71.55,
+          "front": 3.65
+        }
+      ],
+      "current": [
+        {
+          "yaw": 19.35,
+          "rate": 36.89,
+          "beta": 6.68,
+          "lock": 0.07,
+          "dist": 20.34,
+          "speed": 78.7,
+          "front": 4.72
+        },
+        {
+          "yaw": 17.47,
+          "rate": 34.41,
+          "beta": 6.78,
+          "lock": 0.16,
+          "dist": 19.52,
+          "speed": 73.15,
+          "front": 4.06
+        },
+        {
+          "yaw": 17.48,
+          "rate": 34.43,
+          "beta": 6.78,
+          "lock": 0.16,
+          "dist": 19.51,
+          "speed": 73.12,
+          "front": 4.06
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "name": "wet",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 15.65,
+          "rate": 29.88,
+          "beta": 5.88,
+          "lock": 0.07,
+          "dist": 24.67,
+          "speed": 97.46,
+          "front": 4.29
+        },
+        {
+          "yaw": 11.81,
+          "rate": 24.54,
+          "beta": 5.02,
+          "lock": 0.17,
+          "dist": 23.66,
+          "speed": 89.78,
+          "front": 3.15
+        },
+        {
+          "yaw": 11.81,
+          "rate": 24.55,
+          "beta": 5.01,
+          "lock": 0.17,
+          "dist": 23.66,
+          "speed": 89.74,
+          "front": 3.15
+        }
+      ],
+      "current": [
+        {
+          "yaw": 16.41,
+          "rate": 32.62,
+          "beta": 6.67,
+          "lock": 0.07,
+          "dist": 24.67,
+          "speed": 97.4,
+          "front": 4.33
+        },
+        {
+          "yaw": 14.25,
+          "rate": 30.51,
+          "beta": 6.54,
+          "lock": 0.16,
+          "dist": 23.77,
+          "speed": 91.13,
+          "front": 3.54
+        },
+        {
+          "yaw": 14.25,
+          "rate": 30.52,
+          "beta": 6.54,
+          "lock": 0.16,
+          "dist": 23.77,
+          "speed": 91.1,
+          "front": 3.54
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "name": "gravel",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 18.25,
+          "rate": 33.46,
+          "beta": 6.07,
+          "lock": 0.08,
+          "dist": 16.07,
+          "speed": 60.22,
+          "front": 3.88
+        },
+        {
+          "yaw": 14.34,
+          "rate": 28,
+          "beta": 4.76,
+          "lock": 0.16,
+          "dist": 15.33,
+          "speed": 55.05,
+          "front": 3.2
+        },
+        {
+          "yaw": 14.34,
+          "rate": 28,
+          "beta": 4.76,
+          "lock": 0.16,
+          "dist": 15.33,
+          "speed": 55.05,
+          "front": 3.2
+        }
+      ],
+      "current": [
+        {
+          "yaw": 19.3,
+          "rate": 35.81,
+          "beta": 7.12,
+          "lock": 0.08,
+          "dist": 16.08,
+          "speed": 60.27,
+          "front": 3.92
+        },
+        {
+          "yaw": 17.72,
+          "rate": 34.84,
+          "beta": 6.64,
+          "lock": 0.15,
+          "dist": 15.49,
+          "speed": 56.85,
+          "front": 3.59
+        },
+        {
+          "yaw": 17.72,
+          "rate": 34.84,
+          "beta": 6.64,
+          "lock": 0.15,
+          "dist": 15.49,
+          "speed": 56.85,
+          "front": 3.59
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "name": "gravel",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 15.29,
+          "rate": 28.02,
+          "beta": 5.97,
+          "lock": 0.07,
+          "dist": 20.4,
+          "speed": 79.02,
+          "front": 3.59
+        },
+        {
+          "yaw": 11.88,
+          "rate": 23.75,
+          "beta": 4.89,
+          "lock": 0.16,
+          "dist": 19.58,
+          "speed": 73.01,
+          "front": 2.85
+        },
+        {
+          "yaw": 11.88,
+          "rate": 23.75,
+          "beta": 4.89,
+          "lock": 0.16,
+          "dist": 19.58,
+          "speed": 73.01,
+          "front": 2.85
+        }
+      ],
+      "current": [
+        {
+          "yaw": 16.13,
+          "rate": 30.32,
+          "beta": 6.84,
+          "lock": 0.07,
+          "dist": 20.4,
+          "speed": 79.04,
+          "front": 3.63
+        },
+        {
+          "yaw": 14.46,
+          "rate": 29.21,
+          "beta": 6.46,
+          "lock": 0.16,
+          "dist": 19.71,
+          "speed": 74.62,
+          "front": 3.2
+        },
+        {
+          "yaw": 14.46,
+          "rate": 29.21,
+          "beta": 6.46,
+          "lock": 0.16,
+          "dist": 19.71,
+          "speed": 74.62,
+          "front": 3.2
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "name": "gravel",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 13.06,
+          "rate": 25.12,
+          "beta": 5.94,
+          "lock": 0.07,
+          "dist": 24.7,
+          "speed": 97.63,
+          "front": 3.27
+        },
+        {
+          "yaw": 9.65,
+          "rate": 20.62,
+          "beta": 4.69,
+          "lock": 0.17,
+          "dist": 23.83,
+          "speed": 91.08,
+          "front": 2.44
+        },
+        {
+          "yaw": 9.65,
+          "rate": 20.62,
+          "beta": 4.69,
+          "lock": 0.17,
+          "dist": 23.83,
+          "speed": 91.08,
+          "front": 2.44
+        }
+      ],
+      "current": [
+        {
+          "yaw": 13.74,
+          "rate": 27.47,
+          "beta": 6.64,
+          "lock": 0.07,
+          "dist": 24.7,
+          "speed": 97.63,
+          "front": 3.3
+        },
+        {
+          "yaw": 11.73,
+          "rate": 26.19,
+          "beta": 6.03,
+          "lock": 0.16,
+          "dist": 23.94,
+          "speed": 92.47,
+          "front": 2.77
+        },
+        {
+          "yaw": 11.73,
+          "rate": 26.19,
+          "beta": 6.03,
+          "lock": 0.16,
+          "dist": 23.94,
+          "speed": 92.47,
+          "front": 2.77
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "name": "tarmac",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 21.27,
+          "rate": 39.55,
+          "beta": 5.05,
+          "lock": 0.06,
+          "dist": 15.99,
+          "speed": 59.86,
+          "front": 4.88
+        },
+        {
+          "yaw": 16.78,
+          "rate": 32.36,
+          "beta": 4.59,
+          "lock": 0.14,
+          "dist": 14.83,
+          "speed": 50.78,
+          "front": 3.9
+        },
+        {
+          "yaw": 16.66,
+          "rate": 32.61,
+          "beta": 4.52,
+          "lock": 0.17,
+          "dist": 14.75,
+          "speed": 50.4,
+          "front": 3.88
+        }
+      ],
+      "current": [
+        {
+          "yaw": 22.23,
+          "rate": 42.78,
+          "beta": 6.09,
+          "lock": 0.06,
+          "dist": 15.99,
+          "speed": 59.78,
+          "front": 4.92
+        },
+        {
+          "yaw": 20.6,
+          "rate": 40.36,
+          "beta": 6.64,
+          "lock": 0.14,
+          "dist": 14.99,
+          "speed": 52.83,
+          "front": 4.34
+        },
+        {
+          "yaw": 20.56,
+          "rate": 40.63,
+          "beta": 6.59,
+          "lock": 0.16,
+          "dist": 14.93,
+          "speed": 52.54,
+          "front": 4.34
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "name": "tarmac",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 17.47,
+          "rate": 30.97,
+          "beta": 5.12,
+          "lock": 0.06,
+          "dist": 20.34,
+          "speed": 78.76,
+          "front": 4.51
+        },
+        {
+          "yaw": 14.03,
+          "rate": 27.57,
+          "beta": 5.07,
+          "lock": 0.15,
+          "dist": 19.07,
+          "speed": 68.71,
+          "front": 3.52
+        },
+        {
+          "yaw": 13.98,
+          "rate": 27.91,
+          "beta": 5.06,
+          "lock": 0.17,
+          "dist": 18.98,
+          "speed": 68.29,
+          "front": 3.51
+        }
+      ],
+      "current": [
+        {
+          "yaw": 18.24,
+          "rate": 33.73,
+          "beta": 5.96,
+          "lock": 0.06,
+          "dist": 20.34,
+          "speed": 78.69,
+          "front": 4.54
+        },
+        {
+          "yaw": 16.91,
+          "rate": 33.29,
+          "beta": 6.8,
+          "lock": 0.15,
+          "dist": 19.22,
+          "speed": 70.49,
+          "front": 3.9
+        },
+        {
+          "yaw": 16.91,
+          "rate": 33.56,
+          "beta": 6.79,
+          "lock": 0.16,
+          "dist": 19.15,
+          "speed": 70.17,
+          "front": 3.89
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "name": "tarmac",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 14.77,
+          "rate": 26.96,
+          "beta": 5.32,
+          "lock": 0.06,
+          "dist": 24.66,
+          "speed": 97.43,
+          "front": 4.11
+        },
+        {
+          "yaw": 11.41,
+          "rate": 23.55,
+          "beta": 4.99,
+          "lock": 0.16,
+          "dist": 23.34,
+          "speed": 86.81,
+          "front": 3.04
+        },
+        {
+          "yaw": 11.35,
+          "rate": 23.79,
+          "beta": 4.97,
+          "lock": 0.17,
+          "dist": 23.24,
+          "speed": 86.34,
+          "front": 3.02
+        }
+      ],
+      "current": [
+        {
+          "yaw": 15.42,
+          "rate": 29.39,
+          "beta": 6,
+          "lock": 0.06,
+          "dist": 24.66,
+          "speed": 97.38,
+          "front": 4.15
+        },
+        {
+          "yaw": 13.79,
+          "rate": 29.43,
+          "beta": 6.5,
+          "lock": 0.15,
+          "dist": 23.45,
+          "speed": 88.33,
+          "front": 3.41
+        },
+        {
+          "yaw": 13.76,
+          "rate": 29.61,
+          "beta": 6.48,
+          "lock": 0.16,
+          "dist": 23.38,
+          "speed": 87.97,
+          "front": 3.39
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "name": "snow",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 12.08,
+          "rate": 21.75,
+          "beta": 5.08,
+          "lock": 0.1,
+          "dist": 16.22,
+          "speed": 61.73,
+          "front": 2.43
+        },
+        {
+          "yaw": 10.75,
+          "rate": 20.92,
+          "beta": 4.27,
+          "lock": 0.15,
+          "dist": 16.09,
+          "speed": 61.06,
+          "front": 2.27
+        },
+        {
+          "yaw": 10.75,
+          "rate": 20.92,
+          "beta": 4.27,
+          "lock": 0.15,
+          "dist": 16.09,
+          "speed": 61.06,
+          "front": 2.27
+        }
+      ],
+      "current": [
+        {
+          "yaw": 13.74,
+          "rate": 26.18,
+          "beta": 6.1,
+          "lock": 0.1,
+          "dist": 16.26,
+          "speed": 62.44,
+          "front": 2.62
+        },
+        {
+          "yaw": 13.37,
+          "rate": 26.73,
+          "beta": 5.76,
+          "lock": 0.14,
+          "dist": 16.21,
+          "speed": 62.48,
+          "front": 2.58
+        },
+        {
+          "yaw": 13.37,
+          "rate": 26.73,
+          "beta": 5.76,
+          "lock": 0.14,
+          "dist": 16.21,
+          "speed": 62.48,
+          "front": 2.58
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "name": "snow",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 10.18,
+          "rate": 18.42,
+          "beta": 4.99,
+          "lock": 0.11,
+          "dist": 20.5,
+          "speed": 80.1,
+          "front": 2.19
+        },
+        {
+          "yaw": 8.76,
+          "rate": 17.68,
+          "beta": 4.12,
+          "lock": 0.16,
+          "dist": 20.34,
+          "speed": 79.11,
+          "front": 1.99
+        },
+        {
+          "yaw": 8.76,
+          "rate": 17.68,
+          "beta": 4.12,
+          "lock": 0.16,
+          "dist": 20.34,
+          "speed": 79.11,
+          "front": 1.99
+        }
+      ],
+      "current": [
+        {
+          "yaw": 11.33,
+          "rate": 22.15,
+          "beta": 5.79,
+          "lock": 0.11,
+          "dist": 20.53,
+          "speed": 80.63,
+          "front": 2.33
+        },
+        {
+          "yaw": 10.76,
+          "rate": 22.65,
+          "beta": 5.37,
+          "lock": 0.15,
+          "dist": 20.44,
+          "speed": 80.37,
+          "front": 2.26
+        },
+        {
+          "yaw": 10.76,
+          "rate": 22.65,
+          "beta": 5.37,
+          "lock": 0.15,
+          "dist": 20.44,
+          "speed": 80.37,
+          "front": 2.26
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "name": "snow",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 8.59,
+          "rate": 16.42,
+          "beta": 4.77,
+          "lock": 0.11,
+          "dist": 24.78,
+          "speed": 98.42,
+          "front": 1.92
+        },
+        {
+          "yaw": 7.03,
+          "rate": 15.3,
+          "beta": 3.78,
+          "lock": 0.16,
+          "dist": 24.59,
+          "speed": 97.2,
+          "front": 1.68
+        },
+        {
+          "yaw": 7.03,
+          "rate": 15.3,
+          "beta": 3.78,
+          "lock": 0.16,
+          "dist": 24.59,
+          "speed": 97.2,
+          "front": 1.68
+        }
+      ],
+      "current": [
+        {
+          "yaw": 9.4,
+          "rate": 19.75,
+          "beta": 5.38,
+          "lock": 0.11,
+          "dist": 24.8,
+          "speed": 98.81,
+          "front": 2.03
+        },
+        {
+          "yaw": 8.57,
+          "rate": 19.87,
+          "beta": 4.8,
+          "lock": 0.15,
+          "dist": 24.67,
+          "speed": 98.26,
+          "front": 1.92
+        },
+        {
+          "yaw": 8.57,
+          "rate": 19.87,
+          "beta": 4.8,
+          "lock": 0.15,
+          "dist": 24.67,
+          "speed": 98.26,
+          "front": 1.92
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "name": "ice",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 8.25,
+          "rate": 16.65,
+          "beta": 4.08,
+          "lock": 0.14,
+          "dist": 16.72,
+          "speed": 66.17,
+          "front": 1.56
+        },
+        {
+          "yaw": 7.85,
+          "rate": 15.7,
+          "beta": 3.73,
+          "lock": 0.14,
+          "dist": 16.75,
+          "speed": 66.4,
+          "front": 1.52
+        },
+        {
+          "yaw": 7.85,
+          "rate": 15.7,
+          "beta": 3.73,
+          "lock": 0.14,
+          "dist": 16.75,
+          "speed": 66.4,
+          "front": 1.52
+        }
+      ],
+      "current": [
+        {
+          "yaw": 9.73,
+          "rate": 20.34,
+          "beta": 4.97,
+          "lock": 0.13,
+          "dist": 16.78,
+          "speed": 66.93,
+          "front": 1.74
+        },
+        {
+          "yaw": 9.73,
+          "rate": 20.37,
+          "beta": 4.87,
+          "lock": 0.13,
+          "dist": 16.83,
+          "speed": 67.41,
+          "front": 1.75
+        },
+        {
+          "yaw": 9.73,
+          "rate": 20.37,
+          "beta": 4.87,
+          "lock": 0.13,
+          "dist": 16.83,
+          "speed": 67.41,
+          "front": 1.75
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "name": "ice",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 6.71,
+          "rate": 14.32,
+          "beta": 3.77,
+          "lock": 0.14,
+          "dist": 20.97,
+          "speed": 84.33,
+          "front": 1.35
+        },
+        {
+          "yaw": 6.35,
+          "rate": 13.45,
+          "beta": 3.44,
+          "lock": 0.14,
+          "dist": 21,
+          "speed": 84.56,
+          "front": 1.32
+        },
+        {
+          "yaw": 6.35,
+          "rate": 13.45,
+          "beta": 3.44,
+          "lock": 0.14,
+          "dist": 21,
+          "speed": 84.56,
+          "front": 1.32
+        }
+      ],
+      "current": [
+        {
+          "yaw": 7.81,
+          "rate": 17.45,
+          "beta": 4.49,
+          "lock": 0.14,
+          "dist": 21.02,
+          "speed": 84.98,
+          "front": 1.5
+        },
+        {
+          "yaw": 7.75,
+          "rate": 17.37,
+          "beta": 4.37,
+          "lock": 0.13,
+          "dist": 21.07,
+          "speed": 85.43,
+          "front": 1.5
+        },
+        {
+          "yaw": 7.75,
+          "rate": 17.37,
+          "beta": 4.37,
+          "lock": 0.13,
+          "dist": 21.07,
+          "speed": 85.43,
+          "front": 1.5
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "name": "ice",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 5.37,
+          "rate": 12.22,
+          "beta": 3.32,
+          "lock": 0.15,
+          "dist": 25.22,
+          "speed": 102.46,
+          "front": 1.13
+        },
+        {
+          "yaw": 5.05,
+          "rate": 11.25,
+          "beta": 3.02,
+          "lock": 0.15,
+          "dist": 25.25,
+          "speed": 102.71,
+          "front": 1.1
+        },
+        {
+          "yaw": 5.05,
+          "rate": 11.25,
+          "beta": 3.02,
+          "lock": 0.15,
+          "dist": 25.25,
+          "speed": 102.71,
+          "front": 1.1
+        }
+      ],
+      "current": [
+        {
+          "yaw": 6.17,
+          "rate": 14.9,
+          "beta": 3.88,
+          "lock": 0.14,
+          "dist": 25.26,
+          "speed": 102.98,
+          "front": 1.25
+        },
+        {
+          "yaw": 6.06,
+          "rate": 14.69,
+          "beta": 3.73,
+          "lock": 0.14,
+          "dist": 25.3,
+          "speed": 103.4,
+          "front": 1.25
+        },
+        {
+          "yaw": 6.06,
+          "rate": 14.69,
+          "beta": 3.73,
+          "lock": 0.14,
+          "dist": 25.3,
+          "speed": 103.4,
+          "front": 1.25
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "name": "concrete",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 19.15,
+          "rate": 35.09,
+          "beta": 5.4,
+          "lock": 0.07,
+          "dist": 16.04,
+          "speed": 60.06,
+          "front": 4.25
+        },
+        {
+          "yaw": 14.94,
+          "rate": 28.88,
+          "beta": 4.44,
+          "lock": 0.16,
+          "dist": 15.12,
+          "speed": 53.25,
+          "front": 3.42
+        },
+        {
+          "yaw": 14.93,
+          "rate": 28.9,
+          "beta": 4.44,
+          "lock": 0.16,
+          "dist": 15.11,
+          "speed": 53.21,
+          "front": 3.42
+        }
+      ],
+      "current": [
+        {
+          "yaw": 20.19,
+          "rate": 37.94,
+          "beta": 6.48,
+          "lock": 0.07,
+          "dist": 16.04,
+          "speed": 60.05,
+          "front": 4.29
+        },
+        {
+          "yaw": 18.49,
+          "rate": 36.26,
+          "beta": 6.33,
+          "lock": 0.15,
+          "dist": 15.28,
+          "speed": 55.22,
+          "front": 3.85
+        },
+        {
+          "yaw": 18.49,
+          "rate": 36.29,
+          "beta": 6.33,
+          "lock": 0.16,
+          "dist": 15.27,
+          "speed": 55.18,
+          "front": 3.85
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "name": "concrete",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 15.85,
+          "rate": 28.13,
+          "beta": 5.35,
+          "lock": 0.07,
+          "dist": 20.38,
+          "speed": 78.92,
+          "front": 3.92
+        },
+        {
+          "yaw": 12.4,
+          "rate": 24.43,
+          "beta": 4.72,
+          "lock": 0.16,
+          "dist": 19.35,
+          "speed": 71.16,
+          "front": 3.07
+        },
+        {
+          "yaw": 12.4,
+          "rate": 24.46,
+          "beta": 4.72,
+          "lock": 0.17,
+          "dist": 19.34,
+          "speed": 71.11,
+          "front": 3.07
+        }
+      ],
+      "current": [
+        {
+          "yaw": 16.67,
+          "rate": 30.94,
+          "beta": 6.23,
+          "lock": 0.07,
+          "dist": 20.38,
+          "speed": 78.88,
+          "front": 3.96
+        },
+        {
+          "yaw": 15.09,
+          "rate": 30.03,
+          "beta": 6.3,
+          "lock": 0.16,
+          "dist": 19.5,
+          "speed": 72.92,
+          "front": 3.44
+        },
+        {
+          "yaw": 15.09,
+          "rate": 30.05,
+          "beta": 6.3,
+          "lock": 0.16,
+          "dist": 19.49,
+          "speed": 72.88,
+          "front": 3.44
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "name": "concrete",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 13.43,
+          "rate": 24.65,
+          "beta": 5.41,
+          "lock": 0.07,
+          "dist": 24.69,
+          "speed": 97.56,
+          "front": 3.57
+        },
+        {
+          "yaw": 10.03,
+          "rate": 20.93,
+          "beta": 4.58,
+          "lock": 0.17,
+          "dist": 23.61,
+          "speed": 89.22,
+          "front": 2.63
+        },
+        {
+          "yaw": 10.03,
+          "rate": 20.94,
+          "beta": 4.58,
+          "lock": 0.17,
+          "dist": 23.6,
+          "speed": 89.17,
+          "front": 2.63
+        }
+      ],
+      "current": [
+        {
+          "yaw": 14.09,
+          "rate": 27.17,
+          "beta": 6.1,
+          "lock": 0.07,
+          "dist": 24.69,
+          "speed": 97.53,
+          "front": 3.6
+        },
+        {
+          "yaw": 12.21,
+          "rate": 26.61,
+          "beta": 5.94,
+          "lock": 0.16,
+          "dist": 23.73,
+          "speed": 90.73,
+          "front": 2.97
+        },
+        {
+          "yaw": 12.21,
+          "rate": 26.62,
+          "beta": 5.94,
+          "lock": 0.16,
+          "dist": 23.72,
+          "speed": 90.69,
+          "front": 2.97
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "name": "rock",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 15.46,
+          "rate": 26.96,
+          "beta": 5.89,
+          "lock": 0.09,
+          "dist": 16.13,
+          "speed": 60.67,
+          "front": 3.17
+        },
+        {
+          "yaw": 12.6,
+          "rate": 24.46,
+          "beta": 4.54,
+          "lock": 0.16,
+          "dist": 15.69,
+          "speed": 57.88,
+          "front": 2.75
+        },
+        {
+          "yaw": 12.6,
+          "rate": 24.46,
+          "beta": 4.54,
+          "lock": 0.16,
+          "dist": 15.69,
+          "speed": 57.88,
+          "front": 2.75
+        }
+      ],
+      "current": [
+        {
+          "yaw": 16.65,
+          "rate": 30.03,
+          "beta": 6.84,
+          "lock": 0.09,
+          "dist": 16.14,
+          "speed": 60.95,
+          "front": 3.26
+        },
+        {
+          "yaw": 15.63,
+          "rate": 30.84,
+          "beta": 6.23,
+          "lock": 0.15,
+          "dist": 15.83,
+          "speed": 59.52,
+          "front": 3.11
+        },
+        {
+          "yaw": 15.63,
+          "rate": 30.84,
+          "beta": 6.23,
+          "lock": 0.15,
+          "dist": 15.83,
+          "speed": 59.52,
+          "front": 3.11
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "name": "rock",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 13.11,
+          "rate": 23.34,
+          "beta": 5.78,
+          "lock": 0.09,
+          "dist": 20.44,
+          "speed": 79.36,
+          "front": 2.93
+        },
+        {
+          "yaw": 10.35,
+          "rate": 20.63,
+          "beta": 4.51,
+          "lock": 0.16,
+          "dist": 19.94,
+          "speed": 75.88,
+          "front": 2.43
+        },
+        {
+          "yaw": 10.35,
+          "rate": 20.63,
+          "beta": 4.51,
+          "lock": 0.16,
+          "dist": 19.94,
+          "speed": 75.88,
+          "front": 2.43
+        }
+      ],
+      "current": [
+        {
+          "yaw": 13.94,
+          "rate": 25.37,
+          "beta": 6.58,
+          "lock": 0.09,
+          "dist": 20.45,
+          "speed": 79.46,
+          "front": 2.97
+        },
+        {
+          "yaw": 12.67,
+          "rate": 25.94,
+          "beta": 5.93,
+          "lock": 0.15,
+          "dist": 20.06,
+          "speed": 77.35,
+          "front": 2.75
+        },
+        {
+          "yaw": 12.67,
+          "rate": 25.94,
+          "beta": 5.93,
+          "lock": 0.15,
+          "dist": 20.06,
+          "speed": 77.35,
+          "front": 2.75
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "name": "rock",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 11.19,
+          "rate": 21.26,
+          "beta": 5.63,
+          "lock": 0.09,
+          "dist": 24.73,
+          "speed": 97.88,
+          "front": 2.65
+        },
+        {
+          "yaw": 8.36,
+          "rate": 17.92,
+          "beta": 4.25,
+          "lock": 0.16,
+          "dist": 24.19,
+          "speed": 93.96,
+          "front": 2.07
+        },
+        {
+          "yaw": 8.36,
+          "rate": 17.92,
+          "beta": 4.25,
+          "lock": 0.16,
+          "dist": 24.19,
+          "speed": 93.96,
+          "front": 2.07
+        }
+      ],
+      "current": [
+        {
+          "yaw": 11.86,
+          "rate": 23.37,
+          "beta": 6.29,
+          "lock": 0.09,
+          "dist": 24.74,
+          "speed": 97.95,
+          "front": 2.68
+        },
+        {
+          "yaw": 10.19,
+          "rate": 23.12,
+          "beta": 5.43,
+          "lock": 0.16,
+          "dist": 24.29,
+          "speed": 95.21,
+          "front": 2.36
+        },
+        {
+          "yaw": 10.19,
+          "rate": 23.12,
+          "beta": 5.43,
+          "lock": 0.16,
+          "dist": 24.29,
+          "speed": 95.21,
+          "front": 2.36
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "name": "mud",
+      "kph": 85,
+      "old": [
+        {
+          "yaw": 14.23,
+          "rate": 24.75,
+          "beta": 5.65,
+          "lock": 0.09,
+          "dist": 16.16,
+          "speed": 60.97,
+          "front": 2.89
+        },
+        {
+          "yaw": 11.92,
+          "rate": 23.13,
+          "beta": 4.45,
+          "lock": 0.16,
+          "dist": 15.84,
+          "speed": 59.03,
+          "front": 2.57
+        },
+        {
+          "yaw": 11.92,
+          "rate": 23.13,
+          "beta": 4.45,
+          "lock": 0.16,
+          "dist": 15.84,
+          "speed": 59.03,
+          "front": 2.57
+        }
+      ],
+      "current": [
+        {
+          "yaw": 15.6,
+          "rate": 28.48,
+          "beta": 6.61,
+          "lock": 0.09,
+          "dist": 16.18,
+          "speed": 61.42,
+          "front": 3.02
+        },
+        {
+          "yaw": 14.8,
+          "rate": 29.31,
+          "beta": 6.06,
+          "lock": 0.15,
+          "dist": 15.97,
+          "speed": 60.59,
+          "front": 2.92
+        },
+        {
+          "yaw": 14.8,
+          "rate": 29.31,
+          "beta": 6.06,
+          "lock": 0.15,
+          "dist": 15.97,
+          "speed": 60.59,
+          "front": 2.92
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "name": "mud",
+      "kph": 105,
+      "old": [
+        {
+          "yaw": 12.09,
+          "rate": 21.18,
+          "beta": 5.58,
+          "lock": 0.1,
+          "dist": 20.46,
+          "speed": 79.54,
+          "front": 2.65
+        },
+        {
+          "yaw": 9.76,
+          "rate": 19.5,
+          "beta": 4.37,
+          "lock": 0.16,
+          "dist": 20.08,
+          "speed": 77.04,
+          "front": 2.27
+        },
+        {
+          "yaw": 9.76,
+          "rate": 19.5,
+          "beta": 4.37,
+          "lock": 0.16,
+          "dist": 20.08,
+          "speed": 77.04,
+          "front": 2.27
+        }
+      ],
+      "current": [
+        {
+          "yaw": 13.01,
+          "rate": 24.03,
+          "beta": 6.34,
+          "lock": 0.09,
+          "dist": 20.47,
+          "speed": 79.81,
+          "front": 2.73
+        },
+        {
+          "yaw": 11.97,
+          "rate": 24.71,
+          "beta": 5.72,
+          "lock": 0.15,
+          "dist": 20.2,
+          "speed": 78.44,
+          "front": 2.57
+        },
+        {
+          "yaw": 11.97,
+          "rate": 24.71,
+          "beta": 5.72,
+          "lock": 0.15,
+          "dist": 20.2,
+          "speed": 78.44,
+          "front": 2.57
+        }
+      ]
+    },
+    {
+      "id": "i20",
+      "name": "mud",
+      "kph": 125,
+      "old": [
+        {
+          "yaw": 10.32,
+          "rate": 19.33,
+          "beta": 5.4,
+          "lock": 0.1,
+          "dist": 24.75,
+          "speed": 98.01,
+          "front": 2.38
+        },
+        {
+          "yaw": 7.87,
+          "rate": 16.93,
+          "beta": 4.08,
+          "lock": 0.16,
+          "dist": 24.33,
+          "speed": 95.13,
+          "front": 1.92
+        },
+        {
+          "yaw": 7.87,
+          "rate": 16.93,
+          "beta": 4.08,
+          "lock": 0.16,
+          "dist": 24.33,
+          "speed": 95.13,
+          "front": 1.92
+        }
+      ],
+      "current": [
+        {
+          "yaw": 11,
+          "rate": 21.77,
+          "beta": 6.02,
+          "lock": 0.09,
+          "dist": 24.75,
+          "speed": 98.17,
+          "front": 2.44
+        },
+        {
+          "yaw": 9.59,
+          "rate": 21.93,
+          "beta": 5.2,
+          "lock": 0.15,
+          "dist": 24.43,
+          "speed": 96.31,
+          "front": 2.19
+        },
+        {
+          "yaw": 9.59,
+          "rate": 21.93,
+          "beta": 5.2,
+          "lock": 0.15,
+          "dist": 24.43,
+          "speed": 96.31,
+          "front": 2.19
+        }
+      ]
+    }
+  ]
+}

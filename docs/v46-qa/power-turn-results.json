@@ -1,0 +1,3078 @@
+{
+  "cases": 96,
+  "mirrored": 96,
+  "straightUnchanged": 32,
+  "catches": 32,
+  "worstCatch": 1.525,
+  "worstRecoveredSlip": 0.01,
+  "surfaces": {
+    "wet": {
+      "V45meanSideslip": 0.708,
+      "V46meanSideslip": 3.317,
+      "meanYawBefore": 35.617,
+      "meanYawAfter": 26.202,
+      "midPedalSideslip": 1.866
+    },
+    "gravel": {
+      "V45meanSideslip": 1.439,
+      "V46meanSideslip": 6.128,
+      "meanYawBefore": 29.886,
+      "meanYawAfter": 25.445,
+      "midPedalSideslip": 2.699
+    },
+    "tarmac": {
+      "V45meanSideslip": 0.953,
+      "V46meanSideslip": 4.143,
+      "meanYawBefore": 34.259,
+      "meanYawAfter": 26.352,
+      "midPedalSideslip": 2.119
+    },
+    "snow": {
+      "V45meanSideslip": 1.671,
+      "V46meanSideslip": 10.723,
+      "meanYawBefore": 22.838,
+      "meanYawAfter": 24.955,
+      "midPedalSideslip": 4.077
+    },
+    "ice": {
+      "V45meanSideslip": 1.501,
+      "V46meanSideslip": 13.333,
+      "meanYawBefore": 16.014,
+      "meanYawAfter": 22.286,
+      "midPedalSideslip": 6.054
+    },
+    "concrete": {
+      "V45meanSideslip": 1.287,
+      "V46meanSideslip": 5.53,
+      "meanYawBefore": 31.646,
+      "meanYawAfter": 26.124,
+      "midPedalSideslip": 2.501
+    },
+    "rock": {
+      "V45meanSideslip": 1.607,
+      "V46meanSideslip": 8.421,
+      "meanYawBefore": 26.686,
+      "meanYawAfter": 25.506,
+      "midPedalSideslip": 3.257
+    },
+    "mud": {
+      "V45meanSideslip": 1.645,
+      "V46meanSideslip": 9.321,
+      "meanYawBefore": 25.322,
+      "meanYawAfter": 25.409,
+      "midPedalSideslip": 3.527
+    }
+  },
+  "casesDetail": [
+    {
+      "id": "works",
+      "surface": "wet",
+      "speed": 55,
+      "before": {
+        "yaw": 40.875,
+        "beta": 0.89,
+        "rate": 48.696,
+        "speed": 72.402,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 31.111,
+        "beta": 1.367,
+        "rate": 33.68,
+        "speed": 64.422,
+        "rearSlip": 0.053,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 30.118,
+        "beta": 3.194,
+        "rate": 33.172,
+        "speed": 71.358,
+        "rearSlip": 0.127,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "works",
+      "surface": "wet",
+      "speed": 75,
+      "before": {
+        "yaw": 35.179,
+        "beta": 0.746,
+        "rate": 40.522,
+        "speed": 90.098,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 26.439,
+        "beta": 1.788,
+        "rate": 30.481,
+        "speed": 80.108,
+        "rearSlip": 0.045,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 25.462,
+        "beta": 3.077,
+        "rate": 30.521,
+        "speed": 87.156,
+        "rearSlip": 0.102,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "works",
+      "surface": "wet",
+      "speed": 95,
+      "before": {
+        "yaw": 29.96,
+        "beta": 0.626,
+        "rate": 33.62,
+        "speed": 103.288,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 22.212,
+        "beta": 2.512,
+        "rate": 27.504,
+        "speed": 95.187,
+        "rearSlip": 0.045,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 22.456,
+        "beta": 3.918,
+        "rate": 27.545,
+        "speed": 100.571,
+        "rearSlip": 0.097,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "works",
+      "surface": "gravel",
+      "speed": 55,
+      "before": {
+        "yaw": 35.714,
+        "beta": 1.786,
+        "rate": 41.594,
+        "speed": 71.317,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 28.195,
+        "beta": 2.407,
+        "rate": 30.912,
+        "speed": 61.477,
+        "rearSlip": 0.066,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 30.347,
+        "beta": 7.458,
+        "rate": 33.169,
+        "speed": 67.004,
+        "rearSlip": 0.248,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "works",
+      "surface": "gravel",
+      "speed": 75,
+      "before": {
+        "yaw": 28.999,
+        "beta": 1.413,
+        "rate": 32.308,
+        "speed": 86.599,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 23.023,
+        "beta": 2.71,
+        "rate": 27.676,
+        "speed": 77.694,
+        "rearSlip": 0.055,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 24.45,
+        "beta": 5.599,
+        "rate": 27.783,
+        "speed": 83.195,
+        "rearSlip": 0.165,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "works",
+      "surface": "gravel",
+      "speed": 95,
+      "before": {
+        "yaw": 24.106,
+        "beta": 1.172,
+        "rate": 26.378,
+        "speed": 100.39,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 18.984,
+        "beta": 3.063,
+        "rate": 23.403,
+        "speed": 93.412,
+        "rearSlip": 0.055,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 21.386,
+        "beta": 5.852,
+        "rate": 23.666,
+        "speed": 97.328,
+        "rearSlip": 0.144,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "works",
+      "surface": "tarmac",
+      "speed": 55,
+      "before": {
+        "yaw": 39.831,
+        "beta": 1.188,
+        "rate": 47.433,
+        "speed": 71.721,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 30.697,
+        "beta": 1.697,
+        "rate": 33.265,
+        "speed": 63.571,
+        "rearSlip": 0.057,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 30.736,
+        "beta": 4.553,
+        "rate": 34.073,
+        "speed": 70.786,
+        "rearSlip": 0.161,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "works",
+      "surface": "tarmac",
+      "speed": 75,
+      "before": {
+        "yaw": 33.666,
+        "beta": 0.973,
+        "rate": 38.413,
+        "speed": 89.172,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 25.747,
+        "beta": 2.066,
+        "rate": 30.126,
+        "speed": 79.416,
+        "rearSlip": 0.048,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 25.392,
+        "beta": 3.769,
+        "rate": 30.176,
+        "speed": 86.077,
+        "rearSlip": 0.117,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "works",
+      "surface": "tarmac",
+      "speed": 95,
+      "before": {
+        "yaw": 28.448,
+        "beta": 0.813,
+        "rate": 31.665,
+        "speed": 102.52,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 21.494,
+        "beta": 2.661,
+        "rate": 26.626,
+        "speed": 94.669,
+        "rearSlip": 0.047,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 22.576,
+        "beta": 4.422,
+        "rate": 26.691,
+        "speed": 99.641,
+        "rearSlip": 0.108,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "works",
+      "surface": "snow",
+      "speed": 55,
+      "before": {
+        "yaw": 27.979,
+        "beta": 2.065,
+        "rate": 31.335,
+        "speed": 67.48,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 24.759,
+        "beta": 4.403,
+        "rate": 27.542,
+        "speed": 58.511,
+        "rearSlip": 0.093,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 30.853,
+        "beta": 13.928,
+        "rate": 38.511,
+        "speed": 59.973,
+        "rearSlip": 0.475,
+        "power": 0.722
+      }
+    },
+    {
+      "id": "works",
+      "surface": "snow",
+      "speed": 75,
+      "before": {
+        "yaw": 21.902,
+        "beta": 1.611,
+        "rate": 23.846,
+        "speed": 82.934,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 19.346,
+        "beta": 3.907,
+        "rate": 22.771,
+        "speed": 75.34,
+        "rearSlip": 0.071,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 24.129,
+        "beta": 10.274,
+        "rate": 29.272,
+        "speed": 77.7,
+        "rearSlip": 0.324,
+        "power": 0.726
+      }
+    },
+    {
+      "id": "works",
+      "surface": "snow",
+      "speed": 95,
+      "before": {
+        "yaw": 17.923,
+        "beta": 1.334,
+        "rate": 19.353,
+        "speed": 97.405,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 15.866,
+        "beta": 4.036,
+        "rate": 19.401,
+        "speed": 92.902,
+        "rearSlip": 0.07,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 19.706,
+        "beta": 8.39,
+        "rate": 24.294,
+        "speed": 93.458,
+        "rearSlip": 0.237,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "works",
+      "surface": "ice",
+      "speed": 55,
+      "before": {
+        "yaw": 19.909,
+        "beta": 1.843,
+        "rate": 21.754,
+        "speed": 63.474,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 20.975,
+        "beta": 6.879,
+        "rate": 23.35,
+        "speed": 55.682,
+        "rearSlip": 0.153,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 26.009,
+        "beta": 15.479,
+        "rate": 35.738,
+        "speed": 56.235,
+        "rearSlip": 0.792,
+        "power": 0.721
+      }
+    },
+    {
+      "id": "works",
+      "surface": "ice",
+      "speed": 75,
+      "before": {
+        "yaw": 15.27,
+        "beta": 1.441,
+        "rate": 16.461,
+        "speed": 79.403,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 16.542,
+        "beta": 5.757,
+        "rate": 19.255,
+        "speed": 72.9,
+        "rearSlip": 0.107,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 21.663,
+        "beta": 12.795,
+        "rate": 31.305,
+        "speed": 73.169,
+        "rearSlip": 0.502,
+        "power": 0.724
+      }
+    },
+    {
+      "id": "works",
+      "surface": "ice",
+      "speed": 95,
+      "before": {
+        "yaw": 12.345,
+        "beta": 1.193,
+        "rate": 13.309,
+        "speed": 94.594,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 13.89,
+        "beta": 5.627,
+        "rate": 16.599,
+        "speed": 90.396,
+        "rearSlip": 0.103,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 19.027,
+        "beta": 12.161,
+        "rate": 29.244,
+        "speed": 90.104,
+        "rearSlip": 0.485,
+        "power": 0.725
+      }
+    },
+    {
+      "id": "works",
+      "surface": "concrete",
+      "speed": 55,
+      "before": {
+        "yaw": 37.463,
+        "beta": 1.599,
+        "rate": 44.093,
+        "speed": 71.426,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 29.343,
+        "beta": 2.184,
+        "rate": 31.673,
+        "speed": 62.234,
+        "rearSlip": 0.063,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 30.957,
+        "beta": 6.641,
+        "rate": 34.113,
+        "speed": 68.297,
+        "rearSlip": 0.221,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "works",
+      "surface": "concrete",
+      "speed": 75,
+      "before": {
+        "yaw": 30.845,
+        "beta": 1.277,
+        "rate": 34.655,
+        "speed": 87.583,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 24.182,
+        "beta": 2.491,
+        "rate": 28.999,
+        "speed": 78.317,
+        "rearSlip": 0.052,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 25.137,
+        "beta": 5.033,
+        "rate": 29.051,
+        "speed": 84.208,
+        "rearSlip": 0.149,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "works",
+      "surface": "concrete",
+      "speed": 95,
+      "before": {
+        "yaw": 25.778,
+        "beta": 1.061,
+        "rate": 28.365,
+        "speed": 101.207,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 20.014,
+        "beta": 2.883,
+        "rate": 24.666,
+        "speed": 93.864,
+        "rearSlip": 0.052,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 22.064,
+        "beta": 5.389,
+        "rate": 24.831,
+        "speed": 98.153,
+        "rearSlip": 0.13,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "works",
+      "surface": "rock",
+      "speed": 55,
+      "before": {
+        "yaw": 32.325,
+        "beta": 1.992,
+        "rate": 36.929,
+        "speed": 69.707,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 26.651,
+        "beta": 3.183,
+        "rate": 30.026,
+        "speed": 60.092,
+        "rearSlip": 0.076,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 31.259,
+        "beta": 10.895,
+        "rate": 36.38,
+        "speed": 63.501,
+        "rearSlip": 0.357,
+        "power": 0.725
+      }
+    },
+    {
+      "id": "works",
+      "surface": "rock",
+      "speed": 75,
+      "before": {
+        "yaw": 25.726,
+        "beta": 1.561,
+        "rate": 28.311,
+        "speed": 84.902,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 21.212,
+        "beta": 3.22,
+        "rate": 25.23,
+        "speed": 76.602,
+        "rearSlip": 0.061,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 24.451,
+        "beta": 7.795,
+        "rate": 26.277,
+        "speed": 80.785,
+        "rearSlip": 0.231,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "works",
+      "surface": "rock",
+      "speed": 95,
+      "before": {
+        "yaw": 21.216,
+        "beta": 1.293,
+        "rate": 23.039,
+        "speed": 98.999,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 17.238,
+        "beta": 3.469,
+        "rate": 21.368,
+        "speed": 92.681,
+        "rearSlip": 0.061,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 20.744,
+        "beta": 7.157,
+        "rate": 22.641,
+        "speed": 95.533,
+        "rearSlip": 0.184,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "works",
+      "surface": "mud",
+      "speed": 55,
+      "before": {
+        "yaw": 30.81,
+        "beta": 2.037,
+        "rate": 34.934,
+        "speed": 68.913,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 25.969,
+        "beta": 3.58,
+        "rate": 29.212,
+        "speed": 59.534,
+        "rearSlip": 0.081,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 31.331,
+        "beta": 12.148,
+        "rate": 37.514,
+        "speed": 62.129,
+        "rearSlip": 0.4,
+        "power": 0.724
+      }
+    },
+    {
+      "id": "works",
+      "surface": "mud",
+      "speed": 75,
+      "before": {
+        "yaw": 24.36,
+        "beta": 1.593,
+        "rate": 26.694,
+        "speed": 84.199,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 20.491,
+        "beta": 3.451,
+        "rate": 24.295,
+        "speed": 76.159,
+        "rearSlip": 0.064,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 24.396,
+        "beta": 8.724,
+        "rate": 26.863,
+        "speed": 79.69,
+        "rearSlip": 0.264,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "works",
+      "surface": "mud",
+      "speed": 95,
+      "before": {
+        "yaw": 20.03,
+        "beta": 1.319,
+        "rate": 21.695,
+        "speed": 98.433,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 16.604,
+        "beta": 3.654,
+        "rate": 20.619,
+        "speed": 92.476,
+        "rearSlip": 0.064,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 20.41,
+        "beta": 7.638,
+        "rate": 23.038,
+        "speed": 94.777,
+        "rearSlip": 0.202,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "a3",
+      "surface": "wet",
+      "speed": 55,
+      "before": {
+        "yaw": 39.319,
+        "beta": 0.802,
+        "rate": 46.598,
+        "speed": 72.424,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 29.867,
+        "beta": 1.227,
+        "rate": 32.481,
+        "speed": 64.68,
+        "rearSlip": 0.052,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 28.993,
+        "beta": 2.839,
+        "rate": 31.868,
+        "speed": 71.278,
+        "rearSlip": 0.12,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "a3",
+      "surface": "wet",
+      "speed": 75,
+      "before": {
+        "yaw": 34.752,
+        "beta": 0.69,
+        "rate": 40.497,
+        "speed": 90.122,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 25.665,
+        "beta": 1.68,
+        "rate": 28.911,
+        "speed": 80.311,
+        "rearSlip": 0.044,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 24.801,
+        "beta": 2.91,
+        "rate": 28.951,
+        "speed": 87.348,
+        "rearSlip": 0.098,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "a3",
+      "surface": "wet",
+      "speed": 95,
+      "before": {
+        "yaw": 29.874,
+        "beta": 0.584,
+        "rate": 33.928,
+        "speed": 103.315,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 21.657,
+        "beta": 2.398,
+        "rate": 26.162,
+        "speed": 95.342,
+        "rearSlip": 0.044,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 21.814,
+        "beta": 3.691,
+        "rate": 26.203,
+        "speed": 100.764,
+        "rearSlip": 0.093,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "a3",
+      "surface": "gravel",
+      "speed": 55,
+      "before": {
+        "yaw": 35.311,
+        "beta": 1.743,
+        "rate": 41.554,
+        "speed": 71.332,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 27.317,
+        "beta": 2.233,
+        "rate": 29.467,
+        "speed": 61.811,
+        "rearSlip": 0.064,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 28.91,
+        "beta": 6.53,
+        "rate": 31.768,
+        "speed": 67.705,
+        "rearSlip": 0.224,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "a3",
+      "surface": "gravel",
+      "speed": 75,
+      "before": {
+        "yaw": 29.012,
+        "beta": 1.391,
+        "rate": 32.593,
+        "speed": 86.754,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 22.588,
+        "beta": 2.563,
+        "rate": 27.083,
+        "speed": 77.934,
+        "rearSlip": 0.054,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 23.715,
+        "beta": 5.161,
+        "rate": 27.13,
+        "speed": 83.581,
+        "rearSlip": 0.155,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "a3",
+      "surface": "gravel",
+      "speed": 95,
+      "before": {
+        "yaw": 24.203,
+        "beta": 1.155,
+        "rate": 26.667,
+        "speed": 100.521,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 18.731,
+        "beta": 2.938,
+        "rate": 23.009,
+        "speed": 93.571,
+        "rearSlip": 0.054,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 20.841,
+        "beta": 5.48,
+        "rate": 23.165,
+        "speed": 97.64,
+        "rearSlip": 0.136,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "a3",
+      "surface": "tarmac",
+      "speed": 55,
+      "before": {
+        "yaw": 38.679,
+        "beta": 1.103,
+        "rate": 46.198,
+        "speed": 71.722,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 29.501,
+        "beta": 1.543,
+        "rate": 32.129,
+        "speed": 63.952,
+        "rearSlip": 0.056,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 29.462,
+        "beta": 4.053,
+        "rate": 32.653,
+        "speed": 71.311,
+        "rearSlip": 0.151,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "a3",
+      "surface": "tarmac",
+      "speed": 75,
+      "before": {
+        "yaw": 33.398,
+        "beta": 0.927,
+        "rate": 38.543,
+        "speed": 89.347,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 25.023,
+        "beta": 1.919,
+        "rate": 28.568,
+        "speed": 79.714,
+        "rearSlip": 0.047,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 24.711,
+        "beta": 3.565,
+        "rate": 28.639,
+        "speed": 86.427,
+        "rearSlip": 0.113,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "a3",
+      "surface": "tarmac",
+      "speed": 95,
+      "before": {
+        "yaw": 28.429,
+        "beta": 0.778,
+        "rate": 31.975,
+        "speed": 102.669,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 21.021,
+        "beta": 2.563,
+        "rate": 25.78,
+        "speed": 94.882,
+        "rearSlip": 0.046,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 21.933,
+        "beta": 4.174,
+        "rate": 25.831,
+        "speed": 99.95,
+        "rearSlip": 0.104,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "a3",
+      "surface": "snow",
+      "speed": 55,
+      "before": {
+        "yaw": 28.028,
+        "beta": 2.06,
+        "rate": 31.612,
+        "speed": 67.622,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 24.277,
+        "beta": 4.138,
+        "rate": 26.933,
+        "speed": 58.77,
+        "rearSlip": 0.089,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 29.811,
+        "beta": 12.984,
+        "rate": 37.208,
+        "speed": 60.709,
+        "rearSlip": 0.453,
+        "power": 0.723
+      }
+    },
+    {
+      "id": "a3",
+      "surface": "snow",
+      "speed": 75,
+      "before": {
+        "yaw": 22.036,
+        "beta": 1.61,
+        "rate": 24.104,
+        "speed": 83.06,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 19.083,
+        "beta": 3.744,
+        "rate": 22.263,
+        "speed": 75.524,
+        "rearSlip": 0.069,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 23.352,
+        "beta": 9.552,
+        "rate": 27.971,
+        "speed": 78.281,
+        "rearSlip": 0.307,
+        "power": 0.726
+      }
+    },
+    {
+      "id": "a3",
+      "surface": "snow",
+      "speed": 95,
+      "before": {
+        "yaw": 18.059,
+        "beta": 1.334,
+        "rate": 19.574,
+        "speed": 97.511,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 15.616,
+        "beta": 3.876,
+        "rate": 18.871,
+        "speed": 93.07,
+        "rearSlip": 0.069,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 19.12,
+        "beta": 7.874,
+        "rate": 23.159,
+        "speed": 93.896,
+        "rearSlip": 0.224,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "a3",
+      "surface": "ice",
+      "speed": 55,
+      "before": {
+        "yaw": 20.049,
+        "beta": 1.853,
+        "rate": 21.989,
+        "speed": 63.585,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 20.56,
+        "beta": 6.489,
+        "rate": 22.76,
+        "speed": 55.931,
+        "rearSlip": 0.145,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 25.274,
+        "beta": 14.763,
+        "rate": 34.509,
+        "speed": 56.851,
+        "rearSlip": 0.762,
+        "power": 0.721
+      }
+    },
+    {
+      "id": "a3",
+      "surface": "ice",
+      "speed": 75,
+      "before": {
+        "yaw": 15.405,
+        "beta": 1.449,
+        "rate": 16.649,
+        "speed": 79.501,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 16.196,
+        "beta": 5.459,
+        "rate": 18.65,
+        "speed": 73.088,
+        "rearSlip": 0.102,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 20.894,
+        "beta": 12.038,
+        "rate": 30.016,
+        "speed": 73.811,
+        "rearSlip": 0.484,
+        "power": 0.725
+      }
+    },
+    {
+      "id": "a3",
+      "surface": "ice",
+      "speed": 95,
+      "before": {
+        "yaw": 12.464,
+        "beta": 1.2,
+        "rate": 13.467,
+        "speed": 94.668,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 13.538,
+        "beta": 5.334,
+        "rate": 15.97,
+        "speed": 90.579,
+        "rearSlip": 0.099,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 18.24,
+        "beta": 11.402,
+        "rate": 27.86,
+        "speed": 90.839,
+        "rearSlip": 0.468,
+        "power": 0.725
+      }
+    },
+    {
+      "id": "a3",
+      "surface": "concrete",
+      "speed": 55,
+      "before": {
+        "yaw": 36.836,
+        "beta": 1.541,
+        "rate": 43.773,
+        "speed": 71.435,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 28.324,
+        "beta": 2,
+        "rate": 30.619,
+        "speed": 62.592,
+        "rearSlip": 0.061,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 29.526,
+        "beta": 5.816,
+        "rate": 32.75,
+        "speed": 68.964,
+        "rearSlip": 0.201,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "a3",
+      "surface": "concrete",
+      "speed": 75,
+      "before": {
+        "yaw": 30.777,
+        "beta": 1.247,
+        "rate": 34.913,
+        "speed": 87.746,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 23.634,
+        "beta": 2.333,
+        "rate": 27.955,
+        "speed": 78.582,
+        "rearSlip": 0.051,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 24.325,
+        "beta": 4.634,
+        "rate": 27.998,
+        "speed": 84.609,
+        "rearSlip": 0.14,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "a3",
+      "surface": "concrete",
+      "speed": 95,
+      "before": {
+        "yaw": 25.844,
+        "beta": 1.038,
+        "rate": 28.667,
+        "speed": 101.345,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 19.681,
+        "beta": 2.781,
+        "rate": 24.213,
+        "speed": 94.048,
+        "rearSlip": 0.051,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 21.482,
+        "beta": 5.043,
+        "rate": 24.312,
+        "speed": 98.465,
+        "rearSlip": 0.124,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "a3",
+      "surface": "rock",
+      "speed": 55,
+      "before": {
+        "yaw": 32.187,
+        "beta": 1.97,
+        "rate": 37.119,
+        "speed": 69.867,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 25.946,
+        "beta": 2.955,
+        "rate": 28.673,
+        "speed": 60.394,
+        "rearSlip": 0.073,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 29.722,
+        "beta": 9.68,
+        "rate": 34.646,
+        "speed": 64.4,
+        "rearSlip": 0.331,
+        "power": 0.726
+      }
+    },
+    {
+      "id": "a3",
+      "surface": "rock",
+      "speed": 75,
+      "before": {
+        "yaw": 25.82,
+        "beta": 1.55,
+        "rate": 28.597,
+        "speed": 85.043,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 20.944,
+        "beta": 3.07,
+        "rate": 24.797,
+        "speed": 76.802,
+        "rearSlip": 0.06,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 23.708,
+        "beta": 7.196,
+        "rate": 25.544,
+        "speed": 81.252,
+        "rearSlip": 0.215,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "a3",
+      "surface": "rock",
+      "speed": 95,
+      "before": {
+        "yaw": 21.343,
+        "beta": 1.285,
+        "rate": 23.298,
+        "speed": 99.118,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 17.079,
+        "beta": 3.34,
+        "rate": 20.933,
+        "speed": 92.806,
+        "rearSlip": 0.06,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 20.199,
+        "beta": 6.718,
+        "rate": 21.849,
+        "speed": 95.893,
+        "rearSlip": 0.174,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "a3",
+      "surface": "mud",
+      "speed": 55,
+      "before": {
+        "yaw": 30.758,
+        "beta": 2.023,
+        "rate": 35.175,
+        "speed": 69.067,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 25.39,
+        "beta": 3.342,
+        "rate": 28.296,
+        "speed": 59.81,
+        "rearSlip": 0.078,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 30.018,
+        "beta": 11.05,
+        "rate": 35.995,
+        "speed": 62.959,
+        "rearSlip": 0.376,
+        "power": 0.725
+      }
+    },
+    {
+      "id": "a3",
+      "surface": "mud",
+      "speed": 75,
+      "before": {
+        "yaw": 24.472,
+        "beta": 1.586,
+        "rate": 26.972,
+        "speed": 84.335,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 20.257,
+        "beta": 3.298,
+        "rate": 23.843,
+        "speed": 76.345,
+        "rearSlip": 0.063,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 23.64,
+        "beta": 8.07,
+        "rate": 25.646,
+        "speed": 80.205,
+        "rearSlip": 0.246,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "a3",
+      "surface": "mud",
+      "speed": 95,
+      "before": {
+        "yaw": 20.166,
+        "beta": 1.314,
+        "rate": 21.952,
+        "speed": 98.535,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 16.434,
+        "beta": 3.517,
+        "rate": 20.148,
+        "speed": 92.519,
+        "rearSlip": 0.062,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 19.815,
+        "beta": 7.14,
+        "rate": 21.972,
+        "speed": 95.193,
+        "rearSlip": 0.191,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "gr",
+      "surface": "wet",
+      "speed": 55,
+      "before": {
+        "yaw": 41.787,
+        "beta": 0.724,
+        "rate": 49.675,
+        "speed": 73.441,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 31.725,
+        "beta": 1.278,
+        "rate": 34.238,
+        "speed": 65.275,
+        "rearSlip": 0.053,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 30.378,
+        "beta": 2.94,
+        "rate": 33.536,
+        "speed": 71.271,
+        "rearSlip": 0.126,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "gr",
+      "surface": "wet",
+      "speed": 75,
+      "before": {
+        "yaw": 36.066,
+        "beta": 0.611,
+        "rate": 41.633,
+        "speed": 91.229,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 27.055,
+        "beta": 1.699,
+        "rate": 31.244,
+        "speed": 80.838,
+        "rearSlip": 0.046,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 25.845,
+        "beta": 2.947,
+        "rate": 31.273,
+        "speed": 88.245,
+        "rearSlip": 0.102,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "gr",
+      "surface": "wet",
+      "speed": 95,
+      "before": {
+        "yaw": 30.818,
+        "beta": 0.514,
+        "rate": 34.646,
+        "speed": 104.206,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 22.756,
+        "beta": 2.49,
+        "rate": 28.26,
+        "speed": 95.745,
+        "rearSlip": 0.045,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 22.767,
+        "beta": 3.842,
+        "rate": 28.295,
+        "speed": 101.455,
+        "rearSlip": 0.098,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "gr",
+      "surface": "gravel",
+      "speed": 55,
+      "before": {
+        "yaw": 36.499,
+        "beta": 1.707,
+        "rate": 42.63,
+        "speed": 71.499,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 28.601,
+        "beta": 2.276,
+        "rate": 31.699,
+        "speed": 62.501,
+        "rearSlip": 0.067,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 30.675,
+        "beta": 7.53,
+        "rate": 33.405,
+        "speed": 68.487,
+        "rearSlip": 0.261,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "gr",
+      "surface": "gravel",
+      "speed": 75,
+      "before": {
+        "yaw": 29.759,
+        "beta": 1.356,
+        "rate": 33.231,
+        "speed": 87.944,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 23.436,
+        "beta": 2.607,
+        "rate": 28.499,
+        "speed": 78.567,
+        "rearSlip": 0.056,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 24.751,
+        "beta": 5.542,
+        "rate": 28.54,
+        "speed": 84.487,
+        "rearSlip": 0.171,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "gr",
+      "surface": "gravel",
+      "speed": 95,
+      "before": {
+        "yaw": 24.815,
+        "beta": 1.126,
+        "rate": 27.181,
+        "speed": 101.466,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 19.486,
+        "beta": 2.977,
+        "rate": 24.082,
+        "speed": 94.033,
+        "rearSlip": 0.055,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 21.943,
+        "beta": 5.951,
+        "rate": 24.237,
+        "speed": 98.267,
+        "rearSlip": 0.153,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "gr",
+      "surface": "tarmac",
+      "speed": 55,
+      "before": {
+        "yaw": 40.664,
+        "beta": 1.045,
+        "rate": 48.398,
+        "speed": 72.954,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 31.194,
+        "beta": 1.606,
+        "rate": 33.716,
+        "speed": 64.738,
+        "rearSlip": 0.058,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 30.952,
+        "beta": 4.383,
+        "rate": 34.35,
+        "speed": 71.23,
+        "rearSlip": 0.165,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "gr",
+      "surface": "tarmac",
+      "speed": 75,
+      "before": {
+        "yaw": 34.482,
+        "beta": 0.861,
+        "rate": 39.454,
+        "speed": 90.685,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 26.253,
+        "beta": 1.964,
+        "rate": 30.877,
+        "speed": 80.406,
+        "rearSlip": 0.049,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 25.658,
+        "beta": 3.677,
+        "rate": 30.914,
+        "speed": 87.545,
+        "rearSlip": 0.121,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "gr",
+      "surface": "tarmac",
+      "speed": 95,
+      "before": {
+        "yaw": 29.254,
+        "beta": 0.721,
+        "rate": 32.631,
+        "speed": 103.73,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 21.98,
+        "beta": 2.655,
+        "rate": 27.417,
+        "speed": 95.419,
+        "rearSlip": 0.048,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 22.953,
+        "beta": 4.389,
+        "rate": 27.461,
+        "speed": 100.794,
+        "rearSlip": 0.112,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "gr",
+      "surface": "snow",
+      "speed": 55,
+      "before": {
+        "yaw": 28.68,
+        "beta": 2.052,
+        "rate": 32.201,
+        "speed": 68.751,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 25.071,
+        "beta": 4.248,
+        "rate": 28.108,
+        "speed": 59.35,
+        "rearSlip": 0.095,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 31.468,
+        "beta": 14.465,
+        "rate": 38.573,
+        "speed": 60.983,
+        "rearSlip": 0.506,
+        "power": 0.721
+      }
+    },
+    {
+      "id": "gr",
+      "surface": "snow",
+      "speed": 75,
+      "before": {
+        "yaw": 22.518,
+        "beta": 1.604,
+        "rate": 24.536,
+        "speed": 84.038,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 19.574,
+        "beta": 3.798,
+        "rate": 23.247,
+        "speed": 76.065,
+        "rearSlip": 0.073,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 24.78,
+        "beta": 10.68,
+        "rate": 29.934,
+        "speed": 78.491,
+        "rearSlip": 0.35,
+        "power": 0.725
+      }
+    },
+    {
+      "id": "gr",
+      "surface": "snow",
+      "speed": 95,
+      "before": {
+        "yaw": 18.471,
+        "beta": 1.329,
+        "rate": 19.94,
+        "speed": 98.274,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 16.024,
+        "beta": 3.947,
+        "rate": 19.807,
+        "speed": 92.727,
+        "rearSlip": 0.072,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 20.373,
+        "beta": 8.769,
+        "rate": 25.484,
+        "speed": 93.987,
+        "rearSlip": 0.258,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "gr",
+      "surface": "ice",
+      "speed": 55,
+      "before": {
+        "yaw": 20.45,
+        "beta": 1.859,
+        "rate": 22.363,
+        "speed": 64.476,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 21.42,
+        "beta": 6.986,
+        "rate": 23.731,
+        "speed": 56.264,
+        "rearSlip": 0.162,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 26.366,
+        "beta": 15.933,
+        "rate": 35.467,
+        "speed": 56.958,
+        "rearSlip": 0.903,
+        "power": 0.719
+      }
+    },
+    {
+      "id": "gr",
+      "surface": "ice",
+      "speed": 75,
+      "before": {
+        "yaw": 15.718,
+        "beta": 1.455,
+        "rate": 16.934,
+        "speed": 80.273,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 16.821,
+        "beta": 5.724,
+        "rate": 19.597,
+        "speed": 73.451,
+        "rearSlip": 0.111,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 22.319,
+        "beta": 13.372,
+        "rate": 31.689,
+        "speed": 73.642,
+        "rearSlip": 0.544,
+        "power": 0.723
+      }
+    },
+    {
+      "id": "gr",
+      "surface": "ice",
+      "speed": 95,
+      "before": {
+        "yaw": 12.732,
+        "beta": 1.208,
+        "rate": 13.708,
+        "speed": 95.266,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 14.133,
+        "beta": 5.618,
+        "rate": 16.91,
+        "speed": 90.944,
+        "rearSlip": 0.108,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 19.087,
+        "beta": 11.555,
+        "rate": 26.445,
+        "speed": 89.899,
+        "rearSlip": 0.384,
+        "power": 0.725
+      }
+    },
+    {
+      "id": "gr",
+      "surface": "concrete",
+      "speed": 55,
+      "before": {
+        "yaw": 38.265,
+        "beta": 1.496,
+        "rate": 45.128,
+        "speed": 71.729,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 29.812,
+        "beta": 2.075,
+        "rate": 32.157,
+        "speed": 63.304,
+        "rearSlip": 0.064,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 31.325,
+        "beta": 6.705,
+        "rate": 34.47,
+        "speed": 69.842,
+        "rearSlip": 0.232,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "gr",
+      "surface": "concrete",
+      "speed": 75,
+      "before": {
+        "yaw": 31.633,
+        "beta": 1.201,
+        "rate": 35.634,
+        "speed": 88.992,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 24.647,
+        "beta": 2.392,
+        "rate": 29.848,
+        "speed": 79.233,
+        "rearSlip": 0.054,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 25.473,
+        "beta": 4.988,
+        "rate": 29.879,
+        "speed": 85.553,
+        "rearSlip": 0.155,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "gr",
+      "surface": "concrete",
+      "speed": 95,
+      "before": {
+        "yaw": 26.526,
+        "beta": 1,
+        "rate": 29.231,
+        "speed": 102.334,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 20.504,
+        "beta": 2.878,
+        "rate": 25.412,
+        "speed": 94.535,
+        "rearSlip": 0.052,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 22.613,
+        "beta": 5.439,
+        "rate": 25.51,
+        "speed": 99.154,
+        "rearSlip": 0.137,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "gr",
+      "surface": "rock",
+      "speed": 55,
+      "before": {
+        "yaw": 33.084,
+        "beta": 1.949,
+        "rate": 37.913,
+        "speed": 71.127,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 26.99,
+        "beta": 3.032,
+        "rate": 30.812,
+        "speed": 61.03,
+        "rearSlip": 0.078,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 31.802,
+        "beta": 11.253,
+        "rate": 36.557,
+        "speed": 64.719,
+        "rearSlip": 0.381,
+        "power": 0.725
+      }
+    },
+    {
+      "id": "gr",
+      "surface": "rock",
+      "speed": 75,
+      "before": {
+        "yaw": 26.426,
+        "beta": 1.531,
+        "rate": 29.128,
+        "speed": 86.135,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 21.552,
+        "beta": 3.114,
+        "rate": 25.894,
+        "speed": 77.4,
+        "rearSlip": 0.063,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 24.922,
+        "beta": 7.943,
+        "rate": 26.734,
+        "speed": 81.881,
+        "rearSlip": 0.246,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "gr",
+      "surface": "rock",
+      "speed": 95,
+      "before": {
+        "yaw": 21.851,
+        "beta": 1.269,
+        "rate": 23.736,
+        "speed": 99.985,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 17.753,
+        "beta": 3.368,
+        "rate": 21.908,
+        "speed": 93.198,
+        "rearSlip": 0.062,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 21.367,
+        "beta": 7.397,
+        "rate": 23.423,
+        "speed": 96.315,
+        "rearSlip": 0.197,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "gr",
+      "surface": "mud",
+      "speed": 55,
+      "before": {
+        "yaw": 31.553,
+        "beta": 2.006,
+        "rate": 35.881,
+        "speed": 70.279,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 26.295,
+        "beta": 3.43,
+        "rate": 29.94,
+        "speed": 60.435,
+        "rearSlip": 0.083,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 31.935,
+        "beta": 12.598,
+        "rate": 37.709,
+        "speed": 63.25,
+        "rearSlip": 0.426,
+        "power": 0.723
+      }
+    },
+    {
+      "id": "gr",
+      "surface": "mud",
+      "speed": 75,
+      "before": {
+        "yaw": 25.031,
+        "beta": 1.572,
+        "rate": 27.466,
+        "speed": 85.387,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 20.799,
+        "beta": 3.343,
+        "rate": 24.885,
+        "speed": 76.926,
+        "rearSlip": 0.066,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 24.941,
+        "beta": 8.972,
+        "rate": 27.348,
+        "speed": 80.676,
+        "rearSlip": 0.283,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "gr",
+      "surface": "mud",
+      "speed": 95,
+      "before": {
+        "yaw": 20.637,
+        "beta": 1.303,
+        "rate": 22.36,
+        "speed": 99.368,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 17.02,
+        "beta": 3.569,
+        "rate": 21.104,
+        "speed": 92.883,
+        "rearSlip": 0.065,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 21.034,
+        "beta": 7.916,
+        "rate": 23.823,
+        "speed": 95.489,
+        "rearSlip": 0.218,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "i20",
+      "surface": "wet",
+      "speed": 55,
+      "before": {
+        "yaw": 42.46,
+        "beta": 0.922,
+        "rate": 50.5,
+        "speed": 71.708,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 32.915,
+        "beta": 1.466,
+        "rate": 35.678,
+        "speed": 63.039,
+        "rearSlip": 0.051,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 31.81,
+        "beta": 3.257,
+        "rate": 35.151,
+        "speed": 70.375,
+        "rearSlip": 0.118,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "i20",
+      "surface": "wet",
+      "speed": 75,
+      "before": {
+        "yaw": 35.943,
+        "beta": 0.755,
+        "rate": 40.976,
+        "speed": 88.675,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 27.708,
+        "beta": 1.932,
+        "rate": 32.174,
+        "speed": 78.928,
+        "rearSlip": 0.043,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 26.653,
+        "beta": 3.16,
+        "rate": 32.237,
+        "speed": 85.555,
+        "rearSlip": 0.096,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "i20",
+      "surface": "wet",
+      "speed": 95,
+      "before": {
+        "yaw": 30.367,
+        "beta": 0.63,
+        "rate": 33.75,
+        "speed": 102.151,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 23.082,
+        "beta": 2.558,
+        "rate": 28.577,
+        "speed": 94.302,
+        "rearSlip": 0.043,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 23.323,
+        "beta": 4.024,
+        "rate": 28.64,
+        "speed": 99.297,
+        "rearSlip": 0.091,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "i20",
+      "surface": "gravel",
+      "speed": 55,
+      "before": {
+        "yaw": 36.538,
+        "beta": 1.814,
+        "rate": 42.145,
+        "speed": 70.21,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 29.515,
+        "beta": 2.537,
+        "rate": 32.619,
+        "speed": 60.273,
+        "rearSlip": 0.063,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 31.485,
+        "beta": 7.262,
+        "rate": 34.255,
+        "speed": 65.484,
+        "rearSlip": 0.22,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "i20",
+      "surface": "gravel",
+      "speed": 75,
+      "before": {
+        "yaw": 29.372,
+        "beta": 1.424,
+        "rate": 32.484,
+        "speed": 85.378,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 23.826,
+        "beta": 2.863,
+        "rate": 28.416,
+        "speed": 76.704,
+        "rearSlip": 0.052,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 25.047,
+        "beta": 5.413,
+        "rate": 28.687,
+        "speed": 81.925,
+        "rearSlip": 0.146,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "i20",
+      "surface": "gravel",
+      "speed": 95,
+      "before": {
+        "yaw": 24.308,
+        "beta": 1.177,
+        "rate": 26.44,
+        "speed": 99.426,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 19.333,
+        "beta": 3.215,
+        "rate": 24.085,
+        "speed": 92.76,
+        "rearSlip": 0.052,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 21.79,
+        "beta": 5.76,
+        "rate": 24.488,
+        "speed": 96.338,
+        "rearSlip": 0.129,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "i20",
+      "surface": "tarmac",
+      "speed": 55,
+      "before": {
+        "yaw": 41.173,
+        "beta": 1.221,
+        "rate": 48.73,
+        "speed": 71.465,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 32.379,
+        "beta": 1.814,
+        "rate": 35.079,
+        "speed": 62.225,
+        "rearSlip": 0.055,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 32.178,
+        "beta": 4.46,
+        "rate": 35.741,
+        "speed": 69.019,
+        "rearSlip": 0.146,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "i20",
+      "surface": "tarmac",
+      "speed": 75,
+      "before": {
+        "yaw": 34.299,
+        "beta": 0.984,
+        "rate": 38.752,
+        "speed": 87.801,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 26.902,
+        "beta": 2.219,
+        "rate": 31.75,
+        "speed": 78.28,
+        "rearSlip": 0.046,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 26.39,
+        "beta": 3.79,
+        "rate": 31.818,
+        "speed": 84.559,
+        "rearSlip": 0.108,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "i20",
+      "surface": "tarmac",
+      "speed": 95,
+      "before": {
+        "yaw": 28.786,
+        "beta": 0.817,
+        "rate": 31.773,
+        "speed": 101.425,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 22.232,
+        "beta": 2.72,
+        "rate": 27.456,
+        "speed": 93.836,
+        "rearSlip": 0.046,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 23.277,
+        "beta": 4.484,
+        "rate": 27.575,
+        "speed": 98.439,
+        "rearSlip": 0.1,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "i20",
+      "surface": "snow",
+      "speed": 55,
+      "before": {
+        "yaw": 28.35,
+        "beta": 2.087,
+        "rate": 31.541,
+        "speed": 66.312,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 25.554,
+        "beta": 4.55,
+        "rate": 28.406,
+        "speed": 57.541,
+        "rearSlip": 0.088,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 31.424,
+        "beta": 13.466,
+        "rate": 39.16,
+        "speed": 58.88,
+        "rearSlip": 0.42,
+        "power": 0.723
+      }
+    },
+    {
+      "id": "i20",
+      "surface": "snow",
+      "speed": 75,
+      "before": {
+        "yaw": 22.086,
+        "beta": 1.623,
+        "rate": 23.944,
+        "speed": 81.927,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 19.943,
+        "beta": 4.071,
+        "rate": 23.58,
+        "speed": 74.525,
+        "rearSlip": 0.068,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 24.423,
+        "beta": 9.977,
+        "rate": 28.798,
+        "speed": 76.838,
+        "rearSlip": 0.285,
+        "power": 0.726
+      }
+    },
+    {
+      "id": "i20",
+      "surface": "snow",
+      "speed": 95,
+      "before": {
+        "yaw": 18.021,
+        "beta": 1.34,
+        "rate": 19.395,
+        "speed": 96.621,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 16.381,
+        "beta": 4.206,
+        "rate": 20.182,
+        "speed": 92.119,
+        "rearSlip": 0.067,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 20.021,
+        "beta": 8.312,
+        "rate": 23.678,
+        "speed": 92.742,
+        "rearSlip": 0.213,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "i20",
+      "surface": "ice",
+      "speed": 55,
+      "before": {
+        "yaw": 20.08,
+        "beta": 1.862,
+        "rate": 21.863,
+        "speed": 62.55,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 21.472,
+        "beta": 6.969,
+        "rate": 24.026,
+        "speed": 54.945,
+        "rearSlip": 0.141,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 27.04,
+        "beta": 15.617,
+        "rate": 37.677,
+        "speed": 55.019,
+        "rearSlip": 0.646,
+        "power": 0.721
+      }
+    },
+    {
+      "id": "i20",
+      "surface": "ice",
+      "speed": 75,
+      "before": {
+        "yaw": 15.356,
+        "beta": 1.452,
+        "rate": 16.523,
+        "speed": 78.607,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 17.026,
+        "beta": 5.962,
+        "rate": 20.014,
+        "speed": 72.241,
+        "rearSlip": 0.101,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 22.08,
+        "beta": 12.706,
+        "rate": 31.816,
+        "speed": 72.35,
+        "rearSlip": 0.442,
+        "power": 0.724
+      }
+    },
+    {
+      "id": "i20",
+      "surface": "ice",
+      "speed": 95,
+      "before": {
+        "yaw": 12.386,
+        "beta": 1.199,
+        "rate": 13.335,
+        "speed": 93.992,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 14.347,
+        "beta": 5.847,
+        "rate": 17.361,
+        "speed": 89.755,
+        "rearSlip": 0.098,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 19.434,
+        "beta": 12.173,
+        "rate": 29.645,
+        "speed": 89.29,
+        "rearSlip": 0.427,
+        "power": 0.725
+      }
+    },
+    {
+      "id": "i20",
+      "surface": "concrete",
+      "speed": 55,
+      "before": {
+        "yaw": 38.462,
+        "beta": 1.629,
+        "rate": 44.845,
+        "speed": 71.254,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 30.778,
+        "beta": 2.307,
+        "rate": 33.315,
+        "speed": 60.977,
+        "rearSlip": 0.06,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 32.169,
+        "beta": 6.457,
+        "rate": 35.313,
+        "speed": 66.694,
+        "rearSlip": 0.196,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "i20",
+      "surface": "concrete",
+      "speed": 75,
+      "before": {
+        "yaw": 31.299,
+        "beta": 1.288,
+        "rate": 34.874,
+        "speed": 86.304,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 25.114,
+        "beta": 2.641,
+        "rate": 29.888,
+        "speed": 77.272,
+        "rearSlip": 0.05,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 25.847,
+        "beta": 4.869,
+        "rate": 30.045,
+        "speed": 82.855,
+        "rearSlip": 0.132,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "i20",
+      "surface": "concrete",
+      "speed": 95,
+      "before": {
+        "yaw": 26.028,
+        "beta": 1.066,
+        "rate": 28.452,
+        "speed": 100.184,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 20.511,
+        "beta": 3.044,
+        "rate": 25.352,
+        "speed": 93.145,
+        "rearSlip": 0.05,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 22.575,
+        "beta": 5.342,
+        "rate": 25.645,
+        "speed": 97.074,
+        "rearSlip": 0.118,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "i20",
+      "surface": "rock",
+      "speed": 55,
+      "before": {
+        "yaw": 32.896,
+        "beta": 2.017,
+        "rate": 37.258,
+        "speed": 68.406,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 27.699,
+        "beta": 3.344,
+        "rate": 31.163,
+        "speed": 58.998,
+        "rearSlip": 0.073,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 32.024,
+        "beta": 10.489,
+        "rate": 36.524,
+        "speed": 62.263,
+        "rearSlip": 0.315,
+        "power": 0.726
+      }
+    },
+    {
+      "id": "i20",
+      "surface": "rock",
+      "speed": 75,
+      "before": {
+        "yaw": 25.995,
+        "beta": 1.573,
+        "rate": 28.441,
+        "speed": 83.779,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 21.858,
+        "beta": 3.375,
+        "rate": 25.975,
+        "speed": 75.705,
+        "rearSlip": 0.058,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 24.862,
+        "beta": 7.534,
+        "rate": 27.085,
+        "speed": 79.719,
+        "rearSlip": 0.203,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "i20",
+      "surface": "rock",
+      "speed": 95,
+      "before": {
+        "yaw": 21.359,
+        "beta": 1.298,
+        "rate": 23.083,
+        "speed": 98.127,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 17.622,
+        "beta": 3.619,
+        "rate": 22.099,
+        "speed": 93.056,
+        "rearSlip": 0.058,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 21.018,
+        "beta": 6.998,
+        "rate": 23.207,
+        "speed": 94.703,
+        "rearSlip": 0.165,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "i20",
+      "surface": "mud",
+      "speed": 55,
+      "before": {
+        "yaw": 31.298,
+        "beta": 2.061,
+        "rate": 35.207,
+        "speed": 67.659,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 26.912,
+        "beta": 3.733,
+        "rate": 30.189,
+        "speed": 58.487,
+        "rearSlip": 0.077,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 31.968,
+        "beta": 11.677,
+        "rate": 37.749,
+        "speed": 60.98,
+        "rearSlip": 0.353,
+        "power": 0.725
+      }
+    },
+    {
+      "id": "i20",
+      "surface": "mud",
+      "speed": 75,
+      "before": {
+        "yaw": 24.595,
+        "beta": 1.605,
+        "rate": 26.811,
+        "speed": 83.118,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 21.087,
+        "beta": 3.607,
+        "rate": 25.068,
+        "speed": 75.298,
+        "rearSlip": 0.061,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 24.75,
+        "beta": 8.438,
+        "rate": 26.817,
+        "speed": 78.712,
+        "rearSlip": 0.232,
+        "power": 0.727
+      }
+    },
+    {
+      "id": "i20",
+      "surface": "mud",
+      "speed": 95,
+      "before": {
+        "yaw": 20.159,
+        "beta": 1.325,
+        "rate": 21.749,
+        "speed": 97.581,
+        "rearSlip": 0,
+        "power": 0
+      },
+      "partial": {
+        "yaw": 17.131,
+        "beta": 3.806,
+        "rate": 21.37,
+        "speed": 92.923,
+        "rearSlip": 0.061,
+        "power": 0.4
+      },
+      "current": {
+        "yaw": 20.666,
+        "beta": 7.478,
+        "rate": 22.872,
+        "speed": 94.008,
+        "rearSlip": 0.18,
+        "power": 0.727
+      }
+    }
+  ],
+  "recoveryDetail": [
+    {
+      "id": "works",
+      "surface": "wet",
+      "peak": 3.265,
+      "catchAt": 0.175,
+      "exit": 0
+    },
+    {
+      "id": "works",
+      "surface": "gravel",
+      "peak": 5.803,
+      "catchAt": 0.375,
+      "exit": 0
+    },
+    {
+      "id": "works",
+      "surface": "tarmac",
+      "peak": 3.923,
+      "catchAt": 0.2,
+      "exit": 0
+    },
+    {
+      "id": "works",
+      "surface": "snow",
+      "peak": 11.419,
+      "catchAt": 0.85,
+      "exit": 0
+    },
+    {
+      "id": "works",
+      "surface": "ice",
+      "peak": 17.346,
+      "catchAt": 1.525,
+      "exit": 0.01
+    },
+    {
+      "id": "works",
+      "surface": "concrete",
+      "peak": 5.224,
+      "catchAt": 0.275,
+      "exit": 0
+    },
+    {
+      "id": "works",
+      "surface": "rock",
+      "peak": 8.126,
+      "catchAt": 0.558,
+      "exit": 0
+    },
+    {
+      "id": "works",
+      "surface": "mud",
+      "peak": 9.245,
+      "catchAt": 0.658,
+      "exit": 0
+    },
+    {
+      "id": "a3",
+      "surface": "wet",
+      "peak": 3.085,
+      "catchAt": 0.183,
+      "exit": 0
+    },
+    {
+      "id": "a3",
+      "surface": "gravel",
+      "peak": 5.368,
+      "catchAt": 0.308,
+      "exit": 0
+    },
+    {
+      "id": "a3",
+      "surface": "tarmac",
+      "peak": 3.706,
+      "catchAt": 0.2,
+      "exit": 0
+    },
+    {
+      "id": "a3",
+      "surface": "snow",
+      "peak": 10.487,
+      "catchAt": 0.825,
+      "exit": 0
+    },
+    {
+      "id": "a3",
+      "surface": "ice",
+      "peak": 16.174,
+      "catchAt": 1.525,
+      "exit": 0.01
+    },
+    {
+      "id": "a3",
+      "surface": "concrete",
+      "peak": 4.82,
+      "catchAt": 0.275,
+      "exit": 0
+    },
+    {
+      "id": "a3",
+      "surface": "rock",
+      "peak": 7.473,
+      "catchAt": 0.533,
+      "exit": 0
+    },
+    {
+      "id": "a3",
+      "surface": "mud",
+      "peak": 8.486,
+      "catchAt": 0.625,
+      "exit": 0
+    },
+    {
+      "id": "gr",
+      "surface": "wet",
+      "peak": 3.133,
+      "catchAt": 0.175,
+      "exit": 0
+    },
+    {
+      "id": "gr",
+      "surface": "gravel",
+      "peak": 5.744,
+      "catchAt": 0.358,
+      "exit": 0
+    },
+    {
+      "id": "gr",
+      "surface": "tarmac",
+      "peak": 3.817,
+      "catchAt": 0.192,
+      "exit": 0
+    },
+    {
+      "id": "gr",
+      "surface": "snow",
+      "peak": 11.86,
+      "catchAt": 0.842,
+      "exit": 0
+    },
+    {
+      "id": "gr",
+      "surface": "ice",
+      "peak": 17.977,
+      "catchAt": 1.517,
+      "exit": 0.007
+    },
+    {
+      "id": "gr",
+      "surface": "concrete",
+      "peak": 5.071,
+      "catchAt": 0.25,
+      "exit": 0
+    },
+    {
+      "id": "gr",
+      "surface": "rock",
+      "peak": 8.271,
+      "catchAt": 0.55,
+      "exit": 0
+    },
+    {
+      "id": "gr",
+      "surface": "mud",
+      "peak": 9.499,
+      "catchAt": 0.65,
+      "exit": 0
+    },
+    {
+      "id": "i20",
+      "surface": "wet",
+      "peak": 3.375,
+      "catchAt": 0.175,
+      "exit": 0
+    },
+    {
+      "id": "i20",
+      "surface": "gravel",
+      "peak": 5.624,
+      "catchAt": 0.358,
+      "exit": 0
+    },
+    {
+      "id": "i20",
+      "surface": "tarmac",
+      "peak": 3.971,
+      "catchAt": 0.2,
+      "exit": 0
+    },
+    {
+      "id": "i20",
+      "surface": "snow",
+      "peak": 10.949,
+      "catchAt": 0.783,
+      "exit": 0
+    },
+    {
+      "id": "i20",
+      "surface": "ice",
+      "peak": 16.912,
+      "catchAt": 1.425,
+      "exit": 0.004
+    },
+    {
+      "id": "i20",
+      "surface": "concrete",
+      "peak": 5.068,
+      "catchAt": 0.258,
+      "exit": 0
+    },
+    {
+      "id": "i20",
+      "surface": "rock",
+      "peak": 7.82,
+      "catchAt": 0.525,
+      "exit": 0
+    },
+    {
+      "id": "i20",
+      "surface": "mud",
+      "peak": 8.875,
+      "catchAt": 0.608,
+      "exit": 0
+    }
+  ]
+}

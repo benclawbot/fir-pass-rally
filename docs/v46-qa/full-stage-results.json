@@ -1,0 +1,114 @@
+[
+  {
+    "id": "fir-pass",
+    "length": 1850,
+    "time": 123.88,
+    "contacts": 0,
+    "lateral": 0.14,
+    "speedKmh": 64,
+    "longestAirHeightM": 0,
+    "airEvents": 0,
+    "surfaceGrip": [
+      1,
+      1
+    ]
+  },
+  {
+    "id": "ouninpohja",
+    "length": 2160,
+    "time": 146.83,
+    "contacts": 0,
+    "lateral": 0.14,
+    "speedKmh": 64,
+    "longestAirHeightM": 0,
+    "airEvents": 0,
+    "surfaceGrip": [
+      0.78,
+      0.78
+    ]
+  },
+  {
+    "id": "fafe",
+    "length": 1880,
+    "time": 133.1,
+    "contacts": 0,
+    "lateral": 0.29,
+    "speedKmh": 63,
+    "longestAirHeightM": 0,
+    "airEvents": 0,
+    "surfaceGrip": [
+      0.73,
+      0.95
+    ]
+  },
+  {
+    "id": "monte-lerno",
+    "length": 2050,
+    "time": 182.67,
+    "contacts": 0,
+    "lateral": 0.29,
+    "speedKmh": 61,
+    "longestAirHeightM": 0,
+    "airEvents": 0,
+    "surfaceGrip": [
+      0.68,
+      0.68
+    ]
+  },
+  {
+    "id": "turini-entrevaux",
+    "length": 1960,
+    "time": 165.35,
+    "contacts": 0,
+    "lateral": 0.33,
+    "speedKmh": 63,
+    "longestAirHeightM": 0,
+    "airEvents": 0,
+    "surfaceGrip": [
+      0.39,
+      0.94
+    ]
+  },
+  {
+    "id": "vargasen",
+    "length": 2240,
+    "time": 160.22,
+    "contacts": 0,
+    "lateral": 0.4,
+    "speedKmh": 55,
+    "longestAirHeightM": 0,
+    "airEvents": 0,
+    "surfaceGrip": [
+      0.42,
+      0.57
+    ]
+  },
+  {
+    "id": "panzerplatte",
+    "length": 2000,
+    "time": 153.59,
+    "contacts": 0,
+    "lateral": 0.18,
+    "speedKmh": 64,
+    "longestAirHeightM": 0,
+    "airEvents": 0,
+    "surfaceGrip": [
+      0.84,
+      0.96
+    ]
+  },
+  {
+    "id": "sweet-lamb",
+    "length": 1800,
+    "time": 151.72,
+    "contacts": 0,
+    "lateral": 0.14,
+    "speedKmh": 59,
+    "longestAirHeightM": 0,
+    "airEvents": 0,
+    "surfaceGrip": [
+      0.47,
+      0.64
+    ]
+  }
+]

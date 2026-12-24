@@ -1,0 +1,15 @@
+fir {"weak":[0.016,0.039],"strong":[0.009,0.021],"phone":[0,5],"ms":[0,37.5],"cockpitMM":[0.321,0.539],"chaseMM":[0.138,0.231]}
+uneven {"weak":[0.031,0.054],"strong":[0.051,0.064],"phone":[5,10],"ms":[48.5,90.5],"cockpitMM":[1.2,1.364],"chaseMM":[0.499,0.564]}
+fafePaved {"weak":[0.016,0.039],"strong":[0.009,0.021],"phone":[0,5],"ms":[0,37.5],"cockpitMM":[0.333,0.56],"chaseMM":[0.139,0.232]}
+fafeLoose {"weak":[0.213,0.213],"strong":[0.113,0.113],"phone":[14,14],"ms":[162.5,182],"cockpitMM":[2.041,2.041],"chaseMM":[0.917,0.917]}
+fafeExit {"weak":[0.215,0.215],"strong":[0.114,0.114],"phone":[14,14],"ms":[195,182],"cockpitMM":[2.36,2.36],"chaseMM":[0.931,0.931]}
+nightPaved {"weak":[0.016,0.039],"strong":[0.009,0.021],"phone":[0,5],"ms":[0,37.5],"cockpitMM":[0.326,0.548],"chaseMM":[0.138,0.232]}
+nightIce {"weak":[0.016,0.039],"strong":[0.009,0.021],"phone":[0,5],"ms":[0,37.5],"cockpitMM":[0.352,0.591],"chaseMM":[0.137,0.23]}
+slabs {"weak":[0.054,0.077],"strong":[0.044,0.056],"phone":[7,15],"ms":[71,148],"cockpitMM":[0.853,1.047],"chaseMM":[0.348,0.433]}
+germanPaved {"weak":[0.016,0.039],"strong":[0.009,0.021],"phone":[0,5],"ms":[0,37.5],"cockpitMM":[0.361,0.606],"chaseMM":[0.137,0.23]}
+snow {"weak":[0.119,0.146],"strong":[0.064,0.078],"phone":[14,13],"ms":[133.5,149.5],"cockpitMM":[1.311,1.561],"chaseMM":[0.55,0.655]}
+snowIce {"weak":[0.041,0.056],"strong":[0.022,0.03],"phone":[0,5],"ms":[0,40],"cockpitMM":[0.556,0.693],"chaseMM":[0.236,0.294]}
+forest {"weak":[0.212,0.212],"strong":[0.113,0.113],"phone":[14,14],"ms":[199,182],"cockpitMM":[2.25,2.25],"chaseMM":[0.91,0.91]}
+rocks {"weak":[0.297,0.297],"strong":[0.158,0.158],"phone":[14,14],"ms":[199,224],"cockpitMM":[3.13,3.13],"chaseMM":[1.264,1.264]}
+wetGravel {"weak":[0.215,0.215],"strong":[0.114,0.114],"phone":[14,14],"ms":[184.5,182],"cockpitMM":[2.128,2.128],"chaseMM":[0.934,0.934]}
+PASS: matched V45/V46 surface samples, camera transforms, both actuators, real stage driving, bumps, settings and cancellation.

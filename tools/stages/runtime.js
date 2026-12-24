@@ -61,7 +61,8 @@ var RallyStage=(()=>{
   const c=car.c,d=car.d,stage=c.stage,k=stage?.typ||"fir",surfaceMat=mat||surface(stage,d);
   const sat=x=>Math.max(0,Math.min(1,x)),ground=car.airborne?0:1;
   // Presence of a paved surface is independent from its grip (wet tarmac and ice can both be smooth).
-  const paved=.025,loose=.14+.85*surfaceMat.rough,shoulder=sat(car.off||0);
+  // A light tyre hum on smooth pavement; exposed stone and loose gravel stay stronger.
+  const paved=.105,loose=.14+.85*surfaceMat.rough,shoulder=sat(car.off||0);
   let texture=paved,concrete=0;
   if(k==="por"){
    const gravel=sat((.95-surfaceMat.grip)/(.95-.73));
@@ -70,7 +71,8 @@ var RallyStage=(()=>{
    concrete=sat((.96-surfaceMat.grip)/(.96-.84));
    texture=paved+.095*concrete;
   }else if(k==="swe"){
-   texture=.11+.27*sat((surfaceMat.grip-.42)/(.57-.42));
+   // Polished ice has little grain; the studded, packed-snow ruts have more.
+   texture=.16+.31*sat((surfaceMat.grip-.42)/(.57-.42));
   }else if(k!=="fir"&&k!=="alp")texture=loose;
   texture=sat(texture+(1-texture)*shoulder);
   const moving=sat(Math.abs(speed)/16)*ground,rows=c.road;
