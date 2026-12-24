@@ -1,0 +1,20 @@
+# V34 tyre projections: contact particles, gravel, snow, mud and water
+
+Visual references (no copied footage, photographs or audio):
+- [WRC 2026 Photo of the Year: Evans in Rally Sweden](https://www.wrc.com/en/news/rimola-s-rally-sweden-image-wins-wrc-photo-of-the-year), snow plume backlit by low sun; powder remains airborne behind the wake.
+- [Toyota Gazoo Racing: Behind the Scenes of Wild Road](https://toyotagazooracing.com/our-story/wild-road-bts/), real road footage on gravel and tyre surfaces.
+- [Toyota 2023 Rally Finland day 3](https://toyotagazooracing.com/wrc/release/2023/rd09-day3/), wet ruts and gravel high-speed racing.
+- [WRC 2026 Swedish winter conditions](https://www.wrc.com/en/events/wrc-rally-sweden-2026/), hard-packed snow/ice and soft roadside snow.
+
+The original V33 trail used similarly shaped soft puffs and coarse motes with one recency-only queue. New material-specific optics/trajectories:
+- Dry gravel: separated fine warm dust plus rotating centimetric angular stone fragments; lightly turbulent translucent volume, sun-direction scattering.
+- Sweden/Alpine ice: layered white/blue powder and irregular soft snow clumps; reduced volume on polished ice.
+- Wet asphalt: thin low mist and translucent small velocity-aligned droplets. Sweet Lamb's actual 831–847m ford uses its depth envelope, all four tyres, and torn longer fluid sheets.
+- Mud: dark damp earth fragments, reduced airborne aerosol and different drag. Off-road wet Fir transitions to muddy material. Dry clean tarmac has no fake gravel.
+- Every birth comes from real world tyre contact positions and interpolated contact travel. Wheel rotation, throttle/spin, locked rear lateral friction, sideslip/rotation and surface depth shape the material's quantity and trajectory. Ballistic gravity/drag, real packed ground collision and depth occlusion suppress particles below terrain; airborne tyres never emit. Old material may remain in the air after takeoff.
+- One instanced draw, former 220/440 mobile/desktop cap and former 48-byte element stride. Cloud and solid/liquid pools separated so older suspended material survives bursts; camera-distance sorted alpha instead of newest/oldest order. The initial native snow capture exposed hard road-depth intersection edges; a final soft-contact pass fades the powder against its true terrain clearance and axle-derived slope, removing those rectangles. No new textures downloaded; existing grit texture and stage climates are used.
+
+Validation:
+- `node tools/test_tyre_spray.cjs dist/rally.js` original contract material particles, capped count, mirrored locked sideslip, stationary/airborne/dry suppression.
+- `node tools/test_spray_v34.cjs dist/rally.js [previous-rally.js]` extended stage actual physics/geometry and material test. All eight packed stages, real terrain collision and max 205/220 mobile instances; no false clean-tarmac plume. Synthetic film/depth test distinguishes specks vs ford flow. Actual Fafe jump begins with car at 1757m and drives with steering/throttle (no mid-run pose assignment); 174 airborne ticks at 120Hz, peak 2.77m, one clean landing, 114 post-landing particles. Repeated reset deterministic. Node-side measurement includes simulator-produced pose plus the spray submission mock, not physical FPS: typical emitting stage spray work ~0.5–0.95 ms/frame, ford ~1.5 ms; original ~0.09–0.18ms; physical Android GPU not measured.
+- `RALLY_SPRAY_TRACE=1 RALLY_WIDTH=840 RALLY_HEIGHT=472 node tools/trace_stage.cjs 1488 /tmp/gravel dist/rally.js monte-lerno`; `python tools/replay_stage.py /tmp/gravel normal` exercises actual production draw stream in EGL GLES 3.2. Also used Vargåsen 230m, Sweet Lamb 831m (ford) and 525m (mud), Ouninpohja 96m, Fir Pass 400m, Turini 737m, Panzerplatte 220m; matched unchanged V33 baseline for gravel, snow, ford and Finland. `RALLY_V34_SPRAY_JUMP=1 ... trace_stage.cjs 1757 ... fafe` captures genuine takeoff, airborne, landing and contact recovery. Native screenshots are gameplay, not generated target art.

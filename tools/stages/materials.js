@@ -1,9 +1,9 @@
 const houseMaterials=`__BUILDINGS__`;
 function terrainMaterial(k){
  const turf={
-  fir:[[.124,.18,.066],[.271,.272,.124]],fin:[[.227,.334,.081],[.634,.691,.246]],
-  por:[[.245,.341,.083],[.622,.591,.202]],sar:[[.243,.28,.12],[.697,.543,.325]],
-  wal:[[.192,.221,.105],[.585,.472,.232]],ger:[[.228,.307,.092],[.614,.541,.295]],
+  fir:[[.115,.181,.072],[.30,.324,.145]],fin:[[.163,.274,.091],[.492,.617,.228]],
+  por:[[.22,.32,.089],[.58,.58,.228]],sar:[[.20,.252,.114],[.61,.498,.32]],
+  wal:[[.14,.259,.099],[.47,.5,.208]],ger:[[.191,.31,.095],[.56,.553,.27]],
   swe:[[.66,.738,.817],[.946,.972,.99]],alp:[[.28,.248,.179],[.522,.494,.462]]
  }[k];
  const dirt={fin:[.632,.573,.486],por:[.682,.539,.383],sar:[.679,.538,.411],
@@ -13,7 +13,13 @@ function terrainMaterial(k){
   vec3 gr=texture(grit,P.xy*.046).rgb;
   vec3 clods=texture(shingleMap,P.xy*.369+.069*gr.rg).rgb;
   vec3 grain=texture(grit,P.xy*1.36).rgb;
-  float coarse=luminance(landSample);
+  // Actual scan detail at a second rotated scale; break the huge repeated
+  // landscape texel into metre-sized soil, leaf litter and rock mottling.
+  vec2 diagonal=mat2(.782,.623,-.623,.782)*P.xy;
+  vec3 detail=texture(groundMap,diagonal*${k==="fir"?".68":k==="swe"?".94":k==="alp"?".72":".49"}+.116*gr.rb).rgb;
+  vec3 soilDetail=texture(soil,P.xy*.71+.078*gr.gb).rgb;
+  float coarse=luminance(landSample),detailLum=luminance(detail);
+  float soilLum=luminance(soilDetail);
   float ground=clamp(.53+1.15*(gr.g-.5)+.66*(gr.r-.5)+.42*(grain.g-.5),.035,.972);
   float turfMask=smoothstep(.03,.912,ground+.77*(coarse-.37));
   float steep=1.-smoothstep(.58,.96,abs(n.z));
@@ -47,22 +53,61 @@ function terrainMaterial(k){
    c=mix(c,stone*vec3(1.086,1.01,.96)*(.87+.237*grain.r),steep*.82);
   }
   c*=.903+.176*(gr.r-.5)+.081*abs(n.z);
-  ${k==="por"||k==="fin"||k==="ger"||k==="wal"?`
-   float variation=.47+.20*sin(P.x*.406+P.y*.571)+.245*sin(P.x*.034+P.y*.085+1.45);
-   c*=.868+.172*variation+.163*grain.b;
-   c=mix(c,.743*landSample*vec3(1.,1.096,.938),.303*turfMask*(1.-steep));
-  `:""}
+  // Mineral/organic colour variation follows world-space exposure rather
+  // than the viewer, and remains identical in the local car probe/mirror.
+  float broad=.51+.19*sin(P.x*.113+P.y*.177)+.20*sin(P.x*.031-P.y*.051+1.7);
+  float duff=smoothstep(.47,.81,gr.r*.45+gr.g*.32+.31*broad+.18*(soilLum-.5));
+  ${k==="swe"?`
+   vec3 crystals=mix(vec3(.67,.734,.79),vec3(.99,.997,1.),smoothstep(.34,.76,detailLum));
+   c=mix(c,c*crystals*(1.14+.10*grain.b),.41);
+   c*=.91+.15*smoothstep(.14,.84,broad);
+  `:k==="alp"?`
+   c=mix(c,c*(.81+.42*detailLum),.54);
+   float scree=smoothstep(.42,.78,gr.g+.24*steep);
+   c=mix(c,detail*vec3(1.03,1.0,.93)*.87,scree*steep*.38);
+  `:k==="sar"||k==="por"?`
+   vec3 dry=mix(vec3(.31,.265,.172),vec3(.66,.555,.36),soilLum);
+   c=mix(c,dry*(.77+.32*detailLum),duff*(.28+.23*exposed));
+   c*=.82+.38*detailLum+.13*broad;
+  `:k==="fir"?`
+   // Damp leaf litter and roots alternate with moss between forest trees.
+   vec3 litter=mix(vec3(.12,.101,.066),vec3(.34,.24,.129),smoothstep(.18,.73,detailLum));
+   c=mix(c,litter,duff*.44);
+   c*=.79+.39*detailLum+.10*soilLum;
+  `:`
+   vec3 humus=mix(vec3(.15,.105,.058),vec3(.36,.281,.124),soilLum);
+   c=mix(c,humus,duff*(.24+.24*exposed));
+   c*=.80+.35*detailLum+.17*broad;
+   c=mix(c,landSample*vec3(.91,1.13,.88)*(.68+.28*detailLum),.24*turfMask*(1.-steep));
+  `}
+  // Relief from the actual filtered scan height response, evaluated in the
+  // surface tangent plane. Smooth shoulder with distance; no displaced road,
+  // new collision or noisy screen-space normals. Near per-pixel rock/soil
+  // gradients help the existing sun reveal material relief on shallow banks.
+  if(passKind==0&&d<70.){
+   float height=(detailLum-.5)*${k==="swe"?".034":k==="sar"||k==="alp"?".082":".057"}+(soilLum-.5)*.025+(grain.r-.5)*.013;
+   vec3 dx=dFdx(P),dy=dFdy(P),r1=cross(dy,n),r2=cross(n,dx);
+   float determinant=dot(dx,r1);
+   vec3 grad=sign(determinant)*(dFdx(height)*r1+dFdy(height)*r2)/max(abs(determinant),.00035);
+   float weight=1.-smoothstep(30.,70.,d);
+   n=normalize(n-clamp(grad,vec3(-.38),vec3(.38))*weight);
+  }
  `;
 }
 function foliageColour(k){
- const tint={fir:[.765,.81,.746],fin:[1.17,1.167,.762],por:[1.128,1.067,.68],
-  sar:[1.145,1.074,.812],wal:[1.209,1.023,.744],ger:[1.04,1.059,.732],
+ const tint={fir:[.77,.86,.79],fin:[.98,1.108,.88],por:[1.105,1.072,.816],
+  sar:[1.12,1.04,.827],wal:[.99,1.092,.832],ger:[.994,1.069,.838],
   swe:[.728,.773,.754],alp:[.82,.844,.765]}[k];
  return `
   c*=${vec(tint)};
   float brightness=luminance(c);
   c=mix(vec3(brightness),c,.89);
-  c*=.88+.16*smoothstep(.11,.458,brightness);
+  // Leaf interiors are cooler, sunlit tips warm, and the world-space
+  // root-scale mosaic avoids a forest of identical green silhouettes.
+  float tintPatch=textureLod(grit,P.xy*.034+P.z*.011,1.7).g;
+  float tip=smoothstep(.13,.48,brightness);
+  c*=mix(vec3(.82,.93,.93),vec3(1.07,1.04,.94),tip);
+  c*=.90+.16*tip+.11*(tintPatch-.5);
   ${k==="swe"?`
    float frost=smoothstep(.185,.45,brightness+.093*n.z+.12*(texture(grit,P.xy*.304+P.z*.083).r-.5));
    c=mix(c,vec3(.713,.797,.864),.86*frost);
@@ -167,13 +212,13 @@ ${sceneryLight(k)}
 void main(){pixel=vec4(tourLandscape(normalize(ray)),1.);}`;
  if(program==="Forest edge")return `#version 300 es
 precision highp float;
-in vec3 P,C;
+in vec3 P,C,leafNormal;
 in vec2 uv;
 flat in int tuft;
-flat in float coverAlpha;
+flat in float coverAlpha,crownRepeat,profileFade;
 uniform vec4 eye,drive,plane,info;
 uniform int passKind;
-uniform sampler2D forestMap,vergeMap,grit;
+uniform sampler2D forestMap,vergeMap,grit,trees;
 out vec4 pixel;
 ${sceneryLight(k)}
 void main(){
@@ -185,13 +230,38 @@ void main(){
  if(passKind==2&&dot(plane.xyz,P)<plane.w-.023)discard;
  vec3 ray=P-eye.xyz;
  float d=max(.01,length(ray));
- vec4 m=tuft==1?texture(vergeMap,uv,-.48):texture(forestMap,uv,-.43);
- if(m.a<(tuft==1?.217:.33))discard;
- vec3 n=vec3(0.,0.,1.);
+ vec4 m;
+ if(tuft==2){
+  vec2 atlas=uv*4.,cell=floor(atlas),shape=(fract(atlas)-.025)/.95,
+   local=shape*crownRepeat;
+  vec2 tile=floor(local),f=fract(local);
+  float hash=fract(sin(dot(tile+cell*12.7,vec2(12.9898,78.233)))*43758.5453);
+  int original=int(cell.x+4.*cell.y),selected=original<4?int(floor(hash*4.)):
+   original>=10?10+int(floor(hash*2.)):4+int(floor(hash*6.));
+  // Rotate/mirror a smaller real bough image in each tile, using
+  // unwrapped UV gradients to prevent tile-boundary mipmap shimmer.
+  vec2 gx=dFdx(local)*.238,gy=dFdy(local)*.238;
+  if(hash<.50){f.x=1.-f.x;gx.x=-gx.x;gy.x=-gy.x;}
+  if(hash>.75){f=f.yx;gx=gx.yx;gy=gy.yx;}
+  vec2 coord=(vec2(selected%4,selected/4)+.025+f*.95)*.25;
+  m=textureGrad(trees,coord,gx,gy);
+  // An organic ellipse boundary rather than the rectangular card outline.
+  // Also attenuate a grazing sheet's subpixel side before it becomes a
+  // bright blade. Other branch angles remain visible; geometry is fixed.
+  float edge=1.-smoothstep(.68,.99,length(shape*2.-1.));
+  float facing=smoothstep(.055,.30,abs(dot(normalize(leafNormal),normalize(-ray))));
+  m.a*=edge*facing;
+ }else{
+  m=tuft==1?texture(vergeMap,uv,-.48):texture(forestMap,uv,-.43);
+  if(tuft==0)m.a*=profileFade;
+ }
+ // No switching between competing geometry at a distance threshold.
+ if(m.a<(tuft==1?.217:tuft==2?.245:.32))discard;
+ vec3 n=tuft==2?normalize(leafNormal):vec3(0.,0.,1.);
  vec3 c=C*m.rgb;
- if(tuft==0){${foliageColour(k)}}
+ if(tuft!=1){${foliageColour(k)}}
  float shadow=d>72.||passKind!=0?1.:shelter(P,n);
- c*=incident(P,n,shadow,.42);
+ c*=incident(P,n,shadow,tuft==2?.67:.42);
  pixel=vec4(atmosphere(c,ray,d),passKind==1?d/(d+6.):1.);
 }`;
  if(program==="Forest floor"||program==="Foliage"){

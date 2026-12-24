@@ -5,7 +5,7 @@ Usage: python tools/replay_stage.py /tmp/trace-prefix [normal|mask|external-test
 import os,sys,json,mmap,ctypes as C,ctypes.util
 from pathlib import Path
 import numpy as np
-from PIL import Image,ImageDraw
+from PIL import Image,ImageDraw,ImageFont
 prefix=sys.argv[1];mode=sys.argv[2] if len(sys.argv)>2 else 'normal'
 trace=json.loads(Path(prefix+'.json').read_text());W,H=trace['width'],trace['height']
 data=open(prefix+'.bin','rb');stream=mmap.mmap(data.fileno(),0,access=mmap.ACCESS_COPY)
@@ -33,7 +33,14 @@ handles={};locs={};txref={};fbref={};sizes={};texture=0;fbo=0;unit=0;links=0
 def img_for(x):
  name=x['image']
  if name=='dash':
-  im=Image.new('RGB',(384,192),(32,39,47));g=ImageDraw.Draw(im);g.text((28,44),'1',fill=(190,205,213),font_size=112);g.text((190,18),'H2O  88',font_size=22,fill=(190,205,213));g.text((190,90),'OIL 103',font_size=22,fill=(190,205,213))
+  im=Image.new('RGB',(384,192),(32,39,47));g=ImageDraw.Draw(im)
+  if x.get('draws'):
+   import re
+   for op in x['draws']:
+    if op['kind']=='rect':g.rectangle((op['x'],op['y'],op['x']+op['w']-1,op['y']+op['h']-1),fill=op['color'])
+    else:
+     size=int(re.search(r'(\d+)px',op['font']).group(1));font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf',size);anchor={'left':'ls','right':'rs','center':'ms'}.get(op['align'],'ls');g.text((op['x'],op['y']),op['value'],font=font,anchor=anchor,fill=op['color'],stroke_width=round(op.get('width',0)/2),stroke_fill=op['color'])
+  else:g.text((28,44),'1',fill=(190,205,213),font_size=112);g.text((190,18),'H2O  88',font_size=22,fill=(190,205,213));g.text((190,90),'OIL 103',font_size=22,fill=(190,205,213))
  else:im=Image.open(Path('dist/assets')/name)
  return np.ascontiguousarray(np.array(im.convert('RGBA')))
 frames=[];env_key=[];current_program=0;sampler_locations={};used_samplers={};active_attachments={};feedback_checks=0

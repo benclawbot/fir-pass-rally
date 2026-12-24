@@ -3752,7 +3752,17 @@ function conditionBackdrop(a){
   // Preserve the close slopes. Round the abrupt 106 m grid perimeter into
   // a lower ridge instead of exposing a serrated row of open grid cells.
   const w=smooth((off[k]-18)/28),rim=smooth((off[k]-58)/48);
-  final[k]=Z[k]+w*(h[k]-Z[k])-rim*(a["course.json"].stage.typ==="alp"?10:15);
+  // World-fixed outer landforms, only outside the entire drive/verge
+  // corridor. Add restrained geology-scale relief, not a noisy heightmap.
+  // Existing stage roots/props are seated on the same conditioned triangles
+  // later below, so no LOD morph or moving landscape is introduced.
+  const type=a["course.json"].stage.typ;
+  const amplitude=({fin:.62,por:1.15,sar:1.65,alp:1.42,swe:.41,ger:.77,wal:1.20})[type]||.70;
+  const xx=x0+(k%nx)*cell,yy=y0+Math.floor(k/nx)*cell;
+  const detail=.55*Math.sin(xx*.080+yy*.039+1.2)+.31*Math.sin(xx*.139-yy*.093+.47)+
+     .18*Math.sin(xx*.035+yy*.147+2.1);
+  const terrainBand=smooth((off[k]-24)/31)*(1.-.55*rim);
+  final[k]=Z[k]+w*(h[k]-Z[k])-rim*(type==="alp"?10:15)+amplitude*terrainBand*detail;
   delta[k]=final[k]-Z[k];
  }
  const blend=(arr,x,y)=>{
@@ -3883,11 +3893,39 @@ function plantPages(w){
 }
 // Select detail relative to the permanent race corridor, not the moving eye.
 // Cap high-poly trees per verge so the low/high CPU and GPU budgets are bounded.
+// Repartition the existing authored tree meshes into a compact complete-quad
+// subset followed by their original remainder. The far lane uses actual
+// trunk/branch/leaf geometry at ~half the low-mesh cost, never sliced
+// triangles; the detailed lane still reconstructs the complete original
+// mesh and all original texture coordinates. The same vertex buffer size
+// and original per-group total counts are preserved.
+function compactTreeMeshes(raw,info){
+ const original=new Float32Array(raw),data=new Float32Array(original),meta=info.map(row=>row.slice());
+ for(let g=0;g<Math.min(10,meta.length);g++){
+  const row=meta[g],[base,n,extra]=row;let trunk=true,keep=[],rest=[],leafIndex=0;
+  for(let v=base;v<base+n;v+=6){
+   const end=Math.min(v+6,base+n),tag=original[v*12+11];
+   if(tag!==4)trunk=false;
+   // Preserve the entire textured trunk, and keep coherent bough quads
+   // across every crown tier. Half the leaf cards and nearby branches
+   // form the compact mesh; no partially missing triangle or UV seam.
+   const chosen=trunk||(tag===3?(leafIndex++ + g)%2===0:tag===0&&(Math.floor((v-base)/18)+g)%5===0);
+   (chosen?keep:rest).push([v,end]);
+  }
+  let cursor=base;
+  for(const [i,end] of [...keep,...rest]){
+   data.set(original.subarray(i*12,end*12),cursor*12);cursor+=end-i;
+  }
+  const low=keep.reduce((a,[i,end])=>a+end-i,0);
+  row[1]=low;row[2]=n+extra-low;row[5]=n;
+ }
+ return {data:data.buffer,meta};
+}
 function treeModels(groups,course,compact){
  // A fixed regional canopy budget, independent of the camera: the remaining
  // trees keep their authored two-view crowns at every approach distance.
- const road=course.road,period=compact?105:50;
- const flags=groups.map(w=>new Uint8Array(w.length/12)),winners=new Map();
+ const road=course.road,period=compact?48:32;
+ const flags=groups.map(w=>new Uint8Array(w.length/12)),winners=new Map(),mid=new Map();
  for(let g=0;g<Math.min(10,flags.length);g++){
   const roots=groups[g];
   for(let i=0;i<roots.length;i+=12){
@@ -3897,10 +3935,17 @@ function treeModels(groups,course,compact){
    const side=dx*Math.cos(r[3])-dy*Math.sin(r[3])>=0?1:0;
    const key=2*Math.floor((s+100)/period)+side;
    const score=distance+1.7*Math.sin(roots[i]*.59+roots[i+1]*.28);
+   // More spatially representative real foliage near the route, but a
+   // separate compact mesh budget; scenery never changes with camera distance.
+   if(distance<Math.min(11.8,r[5]+7.2)){
+    const regional=2*Math.floor((s+100)/(compact?19:13))+side;
+    if(!mid.has(regional)||score<mid.get(regional).score)mid.set(regional,{g,i,score});
+   }
    if(!winners.has(key)||score<winners.get(key).score)winners.set(key,{g,i,score,distance});
   }
  }
- for(const {g,i,distance} of winners.values())flags[g][i/12]=distance<8?2:1;
+ for(const {g,i} of mid.values())flags[g][i/12]=1;
+ for(const {g,i,distance} of winners.values())flags[g][i/12]=distance<(compact?6.8:8.2)?2:1;
  // Undergrowth also gets permanent authored detail levels. A moving eye
  // can no longer turn an already visible 3D bush into a billboard (or vice
  // versa). Compact devices have a smaller *spatial*, not distance-LOD, budget.
@@ -4100,7 +4145,7 @@ function makeSun(gl,stage,small,bind,compile,terrainVS,plantVS,batches,terrainVA
   gl.uniform4f(leaf.u.info,0,0,0,0);
   gl.bindVertexArray(plantVAO);
   for(let g=0;g<15;g++){
-   const src=groups[g], [base,n,,height,wide]=plantInfo[g];
+   const src=groups[g], [base,compactCount,,height,wide,shadowCount]=plantInfo[g],n=shadowCount||compactCount;
    let count=0;
    const data=shadowScratch;
    for(let j=0;j<src.length;j+=12){
@@ -4423,9 +4468,9 @@ const houseMaterials=`   }else if(tag==22||tag==27){
 `;
 function terrainMaterial(k){
  const turf={
-  fir:[[.124,.18,.066],[.271,.272,.124]],fin:[[.227,.334,.081],[.634,.691,.246]],
-  por:[[.245,.341,.083],[.622,.591,.202]],sar:[[.243,.28,.12],[.697,.543,.325]],
-  wal:[[.192,.221,.105],[.585,.472,.232]],ger:[[.228,.307,.092],[.614,.541,.295]],
+  fir:[[.115,.181,.072],[.30,.324,.145]],fin:[[.163,.274,.091],[.492,.617,.228]],
+  por:[[.22,.32,.089],[.58,.58,.228]],sar:[[.20,.252,.114],[.61,.498,.32]],
+  wal:[[.14,.259,.099],[.47,.5,.208]],ger:[[.191,.31,.095],[.56,.553,.27]],
   swe:[[.66,.738,.817],[.946,.972,.99]],alp:[[.28,.248,.179],[.522,.494,.462]]
  }[k];
  const dirt={fin:[.632,.573,.486],por:[.682,.539,.383],sar:[.679,.538,.411],
@@ -4435,7 +4480,13 @@ function terrainMaterial(k){
   vec3 gr=texture(grit,P.xy*.046).rgb;
   vec3 clods=texture(shingleMap,P.xy*.369+.069*gr.rg).rgb;
   vec3 grain=texture(grit,P.xy*1.36).rgb;
-  float coarse=luminance(landSample);
+  // Actual scan detail at a second rotated scale; break the huge repeated
+  // landscape texel into metre-sized soil, leaf litter and rock mottling.
+  vec2 diagonal=mat2(.782,.623,-.623,.782)*P.xy;
+  vec3 detail=texture(groundMap,diagonal*${k==="fir"?".68":k==="swe"?".94":k==="alp"?".72":".49"}+.116*gr.rb).rgb;
+  vec3 soilDetail=texture(soil,P.xy*.71+.078*gr.gb).rgb;
+  float coarse=luminance(landSample),detailLum=luminance(detail);
+  float soilLum=luminance(soilDetail);
   float ground=clamp(.53+1.15*(gr.g-.5)+.66*(gr.r-.5)+.42*(grain.g-.5),.035,.972);
   float turfMask=smoothstep(.03,.912,ground+.77*(coarse-.37));
   float steep=1.-smoothstep(.58,.96,abs(n.z));
@@ -4469,22 +4520,61 @@ function terrainMaterial(k){
    c=mix(c,stone*vec3(1.086,1.01,.96)*(.87+.237*grain.r),steep*.82);
   }
   c*=.903+.176*(gr.r-.5)+.081*abs(n.z);
-  ${k==="por"||k==="fin"||k==="ger"||k==="wal"?`
-   float variation=.47+.20*sin(P.x*.406+P.y*.571)+.245*sin(P.x*.034+P.y*.085+1.45);
-   c*=.868+.172*variation+.163*grain.b;
-   c=mix(c,.743*landSample*vec3(1.,1.096,.938),.303*turfMask*(1.-steep));
-  `:""}
+  // Mineral/organic colour variation follows world-space exposure rather
+  // than the viewer, and remains identical in the local car probe/mirror.
+  float broad=.51+.19*sin(P.x*.113+P.y*.177)+.20*sin(P.x*.031-P.y*.051+1.7);
+  float duff=smoothstep(.47,.81,gr.r*.45+gr.g*.32+.31*broad+.18*(soilLum-.5));
+  ${k==="swe"?`
+   vec3 crystals=mix(vec3(.67,.734,.79),vec3(.99,.997,1.),smoothstep(.34,.76,detailLum));
+   c=mix(c,c*crystals*(1.14+.10*grain.b),.41);
+   c*=.91+.15*smoothstep(.14,.84,broad);
+  `:k==="alp"?`
+   c=mix(c,c*(.81+.42*detailLum),.54);
+   float scree=smoothstep(.42,.78,gr.g+.24*steep);
+   c=mix(c,detail*vec3(1.03,1.0,.93)*.87,scree*steep*.38);
+  `:k==="sar"||k==="por"?`
+   vec3 dry=mix(vec3(.31,.265,.172),vec3(.66,.555,.36),soilLum);
+   c=mix(c,dry*(.77+.32*detailLum),duff*(.28+.23*exposed));
+   c*=.82+.38*detailLum+.13*broad;
+  `:k==="fir"?`
+   // Damp leaf litter and roots alternate with moss between forest trees.
+   vec3 litter=mix(vec3(.12,.101,.066),vec3(.34,.24,.129),smoothstep(.18,.73,detailLum));
+   c=mix(c,litter,duff*.44);
+   c*=.79+.39*detailLum+.10*soilLum;
+  `:`
+   vec3 humus=mix(vec3(.15,.105,.058),vec3(.36,.281,.124),soilLum);
+   c=mix(c,humus,duff*(.24+.24*exposed));
+   c*=.80+.35*detailLum+.17*broad;
+   c=mix(c,landSample*vec3(.91,1.13,.88)*(.68+.28*detailLum),.24*turfMask*(1.-steep));
+  `}
+  // Relief from the actual filtered scan height response, evaluated in the
+  // surface tangent plane. Smooth shoulder with distance; no displaced road,
+  // new collision or noisy screen-space normals. Near per-pixel rock/soil
+  // gradients help the existing sun reveal material relief on shallow banks.
+  if(passKind==0&&d<70.){
+   float height=(detailLum-.5)*${k==="swe"?".034":k==="sar"||k==="alp"?".082":".057"}+(soilLum-.5)*.025+(grain.r-.5)*.013;
+   vec3 dx=dFdx(P),dy=dFdy(P),r1=cross(dy,n),r2=cross(n,dx);
+   float determinant=dot(dx,r1);
+   vec3 grad=sign(determinant)*(dFdx(height)*r1+dFdy(height)*r2)/max(abs(determinant),.00035);
+   float weight=1.-smoothstep(30.,70.,d);
+   n=normalize(n-clamp(grad,vec3(-.38),vec3(.38))*weight);
+  }
  `;
 }
 function foliageColour(k){
- const tint={fir:[.765,.81,.746],fin:[1.17,1.167,.762],por:[1.128,1.067,.68],
-  sar:[1.145,1.074,.812],wal:[1.209,1.023,.744],ger:[1.04,1.059,.732],
+ const tint={fir:[.77,.86,.79],fin:[.98,1.108,.88],por:[1.105,1.072,.816],
+  sar:[1.12,1.04,.827],wal:[.99,1.092,.832],ger:[.994,1.069,.838],
   swe:[.728,.773,.754],alp:[.82,.844,.765]}[k];
  return `
   c*=${vec(tint)};
   float brightness=luminance(c);
   c=mix(vec3(brightness),c,.89);
-  c*=.88+.16*smoothstep(.11,.458,brightness);
+  // Leaf interiors are cooler, sunlit tips warm, and the world-space
+  // root-scale mosaic avoids a forest of identical green silhouettes.
+  float tintPatch=textureLod(grit,P.xy*.034+P.z*.011,1.7).g;
+  float tip=smoothstep(.13,.48,brightness);
+  c*=mix(vec3(.82,.93,.93),vec3(1.07,1.04,.94),tip);
+  c*=.90+.16*tip+.11*(tintPatch-.5);
   ${k==="swe"?`
    float frost=smoothstep(.185,.45,brightness+.093*n.z+.12*(texture(grit,P.xy*.304+P.z*.083).r-.5));
    c=mix(c,vec3(.713,.797,.864),.86*frost);
@@ -4589,13 +4679,13 @@ ${sceneryLight(k)}
 void main(){pixel=vec4(tourLandscape(normalize(ray)),1.);}`;
  if(program==="Forest edge")return `#version 300 es
 precision highp float;
-in vec3 P,C;
+in vec3 P,C,leafNormal;
 in vec2 uv;
 flat in int tuft;
-flat in float coverAlpha;
+flat in float coverAlpha,crownRepeat,profileFade;
 uniform vec4 eye,drive,plane,info;
 uniform int passKind;
-uniform sampler2D forestMap,vergeMap,grit;
+uniform sampler2D forestMap,vergeMap,grit,trees;
 out vec4 pixel;
 ${sceneryLight(k)}
 void main(){
@@ -4607,13 +4697,38 @@ void main(){
  if(passKind==2&&dot(plane.xyz,P)<plane.w-.023)discard;
  vec3 ray=P-eye.xyz;
  float d=max(.01,length(ray));
- vec4 m=tuft==1?texture(vergeMap,uv,-.48):texture(forestMap,uv,-.43);
- if(m.a<(tuft==1?.217:.33))discard;
- vec3 n=vec3(0.,0.,1.);
+ vec4 m;
+ if(tuft==2){
+  vec2 atlas=uv*4.,cell=floor(atlas),shape=(fract(atlas)-.025)/.95,
+   local=shape*crownRepeat;
+  vec2 tile=floor(local),f=fract(local);
+  float hash=fract(sin(dot(tile+cell*12.7,vec2(12.9898,78.233)))*43758.5453);
+  int original=int(cell.x+4.*cell.y),selected=original<4?int(floor(hash*4.)):
+   original>=10?10+int(floor(hash*2.)):4+int(floor(hash*6.));
+  // Rotate/mirror a smaller real bough image in each tile, using
+  // unwrapped UV gradients to prevent tile-boundary mipmap shimmer.
+  vec2 gx=dFdx(local)*.238,gy=dFdy(local)*.238;
+  if(hash<.50){f.x=1.-f.x;gx.x=-gx.x;gy.x=-gy.x;}
+  if(hash>.75){f=f.yx;gx=gx.yx;gy=gy.yx;}
+  vec2 coord=(vec2(selected%4,selected/4)+.025+f*.95)*.25;
+  m=textureGrad(trees,coord,gx,gy);
+  // An organic ellipse boundary rather than the rectangular card outline.
+  // Also attenuate a grazing sheet's subpixel side before it becomes a
+  // bright blade. Other branch angles remain visible; geometry is fixed.
+  float edge=1.-smoothstep(.68,.99,length(shape*2.-1.));
+  float facing=smoothstep(.055,.30,abs(dot(normalize(leafNormal),normalize(-ray))));
+  m.a*=edge*facing;
+ }else{
+  m=tuft==1?texture(vergeMap,uv,-.48):texture(forestMap,uv,-.43);
+  if(tuft==0)m.a*=profileFade;
+ }
+ // No switching between competing geometry at a distance threshold.
+ if(m.a<(tuft==1?.217:tuft==2?.245:.32))discard;
+ vec3 n=tuft==2?normalize(leafNormal):vec3(0.,0.,1.);
  vec3 c=C*m.rgb;
- if(tuft==0){${foliageColour(k)}}
+ if(tuft!=1){${foliageColour(k)}}
  float shadow=d>72.||passKind!=0?1.:shelter(P,n);
- c*=incident(P,n,shadow,.42);
+ c*=incident(P,n,shadow,tuft==2?.67:.42);
  pixel=vec4(atmosphere(c,ray,d),passKind==1?d/(d+6.):1.);
 }`;
  if(program==="Forest floor"||program==="Foliage"){
@@ -4888,6 +5003,8 @@ function chaseFrame(frame,car,aspect){
     rearLock:car.rearLock,brake:Math.max(car.brake||0,car.rearLock),side:car.side,
     off:car.off,velocity:car.vel,grounded:!car.airborne,ground:terrain,rough:surface(stage,car.d).rough,
     ford:stage?.typ==="wal"&&car.d>=831&&car.d<=847,spin:car.rearSpin,
+    sprayDepth:stage?.typ==="wal"&&car.d>=831&&car.d<=847?.035+.16*Math.sin(Math.PI*(car.d-831)/16):undefined,
+    sprayGround:car.c.heightAt,
     burnSpeed:car.burnSpeed,rearWheelSpeed:car.burnSpeed||car.skid?.wheel||car.vel*(1-car.rearLock),frontWheelSpeed:car.skid?.frontWheel??car.vel,
     throttle:car.gas||0,grip:surface(stage,car.d).grip};
 }
@@ -5625,19 +5742,19 @@ function makeTracks(gl,k,compile){
  };
 }
 
-// Surface kick-up is authored per tyre, in world coordinates. Rotating
-// wheels eject material; a locked rear pair still scrubs while it slides.
+// V34 contact-plume system. The simulation's chassis/tyre pose and slip are
+// the sole emission source. Dust/powder, solid grains, and atomised liquid
+// have separate optical density, launch distributions and air drag.
 function sprayMaterial(k,v){
  const off=Math.min(1,Math.max(0,v.off||0)),ice=k==="swe"?v.grip<.49:v.grip<.65;
- if(v.ford)return {kind:"water",rgb:[.77,.78,.74],base:1.25,life:.70,rise:3.2,growth:.84,alpha:.28,grit:3};
- if(k==="fir")return {kind:"water",rgb:[.67,.75,.79],base:.63+off*.13,life:.83,rise:1.55,growth:.82,alpha:.30,grit:3};
- if(k==="swe")return {kind:"snow",rgb:[.88,.93,.98],base:ice?.43:.83,life:1.42,rise:2.1,growth:1.29,alpha:.46,grit:2};
- if(k==="alp"&&ice)return {kind:"snow",rgb:[.85,.9,.97],base:.48,life:1.14,rise:1.65,growth:.95,alpha:.37,grit:2};
- if(k==="wal")return {kind:"mud",rgb:[.49,.415,.31],base:.70,life:1.04,rise:1.45,growth:.86,alpha:.35,grit:1};
+ if(v.ford)return {kind:"water",material:2,rgb:[.69,.73,.70],base:1.52,life:1.12,rise:3.85,growth:.72,alpha:.54,grit:3,depth:v.sprayDepth??.15};
+ if(k==="fir"&&off<.38)return {kind:"water",material:2,rgb:[.73,.81,.85],base:.74+off*.15,life:.79,rise:1.6,growth:.57,alpha:.35,grit:3,depth:.009+off*.027};
+ if(k==="swe"||(k==="alp"&&ice))return {kind:"snow",material:1,rgb:[.92,.96,1.0],base:ice?.36:.98,life:1.62,rise:2.05,growth:.94,alpha:ice?.29:.49,grit:2,depth:ice?.018:.072};
+ if(k==="wal"||k==="fir")return {kind:"mud",material:3,rgb:[.40,.32,.235],base:.88,life:.94,rise:1.32,growth:.49,alpha:.25,grit:1,depth:.04+off*.045};
  if(k==="fin"||k==="sar"||(k==="por"&&v.rough>.52)||off>.17)
-   return {kind:"dust",rgb:k==="fin"?[.72,.62,.48]:k==="sar"?[.81,.64,.43]:[.83,.69,.49],
-      base:1.02,life:1.98,rise:1.04,growth:1.82,alpha:.46,grit:1};
- return {kind:"dry",rgb:[.62,.64,.65],base:0,life:.62,rise:.33,growth:.48,alpha:.12,grit:0};
+   return {kind:"dust",material:0,rgb:k==="fin"?[.70,.62,.49]:k==="sar"?[.77,.61,.42]:[.79,.67,.48],
+      base:1.04,life:2.38,rise:1.28,growth:1.17,alpha:.53,grit:1,depth:.035+off*.045};
+ return {kind:"dry",material:0,rgb:[.62,.64,.65],base:0,life:.52,rise:.20,growth:.28,alpha:.05,grit:0,depth:0};
 }
 function sprayForces(v,id){
  const side=id?1:-1,roll=v.rearWheelSpeed??v.velocity*(1-v.rearLock);
@@ -5648,8 +5765,13 @@ function sprayForces(v,id){
     energy:Math.min(1.8,.05*shear+.64*Math.abs(Math.sin(beta))+.24*v.rearLock)};
 }
 function makeTrail(gl,k,small,compile){
- const cap=small?220:440,stride=12,values=new Float32Array(stride*cap);
- const data=[],offset=[0,0,0,0],seeds=[7123,6274,13951,31627];
+ // Separate occupancy guarantees a readable bed of airborne powder instead
+ // of deleting it every time a dense stream of tiny fast droplets is born.
+ const cap=small?220:440,cloudCap=small?74:146,grainCap=cap-cloudCap,stride=12,values=new Float32Array(stride*cap);
+ const dust=[],bits=[],offset=[0,0,0,0],seeds=[7123,6274,13951,31627],visible=[],cloudClock=[-9,-9,-9,-9];
+ const light=typeof climates==="undefined"?[-.55,.25,.8]:climates[k][0];
+ const sun="vec3("+light.map(n=>Number(n).toFixed(5)).join(",")+")";
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  function random(i){
   seeds[i]=(Math.imul(seeds[i],1664525)+1013904223)>>>0;
   return seeds[i]/4294967296;
@@ -5660,129 +5782,237 @@ function makeTrail(gl,k,small,compile){
  layout(location=1) in vec4 tint;
  layout(location=2) in vec4 state;
  uniform mat4 vp,worldFromView;
+ uniform vec4 groundPlane;
  out vec2 uv;
+ out float aboveGround;
  out vec4 color;
  flat out vec4 params;
+ flat out vec2 illumination;
  void main(){
   vec2 corner=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;
   vec3 dx=normalize(worldFromView[0].xyz);
   vec3 dy=normalize(worldFromView[1].xyz);
-  vec3 p=pos.xyz+pos.w*(corner.x*dx+corner.y*dy*state.w);
+  vec2 axis=vec2(cos(state.y),sin(state.y)),across=vec2(axis.y,-axis.x);
+  // Pack the centre's exact ground clearance with its aspect. This keeps
+  // the original interleaved 12 floats without a depth-texture feedback pass.
+  float asp=state.z<.5?mod(state.w,16.):state.w;
+  float baseHeight=state.z<.5?floor(state.w/16.)/128.*pos.w:9.;
+  vec2 v=across*corner.x+axis*corner.y*asp;
+  vec3 delta=pos.w*(v.x*dx+v.y*dy),p=pos.xyz+delta;
+  aboveGround=baseHeight+dot(delta,vec3(-groundPlane.xy,1.));
   gl_Position=vp*vec4(p,1.);
+  vec2 sl=vec2(dot(${sun},dx),dot(${sun},dy));
+  illumination=vec2(dot(sl,across),dot(sl,axis));
   uv=corner;color=tint;params=state;
  }`,`#version 300 es
  precision highp float;
  in vec2 uv;
+ in float aboveGround;
  in vec4 color;
  flat in vec4 params;
+ flat in vec2 illumination;
  uniform sampler2D grit;
  out vec4 pixel;
+ float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
+ float noise(vec2 q){vec2 c=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(hash(c),hash(c+vec2(1,0)),f.x),mix(hash(c+vec2(0,1)),hash(c+1.),f.x),f.y);}
  void main(){
-  float radius=dot(uv,uv),type=params.z;
-  if(radius>1.)discard;
-  vec2 p=uv*.17+params.xy;
-  float a=texture(grit,p).r,b=texture(grit,p*2.82).g;
-  float fall=1.-smoothstep(.01,1.,radius);
+  float type=params.z,mat=floor(params.x),seed=fract(params.x)*94.;
+  float r=length(uv);
+  if(r>1.44)discard;
+  float lit=clamp(.55+dot(uv,illumination)*.57,0.,1.);
+  vec2 offset=vec2(seed,seed*.7631);
+  float grit0=texture(grit,uv*.137+offset).r;
   if(type<.5){
-   float curl=clamp(.67+(a-.48)*2.25+(b-.5)*.9,.03,1.32);
-   pixel=vec4(color.rgb*(.83+.28*b),color.a*fall*fall*curl);
+   // A broken, translucent volume, not a soft-edged coloured disc.
+   // Two lengths of turbulent structure, asymmetric erosion and an inward
+   // optical-depth gradient give rolling folds with illuminated shoulders.
+   float coarse=noise(uv*3.15+offset);
+   float wrinkle=noise((uv+vec2(coarse,-coarse)*.25)*8.2+offset*1.39);
+   float wisps=texture(grit,uv*.39+offset*.13).g;
+   float outline=1.04-r+.31*(coarse-.53)+.14*(wrinkle-.48);
+   float density=smoothstep(-.015,.54,outline);
+   float cell=clamp((coarse*.83+wrinkle*.27+wisps*.26-.26)*1.43,.03,1.28);
+   float fade=(1.-smoothstep(.71,1.0,r))*(1.-smoothstep(.78,1.0,max(abs(uv.x),abs(uv.y))));
+   // Terrain-depth intersection used to slice an illuminated cloud
+   // at a hard horizontal boundary. Before the opaque depth test reaches
+   // the local contact plane the volume has already become transparent.
+   float softContact=smoothstep(.045,.29,aboveGround);
+   float op=color.a*pow(density,1.17)*cell*fade*softContact;
+   // Subtle volume self-shadowing and warm/blue backscatter driven by the
+   // active stage's actual sun vector, with no emissive silver outlines.
+   float bright=.88+.25*lit+.17*wrinkle+.07*grit0-.10*density;
+   if(mat==1.)bright=.84+.22*lit+.10*wrinkle;              // soft snow
+   if(mat==2.){bright=.82+.28*lit+.11*wisps;op*=.83;}      // water mist
+   if(mat==3.)bright*=.88;                                // muddy aerosol
+   pixel=vec4(color.rgb*bright,op);
   }else if(type<1.5){
-   // Irregular, dark gravel chips rather than flat cloud sprites.
-   float cut=max(abs(uv.x)+.24*abs(uv.y),abs(uv.y)+.19*abs(uv.x));
-   pixel=vec4(color.rgb*(.56+.7*a),color.a*(1.-smoothstep(.68,.98,cut)));
+   // Angular stone and irregular wet aggregate, three differently lit facets
+   // and fine surface texture. In motion individual sizes are centimetric.
+   float h1=hash(vec2(seed,1.31)),h2=hash(vec2(seed,7.73));
+   float shape=max(abs(uv.x+.14*uv.y)+(.21+.22*h1)*abs(uv.y),abs(uv.y-.13*uv.x)+(.13+.32*h2)*abs(uv.x));
+   float mask=1.-smoothstep(.73,.99,shape);
+   float fac=uv.y>uv.x*.39-.08?.88:uv.x>-.20?.62:.43;
+   if(mat==3.)fac=mix(.42,.82,smoothstep(-.18,.36,uv.y))+.22*pow(max(0.,lit),7.);
+   pixel=vec4(color.rgb*(fac+.31*lit+.19*grit0),color.a*mask);
   }else if(type<2.5){
-   pixel=vec4(color.rgb*(.90+.15*a),color.a*fall*(.55+.45*a));
+   // Snow aggregates have ragged lobes rather than white circles. Tiny
+   // soft clumps remain distinct as the larger powder flakes atomise.
+   float n=noise(uv*5.8+offset);
+   float cover=(1.-smoothstep(.66,1.0,r+.52*(n-.5)))*smoothstep(.17,.55,n+.11);
+   float facet=.68+.20*lit+.15*grit0;
+   pixel=vec4(color.rgb*facet,color.a*cover*.91);
   }else{
-   float core=1.-smoothstep(.22,.96,abs(uv.x));
-   pixel=vec4(color.rgb*(.82+.42*a),color.a*core*fall);
+   // Oriented, tapering droplets: a transparent watery core, bright leading
+   // reflection and dark side. Avoid neon rods or long white laser streaks.
+   float sheet=step(3.5,type);
+   float wav=sheet*.17*sin(uv.y*7.4+seed);
+   float waist=mix(.29,.92,smoothstep(-1.,.65,uv.y));
+   float profile=abs(uv.x+wav)/waist;
+   float edge=1.-smoothstep(.36,.98,profile);
+   float tip=smoothstep(-1.,-.58,uv.y)*(1.-smoothstep(.71,1.,uv.y));
+   float glare=pow(clamp(lit*.90+.09,0.,1.),4.)*smoothstep(-.40,.52,uv.y);
+   float torn=sheet>0.?smoothstep(.07,.56,noise(uv*vec2(7.,11.)+offset)+.13):1.;
+   vec3 dye=mix(color.rgb*.64,min(vec3(1.),color.rgb*1.29+.075),clamp(.55*edge+glare*.77,0.,1.));
+   pixel=vec4(dye,color.a*edge*tip*torn*(.69+.29*glare));
   }
+  if(pixel.a<.0065)discard;
  }`);
  const vao=gl.createVertexArray(),vbo=gl.createBuffer();
  gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
  gl.bufferData(gl.ARRAY_BUFFER,values.byteLength,gl.DYNAMIC_DRAW);
  for(let i=0;i<3;i++){
-  gl.enableVertexAttribArray(i);
-  gl.vertexAttribPointer(i,4,gl.FLOAT,false,stride*4,16*i);
-  gl.vertexAttribDivisor(i,1);
+  gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,stride*4,16*i);gl.vertexAttribDivisor(i,1);
  }
  let prev=null;
+ function ground(v,p){
+  const f=v.sprayGround?.(p[0],p[1]);
+  return Number.isFinite(f)?f:p[2]-.05;
+ }
  function source(x){
-  const v=x.vehicle,material=sprayMaterial(k,v);
-  const speed=Math.min(1,Math.max(0,(Math.max(v.speed,v.burnSpeed||0)-.75)/19));
-  if(!v.grounded||speed<=0){offset.fill(0);return}
-  if(prev&&!prev.vehicle.grounded)offset.fill(0);
+  const v=x.vehicle,material=sprayMaterial(k,v),wet=material.kind==="water",snow=material.kind==="snow",mud=material.kind==="mud";
+  const speed=clamp((Math.max(v.speed,v.burnSpeed||0)-.75)/23,0,1);
+  if(!v.grounded||speed<=0||material.base<=0){offset.fill(0);return}
   const dt=prev?x.t-prev.t:0;
+  if(prev&&!prev.vehicle.grounded)offset.fill(0);
   const ca=Math.cos(v.angle),sa=Math.sin(v.angle);
+  const deep=wet?clamp(material.depth/.16,0,1):0;
   for(let i=0;i<(v.ford?4:2);i++){
-   const force=sprayForces(v,i%2),rand=()=>random(i),rear=i<2;
-   const rolling=rear?force.rolling:Math.abs(v.frontWheelSpeed??v.velocity),slip=rear?force.energy:.2;
-   let amount=material.base*(.32+.68*speed)*(.65+.35*Math.min(1,rolling/15))+
-      (material.kind==="dry"?.09: .82)*slip;
-   if(v.ford)amount+=.44;
-   amount=Math.min(1.65,amount);
+   const rear=i<2,rawForce=sprayForces(v,i%2),rand=()=>random(i);
+   // Front wet tyres roll and steer; rear axle is the power/slip source.
+   const rolling=rear?rawForce.rolling:Math.abs(v.frontWheelSpeed??v.velocity);
+   const lat=rear?rawForce.lateral:v.side+1.275*v.slip;
+   const shear=rear?rawForce.energy:clamp(.048*Math.abs(lat),0,.45);
+   const spin=rear?Math.max(0,rolling-Math.abs(rawForce.longitudinal)):0;
+   const power=rear?(.20*clamp(v.throttle||0,0,1)+.035*spin):0;
+   const amount=clamp(material.base*(.32+.68*speed)*(.74+.26*Math.min(1,rolling/15))+
+      .78*shear+power+deep*.45,0,1.85);
    if(amount<.065)continue;
-   const dst=v.pivots[i],from=prev?.vehicle.pivots[i]||dst;
+   const dst=v.pivots[i],from=(!prev||!prev.vehicle.grounded)?dst:prev.vehicle.pivots[i];
    const distance=Math.hypot(dst[0]-from[0],dst[1]-from[1],dst[2]-from[2]);
    if(distance>Math.max(4,1.8*v.speed*Math.max(.017,dt)+1)){offset[i]=0;continue}
-   const pitch=(small?.30:.18)/(.50+.75*amount);
-   offset[i]+=rear&&v.burnSpeed?v.burnSpeed*Math.max(0,dt)*.65:distance;const count=prev?Math.min(24,Math.floor(offset[i]/pitch)):1;
-   offset[i]%=pitch;
+   const pitch=(small?.30:.19)/(.54+.64*amount);
+   offset[i]+=rear&&v.burnSpeed?Math.max(distance,v.burnSpeed*Math.max(0,dt)*.65):distance;
+   const count=prev?Math.min(26,Math.floor(offset[i]/pitch)):1;offset[i]%=pitch;
    for(let j=0;j<count;j++){
+    // Distributed births at their previous physical contact instead of
+    // launching the entire stream from the car's latest screen position.
     const f=(j+.5)/count,born=x.t-Math.max(0,dt)*(1-f);
-    const raw=from.map((m,n)=>m+(dst[n]-m)*f);
-    raw[0]-=sa*.13*Math.sign(v.velocity||1);raw[1]-=ca*.13*Math.sign(v.velocity||1);raw[2]+=.08;
-    const tint=material.rgb,shade=(.67+.37*x.ambient)*(.85+.24*rand());
-    const motes=material.grit?(small?2:3):1;
-    for(let mote=0;mote<motes;mote++){
-     const cloud=mote===0,r=rand(),type=cloud?0:material.grit;
-     const outward=force.side*(.42+rand()*1.04+speed*.62+(v.ford?2.2:0));
-     // Wheel contact side velocity determines the direction of the rooster tail.
-     // A rotating tyre supplies rearward kick; even a stopped wheel scrubs
-     // laterally and longitudinally against the moving road during a drift.
-     const sideVel=outward+force.lateral*(cloud?.50:.86);
-     const rearVel=-(.44+rolling*(cloud?.10:.24)+.14*Math.abs(force.longitudinal-(v.rearWheelSpeed??v.velocity))+
-       rand()*(.84+slip*1.7))*Math.sign(v.velocity||1);
-     const vx=sideVel*ca+rearVel*sa+(rand()-.5)*.88,vy=rearVel*ca-sideVel*sa+(rand()-.5)*.88;
-     const vz=material.rise*(cloud?.40+rand()*.88:.64+rand()*1.2)+.4*slip+(v.ford?1.6:0);
-     const size=cloud?.24+rand()*(material.kind==="snow"?.39:material.kind==="dust"?.40:.26):(type===1?.018+rand()*.038:type===2?.022+rand()*.054:.012+rand()*.023);
-     const life=cloud?material.life*(.65+.65*r):.27+rand()*(type===1?.43:.53);
-     const alpha=cloud?material.alpha*Math.min(1.45,amount)*(.88+.12*speed):Math.min(.92,.57+slip*.23+speed*.12);
-     data.push({raw,vx,vy,vz,life,size,born,cloud,type,seed:rand(),alpha,
-       growth:material.growth*(.65+.50*speed+.22*slip),rgb:tint.map(c=>c*shade*(type===1?.60+.30*r:1))});
+    const raw0=from.map((m,n)=>m+(dst[n]-m)*f),dir=Math.sign(v.velocity||1);
+    // Release along the tyre tread a few centimetres behind the axle,
+    // with a random contact-patch width and no origin under the surface.
+    const raw=[raw0[0]-sa*.15*dir,raw0[1]-ca*.15*dir,raw0[2]];
+    const jitter=(rand()-.5)*.185;raw[0]+=ca*jitter;raw[1]-=sa*jitter;
+    const floor=ground(v,raw);raw[2]=Math.max(raw[2],floor)+.035;
+    const shade=(.73+.32*(x.ambient??.65))*(.88+.21*rand());
+    const motes=small?2:3;
+    for(let m=0;m<motes;m++){
+     const cloud=m===0,r=rand(),r2=rand();
+     // Spread the slower volume births so their full shelf-life is retained;
+     // tiny ballistic motes remain dense even on the budget renderer.
+     if(cloud){const period=(v.ford?(small?.061:.047):snow?(small?.061:.046):(small?.049:.037));if(born-cloudClock[i]<period)continue;cloudClock[i]=born;}
+     const type=cloud?0:wet&&deep>.22&&rand()<.37?4:material.grit;
+     const sideKick=rawForce.side*(.24+rand()*(wet?1.0+4.3*deep:.86)+speed*(wet?1.05:.62));
+     const sideways=sideKick+lat*(cloud?.39:.73)+(rand()-.5)*(wet?1.3:.78);
+     const longitudinal=-(.20+rolling*(cloud?.064:wet?.13:.18)+.10*Math.abs(rawForce.longitudinal-(v.rearWheelSpeed??v.velocity))+rand()*(.7+shear*1.9)+deep*(.8+rand()*2.8))*dir;
+     const vx=sideways*ca+longitudinal*sa,vy=longitudinal*ca-sideways*sa;
+     let vz,size,life,alpha,aspect,drag,grav;
+     if(cloud){
+      vz=material.rise*(.24+rand()*.47)+.35*shear+deep*.65;size=(snow?.19:wet?.115:.17)+rand()*(snow?.25:wet?.19:.24);
+      life=material.life*(.66+.58*r);alpha=material.alpha*Math.min(1.30,amount)*(.69+.31*speed);aspect=.68+.45*r2;drag=wet?3.0:snow?1.48:1.16;grav=snow?.62:wet?1.4:.33;
+     }else if(wet){
+      // Mixed coarse spray streaks, small ballistic beads and bright breakup
+      // in the high-speed lateral bow wave of a real ford.
+      vz=(.48+rand()*1.05)*material.rise+.65*shear+deep*(.6+rand()*1.8);
+      size=(type===4?.013+.019*r:.007+.015*r*r)*(1+.54*deep);life=.25+.46*r2+.15*deep;alpha=type===4?.42+.31*speed:.54+.35*speed;
+      aspect=type===4?3.3+rand()*(2.1+deep*2.1):1.3+rand()*(2.4+deep*1.25);drag=1.20+rand()*.95;grav=9.81;
+     }else{
+      vz=material.rise*(.63+rand()*1.12)+.45*shear;size=(snow?.009:mud?.008:.008)+(snow?.033:mud?.024:.029)*r*r;
+      life=.32+.47*r2;alpha=snow?.68:mud?.88:.88;aspect=.67+.66*rand();drag=snow?1.72:mud?.94:.42;grav=snow?7.7:9.81;
+     }
+     const grainShade=cloud?1:snow?.99:mud?.78:.70+.28*r;
+     const obj={raw,vx,vy,vz,life,size,born,type,cloud,seed:rand(),spin:(rand()-.5)*(wet?.2:7.1),alpha,aspect,drag,grav,
+       growth:cloud?material.growth*(.73+.27*speed+.15*shear):0,mat:material.material,
+       rgb:material.rgb.map(c=>c*shade*grainShade),floor,normalX:(dst[0]-v.pivots[i^1][0]),normalY:(dst[1]-v.pivots[i^1][1])};
+     (cloud?dust:bits).push(obj);
     }
    }
   }
  }
  return (x,reset)=>{
-  if(reset||prev&&x.t<prev.t){prev=null;data.length=0;offset.fill(0)}
-  if(!prev||prev.t!==x.t)source(x);
-  prev=x;
-  if(data.length>cap)data.splice(0,data.length-cap);
-  let n=0;
-  for(let i=data.length-1;i>=0;i--){
-   const p=data[i],t=x.t-p.born,a=t/p.life,pos=p.raw;
-   const z=pos[2]+t*p.vz-(p.cloud?.30:4.91)*t*t;
-   if(a>=1||a<0||z<pos[2]-.11){data.splice(i,1);continue}
-   const px=pos[0]+p.vx*t,py=pos[1]+p.vy*t;
-   const d=Math.hypot(px-x.eye[0],py-x.eye[1],z-x.eye[2]);
-   const fade=Math.max(0,Math.min(1,(d-.45)*1.05));
+  if(reset||prev&&x.t<prev.t){prev=null;dust.length=bits.length=0;offset.fill(0);cloudClock.fill(-9);seeds.splice(0,4,7123,6274,13951,31627)}
+  if(!prev||prev.t!==x.t)source(x);prev=x;
+  if(dust.length>cloudCap)dust.splice(0,dust.length-cloudCap);
+  if(bits.length>grainCap)bits.splice(0,bits.length-grainCap);
+  visible.length=0;
+  const vv=x.vehicle,dx=x.inv.slice(0,3),dy=x.inv.slice(4,7);
+  const lx=Math.hypot(...dx)||1,ly=Math.hypot(...dy)||1;
+  for(const data of [dust,bits])for(let i=data.length-1;i>=0;i--){
+   const p=data[i],t=x.t-p.born,a=t/p.life;
+   if(a>=1||a<0){data.splice(i,1);continue}
+   // Horizontal aerodynamic drag and gravity integrated analytically,
+   // so a recorded run gets the same trajectories at any display rate.
+   const decay=Math.exp(-p.drag*t),travel=(1-decay)/p.drag;
+   const px=p.raw[0]+p.vx*travel,py=p.raw[1]+p.vy*travel;
+   let z=p.raw[2]+p.vz*travel-p.grav*(t-travel)/p.drag;
+   const sf=vv.sprayGround?.(px,py),floor=Number.isFinite(sf)?sf:p.floor;
+   if(!p.cloud&&z<floor+p.size*.29){data.splice(i,1);continue}
+   if(p.cloud){if(z<floor-.25){data.splice(i,1);continue}z=Math.max(z,floor+.10+p.size*.24)}
+   const dist=Math.hypot(px-x.eye[0],py-x.eye[1],z-x.eye[2]);
+   const fade=clamp((dist-.57)*1.24,0,1);
    if(!fade)continue;
    const radius=p.size+(p.cloud?t*p.growth:0);
-   const opacity=p.alpha*(1-a)**(p.cloud?1.28:.82)*fade;
-   values.set([px,py,z,radius,...p.rgb,opacity,p.seed+.059*t,p.seed*1.83-.057*t,p.type,p.cloud?.76:p.type===3?2.45:p.type===1?.82:1.17],n*stride);n++;
+   const bornFade=p.cloud?clamp(.48+t*9,0,1):1;
+   const opacity=p.alpha*Math.pow(1-a,p.cloud?1.18:.55)*fade*bornFade;
+   if(opacity<.006||dist>93)continue;
+   const vz=(p.vz+p.grav/p.drag)*decay-p.grav/p.drag;
+   const vx=p.vx*decay,vy=p.vy*decay;
+   const xx=(vx*dx[0]+vy*dx[1]+vz*dx[2])/lx,yy=(vx*dy[0]+vy*dy[1]+vz*dy[2])/ly;
+   const angle=Math.atan2(yy,xx)+(!p.cloud&&p.type<3?p.seed*6.283+p.spin*t:p.cloud?p.spin*t*.12:0);
+   const asp=p.type>=3?p.aspect*clamp(.75+.058*Math.hypot(vx,vy,vz),.75,1.45):p.aspect;
+   const packed=p.cloud?Math.floor(clamp((z-floor)/Math.max(.01,radius),0,7)*128)*16+asp:asp;
+   visible.push({dist,px,py,z,radius,opacity,p,angle,asp:packed,seed:(p.seed+.023*t)%1});
   }
+  // Correct alpha ordering by world distance, not reverse birth order.
+  // One draw call and exactly the former byte/instance budget.
+  visible.sort((a,b)=>b.dist-a.dist);
+  let n=0;for(const v of visible){const p=v.p;values.set([v.px,v.py,v.z,v.radius,...p.rgb,v.opacity,p.mat+v.seed,v.angle,p.type,v.asp],n*stride);n++}
   if(!n)return;
   gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
-  gl.bufferSubData(gl.ARRAY_BUFFER,0,values,0,stride*n);
-  gl.useProgram(effect.p);
-  gl.uniformMatrix4fv(effect.u.vp,false,x.world);
-  gl.uniformMatrix4fv(effect.u.worldFromView,false,x.inv);
+  gl.bufferSubData(gl.ARRAY_BUFFER,0,values,0,stride*n);gl.useProgram(effect.p);
+  gl.uniformMatrix4fv(effect.u.vp,false,x.world);gl.uniformMatrix4fv(effect.u.worldFromView,false,x.inv);
+  // Actual four contact points reconstruct the longitudinal/crossfall
+  // plane. The centre margin uses the indexed rendered terrain itself.
+  const p=vv.pivots,a=p[1].map((v,i)=>v-p[0][i]),b=p[2].map((v,i)=>v-p[0][i]);
+  const det=a[0]*b[1]-a[1]*b[0];
+  const gx=Math.abs(det)>1e-5?clamp((a[2]*b[1]-b[2]*a[1])/det,-1.3,1.3):0;
+  const gy=Math.abs(det)>1e-5?clamp((a[0]*b[2]-b[0]*a[2])/det,-1.3,1.3):0;
+  gl.uniform4f?.(effect.u.groundPlane,gx,gy,0,0);
   gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n);
  };
 }
 
  const dryRain={beads:[],empty:new Float32Array(0),advance(){return this.empty}};
- return {all,find,active,parse,fetchPack,surface,suspension,inSight,prepareBackdrop,landscapePages,landscapePlanes,preloadFrusta,plantVisible,insideLandscape,prepareLandscape,drawLandscape,plantPages,treeModels,coverage,shade,maps,makeSun,groundCover,dryRain,files,sedan,fleet,chaseFrame,cinematicFrame,chaseDefaults,normalizeChase,adjustChase,makeVehicle,chaseLens}
+ return {all,find,active,parse,fetchPack,surface,suspension,inSight,prepareBackdrop,landscapePages,landscapePlanes,preloadFrusta,plantVisible,insideLandscape,prepareLandscape,drawLandscape,plantPages,compactTreeMeshes,treeModels,coverage,shade,maps,makeSun,groundCover,dryRain,files,sedan,fleet,chaseFrame,cinematicFrame,chaseDefaults,normalizeChase,adjustChase,makeVehicle,chaseLens}
 })();
 /* END_TOUR_MODULE *//* WORLD_BARRIER_CONTACTS */
 // World-space roadside contacts. Inputs are the *rendered* earth faces and grove
@@ -5936,7 +6166,7 @@ const RallyBarriers=(()=>{
  }
  return {prepare,begin,resolve,dimensions};
 })();
-/* END_WORLD_BARRIER_CONTACTS */function ie(r,e){let t=Y(e+50,0,r.road.length-1.001),n=Math.floor(t);return r.road[n].map((i,s)=>ne(i,r.road[n+1][s],t-n))}function yi(){return{t:0,d:0,lat:0,yaw:0,slip:0,vel:0,side:0,steer:0,roadWheelAngle:null,rearLock:0,handPressure:0,skid:null,brake:0,frontSpin:0,rearSpin:0,burnSpeed:0,limiting:false,landingCount:0,landingShake:0,bumpV:0,lastGroundY:null,airPitch:0,airPitchV:0,lastLandingTime:0,roll:0,pitch:0,gear:1,shift:0,dir:0,rev:1150,gas:0,hits:0,crash:0,deny:0,clock:0,reverse:0,reverseByBrake:false,launchHold:false,override:0,off:0,heave:0,grade:0,crossfall:0,rough:0,cooldown:0,recoveries:0,rested:0}}function rs(r){let e=new Map;for(let[t,n,i=.16]of r.solid||[]){let[s,a,o,l]=ie(r,t),c={x:s+Ne(l)*n,y:a-Ae(l)*n,r:i},h=Math.floor(t/6);for(let u=h-1;u<=h+1;u++)e.has(u)||e.set(u,[]),e.get(u).push(c)}return e}function as(r,e=!1){if(this.shift>0||this.done||!r)return!1;let t=this.gear+Math.sign(r);return t||(t+=Math.sign(r)),t>6||t<-1||(t===-1||this.gear===-1)&&_e(this.vel)>.58||rallyRawRPM(this.vel,t)>8900?(this.deny=.35,!1):((t===-1||this.gear===-1)&&(this.vel=0),this.gear=t,this.shift=.164,this.dir=r,this.deny=0,this.override=e?1.6:0,this.reverse=0,this.reverseByBrake=false,this.launchHold=false,!0)}function os(){if(this.demo||this.done)return!1;this.airWorld=null;this.airV=0;this.air=0;this.bump=0;this.airborne=false;this.airTrim=0;this.lastLanding=0;let{t:r,d:e,clock:t,hits:n,running:i,recoveries:s}=this;return Object.assign(this,yi(),{t:r,d:e,clock:t,hits:n,running:i,recoveries:s+1}),!0}function al(r,e){e>1.5&&r.cooldown<=0&&(r.hits++,r.cooldown=.26,r.crash=Y(.068*e,.18,1))}function ol(r,e,t){if(r.c.roadside)return RallyBarriers.resolve(r,e,t);let[n,i,s,a,o,l]=t,c=r.cells.get(Math.floor(r.d/6))||[],h=Ae(a),u=Ne(a),f=Ae(r.yaw),d=Ne(r.yaw),p=f*r.vel+d*r.side,g=d*r.vel-f*r.side,m=r.d;function _(b,S,M,I){let w=I*(d*b-f*S),D=p*b+g*S+r.slip*w;if(r.lat+=M*b,r.d+=M*S,D>=0)return;al(r,-D);let U=-D*1.07/(1+w*w*.47);p+=U*b,g+=U*S,r.slip=Y(r.slip+U*w*.47,-2.6,2.6)}if(_e(r.lat)>l-.85)for(let b of c){let S=b.x-n,M=b.y-i,I=r.lat-(u*S-h*M),w=r.d-m-(h*S+u*M);if(_e(I)>3.1||_e(w)>3.1)continue;let D=Y(-(I*f+w*d),-1.152,1.194);I+=D*f,w+=D*d;let U=ss(I,w);U<.835+b.r&&_(I/ge(1e-5,U),w/ge(1e-5,U),.835+b.r-U,D)}let y=l+10.65;_e(r.lat)>y&&_(-vi(r.lat),0,_e(r.lat)-y,0),r.d<-24&&_(0,1,-24-r.d,0),r.vel=f*p+d*g,r.side=d*p-f*g}function ll(r,e,t){let n=vi(e),i=ge(0,_e(e)-t);return-.114*kt(i*2,1)+kt(1,i/3)*(.24*Ae(r*.23+2*n+e*.31)+.2*Ae(1.3*e+r*.58)+.09*Ne(r*1.2+e*4))+i*(.119+.142*Ae(r*.04+n*1.4)+.09*Ne(r*.078)+.064*Ae(e*.7))}function yn(r,e,t){let n=r.d+e,i=r.lat+t,[s,a,o,l,c,h]=ie(r.c,n);if(r.c.heightAt&&Math.abs(r.lat)>h-1.25){
+/* END_WORLD_BARRIER_CONTACTS */function ie(r,e){let t=Y(e+50,0,r.road.length-1.001),n=Math.floor(t);return r.road[n].map((i,s)=>ne(i,r.road[n+1][s],t-n))}function yi(){return{t:0,d:0,lat:0,yaw:0,slip:0,vel:0,side:0,steer:0,roadWheelAngle:null,rearLock:0,handPressure:0,skid:null,brake:0,frontSpin:0,rearSpin:0,burnSpeed:0,limiting:false,landingCount:0,landingShake:0,bumpV:0,lastGroundY:null,airPitch:0,airPitchV:0,lastLandingTime:0,roll:0,pitch:0,gear:1,shift:0,dir:0,rev:1150,gas:0,hits:0,crash:0,deny:0,clock:0,reverse:0,reverseByBrake:false,launchHold:false,launchBrakeOnly:0,override:0,off:0,heave:0,grade:0,crossfall:0,rough:0,cooldown:0,recoveries:0,rested:0}}function rs(r){let e=new Map;for(let[t,n,i=.16]of r.solid||[]){let[s,a,o,l]=ie(r,t),c={x:s+Ne(l)*n,y:a-Ae(l)*n,r:i},h=Math.floor(t/6);for(let u=h-1;u<=h+1;u++)e.has(u)||e.set(u,[]),e.get(u).push(c)}return e}function as(r,e=!1){if(this.shift>0||this.done||!r)return!1;let t=this.gear+Math.sign(r);return t||(t+=Math.sign(r)),t>6||t<-1||(t===-1||this.gear===-1)&&_e(this.vel)>.58||rallyRawRPM(this.vel,t)>8900?(this.deny=.35,!1):((t===-1||this.gear===-1)&&(this.vel=0),this.gear=t,this.shift=.164,this.dir=r,this.deny=0,this.override=e?1.6:0,this.reverse=0,this.reverseByBrake=false,this.launchHold=false,this.launchBrakeOnly=0,!0)}function os(){if(this.demo||this.done)return!1;this.airWorld=null;this.airV=0;this.air=0;this.bump=0;this.airborne=false;this.airTrim=0;this.lastLanding=0;let{t:r,d:e,clock:t,hits:n,running:i,recoveries:s}=this;return Object.assign(this,yi(),{t:r,d:e,clock:t,hits:n,running:i,recoveries:s+1}),!0}function al(r,e){e>1.5&&r.cooldown<=0&&(r.hits++,r.cooldown=.26,r.crash=Y(.068*e,.18,1))}function ol(r,e,t){if(r.c.roadside)return RallyBarriers.resolve(r,e,t);let[n,i,s,a,o,l]=t,c=r.cells.get(Math.floor(r.d/6))||[],h=Ae(a),u=Ne(a),f=Ae(r.yaw),d=Ne(r.yaw),p=f*r.vel+d*r.side,g=d*r.vel-f*r.side,m=r.d;function _(b,S,M,I){let w=I*(d*b-f*S),D=p*b+g*S+r.slip*w;if(r.lat+=M*b,r.d+=M*S,D>=0)return;al(r,-D);let U=-D*1.07/(1+w*w*.47);p+=U*b,g+=U*S,r.slip=Y(r.slip+U*w*.47,-2.6,2.6)}if(_e(r.lat)>l-.85)for(let b of c){let S=b.x-n,M=b.y-i,I=r.lat-(u*S-h*M),w=r.d-m-(h*S+u*M);if(_e(I)>3.1||_e(w)>3.1)continue;let D=Y(-(I*f+w*d),-1.152,1.194);I+=D*f,w+=D*d;let U=ss(I,w);U<.835+b.r&&_(I/ge(1e-5,U),w/ge(1e-5,U),.835+b.r-U,D)}let y=l+10.65;_e(r.lat)>y&&_(-vi(r.lat),0,_e(r.lat)-y,0),r.d<-24&&_(0,1,-24-r.d,0),r.vel=f*p+d*g,r.side=d*p-f*g}function ll(r,e,t){let n=vi(e),i=ge(0,_e(e)-t);return-.114*kt(i*2,1)+kt(1,i/3)*(.24*Ae(r*.23+2*n+e*.31)+.2*Ae(1.3*e+r*.58)+.09*Ne(r*1.2+e*4))+i*(.119+.142*Ae(r*.04+n*1.4)+.09*Ne(r*.078)+.064*Ae(e*.7))}function yn(r,e,t){let n=r.d+e,i=r.lat+t,[s,a,o,l,c,h]=ie(r.c,n);if(r.c.heightAt&&Math.abs(r.lat)>h-1.25){
  const [x,y,,angle]=ie(r.c,r.d);
  const z=r.c.heightAt(x+Math.cos(angle)*i+Math.sin(angle)*e,y-Math.sin(angle)*i+Math.cos(angle)*e);
  if(z!=null)return z;
@@ -6068,12 +6298,19 @@ function ls(r,e){let{gas:t=0,brake:n=0,turn:i=0,slide:s=0,auto:a=!0,back:o=0,bra
  const brakeHeld=!this.airborne&&s<.1&&o<.06&&n>.12;
  const launchRequest=brakeHeld&&t>.12;
  const atRest=Math.hypot(this.vel,this.side)<.35;
- // Once staged, a throttle lift is still a parked brake hold, not a request
- // to shift into reverse. Release the service brake to leave launch staging.
+ // A short throttle blip gap while staged is still a parked brake hold.
+ // A sustained brake-only request must nevertheless be allowed to reverse.
+ // Releasing/reapplying the brake immediately restores the normal delay.
  if(!brakeHeld||!atRest||this.gear<=0)this.launchHold=false;
+ const directionRest=Math.hypot(this.vel,this.side)<.27;
+ const autoBrakeOnly=a&&brakeHeld&&t<=.05;
+ this.launchBrakeOnly=this.launchHold&&autoBrakeOnly&&directionRest?(this.launchBrakeOnly||0)+r:0;
+ if(this.launchHold&&this.launchBrakeOnly>=1.35){
+  this.launchHold=false;this.launchBrakeOnly=0;this.reverse=.34;
+ }
  const reverseLaunch=a&&this.gear<0&&this.reverseByBrake&&launchRequest;
  if(reverseLaunch&&atRest){
-  this.gear=1;this.shift=0;this.dir=0;this.reverse=this.override=0;this.reverseByBrake=false;
+  this.gear=1;this.shift=0;this.dir=0;this.reverse=this.override=0;this.reverseByBrake=false;this.launchBrakeOnly=0;
  }
  // A staged launch holds the front axle. Never anchor a moving or airborne car.
  const staged=brakeHeld&&(launchRequest||this.launchHold)&&this.gear>0&&!this.shift&&atRest;
@@ -6096,7 +6333,29 @@ function ls(r,e){let{gas:t=0,brake:n=0,turn:i=0,slide:s=0,auto:a=!0,back:o=0,bra
  if(this.handPressure<.0008)this.handPressure=0;
  if(!this.skid && this.vel>2 && (this.handPressure>.015 || (n>.04 || (this.vel>7 && Math.abs(i)>.27 && this.gas>.55 && t<.14))))
   this.skid={wheel:this.vel,frontWheel:this.vel,accel:-this.pitch/.0028,settle:0};
- let h=this.off=Y((_e(this.lat)-l[5]+.82)/1.52,0,1),u=o>.06||a&&n>.22&&t<.05,f=a&&t>.12&&n<.08&&!o;u&&this.gear>0?(n=ge(n,o),t=0,this.reverse=c<.27&&_e(this.side)<.6&&s<.1&&(o>.06||_e(i)<.1)?this.reverse+r:0,this.reverse>=(o>.06?.04:.34)&&this.shift===0&&(this.gear=1,this.change(-1)&&(this.reverseByBrake=a&&o<=.06))):this.reverse=0,f&&this.gear<0&&c<.27&&this.shift===0&&this.change(1),this.gear<0?a?reverseLaunch?t=0:[t,n]=[ge(n,o),t]:o>.06&&(t=o,n=0):a&&!this.airborne&&this.shift===0&&(this.override===0||this.rev>8650)&&(this.gear<6&&n<.1&&rallyRawRPM(c,this.gear)>8500?this.change(1):this.gear>1&&rallyRawRPM(c,this.gear-1)<(n>.2?8200:6790)&&(n>.2||Mt(c,this.gear)<4930)&&this.change(-1)),(t>.01||c>.22)&&(this.running=!0),this.running&&(this.clock+=r),this.gas=t;this.brake=n;if(this.airborne){
+ let h=this.off=Y((_e(this.lat)-l[5]+.82)/1.52,0,1);
+ const backRequest=o>.06||autoBrakeOnly;
+ const forwardRequest=a&&t>.12&&n<.08&&o<=.06;
+ // Direction changes require a genuinely slow, grounded chassis, not a
+ // centred steering wheel. Steering during reverse is normal driving.
+ if(backRequest&&this.gear>0){
+  n=ge(n,o);t=0;
+  this.reverse=!this.airborne&&directionRest&&s<.1?this.reverse+r:0;
+  if(this.reverse>=(o>.06?.04:.34)&&this.shift===0){
+   this.gear=1;
+   if(this.change(-1))this.reverseByBrake=a&&o<=.06;
+  }
+ }else this.reverse=0;
+ if(forwardRequest&&this.gear<0&&!this.airborne&&directionRest&&this.shift===0)this.change(1);
+ if(this.gear<0){
+  if(a){if(reverseLaunch)t=0;else [t,n]=[ge(n,o),t];}
+  else if(o>.06){t=o;n=0;}
+ }else if(a&&!this.airborne&&this.shift===0&&(this.override===0||this.rev>8650)){
+  if(this.gear<6&&n<.1&&rallyRawRPM(c,this.gear)>8500)this.change(1);
+  else if(this.gear>1&&rallyRawRPM(c,this.gear-1)<(n>.2?8200:6790)&&(n>.2||Mt(c,this.gear)<4930))this.change(-1);
+ }
+ if(t>.01||c>.22)this.running=true;if(this.running)this.clock+=r;
+ this.gas=t;this.brake=n;if(this.airborne){
  // A free wheel can be braked in flight, but even a locked wheel may
  // apply NO chassis force or torque until the next ground contact.
  if(!this.skid&&(n>.04||this.handPressure>.015))
@@ -6191,13 +6450,24 @@ function cs(r,e,t,n,i){
   localRays.push(hl.clone().multiply(face.clone().setPosition(...origin).invert()).elements);
   a.push(hl.clone().multiply(face.clone().setPosition(worldOrigin).invert()).elements);
  }
- let o=t+Math.cos(n)*7.4,[l,c,h,u,f]=ie(e,o),d=(ie(e,o+4)[2]-ie(e,o-4)[2])*.125,p=new C(-Math.cos(u)*f-Math.sin(u)*d,Math.sin(u)*f-Math.cos(u)*d,1).normalize(),g=p.dot(new C(l,c,h)),m=p.x,_=p.y,y=p.z,b=new O().set(1-2*m*m,-2*m*_,-2*m*y,2*g*m,-2*_*m,1-2*_*_,-2*_*y,2*g*_,-2*y*m,-2*y*_,1-2*y*y,2*g*y,0,0,0,1),S=new O().makeScale(.82,.75,1).multiply(new O().fromArray(r.world)).multiply(b);return{rays:a,localProbeRays:localRays,probeOrigin:origin,probeWorldOrigin:worldOrigin.toArray(),mirror:S.elements,plane:[m,_,y,g]}}function nt(r){let e=r*(Math.PI*2/1.64)+.035,t=.034+1.207*Math.sin(e)-.014*Math.sin(e*3),n=(1.207*Math.cos(e)-.042*Math.cos(e*3))*(2*Math.PI/1.64),i=Math.sin(t),s=.122*i*i-.033*i;return{angle:t,extension:s,rate:n}}var Mi=[[-.5184,.39092,.00653,-.3979,-.1667,-.08534],[-.51893,.39092,.01127,-.3979,-.1667,-.08534],[-.51963,.39092,.01413,-.3979,-.1667,-.08534],[-.51919,.39091,.01341,-.39802,-.16672,-.08521],[-.5182,.39083,.00821,-.39908,-.16686,-.08406],[-.51962,.39058,.00394,-.40235,-.16731,-.08051],[-.52375,.39026,.00431,-.40644,-.16788,-.07607],[-.52648,.39018,.00691,-.4076,-.16805,-.07479],[-.52462,.39047,.00915,-.40398,-.16789,-.07828],[-.52053,.3913,.00591,-.39534,-.16965,-.0838],[-.5183,.39278,36e-5,-.38201,-.17589,-.0877],[-.5183,.39417,-.0021,-.36995,-.18259,-.08987],[-.51862,.39434,-.00138,-.36853,-.18349,-.08997],[-.51842,.39301,.00424,-.38047,-.17764,-.08681],[-.51839,.39117,.00966,-.39774,-.17084,-.08006],[-.51882,.39003,.0105,-.40978,-.16879,-.07185],[-.51895,.38943,.0085,-.41734,-.16939,-.06421],[-.52007,.38901,.00502,-.42275,-.17012,-.05835],[-.52233,.38879,.0057,-.42569,-.17053,-.05517],[-.52343,.38876,.00968,-.42602,-.17057,-.05481],[-.52173,.38885,.01194,-.42484,-.17041,-.05608],[-.51773,.3889,.01092,-.42423,-.17033,-.05675],[-.51423,.38877,.00456,-.42595,-.17057,-.05488],[-.51273,.38844,-85e-5,-.43022,-.17115,-.05024],[-.51256,.38804,-55e-5,-.4355,-.17188,-.04451],[-.51317,.38773,.00389,-.43949,-.17243,-.04018],[-.5142,.38764,.01009,-.44062,-.17259,-.03895],[-.51488,.38778,.01155,-.43884,-.17234,-.04088],[-.51472,.38804,.00884,-.43549,-.17188,-.04452],[-.51437,.38828,.00494,-.43224,-.17143,-.04805],[-.51497,.38845,.00149,-.43009,-.17114,-.05038],[-.51652,.38855,.00281,-.42882,-.17096,-.05176],[-.51833,.38865,.00596,-.42749,-.17078,-.05321],[-.51971,.38882,.00798,-.42525,-.17047,-.05564],[-.52025,.38908,.00784,-.42193,-.17001,-.05925],[-.52019,.38938,.00549,-.418,-.16947,-.06352],[-.51981,.38968,.00618,-.41409,-.16893,-.06776],[-.51942,.38995,.00936,-.41058,-.16845,-.07157],[-.51946,.39019,.01228,-.40744,-.16802,-.07498],[-.5198,.39042,.01249,-.4044,-.1676,-.07828],[-.52004,.39065,.00782,-.40135,-.16718,-.08159],[-.51996,.39084,.00285,-.39894,-.16684,-.08421],[-.51958,.39091,-2e-4,-.39802,-.16672,-.08521],[-.5194,.39092,56e-5,-.3979,-.1667,-.08534],[-.51944,.39092,.00537,-.3979,-.1667,-.08534],[-.51918,.39092,.00846,-.3979,-.1667,-.08534],[-.51862,.39092,.00904,-.3979,-.1667,-.08534],[-.51828,.39092,.00756,-.3979,-.1667,-.08534],[-.51838,.39092,.00662,-.3979,-.1667,-.08534],[-.5189,.39092,.00978,-.3979,-.1667,-.08534],[-.51954,.39092,.01304,-.3979,-.1667,-.08534],[-.52043,.39091,.01465,-.39802,-.16672,-.08521],[-.52137,.39083,.01321,-.3991,-.16687,-.08404],[-.5219,.39056,.00736,-.40263,-.16735,-.08021],[-.52192,.39011,.00282,-.40849,-.16816,-.07384],[-.52151,.38958,.00157,-.41537,-.16911,-.06637],[-.52061,.38904,.00378,-.42238,-.17007,-.05876],[-.51969,.38852,.00937,-.42915,-.17101,-.05141],[-.51873,.38804,.01251,-.43542,-.17187,-.0446],[-.51745,.38761,.01236,-.441,-.17264,-.03854],[-.51628,.38726,.01115,-.44564,-.17328,-.0335],[-.51594,.38699,.00849,-.44913,-.17376,-.02971],[-.51567,.3868,.00842,-.45158,-.1741,-.02705],[-.51361,.38664,.01158,-.45372,-.17439,-.02472],[-.50987,.3864,.01223,-.45683,-.17482,-.02135],[-.5068,.38601,.00961,-.46196,-.17553,-.01578],[-.50516,.38546,.00451,-.46905,-.1765,-.00808],[-.50432,.38488,-.00236,-.47657,-.17754,8e-5],[-.5057,.38446,-.00579,-.4821,-.1783,.0061],[-.50906,.38433,-.0032,-.48384,-.17854,.00798],[-.51043,.38446,.00276,-.48209,-.1783,.00608],[-.50679,.38463,.00999,-.47992,-.178,.00372],[-.50002,.38448,.01428,-.4818,-.17826,.00577],[-.49521,.38378,.01101,-.49095,-.17952,.0157],[-.49481,.38254,.00531,-.50717,-.18175,.03331],[-.49637,.381,.00396,-.52716,-.18451,.05503],[-.49602,.37949,.00478,-.54695,-.18723,.07651],[-.49211,.37816,.00667,-.56419,-.18961,.09523],[-.48757,.37705,.01091,-.57867,-.1916,.11096],[-.48627,.37611,.01363,-.59099,-.1933,.12433],[-.48734,.37531,.0136,-.60133,-.19473,.13557],[-.48617,.37468,.01418,-.60956,-.19586,.1445],[-.48204,.37421,.01281,-.6158,-.19672,.15128],[-.47949,.37385,.00767,-.62048,-.19736,.15636],[-.48089,.37361,.00437,-.62361,-.19779,.15976],[-.4828,.37352,.00572,-.62476,-.19795,.16101],[-.48155,.37358,.00896,-.62395,-.19784,.16012],[-.47823,.3737,.0124,-.62239,-.19763,.15843],[-.47565,.37373,.01562,-.62204,-.19758,.15805],[-.47485,.37356,.01593,-.62418,-.19787,.16038],[-.4752,.37323,.01295,-.62857,-.19848,.16514],[-.47576,.37282,.01106,-.63385,-.19921,.17088],[-.47591,.37245,.01154,-.63872,-.19988,.17617],[-.47548,.37215,.01094,-.64255,-.2004,.18032],[-.47532,.37195,.0104,-.64521,-.20077,.18321],[-.47653,.37185,.01317,-.64655,-.20095,.18467],[-.47905,.37187,.01643,-.64628,-.20092,.18437],[-.48087,.372,.01701,-.64453,-.20068,.18248],[-.47981,.37216,.01669,-.64245,-.20039,.18022],[-.47678,.37221,.01563,-.6418,-.2003,.17951],[-.47546,.37208,.01131,-.64355,-.20054,.18142],[-.47795,.37183,.00674,-.64681,-.20099,.18495],[-.4814,.37164,.00858,-.6492,-.20132,.18754],[-.4824,.37168,.01582,-.64878,-.20126,.18709],[-.48234,.37192,.022,-.64564,-.20083,.18369],[-.48279,.37221,.02652,-.64183,-.2003,.17954],[-.48304,.37236,.02973,-.6398,-.20002,.17734],[-.48224,.37228,.02768,-.64092,-.20018,.17856],[-.48173,.37198,.02139,-.6448,-.20071,.18276],[-.48223,.37163,.01714,-.64932,-.20134,.18768],[-.48275,.37142,.0162,-.65209,-.20172,.19068],[-.48238,.37136,.01563,-.65288,-.20183,.19154],[-.48162,.37136,.01604,-.65287,-.20182,.19153],[-.48206,.37144,.01997,-.6519,-.20169,.19048],[-.48431,.37172,.02296,-.64824,-.20119,.1865],[-.48663,.3723,.02,-.64065,-.20014,.17826],[-.48817,.37317,.01621,-.62929,-.19858,.16593],[-.48961,.37426,.01451,-.61515,-.19663,.15057],[-.49009,.3754,.01199,-.60023,-.19457,.13437],[-.48879,.37638,.01031,-.58739,-.1928,.12042],[-.48683,.37702,.01161,-.57911,-.19166,.11144],[-.48653,.37725,.01353,-.57608,-.19125,.10814],[-.48893,.37722,.01472,-.5765,-.1913,.1086],[-.49281,.3772,.01587,-.57675,-.19134,.10887],[-.496,.37747,.01523,-.57323,-.19085,.10505],[-.49699,.37815,.01154,-.56434,-.18963,.09539],[-.4966,.37914,.00831,-.55143,-.18785,.08138],[-.49672,.38018,.00765,-.53794,-.18599,.06673],[-.49836,.38099,.00707,-.52738,-.18454,.05526],[-.50114,.38143,.00737,-.52161,-.18374,.049],[-.50368,.38151,.01098,-.52052,-.18359,.04782],[-.50489,.38133,.01401,-.52296,-.18393,.05047],[-.5045,.38095,.01347,-.52788,-.18461,.05581],[-.50297,.38041,.01291,-.53492,-.18558,.06345],[-.50137,.3797,.01383,-.54411,-.18684,.07344],[-.50075,.37886,.01423,-.55508,-.18835,.08534],[-.50157,.37799,.01607,-.56642,-.18992,.09765],[-.50326,.37726,.02165,-.57592,-.19122,.10797],[-.50412,.37683,.02719,-.58152,-.192,.11405],[-.50376,.37677,.02882,-.58237,-.19211,.11498],[-.50283,.37701,.02816,-.57929,-.19169,.11163],[-.50136,.37738,.02544,-.57439,-.19101,.10631],[-.49901,.37771,.01854,-.57015,-.19043,.1017],[-.49645,.37783,.01169,-.56853,-.19021,.09995],[-.494,.37769,.00909,-.57038,-.19046,.10196],[-.49153,.37732,.00836,-.57519,-.19112,.10718],[-.49013,.37686,.00867,-.5812,-.19195,.11371],[-.49133,.3765,.01124,-.5859,-.1926,.11881],[-.49432,.37641,.01339,-.58699,-.19275,.11999],[-.49576,.37666,.01341,-.58386,-.19232,.11659],[-.49353,.37708,.01345,-.57836,-.19156,.11063],[-.48995,.37742,.01362,-.57385,-.19094,.10572],[-.48985,.37753,.01242,-.57242,-.19074,.10417],[-.49509,.37751,.01229,-.57265,-.19077,.10443],[-.50208,.37772,.01552,-.57003,-.19041,.10157],[-.50604,.37848,.01867,-.56011,-.18905,.0908],[-.50552,.37985,.01893,-.54214,-.18657,.0713],[-.50246,.38154,.01676,-.52011,-.18354,.04737],[-.49956,.38305,.01053,-.50047,-.18083,.02604],[-.49866,.38398,.00189,-.48833,-.17916,.01286],[-.50124,.38426,-.00224,-.48468,-.17866,.0089],[-.5071,.38415,-79e-5,-.48615,-.17886,.01049],[-.51315,.38405,.0031,-.48742,-.17903,.01187],[-.51613,.38428,.00983,-.48441,-.17862,.00861],[-.51681,.3849,.01675,-.4763,-.1775,-2e-4],[-.51774,.38575,.01833,-.46528,-.17598,-.01217],[-.51916,.38656,.01667,-.45473,-.17453,-.02363],[-.51966,.38713,.01625,-.44735,-.17351,-.03164],[-.51961,.38737,.01589,-.44415,-.17307,-.03511],[-.5205,.38736,.01579,-.44431,-.17309,-.03494],[-.52242,.38725,.01841,-.44578,-.1733,-.03335],[-.52427,.38721,.02043,-.44621,-.17336,-.03288],[-.52563,.38739,.01844,-.44393,-.17304,-.03536],[-.52676,.3878,.01555,-.43854,-.1723,-.04121],[-.52734,.38839,.01272,-.43089,-.17125,-.04951],[-.52716,.38903,.00895,-.42253,-.17009,-.0586],[-.52657,.38961,.00859,-.4149,-.16904,-.06688],[-.52567,.39008,.01167,-.40881,-.1682,-.0735],[-.52522,.39043,.01332,-.40423,-.16757,-.07846],[-.52523,.3907,.01439,-.40082,-.1671,-.08217],[-.52427,.39086,.01483,-.39868,-.16681,-.08449],[-.52262,.39091,.01174,-.39798,-.16671,-.08525],[-.522,.39092,.00879,-.3979,-.1667,-.08534],[-.52126,.39092,.00943,-.3979,-.1667,-.08534],[-.51889,.39092,.01101,-.3979,-.1667,-.08534],[-.51714,.39092,.01237,-.39787,-.16671,-.08535],[-.51688,.391,.01312,-.39717,-.16711,-.08546],[-.5164,.39167,.01063,-.39143,-.17037,-.08639],[-.51668,.39323,.00582,-.37804,-.17798,-.08856],[-.51805,.39432,.00132,-.36869,-.1833,-.09008],[-.51843,.39429,-.00206,-.36896,-.18314,-.09004],[-.51731,.39434,-.00109,-.36851,-.1834,-.09011],[-.51674,.39487,.00423,-.36392,-.186,-.09085],[-.51778,.39433,.00741,-.36857,-.18336,-.0901],[-.51897,.3925,.00872,-.38436,-.17439,-.08754],[-.51864,.3913,.01105,-.39461,-.16857,-.08587],[-.51717,.39134,.01015,-.3943,-.16874,-.08592],[-.51715,.39203,.00709,-.38835,-.17213,-.08689],[-.51781,.39244,.00764,-.38481,-.17414,-.08746],[-.51778,.39254,.00937,-.38394,-.17463,-.08761],[-.51721,.39295,.01026,-.38049,-.17659,-.08817],[-.51669,.39398,.01031,-.37159,-.18165,-.08961],[-.51714,.39514,.00536,-.36168,-.18727,-.09122],[-.51815,.39591,-.00197,-.35503,-.19105,-.0923],[-.51864,.3966,-.00511,-.34911,-.19442,-.09325],[-.51893,.39714,-.00443,-.34444,-.19707,-.09401],[-.5192,.39641,.00108,-.35077,-.19347,-.09299],[-.51909,.39413,.0102,-.37033,-.18236,-.08981],[-.52004,.39187,.01585,-.38969,-.17136,-.08667],[-.52369,.39102,.01747,-.39702,-.1672,-.08548],[-.52796,.39092,.01701,-.39787,-.16672,-.08535],[-.53041,.39092,.01386,-.3979,-.1667,-.08534],[-.52967,.39092,.01278,-.39788,-.16671,-.08534],[-.52529,.39099,.016,-.39732,-.16703,-.08544],[-.52017,.39151,.01813,-.39279,-.16961,-.08617],[-.51805,.39259,.0172,-.38352,-.17487,-.08767],[-.51758,.39296,.01305,-.38035,-.17667,-.08819],[-.51717,.39226,.00593,-.38641,-.17323,-.08721],[-.51763,.39135,.00134,-.39422,-.16879,-.08594],[-.51913,.39097,.00174,-.39745,-.16696,-.08541],[-.52006,.39092,.00584,-.39788,-.16671,-.08534],[-.5202,.39092,.01362,-.3979,-.1667,-.08534],[-.52007,.39092,.02013,-.3979,-.1667,-.08534],[-.5196,.39092,.02016,-.3979,-.1667,-.08534],[-.51935,.39092,.01626,-.3979,-.1667,-.08534],[-.52016,.39092,.01052,-.3979,-.1667,-.08534],[-.52172,.39092,.00494,-.3979,-.1667,-.08534],[-.52275,.39092,.00403,-.3979,-.1667,-.08534],[-.5225,.39092,.00586,-.3979,-.1667,-.08534],[-.52145,.39092,.00669,-.3979,-.1667,-.08534],[-.52036,.39093,.00667,-.39783,-.16674,-.08535],[-.5194,.39098,.00368,-.39741,-.16702,-.08537],[-.51848,.39103,-44e-5,-.39717,-.16753,-.08491],[-.51768,.39088,-23e-5,-.39896,-.16768,-.0831],[-.51748,.39062,.00279,-.40215,-.1677,-.08019],[-.51837,.39033,.00723,-.40561,-.16788,-.07681],[-.51953,.39007,.01263,-.40903,-.16825,-.07324],[-.51962,.38978,.01382,-.41279,-.16875,-.06917],[-.51776,.38942,.00996,-.41746,-.16939,-.0641],[-.51535,.389,.00416,-.42292,-.17015,-.05817],[-.51746,.38864,15e-5,-.42766,-.1708,-.05302],[-.52458,.38851,.0027,-.42926,-.17102,-.05129],[-.52862,.38874,.00999,-.42631,-.17061,-.05449],[-.52463,.3892,.01527,-.42025,-.16978,-.06107],[-.51834,.38961,.01473,-.41496,-.16905,-.06682],[-.51537,.38968,.00829,-.41406,-.16893,-.06779],[-.51545,.38935,.00167,-.41836,-.16952,-.06313],[-.51648,.3888,.0012,-.42554,-.17051,-.05533],[-.51696,.3883,.00412,-.43199,-.1714,-.04832],[-.51608,.38807,.00726,-.43507,-.17182,-.04497],[-.5135,.38814,.00933,-.43425,-.17179,-.04576],[-.51102,.38847,.0063,-.43031,-.17184,-.04926],[-.51068,.38881,.00105,-.42637,-.17197,-.05266],[-.51163,.38874,-.0021,-.4268,-.17136,-.05307],[-.51252,.38849,-.00325,-.42968,-.17116,-.05072],[-.51236,.38816,-9e-5,-.43389,-.17166,-.04625],[-.51167,.38775,.00385,-.43925,-.1724,-.04044],[-.51173,.38735,.00386,-.44444,-.17311,-.0348],[-.51217,.38708,.00236,-.44795,-.1736,-.03099],[-.51124,.387,-15e-5,-.44902,-.17374,-.02983],[-.50834,.38704,-54e-5,-.44844,-.17366,-.03046],[-.5051,.38704,.00352,-.44852,-.17367,-.03037],[-.50308,.38677,.00699,-.45195,-.17415,-.02665],[-.50269,.38615,.00838,-.46005,-.17526,-.01785],[-.50397,.38524,.00667,-.47194,-.1769,-.00494],[-.50611,.38424,.00168,-.48491,-.17869,.00915],[-.50721,.38339,-59e-5,-.49612,-.18023,.02131],[-.50622,.38278,7e-4,-.50395,-.18131,.02982],[-.50419,.38244,.0045,-.50846,-.18193,.03472],[-.50348,.38228,.00958,-.51056,-.18222,.037],[-.50423,.38223,.01114,-.51119,-.18231,.03768],[-.50427,.38223,.01082,-.51116,-.1823,.03765],[-.5027,.3822,.01062,-.51157,-.18236,.03809],[-.50036,.38202,.00968,-.51398,-.18269,.04071],[-.49793,.38157,.01059,-.51977,-.18349,.047],[-.49597,.38085,.01184,-.52912,-.18478,.05715],[-.49502,.37999,.01111,-.54043,-.18634,.06944],[-.49568,.37921,.00786,-.55056,-.18773,.08043],[-.49851,.3788,.00283,-.55595,-.18847,.08629],[-.50233,.37891,.00267,-.55445,-.18827,.08465],[-.50392,.3795,.00801,-.54675,-.18721,.0763],[-.50198,.38028,.01443,-.53656,-.1858,.06523],[-.49939,.38088,.01923,-.52874,-.18472,.05674],[-.49859,.38103,.0182,-.5268,-.18446,.05464],[-.49846,.38069,.01405,-.53125,-.18507,.05946],[-.49792,.38004,.01052,-.53974,-.18624,.06869],[-.49828,.37936,.00856,-.54865,-.18747,.07836],[-.49959,.37889,.0113,-.55466,-.1883,.08488],[-.49995,.3788,.01418,-.55587,-.18846,.0862],[-.49934,.37909,.0131,-.5521,-.18794,.0821],[-.49964,.37967,.00918,-.5445,-.1869,.07385],[-.50061,.3804,.00423,-.53503,-.18559,.06357],[-.49972,.38108,.00345,-.52613,-.18437,.0539],[-.49675,.38153,.00625,-.52027,-.18356,.04754],[-.49459,.38164,.00957,-.51892,-.18337,.04608],[-.49507,.38144,.01112,-.52144,-.18372,.04881],[-.49804,.38118,.00817,-.52489,-.1842,.05256],[-.50222,.38112,.00577,-.52571,-.18431,.05345],[-.50438,.38139,.00646,-.52216,-.18382,.0496],[-.50208,.38187,.00897,-.51582,-.18294,.04271],[-.49779,.38228,.01101,-.51049,-.18221,.03693],[-.49533,.38236,.00739,-.50951,-.18208,.03586],[-.49519,.38207,.00143,-.51323,-.18259,.0399],[-.49683,.38164,-.00301,-.51892,-.18337,.04607],[-.49991,.38135,-.00411,-.52269,-.18389,.05017],[-.50145,.38138,.00192,-.52222,-.18383,.04966],[-.49938,.3817,.00982,-.5181,-.18326,.04519],[-.49646,.38208,.014,-.5131,-.18257,.03976],[-.49606,.38232,.01173,-.50999,-.18214,.03638],[-.4978,.38234,.00547,-.50974,-.18211,.03611],[-.49928,.38221,.00213,-.51146,-.18234,.03798],[-.49936,.38205,.0015,-.51357,-.18264,.04027],[-.49889,.38194,.00333,-.51495,-.18282,.04176],[-.49867,.38192,.00537,-.51528,-.18287,.04212],[-.49886,.38195,.00443,-.51487,-.18281,.04168],[-.4993,.38198,.00288,-.51445,-.18276,.04123],[-.49867,.38191,.00224,-.51529,-.18287,.04214],[-.49614,.38163,.00578,-.51899,-.18338,.04616],[-.49358,.38104,.01145,-.52672,-.18445,.05455],[-.49374,.38016,.01431,-.53812,-.18602,.06692],[-.49658,.37919,.01476,-.55085,-.18777,.08075],[-.49958,.37836,.01244,-.56158,-.18925,.0924],[-.50067,.37789,.01111,-.56778,-.1901,.09914],[-.49987,.37778,.0126,-.56926,-.19031,.10074],[-.4979,.37785,.01567,-.56822,-.19016,.09961],[-.49529,.37788,.01841,-.56795,-.19013,.09932],[-.49296,.37765,.01708,-.57083,-.19052,.10245],[-.49291,.3772,.01423,-.57678,-.19134,.10891],[-.49612,.37671,.01263,-.58314,-.19222,.11582],[-.50015,.37647,.01505,-.58622,-.19264,.11915],[-.50161,.37666,.02212,-.58381,-.19231,.11654],[-.50038,.37718,.02701,-.57705,-.19138,.1092],[-.49721,.37772,.0268,-.57002,-.19041,.10156],[-.49447,.37793,.02089,-.56726,-.19003,.09857],[-.49351,.37764,.01325,-.57101,-.19055,.10265],[-.49402,.37696,.01089,-.57987,-.19177,.11226],[-.49622,.3762,.01281,-.58978,-.19313,.12303],[-.49804,.37568,.01779,-.59652,-.19406,.13034],[-.49805,.37557,.02159,-.59796,-.19426,.13191],[-.49682,.3758,.02145,-.59504,-.19386,.12874],[-.49509,.37612,.02113,-.59079,-.19327,.12412],[-.49385,.37632,.0211,-.58826,-.19292,.12138],[-.4942,.37628,.02272,-.58879,-.193,.12195],[-.49582,.37607,.02435,-.59148,-.19337,.12487],[-.49726,.37586,.02347,-.59428,-.19375,.12791],[-.49735,.37576,.02155,-.59554,-.19393,.12928],[-.49691,.37581,.01788,-.59491,-.19384,.1286],[-.49694,.37595,.01575,-.5931,-.19359,.12663],[-.49774,.3761,.01826,-.5911,-.19331,.12445],[-.49816,.37621,.02149,-.58963,-.19311,.12286],[-.49721,.37624,.02397,-.58921,-.19306,.12241],[-.49528,.37617,.02357,-.59019,-.19319,.12347],[-.49395,.37598,.02016,-.5926,-.19352,.12608],[-.49443,.37574,.01834,-.59577,-.19396,.12953],[-.49583,.37553,.01866,-.59854,-.19434,.13253],[-.49609,.37542,.0215,-.59998,-.19454,.1341],[-.49462,.3754,.02592,-.60016,-.19456,.13429],[-.49269,.37542,.02586,-.59993,-.19453,.13404],[-.49241,.37541,.02114,-.60005,-.19455,.13417],[-.49382,.37538,.01636,-.60043,-.1946,.13459],[-.49474,.37538,.01282,-.60044,-.1946,.1346],[-.49342,.37545,.01241,-.59961,-.19449,.1337],[-.49183,.37557,.01499,-.59805,-.19427,.13201],[-.49238,.37572,.017,-.59606,-.194,.12984],[-.49366,.37589,.01898,-.59388,-.1937,.12748],[-.49267,.37603,.0208,-.59202,-.19344,.12545],[-.48926,.37607,.01836,-.59149,-.19337,.12488],[-.48638,.37593,.01392,-.59331,-.19362,.12686],[-.48621,.37562,.01257,-.59739,-.19418,.13129],[-.48812,.37526,.01309,-.60205,-.19482,.13635],[-.49022,.37504,.01481,-.60488,-.19521,.13942],[-.491,.37508,.01849,-.6044,-.19515,.1389],[-.48972,.37533,.01993,-.60115,-.1947,.13537],[-.48701,.37563,.0161,-.59723,-.19416,.13112],[-.48578,.37583,.01004,-.59459,-.1938,.12824],[-.48781,.37591,.00488,-.59354,-.19365,.1271],[-.49016,.37596,.00254,-.59296,-.19357,.12647],[-.48944,.37605,.00521,-.59177,-.19341,.12518],[-.48682,.3762,.01108,-.58985,-.19314,.1231],[-.48685,.37638,.01429,-.5874,-.19281,.12043],[-.49068,.37666,.01447,-.58378,-.19231,.11651],[-.49438,.37712,.01545,-.57776,-.19148,.10997],[-.49466,.37779,.0155,-.56912,-.19029,.10059],[-.49213,.37849,.01232,-.55997,-.18903,.09065],[-.48894,.37895,.00906,-.5539,-.18819,.08406],[-.4875,.37898,.00761,-.55351,-.18814,.08363],[-.48983,.37863,.00616,-.55813,-.18877,.08866],[-.49462,.37818,.00614,-.564,-.18958,.09503],[-.49764,.37798,.00994,-.56665,-.18995,.09791],[-.49766,.37819,.01407,-.56382,-.18956,.09483],[-.49695,.37874,.01376,-.55664,-.18857,.08703],[-.49667,.37938,.01055,-.5484,-.18743,.07808],[-.49695,.37984,.00801,-.5423,-.18659,.07146],[-.49851,.38003,.00638,-.53981,-.18625,.06876],[-.50074,.37998,.00584,-.5405,-.18635,.06951],[-.50209,.37978,.00853,-.54314,-.18671,.07237],[-.50191,.37949,.01482,-.54685,-.18722,.0764],[-.50066,.37913,.02108,-.55157,-.18787,.08153],[-.49912,.37868,.02345,-.55743,-.18868,.0879],[-.49852,.3782,.02249,-.56377,-.18955,.09478],[-.4996,.37782,.02103,-.56864,-.19022,.10007],[-.50102,.37775,.0195,-.56956,-.19035,.10106],[-.50143,.37811,.01633,-.56491,-.18971,.09602],[-.5013,.37887,.01278,-.55501,-.18834,.08527],[-.50126,.37986,.01167,-.54202,-.18655,.07116],[-.50134,.38088,.01232,-.5288,-.18473,.0568],[-.50218,.38175,.01159,-.51746,-.18317,.04449],[-.50396,.38242,.00942,-.50866,-.18196,.03493],[-.50518,.38295,.00828,-.50178,-.18101,.02746],[-.50451,.3834,.00816,-.49591,-.1802,.02108],[-.50275,.38381,.00587,-.49061,-.17947,.01533],[-.50153,.38416,99e-5,-.48608,-.17885,.01041],[-.50147,.38442,-.00315,-.48265,-.17838,.00669],[-.50241,.3846,-.00398,-.48025,-.17805,.00408],[-.50368,.38476,-.00272,-.47822,-.17777,.00188],[-.50497,.38496,-.00193,-.47562,-.17741,-94e-5],[-.50607,.38526,-6e-4,-.47166,-.17686,-.00524],[-.50632,.3857,.00333,-.466,-.17608,-.01139],[-.50557,.38626,.00691,-.45864,-.17507,-.01938],[-.50496,.38697,.00645,-.44953,-.17396,-.02907],[-.50545,.38801,.00288,-.43697,-.17367,-.04084],[-.50721,.38979,-84e-5,-.41755,-.1762,-.05512],[-.50983,.39221,-.00355,-.39282,-.18205,-.06985],[-.51232,.39443,-.00729,-.37084,-.18856,-.08124],[-.51403,.39567,-.01279,-.35862,-.19222,-.08752],[-.51458,.39554,-.01595,-.35911,-.19064,-.08914],[-.51427,.39448,-.01433,-.36809,-.18519,-.08814],[-.51371,.39338,-.01065,-.37739,-.1797,-.08691],[-.51326,.393,-.00831,-.38049,-.17747,-.08702],[-.51339,.39355,-.00741,-.37545,-.17978,-.08855],[-.51458,.39427,-.00596,-.36914,-.18309,-.08993],[-.51606,.39392,-.00425,-.37214,-.18134,-.08951],[-.51641,.39253,-.00422,-.38409,-.17455,-.08758],[-.51536,.39143,-.00473,-.39355,-.16917,-.08605],[-.51393,.3916,-.00311,-.39203,-.17003,-.08629],[-.51393,.3929,7e-4,-.38088,-.17637,-.0881],[-.51485,.39407,.00433,-.3708,-.18209,-.08974],[-.51549,.39489,.00601,-.36375,-.1861,-.09088],[-.51591,.39639,.00778,-.35089,-.1934,-.09297],[-.51622,.39841,.0115,-.33355,-.20326,-.09578],[-.51627,.39889,.01481,-.32944,-.20559,-.09644],[-.51597,.39689,.01524,-.34657,-.19586,-.09367],[-.51561,.3945,.01321,-.36716,-.18416,-.09033],[-.51566,.39421,.01027,-.36965,-.18275,-.08992],[-.51592,.39613,.00714,-.35316,-.19212,-.0926],[-.51608,.39841,.00337,-.33351,-.20328,-.09579],[-.51625,.39955,77e-5,-.32378,-.20881,-.09736],[-.51647,.39957,.00182,-.32358,-.20892,-.0974],[-.51668,.39982,.00456,-.32141,-.21016,-.09775],[-.51676,.40112,.00534,-.31028,-.21648,-.09955],[-.51678,.40234,.00487,-.29979,-.22244,-.10125],[-.51697,.40201,.00571,-.30259,-.22084,-.1008],[-.51679,.40032,.00666,-.31714,-.21258,-.09844],[-.5156,.3988,.0049,-.33022,-.20515,-.09632],[-.5141,.3986,.00273,-.33189,-.2042,-.09605],[-.51396,.39936,.00455,-.32541,-.20788,-.0971],[-.5159,.39902,.0087,-.32832,-.20623,-.09663],[-.51869,.39611,.011,-.35328,-.19205,-.09258],[-.52101,.39256,.01314,-.38382,-.1747,-.08763],[-.52112,.39117,.01794,-.39574,-.16793,-.08569],[-.51727,.39158,.02174,-.39222,-.16993,-.08626],[-.51451,.3928,.01874,-.38175,-.17587,-.08796],[-.51507,.39317,.01084,-.37854,-.1777,-.08848],[-.51626,.39221,.00541,-.38679,-.17301,-.08714],[-.51655,.39133,.00343,-.39433,-.16873,-.08592],[-.51625,.39135,.00118,-.39421,-.1688,-.08594],[-.51635,.39183,-11e-5,-.39011,-.17113,-.0866],[-.51682,.39187,.00215,-.38977,-.17132,-.08665],[-.51717,.39137,.00539,-.39414,-.16903,-.0857],[-.51741,.39083,.00624,-.39958,-.16758,-.08267],[-.51775,.39023,.00636,-.40692,-.168,-.07546],[-.51943,.38959,.0082,-.41526,-.16909,-.06648],[-.52267,.38908,.00962,-.42191,-.17001,-.05927],[-.52503,.38883,.00854,-.42512,-.17045,-.05578],[-.52411,.38887,.00831,-.42464,-.17039,-.0563],[-.52046,.38907,.01114,-.42199,-.17002,-.05918],[-.51687,.38924,.01368,-.41974,-.16971,-.06162],[-.51554,.38921,.01398,-.42012,-.16976,-.06121],[-.51657,.38894,.01441,-.42372,-.17026,-.0573],[-.51843,.38849,.01521,-.42953,-.17106,-.05099],[-.51918,.388,.01286,-.43592,-.17194,-.04406],[-.51809,.38754,.00772,-.44195,-.17277,-.03751],[-.51626,.38709,.00518,-.44779,-.17357,-.03116],[-.51603,.38662,.00593,-.45397,-.17442,-.02446],[-.51828,.38614,.00679,-.46019,-.17528,-.01769],[-.52137,.38577,.00919,-.46507,-.17595,-.0124],[-.52267,.38562,.01483,-.46696,-.17621,-.01035],[-.52084,.38574,.01945,-.46536,-.17599,-.01208],[-.51702,.38604,.01897,-.46155,-.17547,-.01622],[-.51401,.38632,.01591,-.45785,-.17496,-.02024],[-.51303,.38644,.01369,-.45624,-.17474,-.02199],[-.51358,.38636,.0109,-.45731,-.17488,-.02083],[-.51445,.38614,.00793,-.46024,-.17529,-.01765],[-.5148,.38588,.00914,-.46355,-.17574,-.01405],[-.51493,.3857,.01357,-.46589,-.17607,-.01151],[-.51562,.38567,.01615,-.46639,-.17614,-.01097],[-.51667,.3858,.01659,-.46467,-.1759,-.01283],[-.51718,.38609,.01593,-.46082,-.17537,-.01702],[-.51674,.38651,.01237,-.45538,-.17462,-.02293],[-.51597,.38698,.00639,-.44928,-.17378,-.02954],[-.51582,.38742,.00202,-.44348,-.17298,-.03584],[-.51605,.3878,88e-5,-.43861,-.17231,-.04113],[-.51566,.38808,.00159,-.43491,-.1718,-.04515],[-.51491,.38827,.00474,-.43243,-.17146,-.04784],[-.51487,.38837,.00967,-.43109,-.17127,-.0493],[-.51546,.3884,.0116,-.43073,-.17122,-.04969],[-.51551,.38837,.01017,-.43114,-.17128,-.04925],[-.51474,.38829,.00906,-.43219,-.17142,-.0481],[-.51413,.38816,.0073,-.43385,-.17165,-.0463],[-.51423,.388,.00483,-.43599,-.17195,-.04398],[-.51474,.38783,.0061,-.4382,-.17225,-.04158],[-.51516,.38768,.00921,-.44006,-.17251,-.03956],[-.51458,.38757,.00906,-.44159,-.17272,-.03789],[-.51226,.38742,.00731,-.44348,-.17298,-.03584],[-.50974,.38718,.00514,-.44664,-.17342,-.03241],[-.50988,.38682,54e-5,-.45128,-.17405,-.02737],[-.51293,.38644,-.00251,-.45635,-.17475,-.02187],[-.51531,.38615,43e-5,-.46013,-.17527,-.01776],[-.51421,.38603,.00567,-.46162,-.17548,-.01614],[-.51125,.38604,.0101,-.46147,-.17546,-.01631],[-.50873,.38604,.01394,-.46156,-.17547,-.01622],[-.50706,.38587,.0133,-.4637,-.17577,-.01389],[-.50559,.3855,.00793,-.46851,-.17643,-.00866],[-.5045,.38499,.00365,-.47514,-.17734,-.00146],[-.50481,.38449,.00114,-.48176,-.17825,.00573],[-.50635,.38412,73e-5,-.48658,-.17892,.01096],[-.50669,.38394,.00463,-.48884,-.17923,.01341],[-.50467,.38391,.00828,-.48927,-.17929,.01388],[-.50249,.38389,.00806,-.48948,-.17932,.01411],[-.50378,.38381,.00661,-.49052,-.17946,.01524],[-.50829,.38371,.00424,-.49189,-.17965,.01672],[-.51158,.38369,.00266,-.4921,-.17968,.01695],[-.51127,.38385,.00607,-.49011,-.1794,.01479],[-.50954,.38415,.01098,-.48616,-.17886,.0105],[-.50878,.38452,.01315,-.48134,-.17819,.00526],[-.50918,.38488,.01408,-.47667,-.17755,19e-5],[-.50919,.38516,.01297,-.47298,-.17704,-.00381],[-.50741,.38529,.00944,-.47126,-.17681,-.00568],[-.50578,.38519,.00695,-.47264,-.177,-.00418],[-.50688,.38481,.00589,-.47757,-.17768,.00117],[-.50993,.38423,.00694,-.48508,-.17871,.00933],[-.51228,.38362,.01122,-.49303,-.17981,.01796],[-.51265,.38315,.01407,-.49924,-.18066,.02471],[-.5117,.38289,.01293,-.50262,-.18113,.02837],[-.51079,.38283,.01104,-.50333,-.18123,.02915],[-.51024,.38291,.0088,-.50234,-.18109,.02807],[-.50985,.38303,.00748,-.50069,-.18086,.02628],[-.50974,.38315,.01128,-.49916,-.18065,.02462],[-.51025,.38323,.01726,-.49815,-.18051,.02352],[-.51135,.38326,.02095,-.49776,-.18046,.0231],[-.51218,.38325,.02249,-.49793,-.18048,.02329],[-.51211,.3832,.0199,-.49857,-.18057,.02398],[-.5119,.38313,.01451,-.49949,-.1807,.02498],[-.51239,.38307,.01138,-.50027,-.1808,.02583],[-.51329,.38307,.01065,-.50028,-.18081,.02584],[-.51382,.38316,.01211,-.499,-.18063,.02444],[-.51353,.38337,.01511,-.49638,-.18027,.0216],[-.51252,.38363,.01466,-.49289,-.17979,.01781],[-.51169,.38393,.01133,-.48901,-.17925,.01359],[-.51213,.38427,.00866,-.48464,-.17865,.00885],[-.51393,.3847,.00724,-.47904,-.17788,.00277],[-.51567,.38528,.01046,-.4714,-.17683,-.00553],[-.51622,.38602,.01622,-.46178,-.1755,-.01597],[-.51583,.38681,.01796,-.45146,-.17408,-.02718],[-.51491,.3875,.01628,-.44247,-.17284,-.03694],[-.51417,.38795,.01063,-.43663,-.17204,-.04329],[-.51404,.38809,.00257,-.43483,-.17179,-.04524],[-.51388,.38792,-26e-5,-.43702,-.17209,-.04286],[-.51322,.38749,.00111,-.44255,-.17285,-.03686],[-.51198,.38688,.00386,-.45059,-.17396,-.02812],[-.51071,.38614,.0081,-.46016,-.17528,-.01774],[-.51078,.38541,.00868,-.46978,-.1766,-.00728],[-.51264,.38481,.00706,-.47756,-.17767,.00116],[-.51486,.38448,.00833,-.48185,-.17827,.00582],[-.5155,.38444,.01152,-.48237,-.17834,.00638],[-.51375,.38457,.01672,-.48061,-.17809,.00447],[-.51087,.3847,.01963,-.47892,-.17786,.00264],[-.50913,.38471,.01566,-.47888,-.17786,.00259],[-.50939,.38461,.00969,-.4802,-.17804,.00404],[-.5108,.38452,.00384,-.48132,-.17819,.00525],[-.51099,.38456,-0,-.48086,-.17813,.00475],[-.50873,.3847,.00211,-.47892,-.17786,.00264],[-.5065,.38485,.00595,-.477,-.1776,56e-5],[-.50663,.38486,.00901,-.47692,-.17759,47e-5],[-.50751,.38465,.01168,-.47968,-.17797,.00346],[-.50735,.38423,.01115,-.48509,-.17871,.00934],[-.50764,.38372,.00905,-.49179,-.17964,.01662],[-.5093,.38327,.00858,-.49756,-.18043,.02288],[-.51136,.38307,.01057,-.50022,-.1808,.02577],[-.51218,.38317,.01526,-.49899,-.18063,.02443],[-.5101,.38344,.0181,-.49546,-.18014,.0206],[-.50651,.38363,.01578,-.49297,-.1798,.0179],[-.5045,.38351,.01014,-.49446,-.18,.01952],[-.5055,.38305,.00424,-.50053,-.18084,.02611],[-.50844,.38238,.00512,-.5092,-.18203,.03552],[-.51044,.38174,.01228,-.51755,-.18318,.04459],[-.51005,.38127,.01874,-.52366,-.18402,.05122],[-.50849,.38099,.02218,-.52729,-.18453,.05516],[-.50739,.38085,.02008,-.52919,-.18479,.05722],[-.50734,.38079,.01502,-.53001,-.1849,.05812]];var Si=[[-.3761,602.4562,621.7476,52.3795,20],[-.3939,605.8844,613.0269,53.3008,28],[-.3959,607.9755,612.1641,53.4839,37],[-.3862,603,626.6579,51.8631,38],[-.398,598.0255,638.6069,49.3116,43],[-.428,600.4559,633.201,47.3867,41],[-.4296,606.2028,621.5934,46.4703,41],[-.42,606.3166,620.9121,45.9033,41],[-.41,601.5686,626.9763,45.4192,41],[-.4,600.5697,626.2003,45.3404,39],[-.39,603.66,619.0011,45.6697,39],[-.38,604.8848,612.1393,45.9745,38],[-.37,604.8862,613.4566,45.9659,37],[-.36,604.1127,618.3222,45.6226,38],[-.3499,603.7724,620.1354,44.9411,38],[-.338,601.8876,628.883,44.1129,68],[-.3199,599.6831,635.8373,43.8048,70],[-.3,602.2279,627.8827,44.5015,70],[-.2798,606.4307,618.0276,45.7353,91],[-.2539,606.6562,616.2549,46.6967,94],[-.2102,603.7735,623.9996,47.2426,105],[-.1722,599.6831,631.6331,47.8418,105],[-.1685,600.3424,629.542,48.8376,105],[-.1741,603.6593,623.4541,50.1502,101],[-.1941,604.8855,620.1156,51.6596,95],[-.228,605.1127,618.1163,53.3747,94],[-.2578,605.7721,617.6842,55.027,95],[-.2779,604.7724,622.3414,56.1836,94],[-.2896,602.2279,629.3158,56.9179,95],[-.2899,601.3421,631.2017,57.7728,99],[-.2637,603.0004,627.1127,58.9499,154],[-.2381,604.7721,623.4566,59.9963,155],[-.2121,604.8855,623.3428,60.407,162],[-.1939,603.9996,626.0004,60.2064,162],[-.1821,603.0007,628.7717,59.8319,163],[-.1538,602.2272,629.7714,59.6414,162],[-.1301,602.8873,628.8859,59.6805,162],[-.108,603.1131,627.1141,59.7776,160],[-.08,603.8862,626.2283,59.7291,160],[-.0521,603.8859,627.1145,59.423,161],[-.0321,603,628.9996,58.9086,161],[-.0201,602.1138,630.7721,58.3896,171],[-.0101,602.0007,630.8859,58.049,171],[-.0042,602.1134,630.1134,57.8831,166],[-.0142,602.8862,630.0004,57.7835,159],[-.04,602.8862,630,57.6764,159],[-.0659,602.1134,630,57.5464,167],[-.0798,602.0007,630,57.4069,173],[-.0878,602.1131,630.0004,57.2893,173],[-.086,602.7731,630.1134,57.2398,168],[-.0741,602.1131,630.8866,57.2883,168],[-.0741,602.0004,630.9993,57.427,172],[-.088,602,630.8866,57.6416,172],[-.0959,602,630.1134,57.9186,172],[-.0919,602,630.0004,58.2317,170],[-.09,602,629.9996,58.577,174],[-.0881,602,629.8869,59.0272,170],[-.0841,601.9996,629.2276,59.6527,177],[-.0943,601.8862,630.1141,60.3831,186],[-.122,601.0007,631.8851,61.1109,186],[-.1537,600.341,632.5445,61.8957,184],[-.1617,601.8855,630.0021,62.6467,175],[-.1398,602.4307,628.1375,62.8712,174],[-.1122,599.0007,633.8851,62.4683,165],[-.0941,595.7969,638.52,62.3058,153],[-.0882,598.1141,632.8862,63.0835,122],[-.0841,601.3183,626.4778,64.2724,113],[-.0943,600.2265,629.6604,65.1155,112],[-.1221,600.3403,631.0915,65.6278,108],[-.1579,602.4307,626.9124,65.7656,107],[-.1857,600.5431,629.593,65.0438,87],[-.1936,595.0018,643.089,63.7746,44],[-.1755,590.0259,650.1744,63.228,42],[-.1338,592.57,643.3137,64.1394,42],[-.07,599.3173,630.687,65.8271,42],[-.0063,601.4275,624.0521,66.739,32],[.0336,598.5448,632.5704,66.11,17],[.0478,592.5707,645.4034,64.983,0],[.0499,591.0252,646.2914,64.9154,0],[.0478,596.7717,635.0245,65.9854,0],[.0338,600.7473,630.8256,66.813,0],[0,595.8855,640.5679,66.6707,0],[-.0338,590.0259,653.8331,66.6717,0],[-.0458,591.6842,650.8359,68.1528,0],[-.042,598.4303,632.481,70.5568,0],[-.042,601.0879,624.7331,71.8958,0],[-.0459,596.9996,636.2067,71.4595,0],[-.0378,592.7972,643.2925,70.5976,0],[-.0179,594.2283,638.5661,70.3915,0],[.0102,597.4314,636.7965,70.46,0],[.044,596.8866,640.4328,70.3104,1],[.0863,595.6813,640.771,70.2021,53],[.128,598.66,639.1145,70.3678,53],[.1903,599.7724,638.453,70.6025,42],[.2619,599.341,640.2038,70.9298,40],[.3356,601.1134,636.66,71.5478,35],[.3876,603.5434,631.2538,71.899,6],[.3975,602.4303,635.0255,71.0931,0],[.3881,597.2286,646.2021,69.5167,0],[.3762,593.9121,651.5165,68.7393,0],[.3841,597.3428,645.4289,69.6825,0],[.4059,603.5441,634.7994,71.5618,0],[.4133,606.4289,630.4817,72.6369,0],[.3853,604.7714,637.0018,72.0648,0],[.3039,601.2279,644.0883,70.7287,0],[.2043,599.3424,644.5431,69.9801,0],[.1467,600.1145,641.3392,70.2864,0],[.1266,601.8873,639.7724,71.4136,0],[.1387,603.2258,636.6604,72.9322,0],[.1923,605.5445,631.7986,74.0357,0],[.2843,604.6579,633.0252,73.9338,0],[.3718,601.2283,641.5431,73.0452,0],[.4577,599.5697,646.4062,72.8283,0],[.5296,602.0007,640.2258,73.8796,0],[.5655,604.6579,635.0252,75.2223,0],[.5756,604.7721,637.1138,75.9398,0],[.5634,603.2269,639.9773,76.3163,1],[.5192,602.9996,636.3414,76.6938,1],[.4254,602.6586,635.0248,76.6475,0],[.2796,600.0014,640.8851,76.1798,0],[.12,597.7969,645.6331,76.4171,0],[-.0399,601.1152,640.6572,78.1048,0],[-.198,605.6582,632.9097,80.2551,0],[-.3499,607.7429,631.1451,81.3006,0],[-.5,607.7492,631.2504,81.1049,0],[-.6499,607.5,631.5,80.9204,0],[-.7972,607.25,631.75,81.6357,0],[-.9132,607,632,82.9535,0],[-.9409,606.75,632.25,84.1826,0],[-.9136,606.5,632.5,85.0053,0],[-.8599,606.25,632.75,85.319,0],[-.8022,606,633,85.0865,0],[-.7561,605.75,633.25,84.6375,0],[-.7281,605.5,633.5,84.5645,0],[-.6979,605.2504,633.7499,85.0589,0],[-.6599,605.1426,633.9716,85.7214,0],[-.6198,606.1132,633.9996,86.029,0],[-.5716,607.659,633.8869,85.7127,0],[-.4913,606.9989,633.2276,84.7242,0],[-.3716,606,634.1138,83.0917,0],[-.2198,605,635.7721,80.9647,0],[-.06,604.0007,635.7721,78.688,0],[.0999,603.2272,634.1131,76.5444,0],[.2557,603.8869,633.0011,74.5138,0],[.3917,603.9996,632.2269,72.5313,0],[.4975,604.0014,632.7717,70.848,0],[.5836,604.4548,631.5438,69.746,0],[.6436,607.8855,626.8887,68.9459,0],[.6755,610.3155,622.2542,67.7056,30],[.6817,607.5441,626.9121,65.6516,30],[.6598,601.4569,638.3137,63.4383,0],[.6299,599.0262,643.9483,62.2689,0],[.5957,604.2286,634.5434,62.5234,0],[.5417,611.3155,621.5962,63.1887,0],[.4599,613.2014,620.4821,63.0027,0],[.3742,608.9986,630.3204,61.796,0],[.3044,604.3424,636.541,60.4288,0],[.2566,602.3424,638.4289,59.8199,0],[.2426,603.0025,635.7696,60.2906,0],[.2743,604.4548,630.659,61.5564,0],[.3239,608.8859,623.3438,62.8985,0],[.3557,612.4289,619.1411,63.3886,0],[.3678,611.4303,623.6842,62.506,29],[.3677,606.3417,633.3151,60.7079,41],[.3517,603.6834,637.6331,59.0362,43],[.3055,605.8866,632.2265,58.0419,44],[.2357,607.4314,628.0245,57.4762,44],[.1459,605.2272,630.8862,57.0099,45],[.0441,604.4555,632.9759,56.6932,47],[-.0438,606.8866,628.1134,56.5344,45],[-.1118,608.6579,623.911,56.2456,45],[-.178,607.8859,626.1152,55.7272,45],[-.2399,606.2269,629.5445,55.3323,45],[-.2979,605.8869,629.7728,55.3734,45],[-.3478,605,628.5682,55.684,45],[-.3878,604.1131,631,55.9224,41],[-.4158,603.7742,633.4311,56.0418,43],[-.428,602.4541,631.9989,56.1477,42],[-.434,603.8862,630.2283,56.114,42],[-.45,604.5456,630.2269,55.7097,42],[-.4659,602.3414,631.5445,55.0021,41],[-.4677,602.4544,629.66,54.269,41],[-.4538,605.4307,625.911,53.5395,41],[-.42,604.4321,628.5689,52.6826,40],[-.3861,599.9089,635.09,51.9073,40],[-.3683,601.1145,635.5434,51.6253,39],[-.3561,603.3183,632.4534,51.8624,39],[-.3623,601.2279,631.8844,52.405,34],[-.3821,600.7958,629.9784,53.2013,34],[-.4101,605.5445,621.9121,53.9699,34],[-.4421,607.089,620.5941,54.0859,34],[-.4822,602.2279,630.4311,53.5263,33],[-.534,599.0248,636.4055,53.131,33],[-.5937,602.9996,631.1124,53.4143,33],[-.6296,606.8628,626.139,53.9028,33],[-.6299,603.2262,629.2283,54.1221,32],[-.6261,600.6834,634.0876,54.4454,32],[-.638,603.0011,632.0897,55.3332,34],[-.6434,605.6579,623.9117,56.3299,36],[-.6175,605.7707,622.3665,56.5564,36],[-.5479,603.7735,630.4318,55.9339,36],[-.4704,600.5693,634.8596,55.3296,37],[-.4287,601.3414,630.7707,55.5249,37],[-.4266,604.4325,624.5679,56.5429,37],[-.4585,604.1131,621.8876,58.009,39],[-.5241,604.3407,618.889,59.5722,42],[-.6039,606.6586,616.0262,60.726,42],[-.6656,606.6579,620.799,60.8159,41],[-.7057,604.1134,631.7707,59.7562,0],[-.7278,602.2286,640.6317,58.3071,0],[-.7377,602.2283,639.3144,57.2451,0],[-.734,603.9996,632.4527,56.6667,0],[-.7161,605.659,627.8873,56.3293,0],[-.7162,605.1134,622.8876,56.1844,0],[-.7359,605.2265,617.5718,56.2001,0],[-.7437,606.5452,617.0255,56.0666,0],[-.7279,604.8862,623.8869,55.5833,0],[-.7041,602.4552,630.2014,55.1025,14],[-.6943,603.1145,630.4293,55.1977,15],[-.7022,604.7731,626.2258,56.0227,15],[-.7199,605.1127,623.0025,57.2096,0],[-.7358,605.8859,620.57,58.2396,0],[-.7357,605.7724,622.3421,58.9211,0],[-.7177,604.1141,626.6576,59.6383,0],[-.6858,603.3417,628.3169,60.9737,20],[-.6379,605,625.2269,62.9373,83],[-.582,606.6583,623.4562,64.9322,94],[-.5303,605.8862,625.1134,66.581,114],[-.4882,604.341,627.4307,68.0926,114],[-.4704,605.0011,625.7714,69.7298,111],[-.4642,605.9993,622.2279,71.3627,111],[-.4741,606.7724,620.3428,72.644,111],[-.4982,605.9996,621.2272,73.3891,119],[-.5241,605.1145,623.5452,73.7259,121],[-.564,605.2272,622.8859,73.9304,121],[-.6139,606.7724,621.3417,73.9761,111],[-.6456,606.7717,622.2301,73.4369,74],[-.6557,604.9989,625.4562,72.0535,74],[-.6462,602.8897,632.1057,70.3532,98],[-.6321,601.1379,636.9263,69.535,118],[-.6477,607.1134,620.4364,69.9951,118],[-.6473,613.7462,601.7795,70.4087,156],[-.5732,611.2017,615.6905,69.3452,297],[-.4602,602.6831,636.7221,67.1872,460],[-.3528,598.9128,641.6271,65.8013,488],[-.2989,602.1156,634.883,66.2647,460],[-.3148,606.6583,626.3421,67.8436,454],[-.3662,608.7714,620.3435,69.256,447],[-.4378,608.9986,617.3446,69.8695,352],[-.4974,608.7721,617.6842,69.6544,306],[-.5116,606.8866,623.1131,68.8618,306],[-.4939,604.3421,629.0886,68.0965,357],[-.4819,604.341,628.5448,67.9214,362],[-.472,606.5456,624.9096,68.1095,397],[-.4419,605.8855,627.2286,68.0477,421],[-.4122,604.2283,631.4296,67.8732,423],[-.3941,604.3414,631.3162,68.3209,421],[-.3878,606.7724,626.2279,69.4569,411],[-.3717,607.6565,622.7979,70.4018,321],[-.3259,605.5456,625.2286,70.5625,112],[-.2661,600.5686,629.5438,70.5099,47],[-.2243,599.3428,630.4307,71.187,47],[-.202,600.8873,627.3403,72.6932,113],[-.186,602,626.2265,74.5164,116],[-.162,603.1134,626.319,76.3812,116],[-.1441,604.8855,622.3424,78.0699,116],[-.1401,605.6579,621.0245,79.066,116],[-.1378,603.8869,626.7714,79.3102,123],[-.1259,601.5693,630.6342,79.7727,126],[-.0996,603.2269,625.1141,81.139,128],[-.0597,606.2042,620.4789,82.6176,205],[.0124,603.9989,625.7731,83.3286,222],[.1018,601.4548,629.7511,83.7029,222],[.1898,601.8876,626.1333,84.4312,220],[.2477,602.0004,628.7721,85.5693,219],[.2918,602.2276,629.7511,87.1412,219],[.334,604,623.1358,89.0716,219],[.3619,605.7728,623.5682,90.8297,228],[.3898,606.1117,627.6409,91.9579,236],[.4097,606.5441,624.4768,92.0654,244],[.3957,603.6597,630.5675,91.0573,245],[.3641,598.7972,640.0645,90.2693,316],[.3441,599.57,636.0876,91.3459,396],[.3358,604.5445,625.252,93.6025,396],[.3118,606.3176,623.0269,94.935,377],[.262,603.5675,628.6579,94.8379,376],[.2159,604.2272,631.7508,94.3089,377],[.1821,606.318,627.1368,93.528,423],[.1322,603.9996,629.9082,91.7795,423],[.0926,601.5693,638.1804,89.2858,408],[.1005,603.1127,634.4321,86.9111,396],[.1483,605.09,627.1595,84.56,396],[.1998,601.0004,633.7731,82.1537,358],[.2437,597.0237,639.0677,80.7941,308],[.2637,599.888,631.9075,80.9873,281],[.2601,602.5459,630.0216,81.7748,269],[.26,602.4523,634.2988,82.4268,269],[.2818,604.5438,628.7979,82.7142,278],[.2775,603.2038,629.1588,82.0656,285],[.2277,596.5693,643.1815,80.5622,285],[.1619,593.9107,645.5197,79.3454,214],[.0983,597.5473,637.474,79.0015,174],[.0382,598.8866,637.7738,79.2366,151],[.0042,599.5658,636.9809,79.842,150],[-.014,603.0897,630.8199,80.3023,150],[-.0399,600.4307,636.7972,79.5267,151],[-.0638,593.7972,648.4055,77.363,151],[-.0656,592.7979,648.7448,75.0202,113],[-.046,597.6593,639.4552,73.3001,61],[-.016,600.4296,633.2538,71.7872,55],[-1e-4,598.8855,636.2293,70.0114,53],[.0122,596.341,641.3183,68.1217,51],[.034,596.0011,642.1106,66.095,17],[.066,596.0011,642.6579,63.5125,8],[.0898,596.3403,640.6593,60.299,0],[.1057,598.6579,636.5711,56.7823,0],[.1039,598.4311,637.0237,53.3737,0],[.084,594.3421,644.3166,50.5146,0],[.0742,592.7976,646.7458,48.4414,0],[.0801,597.0011,639.8851,47.0694,0],[.0899,601.5427,631.9142,46.0216,0],[.0959,602.3166,631.3665,44.7854,0],[.0898,598.2269,640.4314,43.2935,0],[.078,595.4559,645.7476,42.0404,0],[.062,596.0004,642.3396,41.3814,0],[.0501,596.6604,640.6806,41.1853,0],[.0422,595.5689,642.9766,41.256,0],[.0442,598.3417,638.5445,41.5882,0],[.0622,603.5431,630.9124,42.0151,0],[.0901,605.0886,630.14,42.0777,0],[.1199,600.1127,637.7728,41.6446,0],[.146,595.5704,643.9734,41.1741,0],[.1619,595.3428,642.4296,41.0963,0],[.1781,597.8866,636.5682,41.432,0],[.192,599.7728,634.3424,42.1213,0],[.21,600.2265,634.7738,43.2993,0],[.228,601.8855,634.1145,44.8557,0],[.2398,602.5445,634.4559,46.0776,0],[.244,599.9996,638.1134,46.4612,0],[.2342,597.3424,642.4286,46.4223,0],[.2402,597.3421,642.0886,46.6749,0],[.2761,599.8866,635.2279,47.3476,0],[.3058,601.7721,630.0252,48.0064,0],[.3197,601.9986,632.1159,48.3417,0],[.3239,601.7728,635.6597,48.4717,0],[.3099,600.1138,637.2247,48.6667,0],[.2917,599.2286,639.43,49.2812,0],[.2697,600.2272,637.4314,50.6523,0],[.2156,602.6583,631.6834,52.552,0],[.14,602.6579,630.7979,54.186,0],[.0645,600.1141,635.7717,55.2376,0],[.0125,598.4562,638.9752,56.3169,0],[.0046,600.2279,634.9982,57.9714,0],[.0242,603.6579,630.4573,59.7831,0],[.0601,604.5438,629.6845,60.8168,0],[.098,601.9996,634.1134,60.8572,0],[.1322,599.3428,639.2014,60.8321,0],[.1782,599.4555,638.2028,61.7644,0],[.2501,602.7724,631.5686,63.4984,0],[.3255,604.5434,628.6856,64.9113,0],[.3773,602.7728,631.3417,65.3631,0],[.3799,599.5697,636.4282,65.469,0],[.3561,600.4559,636.7473,66.2072,0],[.3744,604.6576,628.2297,67.4433,0],[.4138,606.2028,621.9362,67.9915,0],[.4338,602.1127,629.3428,67.4176,0],[.4319,598.4573,639.5186,66.9475,0],[.4322,598.5697,638.9731,68.0521,0],[.442,602.7728,630.5689,70.5617,0],[.4559,605.5434,626.0273,72.7786,0],[.4559,604.7714,629.4559,73.321,0],[.4441,602.1134,636.2031,72.3794,0],[.4444,600.1159,637.4289,71.1757,0],[.4661,599.5697,634.111,70.6706,0],[.5041,603.1131,630.6611,70.899,0],[.5296,607.2024,625.6849,71.0834,0],[.5437,605.5438,626.0252,70.3379,0],[.5338,600.4569,633.6558,68.7503,0],[.502,599.0248,638.0645,67.4391,0],[.4761,604.7731,628.9993,67.0739,0],[.4683,609.2014,619.71,66.8537,0],[.4656,607.5434,623.0269,65.44,0],[.4661,602.341,634.2031,62.798,0],[.4357,599.3438,639.8579,60.5837,0],[.4104,599.4569,636.4275,60.3024,0],[.398,603.2276,628.0018,61.6053,0],[.406,608.5424,620.1407,62.8176,0],[.4038,609.9759,620.9135,62.5418,0],[.382,604.4537,628.8855,60.5032,0],[.364,601.57,635.8596,57.432,0],[.3541,602.8876,634.3166,54.4199,0],[.3318,603.8866,627.9078,52.2877,0],[.3081,604.2265,626.888,51.1714,0],[.282,605.7728,625.6615,50.3953,0],[.2601,605.8848,623.0237,49.0937,0],[.2398,604.7724,627.2286,47.1424,22],[.2118,602.1141,633.3166,45.3642,22],[.1599,600.3424,634.5424,44.6797,20],[.1064,601.2283,631.8855,45.0475,14],[.0783,603.8851,628.229,45.467,0],[.0802,605.4303,626.5711,45.0375,0],[.0901,602.8859,629.4552,43.8366,0],[.1019,599.4548,635.4311,42.6393,0],[.1158,599.0004,637.5448,41.9683,0],[.1136,598.6608,636.5675,41.7889,0],[.0838,596.6817,638.9993,41.9802,115],[.0319,599.0007,641.2049,42.5884,115],[-.0179,601.5441,638.4552,43.616,107],[-.0598,600.7714,638.7962,45.0969,86],[-.0957,598.1145,644.4314,47.2812,45],[-.1116,596.4552,646.3155,50.3853,43],[-.0958,597.8876,642.9993,54.247,43],[-.064,598.9986,639.4569,58.2579,36],[-.0402,599.6586,639.57,61.74,22],[-.0243,597.9996,643.8866,64.4228,0],[-.0262,596.2279,647.5434,66.4634,0],[-.0501,596.1141,647.6583,68.0999,0],[-.076,596.8862,645.3371,69.4969,0],[-.092,596.8866,643.9791,70.8004,104],[-.114,596.2262,636.6813,72.0518,163],[-.1437,596.6597,633.5714,73.0755,169],[-.1491,595.1131,635.1138,73.7531,163],[-.1031,594.1149,637.4311,74.3124,91],[.0087,594.2272,635.8859,74.9906,82],[.1601,595.7728,633.4559,75.5692,79],[.3136,595.8855,634.3421,75.6833,51],[.4392,594.9996,637.7735,75.3855,42],[.5147,593.9996,639.9989,75.0317,35],[.5148,592.888,641.8841,74.9025,32],[.4191,591.5697,642.3158,75.2429,32],[.2697,594.3414,637.6586,76.1797,12],[.1099,599.4307,630.6852,77.2183,0],[-.052,600.5427,629.139,77.4139,0],[-.22,597.8866,635.659,76.573,0],[-.388,594.5697,639.9738,75.625,0],[-.5496,595.3418,636.6575,75.3633,0],[-.6996,598.5687,630.6589,75.4166,0],[-.8132,599.1987,628.8021,75.0277,0],[-.8871,599.4,627.6,74.5127,0],[-.9052,599.6,626.4,74.9892,0],[-.8659,599.8,625.2,76.5853,0],[-.8146,600,624,77.8452,0],[-.8146,600.2,622.8,77.3437,0],[-.866,600.4,621.6,75.4048,0],[-.9074,600.6,620.4,73.7949,0],[-.9015,600.8,619.2,73.797,0],[-.8619,601,618,74.965,0],[-.8242,601.2,616.8,75.8861,0],[-.8019,601.4,615.6,75.9719,0],[-.7794,601.6,614.4,76.0165,0],[-.7152,601.8003,613.2004,76.8147,0],[-.5934,602.0896,612.1408,77.8273,0],[-.4378,602.5441,613.3655,77.7918,0],[-.272,599.659,623.8851,76.4895,0],[-.1104,594.5707,633.2893,75.4084,0],[.0376,593.9124,629.8586,76.2569,0],[.1436,600.1141,617.5689,78.8964,0],[.2222,607.201,609.1436,81.2936,0],[.3103,608.0872,610.2566,81.5546,7],[.4322,601.9993,621.4552,79.6279,120],[.5639,595.6849,635.7441,77.3055,121],[.6797,594.6845,640.1751,76.6883,123],[.7857,598.8873,630.883,78.3284,123],[.8715,602.6572,619.7983,80.9603,119],[.9215,603.6583,614.6849,83.0482,106],[.9377,602.2272,614.8869,84.1562,87],[.9399,602.2276,614.547,84.7176,84],[.94,603.7721,611.7969,84.9629,81],[.9397,603.6586,614.5689,84.7634,55],[.9296,601.2279,621.2035,84.4499,52],[.8838,600.4559,622.4279,84.8244,52],[.8161,603,618.7731,86.058,449],[.7665,605.5438,613.799,87.1988,449],[.7464,604.6576,615.0255,87.1334,454],[.7541,601.1138,623.6579,85.959,454],[.776,598.3431,629.7444,85.2052,491],[.7875,598.4559,626.0869,86.2839,491],[.7796,601.8869,615.3417,88.8319,469],[.7338,604.7707,607.0287,91.0895,455],[.668,605.5438,607.1407,91.6974,130],[.6199,602.8859,615.8876,90.7164,23],[.5695,599.3424,624.3137,89.3911,9],[.4794,598.4566,626.9738,89.1297,0],[.3478,601.1141,621.9982,90.235,0],[.2063,604.6576,616.4573,91.665,0],[.0885,605.5441,614.6849,92.1889,0],[.0043,603.1124,618.2279,91.5319,0],[-.0601,601.0018,623.4293,90.5747,0],[-.1283,599.4555,624.2006,90.6079,0],[-.2241,601.1149,618.6576,92.1025,0],[-.3318,603.8855,610.4569,94.2081,0],[-.4134,605.6579,605.9142,95.6408,0],[-.4616,604.8851,608.7976,95.8405,0],[-.4778,603.0007,617.4311,95.3102,0],[-.4821,601.3417,622.2014,95.0532,14],[-.4941,602.1141,620.8855,95.555,64],[-.518,603.7721,618.5686,96.3881,70],[-.5359,603.7728,620,97.0217,207],[-.542,602.341,621.4303,97.5795,207],[-.5521,603.1141,618.7728,98.3766,11],[-.5699,604.7721,614.6824,99.1795,11],[-.5859,604.7724,615.1152,99.5074,33],[-.5899,603.2276,616.7721,99.4275,46],[-.592,603.2276,616.7728,99.3962,52],[-.5979,604.7724,615.3417,99.4349,93],[-.5959,604.7721,616.3417,99.1246,167],[-.5798,603.1138,619.7721,98.4474,207],[-.5581,602.2283,621.5434,98.0055,207],[-.5339,603.1141,619.7707,98.2393,207],[-.516,604.8866,615.8859,98.8687,206],[-.4898,605.9993,611.1166,99.197,219],[-.4559,606.8844,608.0266,98.5776,206],[-.408,606.4318,612.6834,96.7726,147],[-.3541,602.3417,622.2014,94.4663,143],[-.3123,600.6842,625.6317,92.9919,147],[-.2844,604.1138,618.8855,92.7296,180],[-.2783,608.3162,611.1404,92.4175,189],[-.3002,607.5438,611.9124,90.6704,189],[-.3298,603.3414,619.5434,87.5273,177],[-.3539,601.4566,623.6335,84.0579,173],[-.3596,603.1138,618.1138,80.8098,154],[-.3539,605.5445,613.3655,77.3585,163],[-.332,604.7728,617.8862,73.374,163],[-.3141,602.5693,621.6338,69.1437,222],[-.3078,604.3407,615.8859,64.9332,230],[-.2897,608.2035,609.2545,60.717,245],[-.2398,606.6572,612.0245,56.6897,245],[-.1841,602.3431,621.8607,53.3723,266],[-.1423,600.911,623.5186,51.0426,271],[-.1141,605.8859,614.4566,49.452,271],[-.1001,609.9745,608.9369,48.1224,314],[-.0881,606.6576,617.3431,46.8319,324],[-.074,600.6834,628.6306,45.803,349],[-.0701,599.5707,629.4045,45.309,324],[-.07,602.8876,618.5721,45.1343,279],[-.0699,605.8834,612.6168,44.7436,74],[-.0659,607.2045,624.3229,43.8929,0],[-.0479,603.4544,633.1992,42.8582,0],[-.022,602.57,635.313,42.1042,44],[-1e-4,605.8866,631.4321,41.8067,46],[.0178,608.5445,624.0248,41.746,49],[.0241,607.9986,623.7965,41.6438,85],[.0179,607.0014,628.9759,41.5419,109],[.0281,606.4544,627.2038,41.6611,123],[.0378,608.7724,620.1382,41.9255,128],[.038,609.5445,620.911,42.0448,131],[.032,607.1138,628.0904,42.0148,134],[.0321,605.4555,629.3162,42.0946,134],[.0401,607,625.5686,42.3324,134],[.0522,608.5448,625.5689,42.542,134],[.0741,606.9996,629.4325,42.6908,184],[.1081,605.3417,629.8848,42.9297,211],[.1397,606.1141,629.112,43.2693,225],[.1617,607.7728,628.5459,43.543,227],[.1557,607.9989,625.229,43.5826,234],[.1299,607.8859,623.91,43.2888,234],[.102,606.8869,628.6586,42.7283,233],[.0801,605.3417,631.0893,42.1757,232],[.0599,606.2279,627.2262,41.8814,229],[.038,608.7721,624.4559,41.8223,229],[.0119,609.6579,625.0025,41.8187,229],[-.0143,607.9996,626.3414,41.8285,308],[-.0582,606.2272,629.9982,42.0829,312],[-.1259,605.888,633.089,42.9446,318],[-.1796,605.341,629.7707,44.5762,329],[-.1955,607,624.3417,46.6584,332],[-.1858,608.6586,621.3446,48.5098,329],[-.1599,607.9986,621.6834,49.6214,325],[-.132,606.8869,626.8851,50.0966,325],[-.1082,605.2283,630.9755,50.6299,325],[-.0861,605.3417,627.9986,51.9291,324],[-.0823,607.8859,624.5686,54.1241,324],[-.0941,609.5448,624.888,56.8551,423],[-.1202,608.1124,625.0007,59.6337,425],[-.152,607,625.3417,62.0224,427],[-.1879,605.8869,628.1138,63.8533,442],[-.2156,604.2283,631.6551,65.4996,451],[-.2216,604.3424,631.7473,67.5752,456],[-.1955,607.1131,623.0014,70.0342,456],[-.1438,610.4282,614.7104,71.8531,443],[-.0721,608.9766,619.1407,71.9651,234],[-.0084,600.7955,632.2031,70.5892,73],[.0236,597.6849,639.7455,69.2513,44],[.0278,599.8876,637.8798,69.1289,44],[.0199,601.7738,633.206,70.1609,90],[.0099,602.5665,623.9096,71.6137,92],[-.0041,606.4328,620.5693,72.6752,97],[-.0301,606.9982,621.2091,72.8589,98],[-.058,606.9979,618.2503,72.017,106],[-.0798,606.3187,623.3424,70.2441,108],[-.0957,601.4548,631.0897,68.3204,114],[-.0937,599.5704,632.6544,67.5721,108],[-.0677,602.0018,630.5434,68.6441,108],[-.026,604.9986,624.888,70.8512,108],[.0239,607.5438,619.0259,72.7933,108],[.0578,606.6579,620.6849,73.4797,166],[.082,603.2269,627.6597,72.9866,185],[.1099,601.1152,632.6569,72.1208,185],[.1359,600.2276,634.7714,71.5423,184],[.1478,600.8866,634.9993,71.3451,183]];var pl=[[92,4,-1],[260,5,1],[406,4,-1],[419,3,-1],[536,4,1],[581,5,1]];function bi(r){let e=r*30,t=Math.min(Math.floor(e),599),n=Si[t],i=Si[Math.min(599,t+1)],[s,a,o,l,c]=n.map((g,m)=>g+(e-t)*(i[m]-g)),h=5,u=0,f=0,d=0;for(let[g,m,_]of pl){let y=e-g;y>=-1e-4&&(h=m),y<=4.7&&y>=-3&&(f=_,u=.5+.5*Math.cos(Math.PI*y/(y<0?3:4.7)),d=Math.max(0,y))}let p=Mi[t].map((g,m)=>g+(e-t)*(Mi[Math.min(t+1,599)][m]-g));return{gear:h,press:u,hand:f,head:p,wheel:s,dx:a-602,dy:o-623,light:l/63,led:c}}var ds=Math.cos(.237),fs=Math.sin(.237),ml=new C(1,0,0),ps=new C(0,fs,ds),ms=new C(0,ds,-fs),gl=new C(-.518,1,-.315);function hs(r,e,t){return gl.clone().addScaledVector(ml,r).addScaledVector(ms,e).addScaledVector(ps,t)}function _l(r,e,t){return new O().makeTranslation(t).multiply(new O().makeRotationAxis(r,e)).multiply(new O().makeTranslation(t.clone().negate()))}function gs(r,e,t){let n=new C(-.518+r*.179,.409,-.306),i=hs(r*.181,-.094,.01).applyMatrix4(e),s=i.clone().sub(n),a=s.length();s.normalize();let o=.314,l=.348,c=new C(r*.524,.61,-1);c.addScaledVector(s,-c.dot(s)).normalize();let h=(o*o-l*l+a*a)/(2*a),u=n.clone().addScaledVector(s,h).addScaledVector(c,Math.sqrt(Math.max(0,o*o-h*h))),f=u.clone().sub(i).normalize(),d=ms.clone().negate().transformDirection(e),p=new Me().setFromUnitVectors(d,f),g=new O().makeRotationFromQuaternion(p).multiply(e).setPosition(0,0,0),m=u.clone().sub(n),_=e.clone().multiply(_l(ps,-r*.205*t,hs(r*.069,.048,.017)));return{shoulder:n,wrist:i,elbow:u,upperVec:m,fore:f,handFrame:g,paddle:_}}var _s=[-1,1].map(r=>gs(r,new O,0)),$p=_s.map(r=>({shoulder:r.shoulder.toArray(),wrist:r.wrist.toArray(),elbow:r.elbow.toArray(),basis:r.handFrame.elements}));function us(r,e,t){return new O().makeTranslation(t).multiply(r).multiply(new O().makeTranslation(e.clone().negate()))}function xs(r,e,t){let n=[null,null,null,null,null,null];for(let i=0;i<2;i++){let s=i?1:-1,a=_s[i],o=gs(s,r,e===s?t:0),l=new Me().setFromUnitVectors(a.upperVec.clone().normalize(),o.upperVec.clone().normalize());n[i]=o.paddle,n[2+i]=us(o.handFrame.clone().multiply(a.handFrame.clone().invert()),a.wrist,o.wrist),n[4+i]=us(new O().makeRotationFromQuaternion(l),a.shoulder,o.shoulder)}return[...n,new O]}var{sin:le,cos:vs,abs:xl,sqrt:om,PI:ys,exp:Ms}=Math,wi=new C(1,0,0),Ss=new C(0,1,0),Mn=new C(0,0,1),lm=new C,it=(r,e,t)=>new O().makeTranslation(r,e,t),Re=(r,e)=>new O().makeRotationAxis(r,e),bs=(r,e,t,n)=>it(r,e,t).multiply(n).multiply(it(-r,-e,-t)),ws=(r,e)=>new C(0,r,e).normalize(),Sn=class{constructor(e){this.c=e,this.cells=rs(e),this.reset(!0)}reset(e=!1){this.airWorld=null,this.airV=0,this.air=0,this.bump=0,this.airborne=false,this.airTrim=0,this.lastLanding=0,Object.assign(this,yi()),this.demo=e,this.done=!1,this.running=!1,this.tick(0,{})}change(e,t=!1){return as.call(this,e,t)}recover(){return os.call(this)}tick(e,t){if(!this.demo&&(this.c.stage||this.airborne)&&e>1/120+1e-8){const steps=Math.ceil(e*120-1e-8);for(let k=0;k<steps&&!this.done;k++)this.tick(e/steps,t);return}if(!this.done){if(this.t+=e,this.shift=Math.max(0,this.shift-e),this.deny=Math.max(0,this.deny-e),this.crash*=Ms(-e*7),this.demo){if(this.t>=19.99998){this.reset(!0);return}let n=Math.min(599.9999,Math.round(this.t*3e4)/1e3),i=Math.floor(n),s=this.c.demo[i],a=this.c.demo[i+1];this.d=ne(s[0],a[0],n-i),this.vel=ne(s[1],a[1],n-i);let o=bi(this.t);o.gear!==this.gear&&(i&&(this.shift=.174,this.dir=Math.sign(o.gear-this.gear)),this.gear=o.gear),this.gas=Y(.62+(a[1]-s[1])*4,.02,1),this.lat=ne(s[2],a[2],n-i),this.steer=this.c.stage?Y((ie(this.c,this.d+3)[3]-ie(this.c,this.d-3)[3])*.485*this.vel,-.99,.99):o.wheel,this.yaw=ne(s[3],a[3],n-i),this.roll=ne(s[5],a[5],n-i),this.pitch=ne(s[4],a[4],n-i)/.62;this.brake=Y((s[1]-a[1])*4,0,1)}else{RallyBarriers.begin(this);ls.call(this,e,t);}
+ let o=t+Math.cos(n)*7.4,[l,c,h,u,f]=ie(e,o),d=(ie(e,o+4)[2]-ie(e,o-4)[2])*.125,p=new C(-Math.cos(u)*f-Math.sin(u)*d,Math.sin(u)*f-Math.cos(u)*d,1).normalize(),g=p.dot(new C(l,c,h)),m=p.x,_=p.y,y=p.z,b=new O().set(1-2*m*m,-2*m*_,-2*m*y,2*g*m,-2*_*m,1-2*_*_,-2*_*y,2*g*_,-2*y*m,-2*y*_,1-2*y*y,2*g*y,0,0,0,1),S=new O().makeScale(.82,.75,1).multiply(new O().fromArray(r.world)).multiply(b);return{rays:a,localProbeRays:localRays,probeOrigin:origin,probeWorldOrigin:worldOrigin.toArray(),mirror:S.elements,plane:[m,_,y,g]}}function nt(r){let e=r*(Math.PI*2/1.64)+.035,t=.034+1.207*Math.sin(e)-.014*Math.sin(e*3),n=(1.207*Math.cos(e)-.042*Math.cos(e*3))*(2*Math.PI/1.64),i=Math.sin(t),s=.122*i*i-.033*i;return{angle:t,extension:s,rate:n}}var Mi=[[-.5184,.39092,.00653,-.3979,-.1667,-.08534],[-.51893,.39092,.01127,-.3979,-.1667,-.08534],[-.51963,.39092,.01413,-.3979,-.1667,-.08534],[-.51919,.39091,.01341,-.39802,-.16672,-.08521],[-.5182,.39083,.00821,-.39908,-.16686,-.08406],[-.51962,.39058,.00394,-.40235,-.16731,-.08051],[-.52375,.39026,.00431,-.40644,-.16788,-.07607],[-.52648,.39018,.00691,-.4076,-.16805,-.07479],[-.52462,.39047,.00915,-.40398,-.16789,-.07828],[-.52053,.3913,.00591,-.39534,-.16965,-.0838],[-.5183,.39278,36e-5,-.38201,-.17589,-.0877],[-.5183,.39417,-.0021,-.36995,-.18259,-.08987],[-.51862,.39434,-.00138,-.36853,-.18349,-.08997],[-.51842,.39301,.00424,-.38047,-.17764,-.08681],[-.51839,.39117,.00966,-.39774,-.17084,-.08006],[-.51882,.39003,.0105,-.40978,-.16879,-.07185],[-.51895,.38943,.0085,-.41734,-.16939,-.06421],[-.52007,.38901,.00502,-.42275,-.17012,-.05835],[-.52233,.38879,.0057,-.42569,-.17053,-.05517],[-.52343,.38876,.00968,-.42602,-.17057,-.05481],[-.52173,.38885,.01194,-.42484,-.17041,-.05608],[-.51773,.3889,.01092,-.42423,-.17033,-.05675],[-.51423,.38877,.00456,-.42595,-.17057,-.05488],[-.51273,.38844,-85e-5,-.43022,-.17115,-.05024],[-.51256,.38804,-55e-5,-.4355,-.17188,-.04451],[-.51317,.38773,.00389,-.43949,-.17243,-.04018],[-.5142,.38764,.01009,-.44062,-.17259,-.03895],[-.51488,.38778,.01155,-.43884,-.17234,-.04088],[-.51472,.38804,.00884,-.43549,-.17188,-.04452],[-.51437,.38828,.00494,-.43224,-.17143,-.04805],[-.51497,.38845,.00149,-.43009,-.17114,-.05038],[-.51652,.38855,.00281,-.42882,-.17096,-.05176],[-.51833,.38865,.00596,-.42749,-.17078,-.05321],[-.51971,.38882,.00798,-.42525,-.17047,-.05564],[-.52025,.38908,.00784,-.42193,-.17001,-.05925],[-.52019,.38938,.00549,-.418,-.16947,-.06352],[-.51981,.38968,.00618,-.41409,-.16893,-.06776],[-.51942,.38995,.00936,-.41058,-.16845,-.07157],[-.51946,.39019,.01228,-.40744,-.16802,-.07498],[-.5198,.39042,.01249,-.4044,-.1676,-.07828],[-.52004,.39065,.00782,-.40135,-.16718,-.08159],[-.51996,.39084,.00285,-.39894,-.16684,-.08421],[-.51958,.39091,-2e-4,-.39802,-.16672,-.08521],[-.5194,.39092,56e-5,-.3979,-.1667,-.08534],[-.51944,.39092,.00537,-.3979,-.1667,-.08534],[-.51918,.39092,.00846,-.3979,-.1667,-.08534],[-.51862,.39092,.00904,-.3979,-.1667,-.08534],[-.51828,.39092,.00756,-.3979,-.1667,-.08534],[-.51838,.39092,.00662,-.3979,-.1667,-.08534],[-.5189,.39092,.00978,-.3979,-.1667,-.08534],[-.51954,.39092,.01304,-.3979,-.1667,-.08534],[-.52043,.39091,.01465,-.39802,-.16672,-.08521],[-.52137,.39083,.01321,-.3991,-.16687,-.08404],[-.5219,.39056,.00736,-.40263,-.16735,-.08021],[-.52192,.39011,.00282,-.40849,-.16816,-.07384],[-.52151,.38958,.00157,-.41537,-.16911,-.06637],[-.52061,.38904,.00378,-.42238,-.17007,-.05876],[-.51969,.38852,.00937,-.42915,-.17101,-.05141],[-.51873,.38804,.01251,-.43542,-.17187,-.0446],[-.51745,.38761,.01236,-.441,-.17264,-.03854],[-.51628,.38726,.01115,-.44564,-.17328,-.0335],[-.51594,.38699,.00849,-.44913,-.17376,-.02971],[-.51567,.3868,.00842,-.45158,-.1741,-.02705],[-.51361,.38664,.01158,-.45372,-.17439,-.02472],[-.50987,.3864,.01223,-.45683,-.17482,-.02135],[-.5068,.38601,.00961,-.46196,-.17553,-.01578],[-.50516,.38546,.00451,-.46905,-.1765,-.00808],[-.50432,.38488,-.00236,-.47657,-.17754,8e-5],[-.5057,.38446,-.00579,-.4821,-.1783,.0061],[-.50906,.38433,-.0032,-.48384,-.17854,.00798],[-.51043,.38446,.00276,-.48209,-.1783,.00608],[-.50679,.38463,.00999,-.47992,-.178,.00372],[-.50002,.38448,.01428,-.4818,-.17826,.00577],[-.49521,.38378,.01101,-.49095,-.17952,.0157],[-.49481,.38254,.00531,-.50717,-.18175,.03331],[-.49637,.381,.00396,-.52716,-.18451,.05503],[-.49602,.37949,.00478,-.54695,-.18723,.07651],[-.49211,.37816,.00667,-.56419,-.18961,.09523],[-.48757,.37705,.01091,-.57867,-.1916,.11096],[-.48627,.37611,.01363,-.59099,-.1933,.12433],[-.48734,.37531,.0136,-.60133,-.19473,.13557],[-.48617,.37468,.01418,-.60956,-.19586,.1445],[-.48204,.37421,.01281,-.6158,-.19672,.15128],[-.47949,.37385,.00767,-.62048,-.19736,.15636],[-.48089,.37361,.00437,-.62361,-.19779,.15976],[-.4828,.37352,.00572,-.62476,-.19795,.16101],[-.48155,.37358,.00896,-.62395,-.19784,.16012],[-.47823,.3737,.0124,-.62239,-.19763,.15843],[-.47565,.37373,.01562,-.62204,-.19758,.15805],[-.47485,.37356,.01593,-.62418,-.19787,.16038],[-.4752,.37323,.01295,-.62857,-.19848,.16514],[-.47576,.37282,.01106,-.63385,-.19921,.17088],[-.47591,.37245,.01154,-.63872,-.19988,.17617],[-.47548,.37215,.01094,-.64255,-.2004,.18032],[-.47532,.37195,.0104,-.64521,-.20077,.18321],[-.47653,.37185,.01317,-.64655,-.20095,.18467],[-.47905,.37187,.01643,-.64628,-.20092,.18437],[-.48087,.372,.01701,-.64453,-.20068,.18248],[-.47981,.37216,.01669,-.64245,-.20039,.18022],[-.47678,.37221,.01563,-.6418,-.2003,.17951],[-.47546,.37208,.01131,-.64355,-.20054,.18142],[-.47795,.37183,.00674,-.64681,-.20099,.18495],[-.4814,.37164,.00858,-.6492,-.20132,.18754],[-.4824,.37168,.01582,-.64878,-.20126,.18709],[-.48234,.37192,.022,-.64564,-.20083,.18369],[-.48279,.37221,.02652,-.64183,-.2003,.17954],[-.48304,.37236,.02973,-.6398,-.20002,.17734],[-.48224,.37228,.02768,-.64092,-.20018,.17856],[-.48173,.37198,.02139,-.6448,-.20071,.18276],[-.48223,.37163,.01714,-.64932,-.20134,.18768],[-.48275,.37142,.0162,-.65209,-.20172,.19068],[-.48238,.37136,.01563,-.65288,-.20183,.19154],[-.48162,.37136,.01604,-.65287,-.20182,.19153],[-.48206,.37144,.01997,-.6519,-.20169,.19048],[-.48431,.37172,.02296,-.64824,-.20119,.1865],[-.48663,.3723,.02,-.64065,-.20014,.17826],[-.48817,.37317,.01621,-.62929,-.19858,.16593],[-.48961,.37426,.01451,-.61515,-.19663,.15057],[-.49009,.3754,.01199,-.60023,-.19457,.13437],[-.48879,.37638,.01031,-.58739,-.1928,.12042],[-.48683,.37702,.01161,-.57911,-.19166,.11144],[-.48653,.37725,.01353,-.57608,-.19125,.10814],[-.48893,.37722,.01472,-.5765,-.1913,.1086],[-.49281,.3772,.01587,-.57675,-.19134,.10887],[-.496,.37747,.01523,-.57323,-.19085,.10505],[-.49699,.37815,.01154,-.56434,-.18963,.09539],[-.4966,.37914,.00831,-.55143,-.18785,.08138],[-.49672,.38018,.00765,-.53794,-.18599,.06673],[-.49836,.38099,.00707,-.52738,-.18454,.05526],[-.50114,.38143,.00737,-.52161,-.18374,.049],[-.50368,.38151,.01098,-.52052,-.18359,.04782],[-.50489,.38133,.01401,-.52296,-.18393,.05047],[-.5045,.38095,.01347,-.52788,-.18461,.05581],[-.50297,.38041,.01291,-.53492,-.18558,.06345],[-.50137,.3797,.01383,-.54411,-.18684,.07344],[-.50075,.37886,.01423,-.55508,-.18835,.08534],[-.50157,.37799,.01607,-.56642,-.18992,.09765],[-.50326,.37726,.02165,-.57592,-.19122,.10797],[-.50412,.37683,.02719,-.58152,-.192,.11405],[-.50376,.37677,.02882,-.58237,-.19211,.11498],[-.50283,.37701,.02816,-.57929,-.19169,.11163],[-.50136,.37738,.02544,-.57439,-.19101,.10631],[-.49901,.37771,.01854,-.57015,-.19043,.1017],[-.49645,.37783,.01169,-.56853,-.19021,.09995],[-.494,.37769,.00909,-.57038,-.19046,.10196],[-.49153,.37732,.00836,-.57519,-.19112,.10718],[-.49013,.37686,.00867,-.5812,-.19195,.11371],[-.49133,.3765,.01124,-.5859,-.1926,.11881],[-.49432,.37641,.01339,-.58699,-.19275,.11999],[-.49576,.37666,.01341,-.58386,-.19232,.11659],[-.49353,.37708,.01345,-.57836,-.19156,.11063],[-.48995,.37742,.01362,-.57385,-.19094,.10572],[-.48985,.37753,.01242,-.57242,-.19074,.10417],[-.49509,.37751,.01229,-.57265,-.19077,.10443],[-.50208,.37772,.01552,-.57003,-.19041,.10157],[-.50604,.37848,.01867,-.56011,-.18905,.0908],[-.50552,.37985,.01893,-.54214,-.18657,.0713],[-.50246,.38154,.01676,-.52011,-.18354,.04737],[-.49956,.38305,.01053,-.50047,-.18083,.02604],[-.49866,.38398,.00189,-.48833,-.17916,.01286],[-.50124,.38426,-.00224,-.48468,-.17866,.0089],[-.5071,.38415,-79e-5,-.48615,-.17886,.01049],[-.51315,.38405,.0031,-.48742,-.17903,.01187],[-.51613,.38428,.00983,-.48441,-.17862,.00861],[-.51681,.3849,.01675,-.4763,-.1775,-2e-4],[-.51774,.38575,.01833,-.46528,-.17598,-.01217],[-.51916,.38656,.01667,-.45473,-.17453,-.02363],[-.51966,.38713,.01625,-.44735,-.17351,-.03164],[-.51961,.38737,.01589,-.44415,-.17307,-.03511],[-.5205,.38736,.01579,-.44431,-.17309,-.03494],[-.52242,.38725,.01841,-.44578,-.1733,-.03335],[-.52427,.38721,.02043,-.44621,-.17336,-.03288],[-.52563,.38739,.01844,-.44393,-.17304,-.03536],[-.52676,.3878,.01555,-.43854,-.1723,-.04121],[-.52734,.38839,.01272,-.43089,-.17125,-.04951],[-.52716,.38903,.00895,-.42253,-.17009,-.0586],[-.52657,.38961,.00859,-.4149,-.16904,-.06688],[-.52567,.39008,.01167,-.40881,-.1682,-.0735],[-.52522,.39043,.01332,-.40423,-.16757,-.07846],[-.52523,.3907,.01439,-.40082,-.1671,-.08217],[-.52427,.39086,.01483,-.39868,-.16681,-.08449],[-.52262,.39091,.01174,-.39798,-.16671,-.08525],[-.522,.39092,.00879,-.3979,-.1667,-.08534],[-.52126,.39092,.00943,-.3979,-.1667,-.08534],[-.51889,.39092,.01101,-.3979,-.1667,-.08534],[-.51714,.39092,.01237,-.39787,-.16671,-.08535],[-.51688,.391,.01312,-.39717,-.16711,-.08546],[-.5164,.39167,.01063,-.39143,-.17037,-.08639],[-.51668,.39323,.00582,-.37804,-.17798,-.08856],[-.51805,.39432,.00132,-.36869,-.1833,-.09008],[-.51843,.39429,-.00206,-.36896,-.18314,-.09004],[-.51731,.39434,-.00109,-.36851,-.1834,-.09011],[-.51674,.39487,.00423,-.36392,-.186,-.09085],[-.51778,.39433,.00741,-.36857,-.18336,-.0901],[-.51897,.3925,.00872,-.38436,-.17439,-.08754],[-.51864,.3913,.01105,-.39461,-.16857,-.08587],[-.51717,.39134,.01015,-.3943,-.16874,-.08592],[-.51715,.39203,.00709,-.38835,-.17213,-.08689],[-.51781,.39244,.00764,-.38481,-.17414,-.08746],[-.51778,.39254,.00937,-.38394,-.17463,-.08761],[-.51721,.39295,.01026,-.38049,-.17659,-.08817],[-.51669,.39398,.01031,-.37159,-.18165,-.08961],[-.51714,.39514,.00536,-.36168,-.18727,-.09122],[-.51815,.39591,-.00197,-.35503,-.19105,-.0923],[-.51864,.3966,-.00511,-.34911,-.19442,-.09325],[-.51893,.39714,-.00443,-.34444,-.19707,-.09401],[-.5192,.39641,.00108,-.35077,-.19347,-.09299],[-.51909,.39413,.0102,-.37033,-.18236,-.08981],[-.52004,.39187,.01585,-.38969,-.17136,-.08667],[-.52369,.39102,.01747,-.39702,-.1672,-.08548],[-.52796,.39092,.01701,-.39787,-.16672,-.08535],[-.53041,.39092,.01386,-.3979,-.1667,-.08534],[-.52967,.39092,.01278,-.39788,-.16671,-.08534],[-.52529,.39099,.016,-.39732,-.16703,-.08544],[-.52017,.39151,.01813,-.39279,-.16961,-.08617],[-.51805,.39259,.0172,-.38352,-.17487,-.08767],[-.51758,.39296,.01305,-.38035,-.17667,-.08819],[-.51717,.39226,.00593,-.38641,-.17323,-.08721],[-.51763,.39135,.00134,-.39422,-.16879,-.08594],[-.51913,.39097,.00174,-.39745,-.16696,-.08541],[-.52006,.39092,.00584,-.39788,-.16671,-.08534],[-.5202,.39092,.01362,-.3979,-.1667,-.08534],[-.52007,.39092,.02013,-.3979,-.1667,-.08534],[-.5196,.39092,.02016,-.3979,-.1667,-.08534],[-.51935,.39092,.01626,-.3979,-.1667,-.08534],[-.52016,.39092,.01052,-.3979,-.1667,-.08534],[-.52172,.39092,.00494,-.3979,-.1667,-.08534],[-.52275,.39092,.00403,-.3979,-.1667,-.08534],[-.5225,.39092,.00586,-.3979,-.1667,-.08534],[-.52145,.39092,.00669,-.3979,-.1667,-.08534],[-.52036,.39093,.00667,-.39783,-.16674,-.08535],[-.5194,.39098,.00368,-.39741,-.16702,-.08537],[-.51848,.39103,-44e-5,-.39717,-.16753,-.08491],[-.51768,.39088,-23e-5,-.39896,-.16768,-.0831],[-.51748,.39062,.00279,-.40215,-.1677,-.08019],[-.51837,.39033,.00723,-.40561,-.16788,-.07681],[-.51953,.39007,.01263,-.40903,-.16825,-.07324],[-.51962,.38978,.01382,-.41279,-.16875,-.06917],[-.51776,.38942,.00996,-.41746,-.16939,-.0641],[-.51535,.389,.00416,-.42292,-.17015,-.05817],[-.51746,.38864,15e-5,-.42766,-.1708,-.05302],[-.52458,.38851,.0027,-.42926,-.17102,-.05129],[-.52862,.38874,.00999,-.42631,-.17061,-.05449],[-.52463,.3892,.01527,-.42025,-.16978,-.06107],[-.51834,.38961,.01473,-.41496,-.16905,-.06682],[-.51537,.38968,.00829,-.41406,-.16893,-.06779],[-.51545,.38935,.00167,-.41836,-.16952,-.06313],[-.51648,.3888,.0012,-.42554,-.17051,-.05533],[-.51696,.3883,.00412,-.43199,-.1714,-.04832],[-.51608,.38807,.00726,-.43507,-.17182,-.04497],[-.5135,.38814,.00933,-.43425,-.17179,-.04576],[-.51102,.38847,.0063,-.43031,-.17184,-.04926],[-.51068,.38881,.00105,-.42637,-.17197,-.05266],[-.51163,.38874,-.0021,-.4268,-.17136,-.05307],[-.51252,.38849,-.00325,-.42968,-.17116,-.05072],[-.51236,.38816,-9e-5,-.43389,-.17166,-.04625],[-.51167,.38775,.00385,-.43925,-.1724,-.04044],[-.51173,.38735,.00386,-.44444,-.17311,-.0348],[-.51217,.38708,.00236,-.44795,-.1736,-.03099],[-.51124,.387,-15e-5,-.44902,-.17374,-.02983],[-.50834,.38704,-54e-5,-.44844,-.17366,-.03046],[-.5051,.38704,.00352,-.44852,-.17367,-.03037],[-.50308,.38677,.00699,-.45195,-.17415,-.02665],[-.50269,.38615,.00838,-.46005,-.17526,-.01785],[-.50397,.38524,.00667,-.47194,-.1769,-.00494],[-.50611,.38424,.00168,-.48491,-.17869,.00915],[-.50721,.38339,-59e-5,-.49612,-.18023,.02131],[-.50622,.38278,7e-4,-.50395,-.18131,.02982],[-.50419,.38244,.0045,-.50846,-.18193,.03472],[-.50348,.38228,.00958,-.51056,-.18222,.037],[-.50423,.38223,.01114,-.51119,-.18231,.03768],[-.50427,.38223,.01082,-.51116,-.1823,.03765],[-.5027,.3822,.01062,-.51157,-.18236,.03809],[-.50036,.38202,.00968,-.51398,-.18269,.04071],[-.49793,.38157,.01059,-.51977,-.18349,.047],[-.49597,.38085,.01184,-.52912,-.18478,.05715],[-.49502,.37999,.01111,-.54043,-.18634,.06944],[-.49568,.37921,.00786,-.55056,-.18773,.08043],[-.49851,.3788,.00283,-.55595,-.18847,.08629],[-.50233,.37891,.00267,-.55445,-.18827,.08465],[-.50392,.3795,.00801,-.54675,-.18721,.0763],[-.50198,.38028,.01443,-.53656,-.1858,.06523],[-.49939,.38088,.01923,-.52874,-.18472,.05674],[-.49859,.38103,.0182,-.5268,-.18446,.05464],[-.49846,.38069,.01405,-.53125,-.18507,.05946],[-.49792,.38004,.01052,-.53974,-.18624,.06869],[-.49828,.37936,.00856,-.54865,-.18747,.07836],[-.49959,.37889,.0113,-.55466,-.1883,.08488],[-.49995,.3788,.01418,-.55587,-.18846,.0862],[-.49934,.37909,.0131,-.5521,-.18794,.0821],[-.49964,.37967,.00918,-.5445,-.1869,.07385],[-.50061,.3804,.00423,-.53503,-.18559,.06357],[-.49972,.38108,.00345,-.52613,-.18437,.0539],[-.49675,.38153,.00625,-.52027,-.18356,.04754],[-.49459,.38164,.00957,-.51892,-.18337,.04608],[-.49507,.38144,.01112,-.52144,-.18372,.04881],[-.49804,.38118,.00817,-.52489,-.1842,.05256],[-.50222,.38112,.00577,-.52571,-.18431,.05345],[-.50438,.38139,.00646,-.52216,-.18382,.0496],[-.50208,.38187,.00897,-.51582,-.18294,.04271],[-.49779,.38228,.01101,-.51049,-.18221,.03693],[-.49533,.38236,.00739,-.50951,-.18208,.03586],[-.49519,.38207,.00143,-.51323,-.18259,.0399],[-.49683,.38164,-.00301,-.51892,-.18337,.04607],[-.49991,.38135,-.00411,-.52269,-.18389,.05017],[-.50145,.38138,.00192,-.52222,-.18383,.04966],[-.49938,.3817,.00982,-.5181,-.18326,.04519],[-.49646,.38208,.014,-.5131,-.18257,.03976],[-.49606,.38232,.01173,-.50999,-.18214,.03638],[-.4978,.38234,.00547,-.50974,-.18211,.03611],[-.49928,.38221,.00213,-.51146,-.18234,.03798],[-.49936,.38205,.0015,-.51357,-.18264,.04027],[-.49889,.38194,.00333,-.51495,-.18282,.04176],[-.49867,.38192,.00537,-.51528,-.18287,.04212],[-.49886,.38195,.00443,-.51487,-.18281,.04168],[-.4993,.38198,.00288,-.51445,-.18276,.04123],[-.49867,.38191,.00224,-.51529,-.18287,.04214],[-.49614,.38163,.00578,-.51899,-.18338,.04616],[-.49358,.38104,.01145,-.52672,-.18445,.05455],[-.49374,.38016,.01431,-.53812,-.18602,.06692],[-.49658,.37919,.01476,-.55085,-.18777,.08075],[-.49958,.37836,.01244,-.56158,-.18925,.0924],[-.50067,.37789,.01111,-.56778,-.1901,.09914],[-.49987,.37778,.0126,-.56926,-.19031,.10074],[-.4979,.37785,.01567,-.56822,-.19016,.09961],[-.49529,.37788,.01841,-.56795,-.19013,.09932],[-.49296,.37765,.01708,-.57083,-.19052,.10245],[-.49291,.3772,.01423,-.57678,-.19134,.10891],[-.49612,.37671,.01263,-.58314,-.19222,.11582],[-.50015,.37647,.01505,-.58622,-.19264,.11915],[-.50161,.37666,.02212,-.58381,-.19231,.11654],[-.50038,.37718,.02701,-.57705,-.19138,.1092],[-.49721,.37772,.0268,-.57002,-.19041,.10156],[-.49447,.37793,.02089,-.56726,-.19003,.09857],[-.49351,.37764,.01325,-.57101,-.19055,.10265],[-.49402,.37696,.01089,-.57987,-.19177,.11226],[-.49622,.3762,.01281,-.58978,-.19313,.12303],[-.49804,.37568,.01779,-.59652,-.19406,.13034],[-.49805,.37557,.02159,-.59796,-.19426,.13191],[-.49682,.3758,.02145,-.59504,-.19386,.12874],[-.49509,.37612,.02113,-.59079,-.19327,.12412],[-.49385,.37632,.0211,-.58826,-.19292,.12138],[-.4942,.37628,.02272,-.58879,-.193,.12195],[-.49582,.37607,.02435,-.59148,-.19337,.12487],[-.49726,.37586,.02347,-.59428,-.19375,.12791],[-.49735,.37576,.02155,-.59554,-.19393,.12928],[-.49691,.37581,.01788,-.59491,-.19384,.1286],[-.49694,.37595,.01575,-.5931,-.19359,.12663],[-.49774,.3761,.01826,-.5911,-.19331,.12445],[-.49816,.37621,.02149,-.58963,-.19311,.12286],[-.49721,.37624,.02397,-.58921,-.19306,.12241],[-.49528,.37617,.02357,-.59019,-.19319,.12347],[-.49395,.37598,.02016,-.5926,-.19352,.12608],[-.49443,.37574,.01834,-.59577,-.19396,.12953],[-.49583,.37553,.01866,-.59854,-.19434,.13253],[-.49609,.37542,.0215,-.59998,-.19454,.1341],[-.49462,.3754,.02592,-.60016,-.19456,.13429],[-.49269,.37542,.02586,-.59993,-.19453,.13404],[-.49241,.37541,.02114,-.60005,-.19455,.13417],[-.49382,.37538,.01636,-.60043,-.1946,.13459],[-.49474,.37538,.01282,-.60044,-.1946,.1346],[-.49342,.37545,.01241,-.59961,-.19449,.1337],[-.49183,.37557,.01499,-.59805,-.19427,.13201],[-.49238,.37572,.017,-.59606,-.194,.12984],[-.49366,.37589,.01898,-.59388,-.1937,.12748],[-.49267,.37603,.0208,-.59202,-.19344,.12545],[-.48926,.37607,.01836,-.59149,-.19337,.12488],[-.48638,.37593,.01392,-.59331,-.19362,.12686],[-.48621,.37562,.01257,-.59739,-.19418,.13129],[-.48812,.37526,.01309,-.60205,-.19482,.13635],[-.49022,.37504,.01481,-.60488,-.19521,.13942],[-.491,.37508,.01849,-.6044,-.19515,.1389],[-.48972,.37533,.01993,-.60115,-.1947,.13537],[-.48701,.37563,.0161,-.59723,-.19416,.13112],[-.48578,.37583,.01004,-.59459,-.1938,.12824],[-.48781,.37591,.00488,-.59354,-.19365,.1271],[-.49016,.37596,.00254,-.59296,-.19357,.12647],[-.48944,.37605,.00521,-.59177,-.19341,.12518],[-.48682,.3762,.01108,-.58985,-.19314,.1231],[-.48685,.37638,.01429,-.5874,-.19281,.12043],[-.49068,.37666,.01447,-.58378,-.19231,.11651],[-.49438,.37712,.01545,-.57776,-.19148,.10997],[-.49466,.37779,.0155,-.56912,-.19029,.10059],[-.49213,.37849,.01232,-.55997,-.18903,.09065],[-.48894,.37895,.00906,-.5539,-.18819,.08406],[-.4875,.37898,.00761,-.55351,-.18814,.08363],[-.48983,.37863,.00616,-.55813,-.18877,.08866],[-.49462,.37818,.00614,-.564,-.18958,.09503],[-.49764,.37798,.00994,-.56665,-.18995,.09791],[-.49766,.37819,.01407,-.56382,-.18956,.09483],[-.49695,.37874,.01376,-.55664,-.18857,.08703],[-.49667,.37938,.01055,-.5484,-.18743,.07808],[-.49695,.37984,.00801,-.5423,-.18659,.07146],[-.49851,.38003,.00638,-.53981,-.18625,.06876],[-.50074,.37998,.00584,-.5405,-.18635,.06951],[-.50209,.37978,.00853,-.54314,-.18671,.07237],[-.50191,.37949,.01482,-.54685,-.18722,.0764],[-.50066,.37913,.02108,-.55157,-.18787,.08153],[-.49912,.37868,.02345,-.55743,-.18868,.0879],[-.49852,.3782,.02249,-.56377,-.18955,.09478],[-.4996,.37782,.02103,-.56864,-.19022,.10007],[-.50102,.37775,.0195,-.56956,-.19035,.10106],[-.50143,.37811,.01633,-.56491,-.18971,.09602],[-.5013,.37887,.01278,-.55501,-.18834,.08527],[-.50126,.37986,.01167,-.54202,-.18655,.07116],[-.50134,.38088,.01232,-.5288,-.18473,.0568],[-.50218,.38175,.01159,-.51746,-.18317,.04449],[-.50396,.38242,.00942,-.50866,-.18196,.03493],[-.50518,.38295,.00828,-.50178,-.18101,.02746],[-.50451,.3834,.00816,-.49591,-.1802,.02108],[-.50275,.38381,.00587,-.49061,-.17947,.01533],[-.50153,.38416,99e-5,-.48608,-.17885,.01041],[-.50147,.38442,-.00315,-.48265,-.17838,.00669],[-.50241,.3846,-.00398,-.48025,-.17805,.00408],[-.50368,.38476,-.00272,-.47822,-.17777,.00188],[-.50497,.38496,-.00193,-.47562,-.17741,-94e-5],[-.50607,.38526,-6e-4,-.47166,-.17686,-.00524],[-.50632,.3857,.00333,-.466,-.17608,-.01139],[-.50557,.38626,.00691,-.45864,-.17507,-.01938],[-.50496,.38697,.00645,-.44953,-.17396,-.02907],[-.50545,.38801,.00288,-.43697,-.17367,-.04084],[-.50721,.38979,-84e-5,-.41755,-.1762,-.05512],[-.50983,.39221,-.00355,-.39282,-.18205,-.06985],[-.51232,.39443,-.00729,-.37084,-.18856,-.08124],[-.51403,.39567,-.01279,-.35862,-.19222,-.08752],[-.51458,.39554,-.01595,-.35911,-.19064,-.08914],[-.51427,.39448,-.01433,-.36809,-.18519,-.08814],[-.51371,.39338,-.01065,-.37739,-.1797,-.08691],[-.51326,.393,-.00831,-.38049,-.17747,-.08702],[-.51339,.39355,-.00741,-.37545,-.17978,-.08855],[-.51458,.39427,-.00596,-.36914,-.18309,-.08993],[-.51606,.39392,-.00425,-.37214,-.18134,-.08951],[-.51641,.39253,-.00422,-.38409,-.17455,-.08758],[-.51536,.39143,-.00473,-.39355,-.16917,-.08605],[-.51393,.3916,-.00311,-.39203,-.17003,-.08629],[-.51393,.3929,7e-4,-.38088,-.17637,-.0881],[-.51485,.39407,.00433,-.3708,-.18209,-.08974],[-.51549,.39489,.00601,-.36375,-.1861,-.09088],[-.51591,.39639,.00778,-.35089,-.1934,-.09297],[-.51622,.39841,.0115,-.33355,-.20326,-.09578],[-.51627,.39889,.01481,-.32944,-.20559,-.09644],[-.51597,.39689,.01524,-.34657,-.19586,-.09367],[-.51561,.3945,.01321,-.36716,-.18416,-.09033],[-.51566,.39421,.01027,-.36965,-.18275,-.08992],[-.51592,.39613,.00714,-.35316,-.19212,-.0926],[-.51608,.39841,.00337,-.33351,-.20328,-.09579],[-.51625,.39955,77e-5,-.32378,-.20881,-.09736],[-.51647,.39957,.00182,-.32358,-.20892,-.0974],[-.51668,.39982,.00456,-.32141,-.21016,-.09775],[-.51676,.40112,.00534,-.31028,-.21648,-.09955],[-.51678,.40234,.00487,-.29979,-.22244,-.10125],[-.51697,.40201,.00571,-.30259,-.22084,-.1008],[-.51679,.40032,.00666,-.31714,-.21258,-.09844],[-.5156,.3988,.0049,-.33022,-.20515,-.09632],[-.5141,.3986,.00273,-.33189,-.2042,-.09605],[-.51396,.39936,.00455,-.32541,-.20788,-.0971],[-.5159,.39902,.0087,-.32832,-.20623,-.09663],[-.51869,.39611,.011,-.35328,-.19205,-.09258],[-.52101,.39256,.01314,-.38382,-.1747,-.08763],[-.52112,.39117,.01794,-.39574,-.16793,-.08569],[-.51727,.39158,.02174,-.39222,-.16993,-.08626],[-.51451,.3928,.01874,-.38175,-.17587,-.08796],[-.51507,.39317,.01084,-.37854,-.1777,-.08848],[-.51626,.39221,.00541,-.38679,-.17301,-.08714],[-.51655,.39133,.00343,-.39433,-.16873,-.08592],[-.51625,.39135,.00118,-.39421,-.1688,-.08594],[-.51635,.39183,-11e-5,-.39011,-.17113,-.0866],[-.51682,.39187,.00215,-.38977,-.17132,-.08665],[-.51717,.39137,.00539,-.39414,-.16903,-.0857],[-.51741,.39083,.00624,-.39958,-.16758,-.08267],[-.51775,.39023,.00636,-.40692,-.168,-.07546],[-.51943,.38959,.0082,-.41526,-.16909,-.06648],[-.52267,.38908,.00962,-.42191,-.17001,-.05927],[-.52503,.38883,.00854,-.42512,-.17045,-.05578],[-.52411,.38887,.00831,-.42464,-.17039,-.0563],[-.52046,.38907,.01114,-.42199,-.17002,-.05918],[-.51687,.38924,.01368,-.41974,-.16971,-.06162],[-.51554,.38921,.01398,-.42012,-.16976,-.06121],[-.51657,.38894,.01441,-.42372,-.17026,-.0573],[-.51843,.38849,.01521,-.42953,-.17106,-.05099],[-.51918,.388,.01286,-.43592,-.17194,-.04406],[-.51809,.38754,.00772,-.44195,-.17277,-.03751],[-.51626,.38709,.00518,-.44779,-.17357,-.03116],[-.51603,.38662,.00593,-.45397,-.17442,-.02446],[-.51828,.38614,.00679,-.46019,-.17528,-.01769],[-.52137,.38577,.00919,-.46507,-.17595,-.0124],[-.52267,.38562,.01483,-.46696,-.17621,-.01035],[-.52084,.38574,.01945,-.46536,-.17599,-.01208],[-.51702,.38604,.01897,-.46155,-.17547,-.01622],[-.51401,.38632,.01591,-.45785,-.17496,-.02024],[-.51303,.38644,.01369,-.45624,-.17474,-.02199],[-.51358,.38636,.0109,-.45731,-.17488,-.02083],[-.51445,.38614,.00793,-.46024,-.17529,-.01765],[-.5148,.38588,.00914,-.46355,-.17574,-.01405],[-.51493,.3857,.01357,-.46589,-.17607,-.01151],[-.51562,.38567,.01615,-.46639,-.17614,-.01097],[-.51667,.3858,.01659,-.46467,-.1759,-.01283],[-.51718,.38609,.01593,-.46082,-.17537,-.01702],[-.51674,.38651,.01237,-.45538,-.17462,-.02293],[-.51597,.38698,.00639,-.44928,-.17378,-.02954],[-.51582,.38742,.00202,-.44348,-.17298,-.03584],[-.51605,.3878,88e-5,-.43861,-.17231,-.04113],[-.51566,.38808,.00159,-.43491,-.1718,-.04515],[-.51491,.38827,.00474,-.43243,-.17146,-.04784],[-.51487,.38837,.00967,-.43109,-.17127,-.0493],[-.51546,.3884,.0116,-.43073,-.17122,-.04969],[-.51551,.38837,.01017,-.43114,-.17128,-.04925],[-.51474,.38829,.00906,-.43219,-.17142,-.0481],[-.51413,.38816,.0073,-.43385,-.17165,-.0463],[-.51423,.388,.00483,-.43599,-.17195,-.04398],[-.51474,.38783,.0061,-.4382,-.17225,-.04158],[-.51516,.38768,.00921,-.44006,-.17251,-.03956],[-.51458,.38757,.00906,-.44159,-.17272,-.03789],[-.51226,.38742,.00731,-.44348,-.17298,-.03584],[-.50974,.38718,.00514,-.44664,-.17342,-.03241],[-.50988,.38682,54e-5,-.45128,-.17405,-.02737],[-.51293,.38644,-.00251,-.45635,-.17475,-.02187],[-.51531,.38615,43e-5,-.46013,-.17527,-.01776],[-.51421,.38603,.00567,-.46162,-.17548,-.01614],[-.51125,.38604,.0101,-.46147,-.17546,-.01631],[-.50873,.38604,.01394,-.46156,-.17547,-.01622],[-.50706,.38587,.0133,-.4637,-.17577,-.01389],[-.50559,.3855,.00793,-.46851,-.17643,-.00866],[-.5045,.38499,.00365,-.47514,-.17734,-.00146],[-.50481,.38449,.00114,-.48176,-.17825,.00573],[-.50635,.38412,73e-5,-.48658,-.17892,.01096],[-.50669,.38394,.00463,-.48884,-.17923,.01341],[-.50467,.38391,.00828,-.48927,-.17929,.01388],[-.50249,.38389,.00806,-.48948,-.17932,.01411],[-.50378,.38381,.00661,-.49052,-.17946,.01524],[-.50829,.38371,.00424,-.49189,-.17965,.01672],[-.51158,.38369,.00266,-.4921,-.17968,.01695],[-.51127,.38385,.00607,-.49011,-.1794,.01479],[-.50954,.38415,.01098,-.48616,-.17886,.0105],[-.50878,.38452,.01315,-.48134,-.17819,.00526],[-.50918,.38488,.01408,-.47667,-.17755,19e-5],[-.50919,.38516,.01297,-.47298,-.17704,-.00381],[-.50741,.38529,.00944,-.47126,-.17681,-.00568],[-.50578,.38519,.00695,-.47264,-.177,-.00418],[-.50688,.38481,.00589,-.47757,-.17768,.00117],[-.50993,.38423,.00694,-.48508,-.17871,.00933],[-.51228,.38362,.01122,-.49303,-.17981,.01796],[-.51265,.38315,.01407,-.49924,-.18066,.02471],[-.5117,.38289,.01293,-.50262,-.18113,.02837],[-.51079,.38283,.01104,-.50333,-.18123,.02915],[-.51024,.38291,.0088,-.50234,-.18109,.02807],[-.50985,.38303,.00748,-.50069,-.18086,.02628],[-.50974,.38315,.01128,-.49916,-.18065,.02462],[-.51025,.38323,.01726,-.49815,-.18051,.02352],[-.51135,.38326,.02095,-.49776,-.18046,.0231],[-.51218,.38325,.02249,-.49793,-.18048,.02329],[-.51211,.3832,.0199,-.49857,-.18057,.02398],[-.5119,.38313,.01451,-.49949,-.1807,.02498],[-.51239,.38307,.01138,-.50027,-.1808,.02583],[-.51329,.38307,.01065,-.50028,-.18081,.02584],[-.51382,.38316,.01211,-.499,-.18063,.02444],[-.51353,.38337,.01511,-.49638,-.18027,.0216],[-.51252,.38363,.01466,-.49289,-.17979,.01781],[-.51169,.38393,.01133,-.48901,-.17925,.01359],[-.51213,.38427,.00866,-.48464,-.17865,.00885],[-.51393,.3847,.00724,-.47904,-.17788,.00277],[-.51567,.38528,.01046,-.4714,-.17683,-.00553],[-.51622,.38602,.01622,-.46178,-.1755,-.01597],[-.51583,.38681,.01796,-.45146,-.17408,-.02718],[-.51491,.3875,.01628,-.44247,-.17284,-.03694],[-.51417,.38795,.01063,-.43663,-.17204,-.04329],[-.51404,.38809,.00257,-.43483,-.17179,-.04524],[-.51388,.38792,-26e-5,-.43702,-.17209,-.04286],[-.51322,.38749,.00111,-.44255,-.17285,-.03686],[-.51198,.38688,.00386,-.45059,-.17396,-.02812],[-.51071,.38614,.0081,-.46016,-.17528,-.01774],[-.51078,.38541,.00868,-.46978,-.1766,-.00728],[-.51264,.38481,.00706,-.47756,-.17767,.00116],[-.51486,.38448,.00833,-.48185,-.17827,.00582],[-.5155,.38444,.01152,-.48237,-.17834,.00638],[-.51375,.38457,.01672,-.48061,-.17809,.00447],[-.51087,.3847,.01963,-.47892,-.17786,.00264],[-.50913,.38471,.01566,-.47888,-.17786,.00259],[-.50939,.38461,.00969,-.4802,-.17804,.00404],[-.5108,.38452,.00384,-.48132,-.17819,.00525],[-.51099,.38456,-0,-.48086,-.17813,.00475],[-.50873,.3847,.00211,-.47892,-.17786,.00264],[-.5065,.38485,.00595,-.477,-.1776,56e-5],[-.50663,.38486,.00901,-.47692,-.17759,47e-5],[-.50751,.38465,.01168,-.47968,-.17797,.00346],[-.50735,.38423,.01115,-.48509,-.17871,.00934],[-.50764,.38372,.00905,-.49179,-.17964,.01662],[-.5093,.38327,.00858,-.49756,-.18043,.02288],[-.51136,.38307,.01057,-.50022,-.1808,.02577],[-.51218,.38317,.01526,-.49899,-.18063,.02443],[-.5101,.38344,.0181,-.49546,-.18014,.0206],[-.50651,.38363,.01578,-.49297,-.1798,.0179],[-.5045,.38351,.01014,-.49446,-.18,.01952],[-.5055,.38305,.00424,-.50053,-.18084,.02611],[-.50844,.38238,.00512,-.5092,-.18203,.03552],[-.51044,.38174,.01228,-.51755,-.18318,.04459],[-.51005,.38127,.01874,-.52366,-.18402,.05122],[-.50849,.38099,.02218,-.52729,-.18453,.05516],[-.50739,.38085,.02008,-.52919,-.18479,.05722],[-.50734,.38079,.01502,-.53001,-.1849,.05812]];var Si=[[-.3761,602.4562,621.7476,52.3795,20],[-.3939,605.8844,613.0269,53.3008,28],[-.3959,607.9755,612.1641,53.4839,37],[-.3862,603,626.6579,51.8631,38],[-.398,598.0255,638.6069,49.3116,43],[-.428,600.4559,633.201,47.3867,41],[-.4296,606.2028,621.5934,46.4703,41],[-.42,606.3166,620.9121,45.9033,41],[-.41,601.5686,626.9763,45.4192,41],[-.4,600.5697,626.2003,45.3404,39],[-.39,603.66,619.0011,45.6697,39],[-.38,604.8848,612.1393,45.9745,38],[-.37,604.8862,613.4566,45.9659,37],[-.36,604.1127,618.3222,45.6226,38],[-.3499,603.7724,620.1354,44.9411,38],[-.338,601.8876,628.883,44.1129,68],[-.3199,599.6831,635.8373,43.8048,70],[-.3,602.2279,627.8827,44.5015,70],[-.2798,606.4307,618.0276,45.7353,91],[-.2539,606.6562,616.2549,46.6967,94],[-.2102,603.7735,623.9996,47.2426,105],[-.1722,599.6831,631.6331,47.8418,105],[-.1685,600.3424,629.542,48.8376,105],[-.1741,603.6593,623.4541,50.1502,101],[-.1941,604.8855,620.1156,51.6596,95],[-.228,605.1127,618.1163,53.3747,94],[-.2578,605.7721,617.6842,55.027,95],[-.2779,604.7724,622.3414,56.1836,94],[-.2896,602.2279,629.3158,56.9179,95],[-.2899,601.3421,631.2017,57.7728,99],[-.2637,603.0004,627.1127,58.9499,154],[-.2381,604.7721,623.4566,59.9963,155],[-.2121,604.8855,623.3428,60.407,162],[-.1939,603.9996,626.0004,60.2064,162],[-.1821,603.0007,628.7717,59.8319,163],[-.1538,602.2272,629.7714,59.6414,162],[-.1301,602.8873,628.8859,59.6805,162],[-.108,603.1131,627.1141,59.7776,160],[-.08,603.8862,626.2283,59.7291,160],[-.0521,603.8859,627.1145,59.423,161],[-.0321,603,628.9996,58.9086,161],[-.0201,602.1138,630.7721,58.3896,171],[-.0101,602.0007,630.8859,58.049,171],[-.0042,602.1134,630.1134,57.8831,166],[-.0142,602.8862,630.0004,57.7835,159],[-.04,602.8862,630,57.6764,159],[-.0659,602.1134,630,57.5464,167],[-.0798,602.0007,630,57.4069,173],[-.0878,602.1131,630.0004,57.2893,173],[-.086,602.7731,630.1134,57.2398,168],[-.0741,602.1131,630.8866,57.2883,168],[-.0741,602.0004,630.9993,57.427,172],[-.088,602,630.8866,57.6416,172],[-.0959,602,630.1134,57.9186,172],[-.0919,602,630.0004,58.2317,170],[-.09,602,629.9996,58.577,174],[-.0881,602,629.8869,59.0272,170],[-.0841,601.9996,629.2276,59.6527,177],[-.0943,601.8862,630.1141,60.3831,186],[-.122,601.0007,631.8851,61.1109,186],[-.1537,600.341,632.5445,61.8957,184],[-.1617,601.8855,630.0021,62.6467,175],[-.1398,602.4307,628.1375,62.8712,174],[-.1122,599.0007,633.8851,62.4683,165],[-.0941,595.7969,638.52,62.3058,153],[-.0882,598.1141,632.8862,63.0835,122],[-.0841,601.3183,626.4778,64.2724,113],[-.0943,600.2265,629.6604,65.1155,112],[-.1221,600.3403,631.0915,65.6278,108],[-.1579,602.4307,626.9124,65.7656,107],[-.1857,600.5431,629.593,65.0438,87],[-.1936,595.0018,643.089,63.7746,44],[-.1755,590.0259,650.1744,63.228,42],[-.1338,592.57,643.3137,64.1394,42],[-.07,599.3173,630.687,65.8271,42],[-.0063,601.4275,624.0521,66.739,32],[.0336,598.5448,632.5704,66.11,17],[.0478,592.5707,645.4034,64.983,0],[.0499,591.0252,646.2914,64.9154,0],[.0478,596.7717,635.0245,65.9854,0],[.0338,600.7473,630.8256,66.813,0],[0,595.8855,640.5679,66.6707,0],[-.0338,590.0259,653.8331,66.6717,0],[-.0458,591.6842,650.8359,68.1528,0],[-.042,598.4303,632.481,70.5568,0],[-.042,601.0879,624.7331,71.8958,0],[-.0459,596.9996,636.2067,71.4595,0],[-.0378,592.7972,643.2925,70.5976,0],[-.0179,594.2283,638.5661,70.3915,0],[.0102,597.4314,636.7965,70.46,0],[.044,596.8866,640.4328,70.3104,1],[.0863,595.6813,640.771,70.2021,53],[.128,598.66,639.1145,70.3678,53],[.1903,599.7724,638.453,70.6025,42],[.2619,599.341,640.2038,70.9298,40],[.3356,601.1134,636.66,71.5478,35],[.3876,603.5434,631.2538,71.899,6],[.3975,602.4303,635.0255,71.0931,0],[.3881,597.2286,646.2021,69.5167,0],[.3762,593.9121,651.5165,68.7393,0],[.3841,597.3428,645.4289,69.6825,0],[.4059,603.5441,634.7994,71.5618,0],[.4133,606.4289,630.4817,72.6369,0],[.3853,604.7714,637.0018,72.0648,0],[.3039,601.2279,644.0883,70.7287,0],[.2043,599.3424,644.5431,69.9801,0],[.1467,600.1145,641.3392,70.2864,0],[.1266,601.8873,639.7724,71.4136,0],[.1387,603.2258,636.6604,72.9322,0],[.1923,605.5445,631.7986,74.0357,0],[.2843,604.6579,633.0252,73.9338,0],[.3718,601.2283,641.5431,73.0452,0],[.4577,599.5697,646.4062,72.8283,0],[.5296,602.0007,640.2258,73.8796,0],[.5655,604.6579,635.0252,75.2223,0],[.5756,604.7721,637.1138,75.9398,0],[.5634,603.2269,639.9773,76.3163,1],[.5192,602.9996,636.3414,76.6938,1],[.4254,602.6586,635.0248,76.6475,0],[.2796,600.0014,640.8851,76.1798,0],[.12,597.7969,645.6331,76.4171,0],[-.0399,601.1152,640.6572,78.1048,0],[-.198,605.6582,632.9097,80.2551,0],[-.3499,607.7429,631.1451,81.3006,0],[-.5,607.7492,631.2504,81.1049,0],[-.6499,607.5,631.5,80.9204,0],[-.7972,607.25,631.75,81.6357,0],[-.9132,607,632,82.9535,0],[-.9409,606.75,632.25,84.1826,0],[-.9136,606.5,632.5,85.0053,0],[-.8599,606.25,632.75,85.319,0],[-.8022,606,633,85.0865,0],[-.7561,605.75,633.25,84.6375,0],[-.7281,605.5,633.5,84.5645,0],[-.6979,605.2504,633.7499,85.0589,0],[-.6599,605.1426,633.9716,85.7214,0],[-.6198,606.1132,633.9996,86.029,0],[-.5716,607.659,633.8869,85.7127,0],[-.4913,606.9989,633.2276,84.7242,0],[-.3716,606,634.1138,83.0917,0],[-.2198,605,635.7721,80.9647,0],[-.06,604.0007,635.7721,78.688,0],[.0999,603.2272,634.1131,76.5444,0],[.2557,603.8869,633.0011,74.5138,0],[.3917,603.9996,632.2269,72.5313,0],[.4975,604.0014,632.7717,70.848,0],[.5836,604.4548,631.5438,69.746,0],[.6436,607.8855,626.8887,68.9459,0],[.6755,610.3155,622.2542,67.7056,30],[.6817,607.5441,626.9121,65.6516,30],[.6598,601.4569,638.3137,63.4383,0],[.6299,599.0262,643.9483,62.2689,0],[.5957,604.2286,634.5434,62.5234,0],[.5417,611.3155,621.5962,63.1887,0],[.4599,613.2014,620.4821,63.0027,0],[.3742,608.9986,630.3204,61.796,0],[.3044,604.3424,636.541,60.4288,0],[.2566,602.3424,638.4289,59.8199,0],[.2426,603.0025,635.7696,60.2906,0],[.2743,604.4548,630.659,61.5564,0],[.3239,608.8859,623.3438,62.8985,0],[.3557,612.4289,619.1411,63.3886,0],[.3678,611.4303,623.6842,62.506,29],[.3677,606.3417,633.3151,60.7079,41],[.3517,603.6834,637.6331,59.0362,43],[.3055,605.8866,632.2265,58.0419,44],[.2357,607.4314,628.0245,57.4762,44],[.1459,605.2272,630.8862,57.0099,45],[.0441,604.4555,632.9759,56.6932,47],[-.0438,606.8866,628.1134,56.5344,45],[-.1118,608.6579,623.911,56.2456,45],[-.178,607.8859,626.1152,55.7272,45],[-.2399,606.2269,629.5445,55.3323,45],[-.2979,605.8869,629.7728,55.3734,45],[-.3478,605,628.5682,55.684,45],[-.3878,604.1131,631,55.9224,41],[-.4158,603.7742,633.4311,56.0418,43],[-.428,602.4541,631.9989,56.1477,42],[-.434,603.8862,630.2283,56.114,42],[-.45,604.5456,630.2269,55.7097,42],[-.4659,602.3414,631.5445,55.0021,41],[-.4677,602.4544,629.66,54.269,41],[-.4538,605.4307,625.911,53.5395,41],[-.42,604.4321,628.5689,52.6826,40],[-.3861,599.9089,635.09,51.9073,40],[-.3683,601.1145,635.5434,51.6253,39],[-.3561,603.3183,632.4534,51.8624,39],[-.3623,601.2279,631.8844,52.405,34],[-.3821,600.7958,629.9784,53.2013,34],[-.4101,605.5445,621.9121,53.9699,34],[-.4421,607.089,620.5941,54.0859,34],[-.4822,602.2279,630.4311,53.5263,33],[-.534,599.0248,636.4055,53.131,33],[-.5937,602.9996,631.1124,53.4143,33],[-.6296,606.8628,626.139,53.9028,33],[-.6299,603.2262,629.2283,54.1221,32],[-.6261,600.6834,634.0876,54.4454,32],[-.638,603.0011,632.0897,55.3332,34],[-.6434,605.6579,623.9117,56.3299,36],[-.6175,605.7707,622.3665,56.5564,36],[-.5479,603.7735,630.4318,55.9339,36],[-.4704,600.5693,634.8596,55.3296,37],[-.4287,601.3414,630.7707,55.5249,37],[-.4266,604.4325,624.5679,56.5429,37],[-.4585,604.1131,621.8876,58.009,39],[-.5241,604.3407,618.889,59.5722,42],[-.6039,606.6586,616.0262,60.726,42],[-.6656,606.6579,620.799,60.8159,41],[-.7057,604.1134,631.7707,59.7562,0],[-.7278,602.2286,640.6317,58.3071,0],[-.7377,602.2283,639.3144,57.2451,0],[-.734,603.9996,632.4527,56.6667,0],[-.7161,605.659,627.8873,56.3293,0],[-.7162,605.1134,622.8876,56.1844,0],[-.7359,605.2265,617.5718,56.2001,0],[-.7437,606.5452,617.0255,56.0666,0],[-.7279,604.8862,623.8869,55.5833,0],[-.7041,602.4552,630.2014,55.1025,14],[-.6943,603.1145,630.4293,55.1977,15],[-.7022,604.7731,626.2258,56.0227,15],[-.7199,605.1127,623.0025,57.2096,0],[-.7358,605.8859,620.57,58.2396,0],[-.7357,605.7724,622.3421,58.9211,0],[-.7177,604.1141,626.6576,59.6383,0],[-.6858,603.3417,628.3169,60.9737,20],[-.6379,605,625.2269,62.9373,83],[-.582,606.6583,623.4562,64.9322,94],[-.5303,605.8862,625.1134,66.581,114],[-.4882,604.341,627.4307,68.0926,114],[-.4704,605.0011,625.7714,69.7298,111],[-.4642,605.9993,622.2279,71.3627,111],[-.4741,606.7724,620.3428,72.644,111],[-.4982,605.9996,621.2272,73.3891,119],[-.5241,605.1145,623.5452,73.7259,121],[-.564,605.2272,622.8859,73.9304,121],[-.6139,606.7724,621.3417,73.9761,111],[-.6456,606.7717,622.2301,73.4369,74],[-.6557,604.9989,625.4562,72.0535,74],[-.6462,602.8897,632.1057,70.3532,98],[-.6321,601.1379,636.9263,69.535,118],[-.6477,607.1134,620.4364,69.9951,118],[-.6473,613.7462,601.7795,70.4087,156],[-.5732,611.2017,615.6905,69.3452,297],[-.4602,602.6831,636.7221,67.1872,460],[-.3528,598.9128,641.6271,65.8013,488],[-.2989,602.1156,634.883,66.2647,460],[-.3148,606.6583,626.3421,67.8436,454],[-.3662,608.7714,620.3435,69.256,447],[-.4378,608.9986,617.3446,69.8695,352],[-.4974,608.7721,617.6842,69.6544,306],[-.5116,606.8866,623.1131,68.8618,306],[-.4939,604.3421,629.0886,68.0965,357],[-.4819,604.341,628.5448,67.9214,362],[-.472,606.5456,624.9096,68.1095,397],[-.4419,605.8855,627.2286,68.0477,421],[-.4122,604.2283,631.4296,67.8732,423],[-.3941,604.3414,631.3162,68.3209,421],[-.3878,606.7724,626.2279,69.4569,411],[-.3717,607.6565,622.7979,70.4018,321],[-.3259,605.5456,625.2286,70.5625,112],[-.2661,600.5686,629.5438,70.5099,47],[-.2243,599.3428,630.4307,71.187,47],[-.202,600.8873,627.3403,72.6932,113],[-.186,602,626.2265,74.5164,116],[-.162,603.1134,626.319,76.3812,116],[-.1441,604.8855,622.3424,78.0699,116],[-.1401,605.6579,621.0245,79.066,116],[-.1378,603.8869,626.7714,79.3102,123],[-.1259,601.5693,630.6342,79.7727,126],[-.0996,603.2269,625.1141,81.139,128],[-.0597,606.2042,620.4789,82.6176,205],[.0124,603.9989,625.7731,83.3286,222],[.1018,601.4548,629.7511,83.7029,222],[.1898,601.8876,626.1333,84.4312,220],[.2477,602.0004,628.7721,85.5693,219],[.2918,602.2276,629.7511,87.1412,219],[.334,604,623.1358,89.0716,219],[.3619,605.7728,623.5682,90.8297,228],[.3898,606.1117,627.6409,91.9579,236],[.4097,606.5441,624.4768,92.0654,244],[.3957,603.6597,630.5675,91.0573,245],[.3641,598.7972,640.0645,90.2693,316],[.3441,599.57,636.0876,91.3459,396],[.3358,604.5445,625.252,93.6025,396],[.3118,606.3176,623.0269,94.935,377],[.262,603.5675,628.6579,94.8379,376],[.2159,604.2272,631.7508,94.3089,377],[.1821,606.318,627.1368,93.528,423],[.1322,603.9996,629.9082,91.7795,423],[.0926,601.5693,638.1804,89.2858,408],[.1005,603.1127,634.4321,86.9111,396],[.1483,605.09,627.1595,84.56,396],[.1998,601.0004,633.7731,82.1537,358],[.2437,597.0237,639.0677,80.7941,308],[.2637,599.888,631.9075,80.9873,281],[.2601,602.5459,630.0216,81.7748,269],[.26,602.4523,634.2988,82.4268,269],[.2818,604.5438,628.7979,82.7142,278],[.2775,603.2038,629.1588,82.0656,285],[.2277,596.5693,643.1815,80.5622,285],[.1619,593.9107,645.5197,79.3454,214],[.0983,597.5473,637.474,79.0015,174],[.0382,598.8866,637.7738,79.2366,151],[.0042,599.5658,636.9809,79.842,150],[-.014,603.0897,630.8199,80.3023,150],[-.0399,600.4307,636.7972,79.5267,151],[-.0638,593.7972,648.4055,77.363,151],[-.0656,592.7979,648.7448,75.0202,113],[-.046,597.6593,639.4552,73.3001,61],[-.016,600.4296,633.2538,71.7872,55],[-1e-4,598.8855,636.2293,70.0114,53],[.0122,596.341,641.3183,68.1217,51],[.034,596.0011,642.1106,66.095,17],[.066,596.0011,642.6579,63.5125,8],[.0898,596.3403,640.6593,60.299,0],[.1057,598.6579,636.5711,56.7823,0],[.1039,598.4311,637.0237,53.3737,0],[.084,594.3421,644.3166,50.5146,0],[.0742,592.7976,646.7458,48.4414,0],[.0801,597.0011,639.8851,47.0694,0],[.0899,601.5427,631.9142,46.0216,0],[.0959,602.3166,631.3665,44.7854,0],[.0898,598.2269,640.4314,43.2935,0],[.078,595.4559,645.7476,42.0404,0],[.062,596.0004,642.3396,41.3814,0],[.0501,596.6604,640.6806,41.1853,0],[.0422,595.5689,642.9766,41.256,0],[.0442,598.3417,638.5445,41.5882,0],[.0622,603.5431,630.9124,42.0151,0],[.0901,605.0886,630.14,42.0777,0],[.1199,600.1127,637.7728,41.6446,0],[.146,595.5704,643.9734,41.1741,0],[.1619,595.3428,642.4296,41.0963,0],[.1781,597.8866,636.5682,41.432,0],[.192,599.7728,634.3424,42.1213,0],[.21,600.2265,634.7738,43.2993,0],[.228,601.8855,634.1145,44.8557,0],[.2398,602.5445,634.4559,46.0776,0],[.244,599.9996,638.1134,46.4612,0],[.2342,597.3424,642.4286,46.4223,0],[.2402,597.3421,642.0886,46.6749,0],[.2761,599.8866,635.2279,47.3476,0],[.3058,601.7721,630.0252,48.0064,0],[.3197,601.9986,632.1159,48.3417,0],[.3239,601.7728,635.6597,48.4717,0],[.3099,600.1138,637.2247,48.6667,0],[.2917,599.2286,639.43,49.2812,0],[.2697,600.2272,637.4314,50.6523,0],[.2156,602.6583,631.6834,52.552,0],[.14,602.6579,630.7979,54.186,0],[.0645,600.1141,635.7717,55.2376,0],[.0125,598.4562,638.9752,56.3169,0],[.0046,600.2279,634.9982,57.9714,0],[.0242,603.6579,630.4573,59.7831,0],[.0601,604.5438,629.6845,60.8168,0],[.098,601.9996,634.1134,60.8572,0],[.1322,599.3428,639.2014,60.8321,0],[.1782,599.4555,638.2028,61.7644,0],[.2501,602.7724,631.5686,63.4984,0],[.3255,604.5434,628.6856,64.9113,0],[.3773,602.7728,631.3417,65.3631,0],[.3799,599.5697,636.4282,65.469,0],[.3561,600.4559,636.7473,66.2072,0],[.3744,604.6576,628.2297,67.4433,0],[.4138,606.2028,621.9362,67.9915,0],[.4338,602.1127,629.3428,67.4176,0],[.4319,598.4573,639.5186,66.9475,0],[.4322,598.5697,638.9731,68.0521,0],[.442,602.7728,630.5689,70.5617,0],[.4559,605.5434,626.0273,72.7786,0],[.4559,604.7714,629.4559,73.321,0],[.4441,602.1134,636.2031,72.3794,0],[.4444,600.1159,637.4289,71.1757,0],[.4661,599.5697,634.111,70.6706,0],[.5041,603.1131,630.6611,70.899,0],[.5296,607.2024,625.6849,71.0834,0],[.5437,605.5438,626.0252,70.3379,0],[.5338,600.4569,633.6558,68.7503,0],[.502,599.0248,638.0645,67.4391,0],[.4761,604.7731,628.9993,67.0739,0],[.4683,609.2014,619.71,66.8537,0],[.4656,607.5434,623.0269,65.44,0],[.4661,602.341,634.2031,62.798,0],[.4357,599.3438,639.8579,60.5837,0],[.4104,599.4569,636.4275,60.3024,0],[.398,603.2276,628.0018,61.6053,0],[.406,608.5424,620.1407,62.8176,0],[.4038,609.9759,620.9135,62.5418,0],[.382,604.4537,628.8855,60.5032,0],[.364,601.57,635.8596,57.432,0],[.3541,602.8876,634.3166,54.4199,0],[.3318,603.8866,627.9078,52.2877,0],[.3081,604.2265,626.888,51.1714,0],[.282,605.7728,625.6615,50.3953,0],[.2601,605.8848,623.0237,49.0937,0],[.2398,604.7724,627.2286,47.1424,22],[.2118,602.1141,633.3166,45.3642,22],[.1599,600.3424,634.5424,44.6797,20],[.1064,601.2283,631.8855,45.0475,14],[.0783,603.8851,628.229,45.467,0],[.0802,605.4303,626.5711,45.0375,0],[.0901,602.8859,629.4552,43.8366,0],[.1019,599.4548,635.4311,42.6393,0],[.1158,599.0004,637.5448,41.9683,0],[.1136,598.6608,636.5675,41.7889,0],[.0838,596.6817,638.9993,41.9802,115],[.0319,599.0007,641.2049,42.5884,115],[-.0179,601.5441,638.4552,43.616,107],[-.0598,600.7714,638.7962,45.0969,86],[-.0957,598.1145,644.4314,47.2812,45],[-.1116,596.4552,646.3155,50.3853,43],[-.0958,597.8876,642.9993,54.247,43],[-.064,598.9986,639.4569,58.2579,36],[-.0402,599.6586,639.57,61.74,22],[-.0243,597.9996,643.8866,64.4228,0],[-.0262,596.2279,647.5434,66.4634,0],[-.0501,596.1141,647.6583,68.0999,0],[-.076,596.8862,645.3371,69.4969,0],[-.092,596.8866,643.9791,70.8004,104],[-.114,596.2262,636.6813,72.0518,163],[-.1437,596.6597,633.5714,73.0755,169],[-.1491,595.1131,635.1138,73.7531,163],[-.1031,594.1149,637.4311,74.3124,91],[.0087,594.2272,635.8859,74.9906,82],[.1601,595.7728,633.4559,75.5692,79],[.3136,595.8855,634.3421,75.6833,51],[.4392,594.9996,637.7735,75.3855,42],[.5147,593.9996,639.9989,75.0317,35],[.5148,592.888,641.8841,74.9025,32],[.4191,591.5697,642.3158,75.2429,32],[.2697,594.3414,637.6586,76.1797,12],[.1099,599.4307,630.6852,77.2183,0],[-.052,600.5427,629.139,77.4139,0],[-.22,597.8866,635.659,76.573,0],[-.388,594.5697,639.9738,75.625,0],[-.5496,595.3418,636.6575,75.3633,0],[-.6996,598.5687,630.6589,75.4166,0],[-.8132,599.1987,628.8021,75.0277,0],[-.8871,599.4,627.6,74.5127,0],[-.9052,599.6,626.4,74.9892,0],[-.8659,599.8,625.2,76.5853,0],[-.8146,600,624,77.8452,0],[-.8146,600.2,622.8,77.3437,0],[-.866,600.4,621.6,75.4048,0],[-.9074,600.6,620.4,73.7949,0],[-.9015,600.8,619.2,73.797,0],[-.8619,601,618,74.965,0],[-.8242,601.2,616.8,75.8861,0],[-.8019,601.4,615.6,75.9719,0],[-.7794,601.6,614.4,76.0165,0],[-.7152,601.8003,613.2004,76.8147,0],[-.5934,602.0896,612.1408,77.8273,0],[-.4378,602.5441,613.3655,77.7918,0],[-.272,599.659,623.8851,76.4895,0],[-.1104,594.5707,633.2893,75.4084,0],[.0376,593.9124,629.8586,76.2569,0],[.1436,600.1141,617.5689,78.8964,0],[.2222,607.201,609.1436,81.2936,0],[.3103,608.0872,610.2566,81.5546,7],[.4322,601.9993,621.4552,79.6279,120],[.5639,595.6849,635.7441,77.3055,121],[.6797,594.6845,640.1751,76.6883,123],[.7857,598.8873,630.883,78.3284,123],[.8715,602.6572,619.7983,80.9603,119],[.9215,603.6583,614.6849,83.0482,106],[.9377,602.2272,614.8869,84.1562,87],[.9399,602.2276,614.547,84.7176,84],[.94,603.7721,611.7969,84.9629,81],[.9397,603.6586,614.5689,84.7634,55],[.9296,601.2279,621.2035,84.4499,52],[.8838,600.4559,622.4279,84.8244,52],[.8161,603,618.7731,86.058,449],[.7665,605.5438,613.799,87.1988,449],[.7464,604.6576,615.0255,87.1334,454],[.7541,601.1138,623.6579,85.959,454],[.776,598.3431,629.7444,85.2052,491],[.7875,598.4559,626.0869,86.2839,491],[.7796,601.8869,615.3417,88.8319,469],[.7338,604.7707,607.0287,91.0895,455],[.668,605.5438,607.1407,91.6974,130],[.6199,602.8859,615.8876,90.7164,23],[.5695,599.3424,624.3137,89.3911,9],[.4794,598.4566,626.9738,89.1297,0],[.3478,601.1141,621.9982,90.235,0],[.2063,604.6576,616.4573,91.665,0],[.0885,605.5441,614.6849,92.1889,0],[.0043,603.1124,618.2279,91.5319,0],[-.0601,601.0018,623.4293,90.5747,0],[-.1283,599.4555,624.2006,90.6079,0],[-.2241,601.1149,618.6576,92.1025,0],[-.3318,603.8855,610.4569,94.2081,0],[-.4134,605.6579,605.9142,95.6408,0],[-.4616,604.8851,608.7976,95.8405,0],[-.4778,603.0007,617.4311,95.3102,0],[-.4821,601.3417,622.2014,95.0532,14],[-.4941,602.1141,620.8855,95.555,64],[-.518,603.7721,618.5686,96.3881,70],[-.5359,603.7728,620,97.0217,207],[-.542,602.341,621.4303,97.5795,207],[-.5521,603.1141,618.7728,98.3766,11],[-.5699,604.7721,614.6824,99.1795,11],[-.5859,604.7724,615.1152,99.5074,33],[-.5899,603.2276,616.7721,99.4275,46],[-.592,603.2276,616.7728,99.3962,52],[-.5979,604.7724,615.3417,99.4349,93],[-.5959,604.7721,616.3417,99.1246,167],[-.5798,603.1138,619.7721,98.4474,207],[-.5581,602.2283,621.5434,98.0055,207],[-.5339,603.1141,619.7707,98.2393,207],[-.516,604.8866,615.8859,98.8687,206],[-.4898,605.9993,611.1166,99.197,219],[-.4559,606.8844,608.0266,98.5776,206],[-.408,606.4318,612.6834,96.7726,147],[-.3541,602.3417,622.2014,94.4663,143],[-.3123,600.6842,625.6317,92.9919,147],[-.2844,604.1138,618.8855,92.7296,180],[-.2783,608.3162,611.1404,92.4175,189],[-.3002,607.5438,611.9124,90.6704,189],[-.3298,603.3414,619.5434,87.5273,177],[-.3539,601.4566,623.6335,84.0579,173],[-.3596,603.1138,618.1138,80.8098,154],[-.3539,605.5445,613.3655,77.3585,163],[-.332,604.7728,617.8862,73.374,163],[-.3141,602.5693,621.6338,69.1437,222],[-.3078,604.3407,615.8859,64.9332,230],[-.2897,608.2035,609.2545,60.717,245],[-.2398,606.6572,612.0245,56.6897,245],[-.1841,602.3431,621.8607,53.3723,266],[-.1423,600.911,623.5186,51.0426,271],[-.1141,605.8859,614.4566,49.452,271],[-.1001,609.9745,608.9369,48.1224,314],[-.0881,606.6576,617.3431,46.8319,324],[-.074,600.6834,628.6306,45.803,349],[-.0701,599.5707,629.4045,45.309,324],[-.07,602.8876,618.5721,45.1343,279],[-.0699,605.8834,612.6168,44.7436,74],[-.0659,607.2045,624.3229,43.8929,0],[-.0479,603.4544,633.1992,42.8582,0],[-.022,602.57,635.313,42.1042,44],[-1e-4,605.8866,631.4321,41.8067,46],[.0178,608.5445,624.0248,41.746,49],[.0241,607.9986,623.7965,41.6438,85],[.0179,607.0014,628.9759,41.5419,109],[.0281,606.4544,627.2038,41.6611,123],[.0378,608.7724,620.1382,41.9255,128],[.038,609.5445,620.911,42.0448,131],[.032,607.1138,628.0904,42.0148,134],[.0321,605.4555,629.3162,42.0946,134],[.0401,607,625.5686,42.3324,134],[.0522,608.5448,625.5689,42.542,134],[.0741,606.9996,629.4325,42.6908,184],[.1081,605.3417,629.8848,42.9297,211],[.1397,606.1141,629.112,43.2693,225],[.1617,607.7728,628.5459,43.543,227],[.1557,607.9989,625.229,43.5826,234],[.1299,607.8859,623.91,43.2888,234],[.102,606.8869,628.6586,42.7283,233],[.0801,605.3417,631.0893,42.1757,232],[.0599,606.2279,627.2262,41.8814,229],[.038,608.7721,624.4559,41.8223,229],[.0119,609.6579,625.0025,41.8187,229],[-.0143,607.9996,626.3414,41.8285,308],[-.0582,606.2272,629.9982,42.0829,312],[-.1259,605.888,633.089,42.9446,318],[-.1796,605.341,629.7707,44.5762,329],[-.1955,607,624.3417,46.6584,332],[-.1858,608.6586,621.3446,48.5098,329],[-.1599,607.9986,621.6834,49.6214,325],[-.132,606.8869,626.8851,50.0966,325],[-.1082,605.2283,630.9755,50.6299,325],[-.0861,605.3417,627.9986,51.9291,324],[-.0823,607.8859,624.5686,54.1241,324],[-.0941,609.5448,624.888,56.8551,423],[-.1202,608.1124,625.0007,59.6337,425],[-.152,607,625.3417,62.0224,427],[-.1879,605.8869,628.1138,63.8533,442],[-.2156,604.2283,631.6551,65.4996,451],[-.2216,604.3424,631.7473,67.5752,456],[-.1955,607.1131,623.0014,70.0342,456],[-.1438,610.4282,614.7104,71.8531,443],[-.0721,608.9766,619.1407,71.9651,234],[-.0084,600.7955,632.2031,70.5892,73],[.0236,597.6849,639.7455,69.2513,44],[.0278,599.8876,637.8798,69.1289,44],[.0199,601.7738,633.206,70.1609,90],[.0099,602.5665,623.9096,71.6137,92],[-.0041,606.4328,620.5693,72.6752,97],[-.0301,606.9982,621.2091,72.8589,98],[-.058,606.9979,618.2503,72.017,106],[-.0798,606.3187,623.3424,70.2441,108],[-.0957,601.4548,631.0897,68.3204,114],[-.0937,599.5704,632.6544,67.5721,108],[-.0677,602.0018,630.5434,68.6441,108],[-.026,604.9986,624.888,70.8512,108],[.0239,607.5438,619.0259,72.7933,108],[.0578,606.6579,620.6849,73.4797,166],[.082,603.2269,627.6597,72.9866,185],[.1099,601.1152,632.6569,72.1208,185],[.1359,600.2276,634.7714,71.5423,184],[.1478,600.8866,634.9993,71.3451,183]];var pl=[[92,4,-1],[260,5,1],[406,4,-1],[419,3,-1],[536,4,1],[581,5,1]];function bi(r){let e=r*30,t=Math.min(Math.floor(e),599),n=Si[t],i=Si[Math.min(599,t+1)],[s,a,o,l,c]=n.map((g,m)=>g+(e-t)*(i[m]-g)),h=5,u=0,f=0,d=0;for(let[g,m,_]of pl){let y=e-g;y>=-1e-4&&(h=m),y<=4.7&&y>=-3&&(f=_,u=.5+.5*Math.cos(Math.PI*y/(y<0?3:4.7)),d=Math.max(0,y))}let p=Mi[t].map((g,m)=>g+(e-t)*(Mi[Math.min(t+1,599)][m]-g));return{gear:h,press:u,hand:f,head:p,wheel:s,dx:a-602,dy:o-623,light:l/63,led:c}}var ds=Math.cos(.237),fs=Math.sin(.237),ml=new C(1,0,0),ps=new C(0,fs,ds),ms=new C(0,ds,-fs),gl=new C(-.518,1,-.315);function hs(r,e,t){return gl.clone().addScaledVector(ml,r).addScaledVector(ms,e).addScaledVector(ps,t)}function _l(r,e,t){return new O().makeTranslation(t).multiply(new O().makeRotationAxis(r,e)).multiply(new O().makeTranslation(t.clone().negate()))}// Per-car cabin seating adapter. All dynamic driver/wheel/paddle rig matrices
+// receive the same rigid map: gloves stay attached at every wheel angle, and
+// the original IK and skin weights are preserved. Windscreen/wipers untouched.
+let activeCockpitVariant=null;
+const cabinRigOffsets={i20:[-.018,-.024,-.014,.025],gr:[.009,.022,.010,-.032],a3:[.023,.015,-.018,.036]};
+function adaptCockpitPose(parts){
+ const fit=cabinRigOffsets[activeCockpitVariant];if(!fit)return parts;
+ const [x,y,z,pitch]=fit, G=it(x,y,z).multiply(bs(-.518,1,-.315,Re(wi,pitch)));
+ for(const index of [1,2,4,5,6,7,8,9,10])parts[index]=G.clone().multiply(parts[index]);
+ return parts;
+}
+function gs(r,e,t){let n=new C(-.518+r*.179,.409,-.306),i=hs(r*.181,-.094,.01).applyMatrix4(e),s=i.clone().sub(n),a=s.length();s.normalize();let o=.314,l=.348,c=new C(r*.524,.61,-1);c.addScaledVector(s,-c.dot(s)).normalize();let h=(o*o-l*l+a*a)/(2*a),u=n.clone().addScaledVector(s,h).addScaledVector(c,Math.sqrt(Math.max(0,o*o-h*h))),f=u.clone().sub(i).normalize(),d=ms.clone().negate().transformDirection(e),p=new Me().setFromUnitVectors(d,f),g=new O().makeRotationFromQuaternion(p).multiply(e).setPosition(0,0,0),m=u.clone().sub(n),_=e.clone().multiply(_l(ps,-r*.205*t,hs(r*.069,.048,.017)));return{shoulder:n,wrist:i,elbow:u,upperVec:m,fore:f,handFrame:g,paddle:_}}var _s=[-1,1].map(r=>gs(r,new O,0)),$p=_s.map(r=>({shoulder:r.shoulder.toArray(),wrist:r.wrist.toArray(),elbow:r.elbow.toArray(),basis:r.handFrame.elements}));function us(r,e,t){return new O().makeTranslation(t).multiply(r).multiply(new O().makeTranslation(e.clone().negate()))}function xs(r,e,t){let n=[null,null,null,null,null,null];for(let i=0;i<2;i++){let s=i?1:-1,a=_s[i],o=gs(s,r,e===s?t:0),l=new Me().setFromUnitVectors(a.upperVec.clone().normalize(),o.upperVec.clone().normalize());n[i]=o.paddle,n[2+i]=us(o.handFrame.clone().multiply(a.handFrame.clone().invert()),a.wrist,o.wrist),n[4+i]=us(new O().makeRotationFromQuaternion(l),a.shoulder,o.shoulder)}return[...n,new O]}var{sin:le,cos:vs,abs:xl,sqrt:om,PI:ys,exp:Ms}=Math,wi=new C(1,0,0),Ss=new C(0,1,0),Mn=new C(0,0,1),lm=new C,it=(r,e,t)=>new O().makeTranslation(r,e,t),Re=(r,e)=>new O().makeRotationAxis(r,e),bs=(r,e,t,n)=>it(r,e,t).multiply(n).multiply(it(-r,-e,-t)),ws=(r,e)=>new C(0,r,e).normalize(),Sn=class{constructor(e){this.c=e,this.cells=rs(e),this.reset(!0)}reset(e=!1){this.airWorld=null,this.airV=0,this.air=0,this.bump=0,this.airborne=false,this.airTrim=0,this.lastLanding=0,Object.assign(this,yi()),this.demo=e,this.done=!1,this.running=!1,this.tick(0,{})}change(e,t=!1){return as.call(this,e,t)}recover(){return os.call(this)}tick(e,t){if(!this.demo&&(this.c.stage||this.airborne)&&e>1/120+1e-8){const steps=Math.ceil(e*120-1e-8);for(let k=0;k<steps&&!this.done;k++)this.tick(e/steps,t);return}if(!this.done){if(this.t+=e,this.shift=Math.max(0,this.shift-e),this.deny=Math.max(0,this.deny-e),this.crash*=Ms(-e*7),this.demo){if(this.t>=19.99998){this.reset(!0);return}let n=Math.min(599.9999,Math.round(this.t*3e4)/1e3),i=Math.floor(n),s=this.c.demo[i],a=this.c.demo[i+1];this.d=ne(s[0],a[0],n-i),this.vel=ne(s[1],a[1],n-i);let o=bi(this.t);o.gear!==this.gear&&(i&&(this.shift=.174,this.dir=Math.sign(o.gear-this.gear)),this.gear=o.gear),this.gas=Y(.62+(a[1]-s[1])*4,.02,1),this.lat=ne(s[2],a[2],n-i),this.steer=this.c.stage?Y((ie(this.c,this.d+3)[3]-ie(this.c,this.d-3)[3])*.485*this.vel,-.99,.99):o.wheel,this.yaw=ne(s[3],a[3],n-i),this.roll=ne(s[5],a[5],n-i),this.pitch=ne(s[4],a[4],n-i)/.62;this.brake=Y((s[1]-a[1])*4,0,1)}else{RallyBarriers.begin(this);ls.call(this,e,t);}
  const travel=e*this.vel/.339;
  this.frontSpin=(this.frontSpin-(this.skid?e*this.skid.frontWheel/.339:travel))%6.283185307179586;
  this.rearSpin=(this.rearSpin-(this.burnSpeed?e*this.burnSpeed/.339:this.skid?e*this.skid.wheel/.339:travel*(1-this.rearLock)))%6.283185307179586;
  this.rev=ne(this.rev,this.demo?rallyDemoRPM(this.vel,this.gear)+(this.shift>0&&this.dir<0?320:0):Math.min(8900,this.burnSpeed?Mt(this.burnSpeed,this.gear):Mt(this.vel,this.gear)+(this.shift>0&&this.dir<0?320:0)+(this.airborne?this.gas*700:0)),this.demo?1:1-Ms(-e*20));
  this.limiting=!this.demo&&!this.done&&this.gas>.25&&this.shift<=0&&this.rev>=(this.limiting?8390:8600);
- }}frame(e,t=!1){const cinema=t==="cinematic",chase=t==="chase"||cinema;if(chase)t=false;let[n,i,s,a,o]=ie(this.c,this.d),l=ie(this.c,this.d+1.24),c=ie(this.c,this.d-1.24),h=Math.atan((l[2]-c[2])/2.48),u=this.t,f=xl(this.vel),d=Math.min(1,f/14),p=d*(.004*le(this.d*.84)+.002*le(this.d*2.04)+.0028*le(this.d*.45))+.018*this.crash*le(u*85)+.025*(this.landingShake||0)*le(u*47),g=d*(.0024*le(49*u)+.002*le(69*u)+.0036*le(17.7*u))+.019*this.crash*le(u*71)+.022*(this.landingShake||0)*le(u*58),m=h+this.grade+this.pitch*.62+g*.6+(this.airTrim||0),_=it(n+vs(a)*this.lat,i-le(a)*this.lat,s+1.334+o*this.lat+p+this.heave+this.rough+(this.air||0)-(this.bump||0)).multiply(Re(Mn,-a-this.yaw)).multiply(Re(wi,m)).multiply(Re(Ss,-o-this.crossfall+this.roll+this.rough*.76+g*.6)).multiply(it(.137,-.43,0)),y=this.demo?bi(u):null,b=this.d+50,S=Math.floor(b),M=this.c.lights?ne(this.c.lights[S],this.c.lights[S+1],b-S):1,I=t?new C(-.518+.014*le(u*3)*d,.463,.026+p):new C(0,0,p*.28),w=t?this.steer*.052+g*1.2:-.18+(y?-y.dx/1420:g+.004*le(u*3.2)*d),D=t?-.179+g*1.6:-.124+(y?y.dy/1400:g*.65),U=it(...I.toArray()).multiply(Re(Mn,-w)).multiply(Re(wi,ys/2+D)).multiply(Re(Mn,g*.53)),J=new O,X=.043,q=t?.51:.414;e<1.68&&(q*=Math.min(1.68/e,1.53)),J.makePerspective(-q*e*X,q*e*X,q*X,-q*X,X,4096);let $=J.clone().multiply(U.clone().invert()),k=$.clone().multiply(_.clone().invert()),ce=bs(-.518,1,-.315,Re(ws(vs(.237),-le(.237)),this.steer)),he=Y(this.steer*.8+this.slip*.29,-.43,.87),[be,Ie,Ve,we,He,qt]=y?.head??[-.517+.03*he+.0025*d*le(u*3),.395-.018*he,.004+1.36*p,-.411-.39*he-.034*d*le(u*2),-.165+this.pitch*.65+.019*le(u*4)*d,-.069+.223*he+this.roll],Pe=it(be,Ie,Ve).multiply(Re(Mn,we)).multiply(Re(wi,He)).multiply(Re(Ss,qt)),{angle:Yt,extension:Ke,rate:Zt}=this.c.stage?.rain===false?{angle:-1.169,extension:.13,rate:0}:nt(u),Kt=bs(-.072,1.546,-.329,Re(ws(.822,.57),Yt)),At=y?y.press:le(ys*Y(this.shift/.182,0,1)),Dn=[new O,ce,Pe,Kt,...xs(ce,y?y.hand:this.dir,At),Kt.clone().multiply(it(0,-.57*Ke,.822*Ke))],Je=I.clone().applyMatrix4(_),Rt=$.clone().invert(),Ct=Qe=>Qe.applyMatrix4($),Le=Ct(new C(0,1e3,0)),$e=Ct(new C(1e3,1e3,0)),at=($e.y-Le.y)/($e.x-Le.x),Ge=(1+Le.y-Le.x*at)*.5,It={s:this.d,t:u,gear:this.gear,rpm:this.rev,gas:this.gas,vel:f,shift:this.shift,dir:this.dir,cam:U.elements,chassis:_.elements,eye:[...Je.toArray(),f],local:[...I.toArray(),Yt],info:[u,this.d,Ge,at],ambient:this.c.stage?((this.c.stage.typ==="alp"?.37:.20)+(this.c.stage.typ==="alp"?.18:.82)*M):(y?.light??.26+.81*M),led:y?Math.min(14,Math.floor((y.led+8)/23)):Y(Math.floor((this.rev-5500)/(this.demo?178:214)),0,14),press:At,rate:Zt,extension:Ke,world:k.elements,view:$.elements,inv:Rt.elements,parts:Dn.map(Qe=>Qe.elements),fp:t,drive:[Le.x*.5+.5,Le.y*.5+.5,this.steer,M],yaw:this.yaw};if(chase)RallyStage.chaseFrame(It,this,e);if(cinema)RallyStage.cinematicFrame(It,this,e);return Object.assign(It,cs(It,this.c,this.d,this.yaw,this.lat))}};/* PLAYER_RUN_TAPE */
+ }}frame(e,t=!1){const cinema=t==="cinematic",chase=t==="chase"||cinema;if(chase)t=false;let[n,i,s,a,o]=ie(this.c,this.d),l=ie(this.c,this.d+1.24),c=ie(this.c,this.d-1.24),h=Math.atan((l[2]-c[2])/2.48),u=this.t,f=xl(this.vel),d=Math.min(1,f/14),p=d*(.004*le(this.d*.84)+.002*le(this.d*2.04)+.0028*le(this.d*.45))+.018*this.crash*le(u*85)+.025*(this.landingShake||0)*le(u*47),g=d*(.0024*le(49*u)+.002*le(69*u)+.0036*le(17.7*u))+.019*this.crash*le(u*71)+.022*(this.landingShake||0)*le(u*58),m=h+this.grade+this.pitch*.62+g*.6+(this.airTrim||0),_=it(n+vs(a)*this.lat,i-le(a)*this.lat,s+1.334+o*this.lat+p+this.heave+this.rough+(this.air||0)-(this.bump||0)).multiply(Re(Mn,-a-this.yaw)).multiply(Re(wi,m)).multiply(Re(Ss,-o-this.crossfall+this.roll+this.rough*.76+g*.6)).multiply(it(.137,-.43,0)),y=this.demo?bi(u):null,b=this.d+50,S=Math.floor(b),M=this.c.lights?ne(this.c.lights[S],this.c.lights[S+1],b-S):1,I=t?new C(-.518+.014*le(u*3)*d,.463,.026+p):new C(0,0,p*.28),w=t?this.steer*.052+g*1.2:-.18+(y?-y.dx/1420:g+.004*le(u*3.2)*d),D=t?-.179+g*1.6:-.124+(y?y.dy/1400:g*.65),U=it(...I.toArray()).multiply(Re(Mn,-w)).multiply(Re(wi,ys/2+D)).multiply(Re(Mn,g*.53)),J=new O,X=.043,q=t?.51:.414;e<1.68&&(q*=Math.min(1.68/e,1.53)),J.makePerspective(-q*e*X,q*e*X,q*X,-q*X,X,4096);let $=J.clone().multiply(U.clone().invert()),k=$.clone().multiply(_.clone().invert()),ce=bs(-.518,1,-.315,Re(ws(vs(.237),-le(.237)),this.steer)),he=Y(this.steer*.8+this.slip*.29,-.43,.87),[be,Ie,Ve,we,He,qt]=y?.head??[-.517+.03*he+.0025*d*le(u*3),.395-.018*he,.004+1.36*p,-.411-.39*he-.034*d*le(u*2),-.165+this.pitch*.65+.019*le(u*4)*d,-.069+.223*he+this.roll],Pe=it(be,Ie,Ve).multiply(Re(Mn,we)).multiply(Re(wi,He)).multiply(Re(Ss,qt)),{angle:Yt,extension:Ke,rate:Zt}=this.c.stage?.rain===false?{angle:-1.169,extension:.13,rate:0}:nt(u),Kt=bs(-.072,1.546,-.329,Re(ws(.822,.57),Yt)),At=y?y.press:le(ys*Y(this.shift/.182,0,1)),Dn=adaptCockpitPose([new O,ce,Pe,Kt,...xs(ce,y?y.hand:this.dir,At),Kt.clone().multiply(it(0,-.57*Ke,.822*Ke))]),Je=I.clone().applyMatrix4(_),Rt=$.clone().invert(),Ct=Qe=>Qe.applyMatrix4($),Le=Ct(new C(0,1e3,0)),$e=Ct(new C(1e3,1e3,0)),at=($e.y-Le.y)/($e.x-Le.x),Ge=(1+Le.y-Le.x*at)*.5,It={s:this.d,t:u,gear:this.gear,rpm:this.rev,gas:this.gas,vel:f,shift:this.shift,dir:this.dir,cam:U.elements,chassis:_.elements,eye:[...Je.toArray(),f],local:[...I.toArray(),Yt],info:[u,this.d,Ge,at],ambient:this.c.stage?((this.c.stage.typ==="alp"?.37:.20)+(this.c.stage.typ==="alp"?.18:.82)*M):(y?.light??.26+.81*M),led:y?Math.min(14,Math.floor((y.led+8)/23)):Y(Math.floor((this.rev-5500)/(this.demo?178:214)),0,14),press:At,rate:Zt,extension:Ke,world:k.elements,view:$.elements,inv:Rt.elements,parts:Dn.map(Qe=>Qe.elements),fp:t,drive:[Le.x*.5+.5,Le.y*.5+.5,this.steer,M],yaw:this.yaw};if(chase)RallyStage.chaseFrame(It,this,e);if(cinema)RallyStage.cinematicFrame(It,this,e);return Object.assign(It,cs(It,this.c,this.d,this.yaw,this.lat))}};/* PLAYER_RUN_TAPE */
 /* Player-run recorder. Raw physics state, not the canned attract film.
  * Nothing in playback calls tick/recover/change or writes the live Sn object.
  * The compact chunked tape has a 48 MiB ceiling (roughly 30+ minutes at 120Hz).
@@ -6331,18 +6601,28 @@ layout(location=7) in vec4 tint;
 layout(location=8) in vec4 bounds;
 uniform mat4 vp;
 uniform vec4 eye,info;
-out vec3 P,C;
+out vec3 P,C,leafNormal;
 out vec2 uv;
 flat out int tuft;
-flat out float coverAlpha;
+flat out float coverAlpha,crownRepeat,profileFade;
 void main(){
+ int index=int(bounds.w);
  int id=gl_VertexID,corner=id<4?id:(id==4?3:(id<7?0:id-6));
+ int panel=0;
+ // A large crown is drawn as small independent triangles. Two photographed
+ // silhouettes retain the trunk and branches; additional inclined real-bough
+ // layers occupy its interior volume instead of exposing a bare cross above.
+ if(index<10){
+   panel=id/6;int k=id%6;
+   corner=k==0?0:k==1||k==4?1:k==2||k==3?2:3;
+ }
  vec2 v=vec2(float(corner&1),float(corner>>1));
  float scale=length(scaleRot.xy);
+ vec2 rootAxis=scaleRot.xy/max(scale,.001);
  vec2 delta=placement.xy-eye.xy;
  vec2 right=vec2(delta.y,-delta.x)/max(.01,length(delta));
- int index=int(bounds.w);
  coverAlpha=4.*fract(bounds.w);
+ leafNormal=vec3(0.,0.,1.);crownRepeat=1.;profileFade=1.;
  tuft=index==19?1:0;
  if(tuft==1){
    float z=scaleRot.z*v.y;
@@ -6358,13 +6638,56 @@ void main(){
    gl_Position=vp*vec4(P,1.);
    return;
  }
- // A large tree uses the two authored, orthogonal profiles simultaneously.
- // Neither the card normal nor its atlas choice depends on the observer.
+ // A fixed layered crown fills the overhead gaps using actual alpha-cut
+ // bough photographs already in the foliage atlas. The tiers and angles
+ // belong to the individual root, never the viewer or a changing LOD.
+ if(index<10&&panel>=2){
+   tuft=2;
+   float seed=fract(sin(dot(placement.xy,vec2(12.9898,78.233)))*43758.5453);
+   float tier=float(panel-2), conifer=index<5?1.:0.;
+   // Small branch clusters orbit around several different heights. The
+   // individual leaf cards no longer span the whole crown like a pancake:
+   // each represents only a local bough, leaving natural gaps and depth.
+   float h=panel==2?.62:panel==3?.76:panel==4?.87:panel==5?.55:panel==6?.71:panel==7?.89:panel==8?.63:.81;
+   h+=.024*sin(seed*19.7+tier*8.1);
+   float spread=mix(.67+.28*sin((h-.35)*4.9),1.12-.75*h,conifer);
+   spread*=.89+.18*fract(seed*7.63+tier*.374);
+   float turn=tier*2.39996+seed*1.38;
+   vec2 ax=mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*rootAxis;
+   vec2 ay=vec2(-ax.y,ax.x),q=v*2.-1.;
+   float envelope=bounds.x*scale*spread;
+   float radius=envelope*(.42+.10*fract(seed*13.2+tier*.59));
+   vec2 shift=envelope*(.38+.08*sin(tier*3.44+seed*8.))*ax;
+   float tilt=clamp((.72-.30*conifer)+.21*sin(tier*2.3),.10,
+    max(.12,.80*min(h,1.-h)*bounds.y*scaleRot.z/max(.1,radius)))*(panel%2==0?1.:-1.);
+   float z=(bounds.z+(h-.5)*bounds.y)*scaleRot.z;
+   P=placement.xyz+vec3(shift+radius*(ax*q.x+ay*q.y*.82),z+tilt*radius*q.y);
+   P.xy+=vec2(1.,.34)*.011*clamp(z,0.,7.)*sin(placement.x*.7+info.x*1.96)*scaleRot.w;
+   leafNormal=normalize(vec3(-ay*tilt/.82,1.));
+   // The same bough photographs used by the detailed 3-D tree meshes.
+   int cell=index<5?(index+panel)%4:index==9?10+panel%2:4+(index+panel)%6;
+   uv=(vec2(cell%4,cell/4)+mix(vec2(.025),vec2(.975),vec2(v.x,1.-v.y)))*.25;
+   // Match the metre-scale leaf/bough size on the existing detailed
+   // tree mesh instead of stretching a huge leaf across an entire crown.
+   crownRepeat=clamp(radius*1.31,1.35,3.5);
+   C=tint.rgb*(.51+.18*h+.07*seed);
+   gl_Position=vp*vec4(P,1.);return;
+ }
+ // Photographic side profiles and smaller crossed plants remain fixed
+ // in world space. No view-facing trunk or tree LOD transition.
  float parity=(abs(scaleRot.x)>abs(scaleRot.y))?0.:1.;
  if(index<19){
-   parity=id>=5?1.:0.;
-   vec2 axis=scaleRot.xy/max(scale,.001);
-   right=parity<.5?axis:vec2(-axis.y,axis.x);
+   parity=index<10?float(panel):id>=5?1.:0.;
+   right=parity<.5?rootAxis:vec2(-rootAxis.y,rootAxis.x);
+ }
+ if(index<10){
+   vec3 toEye=eye.xyz-(placement.xyz+vec3(0.,0.,bounds.z*scaleRot.z));
+   float elevated=max(0.,toEye.z/max(.001,length(toEye)));
+   // Edge-on sheets should become invisible before they draw a razor
+   // silhouette. Facing weight is continuous, with the orthogonal profile
+   // and stable spatial boughs covering the same living crown throughout.
+   float facing=abs(dot(toEye.xy/max(.001,length(toEye.xy)),vec2(-right.y,right.x)));
+   profileFade=(1.-.73*smoothstep(.54,.99,elevated))*smoothstep(.045,.30,facing);
  }
  index=index*2+int(parity);
  float z=(bounds.z+(v.y-.5)*bounds.y)*scaleRot.z;
@@ -6376,7 +6699,9 @@ void main(){
  float seed=fract(dot(fract(placement.xy*.071),vec2(.82317,.67423))*19.873);
  C=tint.rgb*(vec3(1.)+(seed-.5)*vec3(.166,.041,-.174));
  if((scaleRot.x+scaleRot.y<0.)!=(seed>.61))v.x=1.-v.x;
- uv=(vec2(float(index%8),float(index/8))+v)/vec2(8.,5.);
+ // Insets prevent neighbouring atlas cells from bleeding into long
+ // straight edges at coarser mips.
+ uv=(vec2(float(index%8),float(index/8))+mix(vec2(.012),vec2(.988),v))/vec2(8.,5.);
  gl_Position=vp*vec4(P,1.);
 }
 `;var Cs=`#version 300 es
@@ -6584,9 +6909,13 @@ void main(){
   c+=vec3(.008,.012,.016);
  }else if(tag==4){
   vec3 tex=texture(bark,uv).rgb;
-  float light=.636+.231*(n.x-.392*n.y)+.39*(tex.r-.43)-.21*(tex.g-.5);
-  float lichen=smoothstep(.545,.744,texture(grit,P.xz*.234-P.y*.141).r);
-  c=C*mix(vec3(1.,.926,.862),vec3(.98,1.044,.72),lichen)*tex.b*light;
+  vec3 fibre=texture(bark,uv*vec2(1.87,.72)+.11).rgb;
+  float furrow=dot(tex,vec3(.28,.59,.13)),grain=dot(fibre,vec3(.28,.59,.13));
+  float light=.78+.19*n.x-.09*n.y+.23*(grain-.5);
+  float lichen=smoothstep(.61,.8,texture(grit,P.xz*.234-P.y*.141).r)*smoothstep(.13,.64,furrow);
+  vec3 barkColour=mix(vec3(furrow),tex,.68)*vec3(1.10,1.02,.90);
+  c=C*mix(barkColour,vec3(.46,.49,.34)*(.65+.45*grain),lichen*.52)*light;
+  c*=.74+.41*smoothstep(.13,.65,furrow);
  }else if(tag==2){
   vec3 hue=texture(grit,P.xy*.12).rgb;
   vec3 soilTint=texture(soil,P.xy*.304).rgb;
@@ -6881,6 +7210,25 @@ void main(){
   c=C*(.224+.358*up+.25*facing+.161*rim)*(.871+t.r*.49+t.g*.36+speck.r*.23);
   glints=.052*edgeTint*(glancing+.69*up*narrow);
   spec=(.008+.039*f+.026*shine)*(.37+.63*up);
+ }else if(tag==15){
+  // Genuine low-poly sourced trim receives the same photographic material detail
+  // as the original cabin: stable object-space textured micro-normal and grain.
+  vec3 grain=texture(flock,uv*.80,-.26).rgb;vec3 tangent=normalize(cross(n,abs(n.z)>.92?vec3(1.,0.,0.):vec3(0.,0.,1.)));
+  vec3 bitangent=normalize(cross(n,tangent));vec3 bent=normalize(n+(grain.r-.5)*tangent*.30+(grain.g-.5)*bitangent*.28);
+  float lobe=.17+.44*sat(.5+.5*bent.z)+.21*facing+.11*rim;
+  c=C*lobe*(.87+.42*grain.b+.16*t.g+.12*speck.r);
+  glints=reflection(r,3.35)*(.027+.061*narrow)*(.55+.45*up);spec=.006+.014*shine;
+ }else if(tag==16){
+  // Painted cage tubing: enamel, slight orange peel, stable tiny abrasions.
+  vec3 env=reflection(r,2.2);float sc=enamelScratch(rest.xy,fwidth(rest.xy))*.53;
+  c=mix(C*(.39+.40*up+.16*facing),vec3(.33,.35,.36),sc)*(.95+.10*t.r);
+  glints=env*(.084+.245*narrow)*(.72+.28*shine);spec=.026+.085*shine;
+ }else if(tag==17){
+  // Full angled carbon weave under a satin resin coat, filtered at distance.
+  vec2 weave=vec2(uv.x+uv.y,uv.y-uv.x)*15.5;vec3 fibreSample=texture(fibre,weave).rgb;
+  float fabric=dot(fibreSample,vec3(.23,.56,.21));
+  c=C*(.24+.47*up+.16*facing+.12*rim)*(.42+1.10*fabric+.18*speck.r);
+  glints=reflection(r,2.9)*(.064+.16*narrow)*(.78+.22*shine);spec=.011+.072*shine;
  }else if(tag==13){
   vec3 suede=texture(flock,uv,-.35).rgb;
   vec3 axis=normalize(vec3(1.,-.446*(P.x+.133),-.074*(P.x+.133)));
@@ -6961,6 +7309,8 @@ void main(){
  vec3 paint=C*(.26+.46*sky)*ao;
  if(tag==13){paint=C*(.28+.49*sky)*(.8+.36*texture(flock,uv).b)*ao;}
  if(tag==14){paint=C*(.68+.19*sky);}
+ if(tag==15||tag==17)paint=C*(.25+.49*sky)*(.77+.39*texture(flock,uv).b)*ao;
+ if(tag==16)paint=C*(.40+.43*sky)*ao;
  if(tag==6){paint=texture(displayTex,uv).rgb*.73;}
  if(tag>=20&&tag<34){paint=vec3(.07,.08,.063);}
  pixel=vec4(paint+vec3(.009,.010,.012),1.);
@@ -7125,6 +7475,29 @@ function parseCockpitPack(buf){
  const groups=Array.from({length:12},(_,i)=>view.getUint32(24+4*i,true));
  return checkCockpitMesh(buf.slice(72,vEnd),buf.slice(vEnd,end),groups);
 }
+const cockpitVariants={"i20":{"file":"cabin-variant-i20-00dc0992d1490fbe.bin.gz","sha256":"00dc0992d1490fbe041bdcad7ed02ba99100083ee1c6023845a92ae8b3645215","vertices":8198,"triangles":5473,"bytes":101212},"gr":{"file":"cabin-variant-gr-132a3af31f8d679c.bin.gz","sha256":"132a3af31f8d679cc8b1a54b19c21b0aec977430e1a72be361bf4c76bdc19fe6","vertices":10982,"triangles":8782,"bytes":171890},"a3":{"file":"cabin-variant-a3-c816afb9717732f9.bin.gz","sha256":"c816afb9717732f930111817ee97dd2e0d7d3faf86471865463930539ced3903","vertices":17798,"triangles":18559,"bytes":385217}};
+function parseCockpitVariant(buf,id){
+ const d=cockpitVariants[id];if(!d||buf.byteLength<24)throw Error("Invalid cockpit addendum header");
+ const dv=new DataView(buf),magic=String.fromCharCode(...new Uint8Array(buf,0,8));
+ const n=dv.getUint32(12,true),counts=[dv.getUint32(16,true),dv.getUint32(20,true)],sum=counts[0]+counts[1],end=24+64*n;
+ if(magic!=="FIRCAV34"||dv.getUint32(8,true)!==1||n!==d.vertices||sum!==d.triangles*3||counts.some(v=>v%3)||!counts[0]||end+4*sum!==buf.byteLength)throw Error("Invalid cockpit addendum size");
+ const vertices=new Float32Array(buf.slice(24,end)),indices=new Uint32Array(buf.slice(end));
+ for(const f of vertices)if(!Number.isFinite(f))throw Error("Invalid cockpit addendum vertex");
+ for(let k=0;k<indices.length;k++){
+  const i=indices[k];if(i>=n)throw Error("Invalid cockpit addendum index");
+  const tag=vertices[i*16+11];if(![0,1,2,5,6,9,11,12,13,15,16,17].includes(tag))throw Error("Invalid cockpit addendum material");
+  if(k>=counts[0]&&![0,1,2,9,11,12,15,16,17].includes(tag))throw Error("Invalid wheel addendum material");
+ }
+ return {id,vertices,indices,counts};
+}
+async function loadCockpitVariant(id){
+ const d=cockpitVariants[id];if(!d)return null;
+ const response=await fetch("assets/"+d.file);if(!response.ok)throw Error("Car-specific cockpit could not load");
+ const compressed=await response.arrayBuffer();
+ if(compressed.byteLength!==d.bytes)throw Error("Car-specific cockpit download size mismatch");
+ if(globalThis.crypto?.subtle){const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",compressed));const computed=Array.from(digest,b=>b.toString(16).padStart(2,"0")).join("");if(computed!==d.sha256)throw Error("Car-specific cockpit integrity check failed")}
+ return parseCockpitVariant(await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(),id);
+}
 async function loadCockpitPack(){
  const url="assets/cockpit-e31025d5f51b9448.bin.gz";
  const response=await fetch(url);if(!response.ok)throw Error("Cockpit mesh could not load");
@@ -7145,9 +7518,10 @@ async function Vs(r){
   await Promise.all(requested.map(async n=>{t[n]=await kl(n);r(++e/requested.length)}));
   checkCockpitMesh(t["cabin.raw"],t["indices.raw"],t["cabin.json"]);
  }else{
-  const custom=selected.id!=="fir-pass",rest=requested.filter(n=>!["cabin.raw","indices.raw","cabin.json"].includes(n)&&(!custom||!RallyStage.files.has(n))),total=rest.length+1+(custom?1:0);
+  const custom=selected.id!=="fir-pass",rest=requested.filter(n=>!["cabin.raw","indices.raw","cabin.json"].includes(n)&&(!custom||!RallyStage.files.has(n))),total=rest.length+1+(custom?1:0)+(cockpitVariants[RallyStage.sedan.id]?1:0);
   const pack=custom?RallyStage.fetchPack(selected).then(data=>{Object.assign(t,data);r(++e/total)}):null;
-  await Promise.all([pack,loadCockpitPack().then(mesh=>{Object.assign(t,mesh);r(++e/total)}),...rest.map(async n=>{t[n]=await kl(n);r(++e/total)})]);
+  const id=RallyStage.sedan.id,addendum=cockpitVariants[id]?loadCockpitVariant(id).then(v=>{t["cabin.variant"]=v}).catch(error=>{console.warn("Using original cockpit fallback:",error.message)}).finally(()=>r(++e/total)):null;
+  await Promise.all([pack,addendum,loadCockpitPack().then(mesh=>{Object.assign(t,mesh);r(++e/total)}),...rest.map(async n=>{t[n]=await kl(n);r(++e/total)})]);
  }
  if(globalThis.BUNDLE&&selected.id!=="fir-pass")Object.assign(t,await RallyStage.fetchPack(selected));return t;
 }function cabinView(assets){
@@ -7162,7 +7536,46 @@ async function Vs(r){
  }
  kept.set(src.subarray(groups[0]),n);
  const count=n+src.length-groups[0];groups[0]=n;
- return {indices:kept.subarray(0,count),groups};
+ const variant=assets["cabin.variant"];
+ if(!variant)return {indices:kept.subarray(0,count),groups};
+ const baseCount=v.length/16,newV=new Float32Array(v.length+variant.vertices.length);newV.set(v);newV.set(variant.vertices,v.length);
+ const profile=variant.id, touched=new Uint8Array(baseCount);
+ // Reshape/re-materialise the high-resolution original dash as a substrate.
+ // Only the fixed dash surface is changed, not window/helmet/glove vertices.
+ for(let k=0;k<n;k++){
+  const i=kept[k],at=i*16;if(touched[i])continue;touched[i]=1;
+  if(newV[at+11]!==13)continue;
+  const x=newV[at],y=newV[at+1],z=newV[at+2],weight=Math.max(0,Math.min(1,(1.58-y)/.30));
+  if(profile==="i20"){
+   newV[at+2]=z-.012*weight+.007*Math.cos((x+.15)*4)*weight;
+   newV[at+8]*=.92;newV[at+9]*=1.025;newV[at+10]*=1.13;
+  }else if(profile==="gr"){
+   newV[at+2]=z-.016*weight+.012*Math.sin((x+.2)*3)*weight;
+   newV[at+8]*=.88;newV[at+9]*=.93;newV[at+10]*=.97;
+  }else if(profile==="a3"){
+   // The genuine supplied A3 dashboard is fitted above this substrate.
+   // Keep the high-res original material backing and close the discreet seams.
+   newV[at+2]=z-.025*weight;newV[at+8]*=.82;newV[at+9]*=.85;newV[at+10]*=.88;
+  }
+ }
+ // Recolor only the original center index marking on the wheel. Preserve
+ // its softly beveled mesh and the real leather contact surface under it.
+ for(let k=n;k<n+groups[1];k++){
+  const i=kept[k],at=i*16;if(touched[i])continue;touched[i]=1;
+  if(newV[at+2]<-.18||newV[at+8]<.40||newV[at+8]<newV[at+10]*1.4)continue;
+  const color=profile==="i20"?[.04,.46,.74]:profile==="gr"?[.75,.06,.04]:[.73,.74,.75];
+  newV.set(color,at+8);
+ }
+ // Insert own static and wheel groups; all other groups keep exact old indices.
+ // This never moves indices across glove/arm group boundaries.
+ const combined=new Uint32Array(count+variant.indices.length),newGroups=groups.slice();
+ let dst=0,srcAt=0,extAt=0;
+ for(let g=0;g<groups.length;g++){
+  combined.set(kept.subarray(srcAt,srcAt+groups[g]),dst);srcAt+=groups[g];dst+=groups[g];
+  if(g<2){const amount=variant.counts[g];for(let z=0;z<amount;z++)combined[dst++]=variant.indices[extAt++]+baseCount;newGroups[g]+=amount}
+ }
+ activeCockpitVariant=profile;
+ return {vertices:newV,indices:combined,groups:newGroups};
 }
 function Hs(r,e){RallyStage.prepareBackdrop(e);let t=r.getContext("webgl2",{antialias:!1,alpha:!1,powerPreference:"high-performance",depth:!1,stencil:!1});if(!t)throw Error("This game needs WebGL2. Enable hardware acceleration or try a different browser.");let n=t.getExtension("EXT_texture_filter_anisotropic"),i=t.getExtension("WEBGL_debug_renderer_info"),s=!!i&&/swiftshader|llvmpipe|software rasterizer|microsoft basic render/i.test(t.getParameter(i.UNMASKED_RENDERER_WEBGL)),a=t.getParameter(t.MAX_TEXTURE_SIZE),o=matchMedia("(pointer:coarse)").matches||a<=4096,l=s||o,terrain=e["course.json"]?.stage,extra=RallyStage.maps(terrain),c=[...Object.keys(An),"outsideTex","displayTex","mirrorTex","probe","frameTex","drops","wiperTex","cabinProbe","oldProbe","probeScratch",...Object.keys(extra),"sunDepth","carDepth","sceneDepth","livery"],h=(x,L,E)=>{E=RallyStage.shade(x,E,e["course.json"]?.stage);let R=t.createProgram();for(let[A,N]of[[t.VERTEX_SHADER,L],[t.FRAGMENT_SHADER,E]]){let z=t.createShader(A);if(t.shaderSource(z,N),t.compileShader(z),!t.getShaderParameter(z,t.COMPILE_STATUS))throw Error(x+" shader "+t.getShaderInfoLog(z));t.attachShader(R,z),t.deleteShader(z)}if(t.linkProgram(R),!t.getProgramParameter(R,t.LINK_STATUS))throw Error(x+" program "+t.getProgramInfoLog(R));let P={};t.useProgram(R);for(let A=0;A<t.getProgramParameter(R,t.ACTIVE_UNIFORMS);A++){let{name:N}=t.getActiveUniform(R,A);P[N]=t.getUniformLocation(R,N),c.includes(N)&&t.uniform1i(P[N],c.indexOf(N))}return{p:R,u:P}},u=h("Forest floor",Ci,Pi),f=h("Foliage",Is,Pi),d=h("Asphalt",Ci,Fs),p=h("Clouds",Ls,Us),g=h("Water",Ds,Ns),m=h("Cockpit",Ps,Os),cabinCapture=h("Static cabin reflection",Ps,cabinCaptureFS),_=h("Windscreen",Ii,Bs),y=h("Lens",Ii,zs),tracking=h("Chase lens",Ii,RallyStage.chaseLens),b=h("Forest edge",Rs,Cs),S=[u,b,f,d,p,g,m,_,y,tracking],M=(x,L)=>t.uniformMatrix4fv(x,!1,L);let probePrograms=[u,b,f,d,p];function I(x,which=S){for(let{p:L,u:E}of which){t.useProgram(L);for(let R of["eye","info","drive","plane"])E[R]&&t.uniform4fv(E[R],x[R]);if(E.vSun)M(E.vSun,solar.matrix);
 if(E.vCarSun)exterior.cast(E,x);
@@ -7173,7 +7586,7 @@ if(E.flare){
   Math.abs(station-x.s)<96?.94+.075*Math.sin(22*x.t):0);
 }
 if(E.beamOrigin&&x.chassis){const a=x.chassis;t.uniform4f(E.beamOrigin,a[12]+a[4]*1.63,a[13]+a[5]*1.63,a[14]-.565+a[6]*1.63,1)}
-E.stageAim&&x.chassis&&t.uniform4f(E.stageAim,x.chassis[4],x.chassis[5],x.chassis[6],1),E.localEye&&t.uniform4fv(E.localEye,x.local),E.inv&&M(E.inv,x.inv),E.mirror&&M(E.mirror,x.mirror),E.lighting&&t.uniform4f(E.lighting,.846+.883*(x.ambient-.904),x.led,x.rate,x.extension)}}let w=t.ARRAY_BUFFER,D=t.ELEMENT_ARRAY_BUFFER,U=t.TEXTURE_2D;function J(x,L=w,E=!1){let R=t.createBuffer();return t.bindBuffer(L,R),t.bufferData(L,x,E?t.DYNAMIC_DRAW:t.STATIC_DRAW),R}function X(x,L,E=0,R=0,P=0){let A=P;for(let[N,z]of x.entries())t.enableVertexAttribArray(N+E),t.vertexAttribPointer(N+E,z,t.FLOAT,!1,L,A),t.vertexAttribDivisor(N+E,R),A+=4*z}function q(x,L,E=null){let R=t.createVertexArray();return t.bindVertexArray(R),J(x),X(L,L.reduce((P,A)=>P+A)*4),E&&J(E,D),R}let $=[3,3,2,3,1],k=new Uint32Array(e["earth.raw"].byteLength/48*1.5);for(let x=0,L=0;x<k.length;x+=6,L+=4)k[x]=k[x+3]=L,k[x+1]=L+1,k[x+2]=k[x+4]=L+2,k[x+5]=L+3;let ce=q(e["earth.raw"],$,k),cockpit=cabinView(e),he=q(e["cabin.raw"],[...$,4],cockpit.indices),be=e["plants.json"].slice(),Ie=e["grove.json"],Ve=q(e["plants.raw"],$),we=new Float32Array(16384*12),He=J(we.byteLength,w,!0);X([4,4,4],48,5,1);let qt=t.createVertexArray();t.bindVertexArray(qt);let Pe=new Float32Array((16384+Ie.reduce((a,b)=>a+b,0))*16),Yt=J(Pe.byteLength,w,!0);X([4,4,4,4],64,5,1);let Ke=e["forest.json"].slice(),Zt=t.createVertexArray();t.bindVertexArray(Zt);let Kt=J(Ht*32,w,!0);X([4,4],32,0,1);let At=e["course.json"]?.stage?.rain===false?RallyStage.dryRain:new Tn;t.bindVertexArray(null);let Dn=new Float32Array(e["grove.raw"]),Je=[],Rt=0;for(let x of Ie)Je.push(Dn.subarray(Rt,Rt+x*12)),Rt+=x*12;
+E.stageAim&&x.chassis&&t.uniform4f(E.stageAim,x.chassis[4],x.chassis[5],x.chassis[6],1),E.localEye&&t.uniform4fv(E.localEye,x.local),E.inv&&M(E.inv,x.inv),E.mirror&&M(E.mirror,x.mirror),E.lighting&&t.uniform4f(E.lighting,.846+.883*(x.ambient-.904),x.led,x.rate,x.extension)}}let w=t.ARRAY_BUFFER,D=t.ELEMENT_ARRAY_BUFFER,U=t.TEXTURE_2D;function J(x,L=w,E=!1){let R=t.createBuffer();return t.bindBuffer(L,R),t.bufferData(L,x,E?t.DYNAMIC_DRAW:t.STATIC_DRAW),R}function X(x,L,E=0,R=0,P=0){let A=P;for(let[N,z]of x.entries())t.enableVertexAttribArray(N+E),t.vertexAttribPointer(N+E,z,t.FLOAT,!1,L,A),t.vertexAttribDivisor(N+E,R),A+=4*z}function q(x,L,E=null){let R=t.createVertexArray();return t.bindVertexArray(R),J(x),X(L,L.reduce((P,A)=>P+A)*4),E&&J(E,D),R}let $=[3,3,2,3,1],k=new Uint32Array(e["earth.raw"].byteLength/48*1.5);for(let x=0,L=0;x<k.length;x+=6,L+=4)k[x]=k[x+3]=L,k[x+1]=L+1,k[x+2]=k[x+4]=L+2,k[x+5]=L+3;let ce=q(e["earth.raw"],$,k),cockpit=cabinView(e),he=q(cockpit.vertices||e["cabin.raw"],[...$,4],cockpit.indices),compactPlants=RallyStage.compactTreeMeshes(e["plants.raw"],e["plants.json"]),be=compactPlants.meta,Ie=e["grove.json"],Ve=q(compactPlants.data,$),we=new Float32Array(16384*12),He=J(we.byteLength,w,!0);X([4,4,4],48,5,1);let qt=t.createVertexArray();t.bindVertexArray(qt);let Pe=new Float32Array((16384+Ie.reduce((a,b)=>a+b,0))*16),Yt=J(Pe.byteLength,w,!0);X([4,4,4,4],64,5,1);let Ke=e["forest.json"].slice(),Zt=t.createVertexArray();t.bindVertexArray(Zt);let Kt=J(Ht*32,w,!0);X([4,4],32,0,1);let At=e["course.json"]?.stage?.rain===false?RallyStage.dryRain:new Tn;t.bindVertexArray(null);let Dn=new Float32Array(e["grove.raw"]),Je=[],Rt=0;for(let x of Ie)Je.push(Dn.subarray(Rt,Rt+x*12)),Rt+=x*12;
 const cover=RallyStage.groundCover(e,Je);
 const cardCapacity=Je.reduce((n,w)=>n+w.length/12,0)+cover.length/12;
 if(Pe.length<cardCapacity*16){Pe=new Float32Array(cardCapacity*16);t.bindBuffer(w,Yt);t.bufferData(w,Pe.byteLength,t.DYNAMIC_DRAW);}
@@ -7198,9 +7611,15 @@ if(sampleDepth){
 function attachDepth(){
  $e("sceneDepth");t.bindTexture(U,depthMap);t.texImage2D(U,0,t.DEPTH_COMPONENT24,N,z,0,t.DEPTH_COMPONENT,t.UNSIGNED_INT,null);
  t.framebufferTexture2D(t.FRAMEBUFFER,t.DEPTH_ATTACHMENT,U,depthMap,0);
-}function Z(W,j){if(!(W===N&&j===z)&&(N=W,z=j,$e(x),t.texImage2D(U,0,t.RGBA8,N,z,0,t.RGBA,t.UNSIGNED_BYTE,null),E&&t.generateMipmap(U),t.bindFramebuffer(t.FRAMEBUFFER,P),t.framebufferTexture2D(t.FRAMEBUFFER,t.COLOR_ATTACHMENT0,U,R,0),sampleDepth&&attachDepth(),A&&(t.bindRenderbuffer(t.RENDERBUFFER,A),t.renderbufferStorage(t.RENDERBUFFER,t.DEPTH_COMPONENT24,N,z),t.framebufferRenderbuffer(t.FRAMEBUFFER,t.DEPTH_ATTACHMENT,t.RENDERBUFFER,A)),t.checkFramebufferStatus(t.FRAMEBUFFER)!==t.FRAMEBUFFER_COMPLETE))throw Error("Could not allocate "+x)}function de(W=0,j=!0){t.bindFramebuffer(t.FRAMEBUFFER,P),t.viewport(0,0,N,z),j&&(t.clearColor(W,W,0,0),t.clear(t.COLOR_BUFFER_BIT|(A||sampleDepth?t.DEPTH_BUFFER_BIT:0)))}function ht(){$e(x),t.generateMipmap(U)}return{resize:Z,use:de,filter:ht}}let It=Ge("outsideTex"),Qe=Ge("mirrorTex",!0,!0),Un=Ge("probe",!0,!0),UnB=Ge("oldProbe",!0,!0),UnC=Ge("probeScratch",!0,!0),cabinAtlas=Ge("cabinProbe",!0,!0),Nn=Ge("frameTex",!0,!0),Fn=Ge("drops",!1,!0),Ni=Ge("wiperTex");at("displayTex");let Jt=document.createElement("canvas");Jt.width=384,Jt.height=192;let Q=Jt.getContext("2d",{alpha:!1}),Fi="";function Js(x){let L=x.s>350?"89":"88",E=x.s>400?"104":"103",R=x.gear+"-"+L+E;if(R===Fi)return;Fi=R,Q.fillStyle="#20272f",Q.fillRect(0,0,384,192),Q.textAlign="left",Q.font="bold 196px monospace",Q.fillStyle="#bed1d9",Q.strokeStyle=Q.fillStyle,Q.lineWidth=6,Q.lineJoin="round";let P=x.gear<0?"R":x.gear;Q.fillText(P,10,166),Q.strokeText(P,10,166);for(let[A,N,z]of[[L,"H\u2082O",4],[E,"OIL",99]])Q.fillStyle="#47535f",Q.fillRect(167,z,216,29),Q.textAlign="left",Q.font="bold 25px monospace",Q.fillStyle="#94a8b8",Q.fillText(N,176,z+24),Q.textAlign="right",Q.font="bold 58px monospace",Q.fillStyle="#bdd0dc",Q.fillText(A,370,z+83);$e("displayTex"),t.texImage2D(U,0,t.RGBA,t.RGBA,t.UNSIGNED_BYTE,Jt)}let ot,lt,On=1,Bn=0,We=s?96:o?128:192,wing=Math.min(We,160);for(let a of [Un,UnB,UnC])a.resize(We*6,We);cabinAtlas.resize(wing*6,wing),Fn.resize(s?1830:o?2448:3360,s?616:o?822:1128);function $t(){let x=Math.min(devicePixelRatio,(s?944:o?1440:2216)/innerWidth,(s?650:o?980:1410)/innerHeight)*On;ot=r.width=Math.max(1,Math.floor(innerWidth*x)),lt=r.height=Math.max(1,Math.floor(innerHeight*x));let L=Math.max(1,Math.floor(ot*(s?.724:1))),E=Math.max(1,Math.floor(lt*(s?.724:1)));It.resize(L,E),Nn.resize(ot,lt),Ni.resize(ot,lt),Qe.resize(Math.max(148,Math.floor(L*.38)),Math.max(112,Math.floor(E*.38))),t.bindFramebuffer(t.FRAMEBUFFER,null)}$t(),addEventListener("resize",$t);let xe=new Float32Array(36),ct=new Int32Array(Je.length*3),Oi=new Int32Array(3e3),$s=new O;const readyHistory=[];function Qs(x,L,E,preload,readyPlants,drawPlane){
+}function Z(W,j){if(!(W===N&&j===z)&&(N=W,z=j,$e(x),t.texImage2D(U,0,t.RGBA8,N,z,0,t.RGBA,t.UNSIGNED_BYTE,null),E&&t.generateMipmap(U),t.bindFramebuffer(t.FRAMEBUFFER,P),t.framebufferTexture2D(t.FRAMEBUFFER,t.COLOR_ATTACHMENT0,U,R,0),sampleDepth&&attachDepth(),A&&(t.bindRenderbuffer(t.RENDERBUFFER,A),t.renderbufferStorage(t.RENDERBUFFER,t.DEPTH_COMPONENT24,N,z),t.framebufferRenderbuffer(t.FRAMEBUFFER,t.DEPTH_ATTACHMENT,t.RENDERBUFFER,A)),t.checkFramebufferStatus(t.FRAMEBUFFER)!==t.FRAMEBUFFER_COMPLETE))throw Error("Could not allocate "+x)}function de(W=0,j=!0){t.bindFramebuffer(t.FRAMEBUFFER,P),t.viewport(0,0,N,z),j&&(t.clearColor(W,W,0,0),t.clear(t.COLOR_BUFFER_BIT|(A||sampleDepth?t.DEPTH_BUFFER_BIT:0)))}function ht(){$e(x),t.generateMipmap(U)}return{resize:Z,use:de,filter:ht}}let It=Ge("outsideTex"),Qe=Ge("mirrorTex",!0,!0),Un=Ge("probe",!0,!0),UnB=Ge("oldProbe",!0,!0),UnC=Ge("probeScratch",!0,!0),cabinAtlas=Ge("cabinProbe",!0,!0),Nn=Ge("frameTex",!0,!0),Fn=Ge("drops",!1,!0),Ni=Ge("wiperTex");at("displayTex");let Jt=document.createElement("canvas");Jt.width=384,Jt.height=192;let Q=Jt.getContext("2d",{alpha:!1}),Fi="";function Js(x){if(activeCockpitVariant){const car=activeCockpitVariant,gear=x.gear<0?"R":String(x.gear),speed=Math.round(Math.abs(x.vel)*3.6),rpm=Math.max(0,Math.round((x.rpm||0)/125)*125),vkey=car+"/"+gear+"/"+Math.round(speed/2)+"/"+rpm;if(vkey===Fi)return;Fi=vkey;
+ const accent=car==="i20"?"#4ec0ee":car==="gr"?"#df4144":"#f4e6d7",ink="#dbe5ed";
+ Q.fillStyle="#172128";Q.fillRect(0,0,384,192);Q.fillStyle="#252f38";Q.fillRect(0,0,384,28);Q.textAlign="left";Q.font="bold 21px monospace";Q.fillStyle=accent;Q.fillText(car==="i20"?"WRC  /  I20":car==="gr"?"RALLY1  /  GR":"PEGASUS  /  A3",12,23);
+ Q.font="bold 128px monospace";Q.fillStyle=ink;Q.fillText(gear,16,153);Q.font="bold 68px monospace";Q.fillText(String(speed).padStart(2,"0"),150,101);Q.font="bold 24px monospace";Q.fillStyle="#93a5b0";Q.fillText("KM/H",285,101);Q.font="bold 32px monospace";Q.fillStyle=ink;Q.fillText(String(rpm),151,147);Q.font="bold 19px monospace";Q.fillText("RPM",294,147);
+ for(let k=0;k<14;k++){Q.fillStyle=rpm/9000*14>k?(k>10?"#ee4d48":k>7?"#ffc44e":accent):"#35434c";Q.fillRect(10+k*26,168,22,13)}
+ $e("displayTex");t.texImage2D(U,0,t.RGBA,t.RGBA,t.UNSIGNED_BYTE,Jt);return}
+ let L=x.s>350?"89":"88",E=x.s>400?"104":"103",R=x.gear+"-"+L+E;if(R===Fi)return;Fi=R,Q.fillStyle="#20272f",Q.fillRect(0,0,384,192),Q.textAlign="left",Q.font="bold 196px monospace",Q.fillStyle="#bed1d9",Q.strokeStyle=Q.fillStyle,Q.lineWidth=6,Q.lineJoin="round";let P=x.gear<0?"R":x.gear;Q.fillText(P,10,166),Q.strokeText(P,10,166);for(let[A,N,z]of[[L,"H\u2082O",4],[E,"OIL",99]])Q.fillStyle="#47535f",Q.fillRect(167,z,216,29),Q.textAlign="left",Q.font="bold 25px monospace",Q.fillStyle="#94a8b8",Q.fillText(N,176,z+24),Q.textAlign="right",Q.font="bold 58px monospace",Q.fillStyle="#bdd0dc",Q.fillText(A,370,z+83);$e("displayTex"),t.texImage2D(U,0,t.RGBA,t.RGBA,t.UNSIGNED_BYTE,Jt)}let ot,lt,On=1,Bn=0,We=s?96:o?128:192,wing=Math.min(We,160);for(let a of [Un,UnB,UnC])a.resize(We*6,We);cabinAtlas.resize(wing*6,wing),Fn.resize(s?1830:o?2448:3360,s?616:o?822:1128);function $t(){let x=Math.min(devicePixelRatio,(s?944:o?1440:2216)/innerWidth,(s?650:o?980:1410)/innerHeight)*On;ot=r.width=Math.max(1,Math.floor(innerWidth*x)),lt=r.height=Math.max(1,Math.floor(innerHeight*x));let L=Math.max(1,Math.floor(ot*(s?.724:1))),E=Math.max(1,Math.floor(lt*(s?.724:1)));It.resize(L,E),Nn.resize(ot,lt),Ni.resize(ot,lt),Qe.resize(Math.max(148,Math.floor(L*.38)),Math.max(112,Math.floor(E*.38))),t.bindFramebuffer(t.FRAMEBUFFER,null)}$t(),addEventListener("resize",$t);let xe=new Float32Array(36),ct=new Int32Array(Je.length*3),Oi=new Int32Array(3e3),$s=new O;const readyHistory=[];function Qs(x,L,E,preload,readyPlants,drawPlane){
  const views=preload||[RallyStage.landscapePlanes(L,new Float64Array(24),E===0?5:2)],visible=[drawPlane||views[0]];
- let R=0,P=0,treeCards=0;
+ let R=0,P=0,treeCards=0,crownCards=0;
  for(let A=0;A<Je.length;A++){
   if(E===1&&A===19)continue;
   const [N,z,Z,de,ht]=be[A],W=Je[A],card=Ke[A],stable=E===0;
@@ -7235,7 +7654,7 @@ function attachDepth(){
      for(let re=0;re<12;re++)Pe[P++]=W[K+re];
      Pe[P++]=card[0];Pe[P++]=card[1];Pe[P++]=card[2];
      const alpha=limited?RallyStage.coverage(Math.sqrt(Gn),fadeStart,far):1;
-     Pe[P++]=A+alpha*.25;if(A<19)treeCards++;continue;
+     Pe[P++]=A+alpha*.25;if(A<19)treeCards++;if(A<10)crownCards++;continue;
     }
     if(model<2){Oi[zi++]=K;continue}
     for(let re=0;re<12;re++)we[R++]=W[K+re];
@@ -7245,8 +7664,12 @@ function attachDepth(){
   for(let K=0;K<zi;K++)for(let jt=Oi[K],ut=0;ut<12;ut++)we[R++]=W[jt+ut];
   ct[3*A+2]=(R-Hn)/12;
  }
- if(P>0&&(t.useProgram(b.p),M(b.u.vp,L),t.uniform1i(b.u.passKind,E),t.bindVertexArray(qt),t.bindBuffer(w,Yt),t.bufferSubData(w,0,Pe,0,P),(()=>{const bindCard=offset=>{for(let a=0;a<4;a++)t.vertexAttribPointer(a,4,t.FLOAT,false,64,offset+a*16);};
- bindCard(0);if(treeCards)t.drawArraysInstanced(t.TRIANGLE_STRIP,0,10,treeCards);
+ if(P>0&&(t.useProgram(b.p),M(b.u.vp,L),t.uniform1i(b.u.passKind,E),t.bindVertexArray(qt),t.bindBuffer(w,Yt),t.bufferSubData(w,0,Pe,0,P),(()=>{// Card instance attributes are locations 5–8, not the mesh locations 0–3.
+ const bindCard=offset=>{for(let a=0;a<4;a++)t.vertexAttribPointer(5+a,4,t.FLOAT,false,64,offset+a*16);};
+ // Four small crown boughs on compact, six on desktop; reflections
+ // use the first two. Near the road, real mesh branches carry the detail.
+ bindCard(0);if(crownCards)t.drawArraysInstanced(t.TRIANGLES,0,E===0?(l?36:48):24,crownCards);
+ if(treeCards>crownCards){bindCard(crownCards*64);t.drawArraysInstanced(t.TRIANGLE_STRIP,0,10,treeCards-crownCards);}
  if(P/16>treeCards){bindCard(treeCards*64);t.drawArraysInstanced(t.TRIANGLE_STRIP,0,4,P/16-treeCards);}
  })(),t.useProgram(f.p)),R!==0){t.bindVertexArray(Ve),t.bindBuffer(w,He),t.bufferSubData(w,0,we,0,R);for(let A=0;A<Je.length;A++){let[N,z,Z]=be[A],de=ct[A*3],ht=ct[A*3+1],W=ct[A*3+2];if(W){for(let j=0;j<3;j++)t.vertexAttribPointer(5+j,4,t.FLOAT,!1,48,de+16*j);t.drawArraysInstanced(t.TRIANGLES,N,z,W),ht&&Z&&t.drawArraysInstanced(t.TRIANGLES,N+z,Z,ht)}}}}function zn(x){t.useProgram(x.p),t.bindVertexArray(null),t.drawArrays(t.TRIANGLES,0,3)}function kn(x,L,E){let R=$s.fromArray(L).invert().elements;for(let N=0;N<3;N++){let z=R[8+N]/R[11];for(let Z=0;Z<4;Z++)R[4*Z+N]-=z*R[4*Z+3]}t.disable(t.DEPTH_TEST),t.useProgram(p.p),M(p.u.skyRay,R),zn(p),t.enable(t.DEPTH_TEST);function A(N){t.useProgram(N.p),M(N.u.vp,L),t.uniform1i(N.u.passKind,E)}t.bindVertexArray(ce);
  const planes=E===0?RallyStage.preloadFrusta(L,x,e["course.json"],l):[RallyStage.landscapePlanes(L,new Float64Array(24),E===1?2.2:3.5)];
@@ -7472,7 +7895,7 @@ class RallyRecordedEngine {
  constructor(ctx,out,id,onReady){
   this.ctx=ctx;this.id=id;this.definition=rallyRecordedProfiles[id];this.tracks=new Map();
   this.events=[];this.voices=new Set();this.bangIndex=0;this.flutterIndex=0;this.boost=0;
-  this.prevGear=null;this.prevPedal=0;this.lastEvent=-10;this.lastTick=null;this.armed=false;
+  this.prevGear=null;this.prevPedal=0;this.downshift=false;this.lastEvent=-10;this.lastTick=null;this.armed=false;
   this.bus=ctx.createGain();this.bus.gain.value=1;
   if(ctx.createDynamicsCompressor){const comp=ctx.createDynamicsCompressor();comp.threshold.value=-8;comp.knee.value=9;
    comp.ratio.value=3;comp.attack.value=.005;comp.release.value=.085;this.bus.connect(comp);comp.connect(out);}
@@ -7503,7 +7926,10 @@ class RallyRecordedEngine {
  bind(t,gain,rate,now,cutoff=9500){
   if(!t?.source)return;
   if(Math.abs(gain-t.lastGain)>.001){t.lastGain=gain;t.gain.setTargetAtTime(gain,now,.028);}
-  if(Math.abs(rate-t.lastRate)>.001){t.lastRate=rate;t.source.playbackRate.setTargetAtTime(rate,now,.025);}
+  if(Math.abs(rate-t.lastRate)>.001){t.lastRate=rate;// Track short sprint sweeps on the audio thread, rather than losing
+   // the last 200+ RPM to a second sluggish gauge filter. Keep a smooth
+   // rate ramp and prepare even bands that are currently inaudible.
+   t.source.playbackRate.setTargetAtTime(rate,now,t.kind==='power'||t.kind==='coast'?.008:.025);}
   if(t.filter&&Math.abs(cutoff-t.lastCutoff)>4){t.lastCutoff=cutoff;t.filter.setTargetAtTime(cutoff,now,.050);}
  }
  one(t,volume,now){
@@ -7536,39 +7962,65 @@ class RallyRecordedEngine {
   const mix=this.clamp(Math.log(rpm/lo.rpm)/Math.log(hi.rpm/lo.rpm));
   return [{t:lo,w:edge(lo).w*(1-mix)},{t:hi,w:edge(hi).w*mix}];
  }
+ // During a loaded, engaged, grounded gear the crank is coupled to the
+ // wheels: use the same physical gear equation as the shift logic. The
+ // visible rev gauge already has a 50 ms smoothing time; re-filtering it
+ // obscured the rush up to a real 8,500 RPM automatic shift. Do not invent
+ // an overshoot, and retain the actual free rev / launch / shift signal.
+ sampleRPM(d,gear,pedal,speed){
+  const gauge=this.clamp(d.rpm||1250,850,9000);
+  if(gear<1||gear>6||!Number.isInteger(gear)||d.airborne||(d.launch||0)>.01||(d.shift||0)>.04||speed<2||pedal<=.25)return gauge;
+  const shaft=Number.isFinite(d.sampleRPM)?d.sampleRPM:typeof rallyRawRPM==='function'?rallyRawRPM(speed,gear):gauge;
+  if(!Number.isFinite(shaft))return gauge;
+  const load=this.smooth((pedal-.25)/.40),target=this.clamp(shaft,850,8900);
+  return gauge+Math.max(0,target-gauge)*load;
+ }
  update(d){
   const empty={engine:0,whine:0,release:0,limiter:0,turbo:0};
   if(!this.ready)return empty;
   const now=this.ctx.currentTime,dt=this.lastTick===null?0:Math.min(.15,Math.max(0,now-this.lastTick));this.lastTick=now;
-  const gear=d.gear||1,rpm=this.clamp(d.rpm||1250,850,9000),pedal=this.clamp(d.gas||0),
-        speed=Math.abs(d.vel||0),changing=this.prevGear!==null&&this.prevGear!==gear,
-        shift=(d.shift||0)>.04,effective=shift?.06:pedal;
+  const gear=d.gear||1,pedal=this.clamp(d.gas||0),speed=Math.abs(d.vel||0),
+        gaugeRPM=this.clamp(d.rpm||1250,850,9000),rpm=this.sampleRPM(d,gear,pedal,speed),
+        changing=this.prevGear!==null&&this.prevGear!==gear,shift=(d.shift||0)>.04,effective=shift?.06:pedal;
+  this.lastSampleRPM=rpm;this.lastGaugeRPM=gaugeRPM;
+  if(changing)this.downshift=gear>0&&this.prevGear>gear&&shift;
+  if(!shift)this.downshift=false;
+  // The physical downshift already blips the crank. Let the authentic
+  // power-bank timbre briefly follow that real rev-match interval, even
+  // with the driver's accelerator released. No fake pitch overshoot,
+  // no periodic blips, and no change to pedal/boost event logic.
+  const match=this.downshift?this.smooth((.164-d.shift)/.044)*this.smooth((d.shift-.040)/.031):0;
+  this.lastRevMatch=match;
   const plan=new Map();
   const put=(t,w,amp,rate,cutoff=9500)=>{if(!t||w<.0001)return;const old=plan.get(t);plan.set(t,{w:w+(old?.w||0),amp,rate,cutoff});};
   if(!d.active){
    for(const t of this.tracks.values())this.bind(t,0,t.lastRate||1,now);
    for(const voice of this.voices){try{const g=voice.g.gain;if(g.cancelAndHoldAtTime)g.cancelAndHoldAtTime(now);else g.cancelScheduledValues(now);g.setTargetAtTime(0,now,.008);voice.s.stop(now+.060);}catch{}}
-   this.armed=false;this.prevGear=null;this.prevPedal=0;this.boost=0;return empty;
+   this.armed=false;this.prevGear=null;this.prevPedal=0;this.downshift=false;this.boost=0;return empty;
   }
   const idle=this.get('idle')[0],limiter=this.get('limiter')[0];
   // The launch clip is a limiter, not a backing track for the entire rev
   // rise. Play the actual power bands until physical redline, then crossfade.
   const limMix=limiter&&d.limiting?1:0;
-  const load=this.smooth((effective-.08)/.46);
+  const load=this.smooth((effective-.08)/.46),powerLoad=Math.max(load,.83*match);
   // A labeled idle clip is appropriate near idle, not under a racing load.
   const idleMix=idle?this.smooth((2300-rpm)/740)*(1-this.smooth((speed-3)/7)*load*.64):0;
   put(idle,idleMix*(1-limMix),.17+.05*load,this.clamp(rpm/(idle?.rpm||1250),.72,1.44));
   const power=this.bands(this.get('power'),rpm),coast=this.bands(this.get('coast'),rpm);
   const driveMix=(1-idleMix)*(1-limMix);
-  const realCoast=this.clamp(coast.reduce((sum,p)=>sum+p.w,0))*(1-load);
+  const realCoast=this.clamp(coast.reduce((sum,p)=>sum+p.w,0))*(1-powerLoad);
   // When no isolated off-load recording exists, use the same genuine
   // accelerating source at a softer level and filter its upper harmonics.
-  const throttleGain=shift?.48:1;
-  for(const p of power)put(p.t,p.w*driveMix*(1-realCoast),(.14+.135*load)*throttleGain,
-   this.clamp(rpm/p.t.rpm,p.t.edit?.23:.65,1.55),980+11200*load);
+  const throttleGain=shift?.48+.42*match:1;
+  // The previous sprint sound became more forceful approaching the
+  // shift. Restore a modest upper-range load crescendo using gain on the
+  // actual supplied PCM, not a new oscillator or louder generic whine.
+  const revCrescendo=1+.20*powerLoad*this.smooth((rpm-6100)/2300);
+  for(const p of power)put(p.t,p.w*driveMix*(1-realCoast),(.14+.135*powerLoad)*throttleGain*revCrescendo,
+   this.clamp(rpm/p.t.rpm,p.t.edit?.23:.65,1.55),980+11200*powerLoad);
   // Genuine falling-pitch source material now covers the lift/partial-load
   // range for all four. Keep the selected profile's spectrum intact.
-  for(const p of coast)put(p.t,p.w*driveMix*(1-load),.155*throttleGain,this.clamp(rpm/p.t.rpm,p.t.edit?.55:.70,1.55));
+  for(const p of coast)put(p.t,p.w*driveMix*(1-powerLoad),.155*throttleGain,this.clamp(rpm/p.t.rpm,p.t.edit?.55:.70,1.55));
   put(limiter,limMix,.255,this.clamp(rpm/(limiter?.rpm||8500),.72,2.05));
   let coverage=0;
   for(const p of plan.values())coverage+=p.w;
@@ -7585,8 +8037,12 @@ class RallyRecordedEngine {
   for(const t of this.tracks.values()){
    if(!t.source)continue;const p=plan.get(t);
    const w=p?(t.kind==='gearbox'||t.kind==='hybrid'?p.w:Math.sqrt(p.w)):0;
-   const gain=p?Math.min(1.55,p.amp/Math.max(.025,t.rms))*w:0;
-   this.bind(t,gain,p?.rate||t.lastRate||1,now,p?.cutoff||9500);
+   const gain=p?Math.min(1.55,p.amp/Math.max(.025,t.rms),.84/Math.max(.05,t.peak||.84))*w:0;
+   // Silent-but-running native sources keep their pitch lock so the next
+   // band is in tune before its crossfade starts.
+   const prepared=t.kind==='power'?this.clamp(rpm/t.rpm,t.edit?.23:.65,1.55):
+                  t.kind==='coast'?this.clamp(rpm/t.rpm,t.edit?.55:.70,1.55):t.lastRate||1;
+   this.bind(t,gain,p?.rate||prepared,now,p?.cutoff||9500);
   }
   const boostGoal=pedal*this.smooth((rpm-2400)/2200)*this.smooth(speed/4);
   this.boost+=(boostGoal-this.boost)*(1-Math.exp(-Math.max(.003,dt)*(boostGoal>this.boost?8.2:6.6)));

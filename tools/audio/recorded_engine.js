@@ -5,7 +5,7 @@ class RallyRecordedEngine {
  constructor(ctx,out,id,onReady){
   this.ctx=ctx;this.id=id;this.definition=rallyRecordedProfiles[id];this.tracks=new Map();
   this.events=[];this.voices=new Set();this.bangIndex=0;this.flutterIndex=0;this.boost=0;
-  this.prevGear=null;this.prevPedal=0;this.lastEvent=-10;this.lastTick=null;this.armed=false;
+  this.prevGear=null;this.prevPedal=0;this.downshift=false;this.lastEvent=-10;this.lastTick=null;this.armed=false;
   this.bus=ctx.createGain();this.bus.gain.value=1;
   if(ctx.createDynamicsCompressor){const comp=ctx.createDynamicsCompressor();comp.threshold.value=-8;comp.knee.value=9;
    comp.ratio.value=3;comp.attack.value=.005;comp.release.value=.085;this.bus.connect(comp);comp.connect(out);}
@@ -36,7 +36,10 @@ class RallyRecordedEngine {
  bind(t,gain,rate,now,cutoff=9500){
   if(!t?.source)return;
   if(Math.abs(gain-t.lastGain)>.001){t.lastGain=gain;t.gain.setTargetAtTime(gain,now,.028);}
-  if(Math.abs(rate-t.lastRate)>.001){t.lastRate=rate;t.source.playbackRate.setTargetAtTime(rate,now,.025);}
+  if(Math.abs(rate-t.lastRate)>.001){t.lastRate=rate;// Track short sprint sweeps on the audio thread, rather than losing
+   // the last 200+ RPM to a second sluggish gauge filter. Keep a smooth
+   // rate ramp and prepare even bands that are currently inaudible.
+   t.source.playbackRate.setTargetAtTime(rate,now,t.kind==='power'||t.kind==='coast'?.008:.025);}
   if(t.filter&&Math.abs(cutoff-t.lastCutoff)>4){t.lastCutoff=cutoff;t.filter.setTargetAtTime(cutoff,now,.050);}
  }
  one(t,volume,now){
@@ -69,39 +72,65 @@ class RallyRecordedEngine {
   const mix=this.clamp(Math.log(rpm/lo.rpm)/Math.log(hi.rpm/lo.rpm));
   return [{t:lo,w:edge(lo).w*(1-mix)},{t:hi,w:edge(hi).w*mix}];
  }
+ // During a loaded, engaged, grounded gear the crank is coupled to the
+ // wheels: use the same physical gear equation as the shift logic. The
+ // visible rev gauge already has a 50 ms smoothing time; re-filtering it
+ // obscured the rush up to a real 8,500 RPM automatic shift. Do not invent
+ // an overshoot, and retain the actual free rev / launch / shift signal.
+ sampleRPM(d,gear,pedal,speed){
+  const gauge=this.clamp(d.rpm||1250,850,9000);
+  if(gear<1||gear>6||!Number.isInteger(gear)||d.airborne||(d.launch||0)>.01||(d.shift||0)>.04||speed<2||pedal<=.25)return gauge;
+  const shaft=Number.isFinite(d.sampleRPM)?d.sampleRPM:typeof rallyRawRPM==='function'?rallyRawRPM(speed,gear):gauge;
+  if(!Number.isFinite(shaft))return gauge;
+  const load=this.smooth((pedal-.25)/.40),target=this.clamp(shaft,850,8900);
+  return gauge+Math.max(0,target-gauge)*load;
+ }
  update(d){
   const empty={engine:0,whine:0,release:0,limiter:0,turbo:0};
   if(!this.ready)return empty;
   const now=this.ctx.currentTime,dt=this.lastTick===null?0:Math.min(.15,Math.max(0,now-this.lastTick));this.lastTick=now;
-  const gear=d.gear||1,rpm=this.clamp(d.rpm||1250,850,9000),pedal=this.clamp(d.gas||0),
-        speed=Math.abs(d.vel||0),changing=this.prevGear!==null&&this.prevGear!==gear,
-        shift=(d.shift||0)>.04,effective=shift?.06:pedal;
+  const gear=d.gear||1,pedal=this.clamp(d.gas||0),speed=Math.abs(d.vel||0),
+        gaugeRPM=this.clamp(d.rpm||1250,850,9000),rpm=this.sampleRPM(d,gear,pedal,speed),
+        changing=this.prevGear!==null&&this.prevGear!==gear,shift=(d.shift||0)>.04,effective=shift?.06:pedal;
+  this.lastSampleRPM=rpm;this.lastGaugeRPM=gaugeRPM;
+  if(changing)this.downshift=gear>0&&this.prevGear>gear&&shift;
+  if(!shift)this.downshift=false;
+  // The physical downshift already blips the crank. Let the authentic
+  // power-bank timbre briefly follow that real rev-match interval, even
+  // with the driver's accelerator released. No fake pitch overshoot,
+  // no periodic blips, and no change to pedal/boost event logic.
+  const match=this.downshift?this.smooth((.164-d.shift)/.044)*this.smooth((d.shift-.040)/.031):0;
+  this.lastRevMatch=match;
   const plan=new Map();
   const put=(t,w,amp,rate,cutoff=9500)=>{if(!t||w<.0001)return;const old=plan.get(t);plan.set(t,{w:w+(old?.w||0),amp,rate,cutoff});};
   if(!d.active){
    for(const t of this.tracks.values())this.bind(t,0,t.lastRate||1,now);
    for(const voice of this.voices){try{const g=voice.g.gain;if(g.cancelAndHoldAtTime)g.cancelAndHoldAtTime(now);else g.cancelScheduledValues(now);g.setTargetAtTime(0,now,.008);voice.s.stop(now+.060);}catch{}}
-   this.armed=false;this.prevGear=null;this.prevPedal=0;this.boost=0;return empty;
+   this.armed=false;this.prevGear=null;this.prevPedal=0;this.downshift=false;this.boost=0;return empty;
   }
   const idle=this.get('idle')[0],limiter=this.get('limiter')[0];
   // The launch clip is a limiter, not a backing track for the entire rev
   // rise. Play the actual power bands until physical redline, then crossfade.
   const limMix=limiter&&d.limiting?1:0;
-  const load=this.smooth((effective-.08)/.46);
+  const load=this.smooth((effective-.08)/.46),powerLoad=Math.max(load,.83*match);
   // A labeled idle clip is appropriate near idle, not under a racing load.
   const idleMix=idle?this.smooth((2300-rpm)/740)*(1-this.smooth((speed-3)/7)*load*.64):0;
   put(idle,idleMix*(1-limMix),.17+.05*load,this.clamp(rpm/(idle?.rpm||1250),.72,1.44));
   const power=this.bands(this.get('power'),rpm),coast=this.bands(this.get('coast'),rpm);
   const driveMix=(1-idleMix)*(1-limMix);
-  const realCoast=this.clamp(coast.reduce((sum,p)=>sum+p.w,0))*(1-load);
+  const realCoast=this.clamp(coast.reduce((sum,p)=>sum+p.w,0))*(1-powerLoad);
   // When no isolated off-load recording exists, use the same genuine
   // accelerating source at a softer level and filter its upper harmonics.
-  const throttleGain=shift?.48:1;
-  for(const p of power)put(p.t,p.w*driveMix*(1-realCoast),(.14+.135*load)*throttleGain,
-   this.clamp(rpm/p.t.rpm,p.t.edit?.23:.65,1.55),980+11200*load);
+  const throttleGain=shift?.48+.42*match:1;
+  // The previous sprint sound became more forceful approaching the
+  // shift. Restore a modest upper-range load crescendo using gain on the
+  // actual supplied PCM, not a new oscillator or louder generic whine.
+  const revCrescendo=1+.20*powerLoad*this.smooth((rpm-6100)/2300);
+  for(const p of power)put(p.t,p.w*driveMix*(1-realCoast),(.14+.135*powerLoad)*throttleGain*revCrescendo,
+   this.clamp(rpm/p.t.rpm,p.t.edit?.23:.65,1.55),980+11200*powerLoad);
   // Genuine falling-pitch source material now covers the lift/partial-load
   // range for all four. Keep the selected profile's spectrum intact.
-  for(const p of coast)put(p.t,p.w*driveMix*(1-load),.155*throttleGain,this.clamp(rpm/p.t.rpm,p.t.edit?.55:.70,1.55));
+  for(const p of coast)put(p.t,p.w*driveMix*(1-powerLoad),.155*throttleGain,this.clamp(rpm/p.t.rpm,p.t.edit?.55:.70,1.55));
   put(limiter,limMix,.255,this.clamp(rpm/(limiter?.rpm||8500),.72,2.05));
   let coverage=0;
   for(const p of plan.values())coverage+=p.w;
@@ -118,8 +147,12 @@ class RallyRecordedEngine {
   for(const t of this.tracks.values()){
    if(!t.source)continue;const p=plan.get(t);
    const w=p?(t.kind==='gearbox'||t.kind==='hybrid'?p.w:Math.sqrt(p.w)):0;
-   const gain=p?Math.min(1.55,p.amp/Math.max(.025,t.rms))*w:0;
-   this.bind(t,gain,p?.rate||t.lastRate||1,now,p?.cutoff||9500);
+   const gain=p?Math.min(1.55,p.amp/Math.max(.025,t.rms),.84/Math.max(.05,t.peak||.84))*w:0;
+   // Silent-but-running native sources keep their pitch lock so the next
+   // band is in tune before its crossfade starts.
+   const prepared=t.kind==='power'?this.clamp(rpm/t.rpm,t.edit?.23:.65,1.55):
+                  t.kind==='coast'?this.clamp(rpm/t.rpm,t.edit?.55:.70,1.55):t.lastRate||1;
+   this.bind(t,gain,p?.rate||prepared,now,p?.cutoff||9500);
   }
   const boostGoal=pedal*this.smooth((rpm-2400)/2200)*this.smooth(speed/4);
   this.boost+=(boostGoal-this.boost)*(1-Math.exp(-Math.max(.003,dt)*(boostGoal>this.boost?8.2:6.6)));

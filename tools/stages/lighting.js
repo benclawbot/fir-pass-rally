@@ -170,7 +170,7 @@ function makeSun(gl,stage,small,bind,compile,terrainVS,plantVS,batches,terrainVA
   gl.uniform4f(leaf.u.info,0,0,0,0);
   gl.bindVertexArray(plantVAO);
   for(let g=0;g<15;g++){
-   const src=groups[g], [base,n,,height,wide]=plantInfo[g];
+   const src=groups[g], [base,compactCount,,height,wide,shadowCount]=plantInfo[g],n=shadowCount||compactCount;
    let count=0;
    const data=shadowScratch;
    for(let j=0;j<src.length;j+=12){

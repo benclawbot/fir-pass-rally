@@ -1,0 +1,2531 @@
+{
+  "v13": {
+    "ratios": [
+      0,
+      40,
+      54,
+      68,
+      83,
+      101,
+      123
+    ],
+    "max": 131.42,
+    "t200": null,
+    "up": [
+      {
+        "gear": 1,
+        "t": 0.45,
+        "seconds": 0.45,
+        "kmh": 41.72,
+        "shaft": 8546,
+        "gauge": 8199
+      },
+      {
+        "gear": 2,
+        "t": 1.025,
+        "seconds": 0.575,
+        "kmh": 56.21,
+        "shaft": 8532,
+        "gauge": 8318
+      },
+      {
+        "gear": 3,
+        "t": 1.692,
+        "seconds": 0.667,
+        "kmh": 70.61,
+        "shaft": 8514,
+        "gauge": 8373
+      },
+      {
+        "gear": 4,
+        "t": 2.533,
+        "seconds": 0.842,
+        "kmh": 86.16,
+        "shaft": 8513,
+        "gauge": 8418
+      },
+      {
+        "gear": 5,
+        "t": 3.75,
+        "seconds": 1.217,
+        "kmh": 104.77,
+        "shaft": 8508,
+        "gauge": 8448
+      }
+    ]
+  },
+  "earliestRetained200Tune": {
+    "ratios": [
+      0,
+      40,
+      54,
+      70,
+      92,
+      125,
+      192
+    ],
+    "max": 200,
+    "t200": 18.508,
+    "up": [
+      {
+        "gear": 1,
+        "t": 0.45,
+        "seconds": 0.45,
+        "kmh": 41.72,
+        "shaft": 8546,
+        "gauge": 8199
+      },
+      {
+        "gear": 2,
+        "t": 1.025,
+        "seconds": 0.575,
+        "kmh": 56.21,
+        "shaft": 8532,
+        "gauge": 8318
+      },
+      {
+        "gear": 3,
+        "t": 1.775,
+        "seconds": 0.75,
+        "kmh": 72.72,
+        "shaft": 8518,
+        "gauge": 8381
+      },
+      {
+        "gear": 4,
+        "t": 2.983,
+        "seconds": 1.208,
+        "kmh": 95.48,
+        "shaft": 8512,
+        "gauge": 8431
+      },
+      {
+        "gear": 5,
+        "t": 5.375,
+        "seconds": 2.392,
+        "kmh": 129.59,
+        "shaft": 8505,
+        "gauge": 8465
+      }
+    ]
+  },
+  "vehicles": [
+    {
+      "id": "works",
+      "up": [
+        {
+          "gear": 1,
+          "shaft": 8546,
+          "dial": 8199,
+          "oldAudible": 8003,
+          "newAudible": 8465,
+          "target": 8483,
+          "gainRatio": 1.197,
+          "at": 0.45
+        },
+        {
+          "gear": 2,
+          "shaft": 8532,
+          "dial": 8318,
+          "oldAudible": 8204,
+          "newAudible": 8500,
+          "target": 8532,
+          "gainRatio": 1.198,
+          "at": 1.025
+        },
+        {
+          "gear": 3,
+          "shaft": 8518,
+          "dial": 8381,
+          "oldAudible": 8309,
+          "newAudible": 8498,
+          "target": 8518,
+          "gainRatio": 1.199,
+          "at": 1.775
+        },
+        {
+          "gear": 4,
+          "shaft": 8512,
+          "dial": 8431,
+          "oldAudible": 8385,
+          "newAudible": 8493,
+          "target": 8497,
+          "gainRatio": 1.2,
+          "at": 2.983
+        },
+        {
+          "gear": 5,
+          "shaft": 8505,
+          "dial": 8465,
+          "oldAudible": 8443,
+          "newAudible": 8499,
+          "target": 8505,
+          "gainRatio": 1.199,
+          "at": 5.375
+        }
+      ],
+      "down": [
+        {
+          "from": 6,
+          "to": 5,
+          "actualPeak": 8000.280876470163,
+          "oldPower": 0.14,
+          "newPower": 0.25970947127587496,
+          "match": 1
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "actualPeak": 7962.009702967822,
+          "oldPower": 0.14,
+          "newPower": 0.26043981191448146,
+          "match": 1
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "actualPeak": 7920.767673437769,
+          "oldPower": 0.14,
+          "newPower": 0.2601423420661085,
+          "match": 1
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "actualPeak": 7861.843287187084,
+          "oldPower": 0.14,
+          "newPower": 0.2588677139239291,
+          "match": 1
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "actualPeak": 7757.767880118807,
+          "oldPower": 0.14,
+          "newPower": 0.25712772457148697,
+          "match": 1
+        }
+      ],
+      "manual": [
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 7600,
+          "brake": 0,
+          "physicalPeak": 7716,
+          "sampleTargetPeak": 7698,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2476
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 7600,
+          "brake": 0.45,
+          "physicalPeak": 7580,
+          "sampleTargetPeak": 7573,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2463
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 7600,
+          "brake": 0.9,
+          "physicalPeak": 7472,
+          "sampleTargetPeak": 7472,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2454
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 8000,
+          "brake": 0,
+          "physicalPeak": 8104,
+          "sampleTargetPeak": 8086,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2561
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 8000,
+          "brake": 0.45,
+          "physicalPeak": 7969,
+          "sampleTargetPeak": 7962,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2551
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 8000,
+          "brake": 0.9,
+          "physicalPeak": 7862,
+          "sampleTargetPeak": 7862,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2543
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 8400,
+          "brake": 0,
+          "physicalPeak": 8493,
+          "sampleTargetPeak": 8474,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2624
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 8400,
+          "brake": 0.45,
+          "physicalPeak": 8359,
+          "sampleTargetPeak": 8350,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2618
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 8400,
+          "brake": 0.9,
+          "physicalPeak": 8251,
+          "sampleTargetPeak": 8251,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2613
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 7600,
+          "brake": 0,
+          "physicalPeak": 7749,
+          "sampleTargetPeak": 7736,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2506
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 7600,
+          "brake": 0.45,
+          "physicalPeak": 7560,
+          "sampleTargetPeak": 7560,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2488
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 7600,
+          "brake": 0.9,
+          "physicalPeak": 7434,
+          "sampleTargetPeak": 7433,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2475
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 8000,
+          "brake": 0,
+          "physicalPeak": 8140,
+          "sampleTargetPeak": 8127,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2587
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 8000,
+          "brake": 0.45,
+          "physicalPeak": 7951,
+          "sampleTargetPeak": 7951,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2573
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 8000,
+          "brake": 0.9,
+          "physicalPeak": 7823,
+          "sampleTargetPeak": 7823,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2563
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 8400,
+          "brake": 0,
+          "physicalPeak": 8530,
+          "sampleTargetPeak": 8517,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2638
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 8400,
+          "brake": 0.45,
+          "physicalPeak": 8342,
+          "sampleTargetPeak": 8342,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2631
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 8400,
+          "brake": 0.9,
+          "physicalPeak": 8214,
+          "sampleTargetPeak": 8214,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2626
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 7600,
+          "brake": 0,
+          "physicalPeak": 7759,
+          "sampleTargetPeak": 7747,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2514
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 7600,
+          "brake": 0.45,
+          "physicalPeak": 7516,
+          "sampleTargetPeak": 7516,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2491
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 7600,
+          "brake": 0.9,
+          "physicalPeak": 7380,
+          "sampleTargetPeak": 7380,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2474
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 8000,
+          "brake": 0,
+          "physicalPeak": 8151,
+          "sampleTargetPeak": 8139,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2594
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 8000,
+          "brake": 0.45,
+          "physicalPeak": 7907,
+          "sampleTargetPeak": 7907,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2576
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 8000,
+          "brake": 0.9,
+          "physicalPeak": 7768,
+          "sampleTargetPeak": 7768,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2562
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 8400,
+          "brake": 0,
+          "physicalPeak": 8543,
+          "sampleTargetPeak": 8531,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.264
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 8400,
+          "brake": 0.45,
+          "physicalPeak": 8299,
+          "sampleTargetPeak": 8298,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2633
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 8400,
+          "brake": 0.9,
+          "physicalPeak": 8156,
+          "sampleTargetPeak": 8156,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2625
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 7600,
+          "brake": 0,
+          "physicalPeak": 7759,
+          "sampleTargetPeak": 7748,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2518
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 7600,
+          "brake": 0.45,
+          "physicalPeak": 7459,
+          "sampleTargetPeak": 7456,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2487
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 7600,
+          "brake": 0.9,
+          "physicalPeak": 7312,
+          "sampleTargetPeak": 7312,
+          "oldPowerRms": 0.1403,
+          "newPowerRms": 0.2465
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 8000,
+          "brake": 0,
+          "physicalPeak": 8152,
+          "sampleTargetPeak": 8141,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2596
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 8000,
+          "brake": 0.45,
+          "physicalPeak": 7850,
+          "sampleTargetPeak": 7848,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2573
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 8000,
+          "brake": 0.9,
+          "physicalPeak": 7698,
+          "sampleTargetPeak": 7698,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2555
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 8400,
+          "brake": 0,
+          "physicalPeak": 8545,
+          "sampleTargetPeak": 8534,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2641
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 8400,
+          "brake": 0.45,
+          "physicalPeak": 8241,
+          "sampleTargetPeak": 8240,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2631
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 8400,
+          "brake": 0.9,
+          "physicalPeak": 8086,
+          "sampleTargetPeak": 8084,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2621
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 7600,
+          "brake": 0,
+          "physicalPeak": 7739,
+          "sampleTargetPeak": 7728,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2506
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 7600,
+          "brake": 0.45,
+          "physicalPeak": 7346,
+          "sampleTargetPeak": 7346,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2463
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 7600,
+          "brake": 0.9,
+          "physicalPeak": 7166,
+          "sampleTargetPeak": 7166,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2433
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 8000,
+          "brake": 0,
+          "physicalPeak": 8133,
+          "sampleTargetPeak": 8120,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2588
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 8000,
+          "brake": 0.45,
+          "physicalPeak": 7736,
+          "sampleTargetPeak": 7736,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2552
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 8000,
+          "brake": 0.9,
+          "physicalPeak": 7553,
+          "sampleTargetPeak": 7553,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2525
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 8400,
+          "brake": 0,
+          "physicalPeak": 8526,
+          "sampleTargetPeak": 8513,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2638
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 8400,
+          "brake": 0.45,
+          "physicalPeak": 8125,
+          "sampleTargetPeak": 8125,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.262
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 8400,
+          "brake": 0.9,
+          "physicalPeak": 7939,
+          "sampleTargetPeak": 7939,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2602
+        }
+      ],
+      "physical": {
+        "ratios": [
+          0,
+          40,
+          54,
+          70,
+          92,
+          125,
+          192
+        ],
+        "max": 200,
+        "t200": 18.508,
+        "up": [
+          {
+            "gear": 1,
+            "t": 0.45,
+            "seconds": 0.45,
+            "kmh": 41.72,
+            "shaft": 8546,
+            "gauge": 8199
+          },
+          {
+            "gear": 2,
+            "t": 1.025,
+            "seconds": 0.575,
+            "kmh": 56.21,
+            "shaft": 8532,
+            "gauge": 8318
+          },
+          {
+            "gear": 3,
+            "t": 1.775,
+            "seconds": 0.75,
+            "kmh": 72.72,
+            "shaft": 8518,
+            "gauge": 8381
+          },
+          {
+            "gear": 4,
+            "t": 2.983,
+            "seconds": 1.208,
+            "kmh": 95.48,
+            "shaft": 8512,
+            "gauge": 8431
+          },
+          {
+            "gear": 5,
+            "t": 5.375,
+            "seconds": 2.392,
+            "kmh": 129.59,
+            "shaft": 8505,
+            "gauge": 8465
+          }
+        ]
+      }
+    },
+    {
+      "id": "a3",
+      "up": [
+        {
+          "gear": 1,
+          "shaft": 8503,
+          "dial": 8147,
+          "oldAudible": 7946,
+          "newAudible": 8420,
+          "target": 8438,
+          "gainRatio": 1.197,
+          "at": 0.433
+        },
+        {
+          "gear": 2,
+          "shaft": 8519,
+          "dial": 8299,
+          "oldAudible": 8176,
+          "newAudible": 8468,
+          "target": 8479,
+          "gainRatio": 1.198,
+          "at": 1
+        },
+        {
+          "gear": 3,
+          "shaft": 8511,
+          "dial": 8371,
+          "oldAudible": 8292,
+          "newAudible": 8479,
+          "target": 8486,
+          "gainRatio": 1.199,
+          "at": 1.733
+        },
+        {
+          "gear": 4,
+          "shaft": 8507,
+          "dial": 8423,
+          "oldAudible": 8378,
+          "newAudible": 8495,
+          "target": 8507,
+          "gainRatio": 1.199,
+          "at": 2.908
+        },
+        {
+          "gear": 5,
+          "shaft": 8504,
+          "dial": 8462,
+          "oldAudible": 8439,
+          "newAudible": 8494,
+          "target": 8497,
+          "gainRatio": 1.199,
+          "at": 5.217
+        }
+      ],
+      "down": [
+        {
+          "from": 6,
+          "to": 5,
+          "actualPeak": 8015.463352252355,
+          "oldPower": 0.14,
+          "newPower": 0.2590631702519098,
+          "match": 1
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "actualPeak": 7972.044075969286,
+          "oldPower": 0.14,
+          "newPower": 0.26016614443227815,
+          "match": 1
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "actualPeak": 7928.351882698927,
+          "oldPower": 0.14,
+          "newPower": 0.2603131834767913,
+          "match": 1
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "actualPeak": 7863.193557412046,
+          "oldPower": 0.14,
+          "newPower": 0.2592166243268314,
+          "match": 1
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "actualPeak": 7726.381926119951,
+          "oldPower": 0.14,
+          "newPower": 0.2567031402340615,
+          "match": 1
+        }
+      ],
+      "manual": [
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 7600,
+          "brake": 0,
+          "physicalPeak": 7716,
+          "sampleTargetPeak": 7699,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2476
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 7600,
+          "brake": 0.45,
+          "physicalPeak": 7580,
+          "sampleTargetPeak": 7573,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2463
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 7600,
+          "brake": 0.9,
+          "physicalPeak": 7470,
+          "sampleTargetPeak": 7470,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2454
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 8000,
+          "brake": 0,
+          "physicalPeak": 8105,
+          "sampleTargetPeak": 8087,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2561
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 8000,
+          "brake": 0.45,
+          "physicalPeak": 7969,
+          "sampleTargetPeak": 7962,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2551
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 8000,
+          "brake": 0.9,
+          "physicalPeak": 7859,
+          "sampleTargetPeak": 7859,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2543
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 8400,
+          "brake": 0,
+          "physicalPeak": 8493,
+          "sampleTargetPeak": 8475,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2624
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 8400,
+          "brake": 0.45,
+          "physicalPeak": 8359,
+          "sampleTargetPeak": 8350,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2618
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 8400,
+          "brake": 0.9,
+          "physicalPeak": 8249,
+          "sampleTargetPeak": 8249,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2613
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 7600,
+          "brake": 0,
+          "physicalPeak": 7749,
+          "sampleTargetPeak": 7737,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2506
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 7600,
+          "brake": 0.45,
+          "physicalPeak": 7560,
+          "sampleTargetPeak": 7560,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2488
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 7600,
+          "brake": 0.9,
+          "physicalPeak": 7432,
+          "sampleTargetPeak": 7430,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2475
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 8000,
+          "brake": 0,
+          "physicalPeak": 8140,
+          "sampleTargetPeak": 8127,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2587
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 8000,
+          "brake": 0.45,
+          "physicalPeak": 7951,
+          "sampleTargetPeak": 7951,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2573
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 8000,
+          "brake": 0.9,
+          "physicalPeak": 7821,
+          "sampleTargetPeak": 7821,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2562
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 8400,
+          "brake": 0,
+          "physicalPeak": 8531,
+          "sampleTargetPeak": 8517,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2638
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 8400,
+          "brake": 0.45,
+          "physicalPeak": 8342,
+          "sampleTargetPeak": 8342,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2631
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 8400,
+          "brake": 0.9,
+          "physicalPeak": 8211,
+          "sampleTargetPeak": 8211,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2626
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 7600,
+          "brake": 0,
+          "physicalPeak": 7759,
+          "sampleTargetPeak": 7748,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2514
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 7600,
+          "brake": 0.45,
+          "physicalPeak": 7516,
+          "sampleTargetPeak": 7516,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2491
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 7600,
+          "brake": 0.9,
+          "physicalPeak": 7377,
+          "sampleTargetPeak": 7377,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2474
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 8000,
+          "brake": 0,
+          "physicalPeak": 8151,
+          "sampleTargetPeak": 8139,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2594
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 8000,
+          "brake": 0.45,
+          "physicalPeak": 7907,
+          "sampleTargetPeak": 7907,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2576
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 8000,
+          "brake": 0.9,
+          "physicalPeak": 7765,
+          "sampleTargetPeak": 7765,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2562
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 8400,
+          "brake": 0,
+          "physicalPeak": 8543,
+          "sampleTargetPeak": 8531,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.264
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 8400,
+          "brake": 0.45,
+          "physicalPeak": 8299,
+          "sampleTargetPeak": 8298,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2633
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 8400,
+          "brake": 0.9,
+          "physicalPeak": 8153,
+          "sampleTargetPeak": 8153,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2625
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 7600,
+          "brake": 0,
+          "physicalPeak": 7759,
+          "sampleTargetPeak": 7749,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2518
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 7600,
+          "brake": 0.45,
+          "physicalPeak": 7458,
+          "sampleTargetPeak": 7456,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2487
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 7600,
+          "brake": 0.9,
+          "physicalPeak": 7309,
+          "sampleTargetPeak": 7309,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2465
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 8000,
+          "brake": 0,
+          "physicalPeak": 8153,
+          "sampleTargetPeak": 8142,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2597
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 8000,
+          "brake": 0.45,
+          "physicalPeak": 7850,
+          "sampleTargetPeak": 7848,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2573
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 8000,
+          "brake": 0.9,
+          "physicalPeak": 7696,
+          "sampleTargetPeak": 7695,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2554
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 8400,
+          "brake": 0,
+          "physicalPeak": 8546,
+          "sampleTargetPeak": 8534,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2641
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 8400,
+          "brake": 0.45,
+          "physicalPeak": 8241,
+          "sampleTargetPeak": 8240,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2631
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 8400,
+          "brake": 0.9,
+          "physicalPeak": 8083,
+          "sampleTargetPeak": 8081,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2621
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 7600,
+          "brake": 0,
+          "physicalPeak": 7739,
+          "sampleTargetPeak": 7728,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2506
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 7600,
+          "brake": 0.45,
+          "physicalPeak": 7346,
+          "sampleTargetPeak": 7346,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2463
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 7600,
+          "brake": 0.9,
+          "physicalPeak": 7163,
+          "sampleTargetPeak": 7163,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2433
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 8000,
+          "brake": 0,
+          "physicalPeak": 8133,
+          "sampleTargetPeak": 8121,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2588
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 8000,
+          "brake": 0.45,
+          "physicalPeak": 7736,
+          "sampleTargetPeak": 7736,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2552
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 8000,
+          "brake": 0.9,
+          "physicalPeak": 7549,
+          "sampleTargetPeak": 7549,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2525
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 8400,
+          "brake": 0,
+          "physicalPeak": 8526,
+          "sampleTargetPeak": 8513,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2638
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 8400,
+          "brake": 0.45,
+          "physicalPeak": 8125,
+          "sampleTargetPeak": 8125,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.262
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 8400,
+          "brake": 0.9,
+          "physicalPeak": 7936,
+          "sampleTargetPeak": 7936,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2602
+        }
+      ],
+      "physical": {
+        "ratios": [
+          0,
+          40,
+          54,
+          70,
+          92,
+          125,
+          192
+        ],
+        "max": 200,
+        "t200": 16.925,
+        "up": [
+          {
+            "gear": 1,
+            "t": 0.433,
+            "seconds": 0.433,
+            "kmh": 41.51,
+            "shaft": 8503,
+            "gauge": 8147
+          },
+          {
+            "gear": 2,
+            "t": 1,
+            "seconds": 0.567,
+            "kmh": 56.13,
+            "shaft": 8519,
+            "gauge": 8299
+          },
+          {
+            "gear": 3,
+            "t": 1.733,
+            "seconds": 0.733,
+            "kmh": 72.67,
+            "shaft": 8511,
+            "gauge": 8371
+          },
+          {
+            "gear": 4,
+            "t": 2.908,
+            "seconds": 1.175,
+            "kmh": 95.43,
+            "shaft": 8507,
+            "gauge": 8423
+          },
+          {
+            "gear": 5,
+            "t": 5.217,
+            "seconds": 2.308,
+            "kmh": 129.59,
+            "shaft": 8504,
+            "gauge": 8462
+          }
+        ]
+      }
+    },
+    {
+      "id": "gr",
+      "up": [
+        {
+          "gear": 1,
+          "shaft": 8542,
+          "dial": 8168,
+          "oldAudible": 7991,
+          "newAudible": 8455,
+          "target": 8474,
+          "gainRatio": 1.187,
+          "at": 0.417
+        },
+        {
+          "gear": 2,
+          "shaft": 8542,
+          "dial": 8310,
+          "oldAudible": 8188,
+          "newAudible": 8508,
+          "target": 8542,
+          "gainRatio": 1.187,
+          "at": 0.958
+        },
+        {
+          "gear": 3,
+          "shaft": 8504,
+          "dial": 8355,
+          "oldAudible": 8271,
+          "newAudible": 8469,
+          "target": 8477,
+          "gainRatio": 1.197,
+          "at": 1.65
+        },
+        {
+          "gear": 4,
+          "shaft": 8513,
+          "dial": 8423,
+          "oldAudible": 8372,
+          "newAudible": 8492,
+          "target": 8496,
+          "gainRatio": 1.198,
+          "at": 2.767
+        },
+        {
+          "gear": 5,
+          "shaft": 8502,
+          "dial": 8456,
+          "oldAudible": 8432,
+          "newAudible": 8495,
+          "target": 8502,
+          "gainRatio": 1.199,
+          "at": 4.908
+        }
+      ],
+      "down": [
+        {
+          "from": 6,
+          "to": 5,
+          "actualPeak": 7999.409268850523,
+          "oldPower": 0.14,
+          "newPower": 0.25879226789604265,
+          "match": 1
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "actualPeak": 7976.713023978496,
+          "oldPower": 0.14,
+          "newPower": 0.26068315929905184,
+          "match": 1
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "actualPeak": 7918.964214120043,
+          "oldPower": 0.14000000000000004,
+          "newPower": 0.2599464863611714,
+          "match": 1
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "actualPeak": 7844.8112090034965,
+          "oldPower": 0.14000000000000004,
+          "newPower": 0.2589406577584044,
+          "match": 1
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "actualPeak": 7729.480809521631,
+          "oldPower": 0.14,
+          "newPower": 0.25676609950307466,
+          "match": 1
+        }
+      ],
+      "manual": [
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 7600,
+          "brake": 0,
+          "physicalPeak": 7716,
+          "sampleTargetPeak": 7699,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2476
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 7600,
+          "brake": 0.45,
+          "physicalPeak": 7580,
+          "sampleTargetPeak": 7573,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2463
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 7600,
+          "brake": 0.9,
+          "physicalPeak": 7466,
+          "sampleTargetPeak": 7466,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2454
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 8000,
+          "brake": 0,
+          "physicalPeak": 8105,
+          "sampleTargetPeak": 8087,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2561
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 8000,
+          "brake": 0.45,
+          "physicalPeak": 7969,
+          "sampleTargetPeak": 7962,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2551
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 8000,
+          "brake": 0.9,
+          "physicalPeak": 7856,
+          "sampleTargetPeak": 7856,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2542
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 8400,
+          "brake": 0,
+          "physicalPeak": 8494,
+          "sampleTargetPeak": 8475,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2624
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 8400,
+          "brake": 0.45,
+          "physicalPeak": 8359,
+          "sampleTargetPeak": 8350,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2618
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 8400,
+          "brake": 0.9,
+          "physicalPeak": 8246,
+          "sampleTargetPeak": 8246,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2612
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 7600,
+          "brake": 0,
+          "physicalPeak": 7750,
+          "sampleTargetPeak": 7737,
+          "oldPowerRms": 0.1402,
+          "newPowerRms": 0.2506
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 7600,
+          "brake": 0.45,
+          "physicalPeak": 7560,
+          "sampleTargetPeak": 7560,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2488
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 7600,
+          "brake": 0.9,
+          "physicalPeak": 7428,
+          "sampleTargetPeak": 7427,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2475
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 8000,
+          "brake": 0,
+          "physicalPeak": 8140,
+          "sampleTargetPeak": 8127,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2587
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 8000,
+          "brake": 0.45,
+          "physicalPeak": 7951,
+          "sampleTargetPeak": 7951,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2573
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 8000,
+          "brake": 0.9,
+          "physicalPeak": 7818,
+          "sampleTargetPeak": 7817,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2562
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 8400,
+          "brake": 0,
+          "physicalPeak": 8531,
+          "sampleTargetPeak": 8517,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2638
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 8400,
+          "brake": 0.45,
+          "physicalPeak": 8342,
+          "sampleTargetPeak": 8342,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2631
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 8400,
+          "brake": 0.9,
+          "physicalPeak": 8207,
+          "sampleTargetPeak": 8207,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2625
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 7600,
+          "brake": 0,
+          "physicalPeak": 7759,
+          "sampleTargetPeak": 7748,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2514
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 7600,
+          "brake": 0.45,
+          "physicalPeak": 7516,
+          "sampleTargetPeak": 7516,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2491
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 7600,
+          "brake": 0.9,
+          "physicalPeak": 7373,
+          "sampleTargetPeak": 7373,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2473
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 8000,
+          "brake": 0,
+          "physicalPeak": 8152,
+          "sampleTargetPeak": 8140,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2594
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 8000,
+          "brake": 0.45,
+          "physicalPeak": 7907,
+          "sampleTargetPeak": 7907,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2576
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 8000,
+          "brake": 0.9,
+          "physicalPeak": 7761,
+          "sampleTargetPeak": 7761,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2561
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 8400,
+          "brake": 0,
+          "physicalPeak": 8544,
+          "sampleTargetPeak": 8532,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.264
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 8400,
+          "brake": 0.45,
+          "physicalPeak": 8299,
+          "sampleTargetPeak": 8298,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2633
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 8400,
+          "brake": 0.9,
+          "physicalPeak": 8149,
+          "sampleTargetPeak": 8149,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2625
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 7600,
+          "brake": 0,
+          "physicalPeak": 7760,
+          "sampleTargetPeak": 7749,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2518
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 7600,
+          "brake": 0.45,
+          "physicalPeak": 7458,
+          "sampleTargetPeak": 7456,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2487
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 7600,
+          "brake": 0.9,
+          "physicalPeak": 7305,
+          "sampleTargetPeak": 7305,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2464
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 8000,
+          "brake": 0,
+          "physicalPeak": 8153,
+          "sampleTargetPeak": 8142,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2597
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 8000,
+          "brake": 0.45,
+          "physicalPeak": 7850,
+          "sampleTargetPeak": 7848,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2573
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 8000,
+          "brake": 0.9,
+          "physicalPeak": 7691,
+          "sampleTargetPeak": 7691,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2554
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 8400,
+          "brake": 0,
+          "physicalPeak": 8546,
+          "sampleTargetPeak": 8535,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2641
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 8400,
+          "brake": 0.45,
+          "physicalPeak": 8241,
+          "sampleTargetPeak": 8240,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2631
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 8400,
+          "brake": 0.9,
+          "physicalPeak": 8079,
+          "sampleTargetPeak": 8077,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2621
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 7600,
+          "brake": 0,
+          "physicalPeak": 7740,
+          "sampleTargetPeak": 7728,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2506
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 7600,
+          "brake": 0.45,
+          "physicalPeak": 7346,
+          "sampleTargetPeak": 7346,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2463
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 7600,
+          "brake": 0.9,
+          "physicalPeak": 7159,
+          "sampleTargetPeak": 7157,
+          "oldPowerRms": 0.1376,
+          "newPowerRms": 0.2431
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 8000,
+          "brake": 0,
+          "physicalPeak": 8134,
+          "sampleTargetPeak": 8121,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2588
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 8000,
+          "brake": 0.45,
+          "physicalPeak": 7736,
+          "sampleTargetPeak": 7736,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2552
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 8000,
+          "brake": 0.9,
+          "physicalPeak": 7544,
+          "sampleTargetPeak": 7544,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2524
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 8400,
+          "brake": 0,
+          "physicalPeak": 8527,
+          "sampleTargetPeak": 8514,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2638
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 8400,
+          "brake": 0.45,
+          "physicalPeak": 8125,
+          "sampleTargetPeak": 8125,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.262
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 8400,
+          "brake": 0.9,
+          "physicalPeak": 7930,
+          "sampleTargetPeak": 7930,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2601
+        }
+      ],
+      "physical": {
+        "ratios": [
+          0,
+          40,
+          54,
+          70,
+          92,
+          125,
+          192
+        ],
+        "max": 200,
+        "t200": 14.558,
+        "up": [
+          {
+            "gear": 1,
+            "t": 0.417,
+            "seconds": 0.417,
+            "kmh": 41.71,
+            "shaft": 8542,
+            "gauge": 8168
+          },
+          {
+            "gear": 2,
+            "t": 0.958,
+            "seconds": 0.542,
+            "kmh": 56.28,
+            "shaft": 8542,
+            "gauge": 8310
+          },
+          {
+            "gear": 3,
+            "t": 1.65,
+            "seconds": 0.692,
+            "kmh": 72.6,
+            "shaft": 8504,
+            "gauge": 8355
+          },
+          {
+            "gear": 4,
+            "t": 2.767,
+            "seconds": 1.117,
+            "kmh": 95.49,
+            "shaft": 8513,
+            "gauge": 8423
+          },
+          {
+            "gear": 5,
+            "t": 4.908,
+            "seconds": 2.142,
+            "kmh": 129.55,
+            "shaft": 8502,
+            "gauge": 8456
+          }
+        ]
+      }
+    },
+    {
+      "id": "i20",
+      "up": [
+        {
+          "gear": 1,
+          "shaft": 8510,
+          "dial": 8180,
+          "oldAudible": 7993,
+          "newAudible": 8434,
+          "target": 8451,
+          "gainRatio": 1.197,
+          "at": 0.467
+        },
+        {
+          "gear": 2,
+          "shaft": 8513,
+          "dial": 8310,
+          "oldAudible": 8195,
+          "newAudible": 8466,
+          "target": 8477,
+          "gainRatio": 1.198,
+          "at": 1.067
+        },
+        {
+          "gear": 3,
+          "shaft": 8503,
+          "dial": 8374,
+          "oldAudible": 8300,
+          "newAudible": 8473,
+          "target": 8480,
+          "gainRatio": 1.199,
+          "at": 1.85
+        },
+        {
+          "gear": 4,
+          "shaft": 8506,
+          "dial": 8430,
+          "oldAudible": 8389,
+          "newAudible": 8495,
+          "target": 8506,
+          "gainRatio": 1.2,
+          "at": 3.125
+        },
+        {
+          "gear": 5,
+          "shaft": 8500,
+          "dial": 8463,
+          "oldAudible": 8442,
+          "newAudible": 8492,
+          "target": 8494,
+          "gainRatio": 1.2,
+          "at": 5.683
+        }
+      ],
+      "down": [
+        {
+          "from": 6,
+          "to": 5,
+          "actualPeak": 8000.280876470163,
+          "oldPower": 0.14,
+          "newPower": 0.25970947127587496,
+          "match": 1
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "actualPeak": 7962.009702967822,
+          "oldPower": 0.14,
+          "newPower": 0.26043981191448146,
+          "match": 1
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "actualPeak": 7920.767673437769,
+          "oldPower": 0.14,
+          "newPower": 0.2601423420661085,
+          "match": 1
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "actualPeak": 7861.843287187084,
+          "oldPower": 0.14,
+          "newPower": 0.25928128435592873,
+          "match": 1
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "actualPeak": 7757.767880118807,
+          "oldPower": 0.14,
+          "newPower": 0.25712772457148697,
+          "match": 1
+        }
+      ],
+      "manual": [
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 7600,
+          "brake": 0,
+          "physicalPeak": 7716,
+          "sampleTargetPeak": 7698,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2476
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 7600,
+          "brake": 0.45,
+          "physicalPeak": 7580,
+          "sampleTargetPeak": 7573,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2463
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 7600,
+          "brake": 0.9,
+          "physicalPeak": 7472,
+          "sampleTargetPeak": 7472,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2454
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 8000,
+          "brake": 0,
+          "physicalPeak": 8104,
+          "sampleTargetPeak": 8086,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2561
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 8000,
+          "brake": 0.45,
+          "physicalPeak": 7969,
+          "sampleTargetPeak": 7962,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2551
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 8000,
+          "brake": 0.9,
+          "physicalPeak": 7862,
+          "sampleTargetPeak": 7862,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2543
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 8400,
+          "brake": 0,
+          "physicalPeak": 8493,
+          "sampleTargetPeak": 8474,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2624
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 8400,
+          "brake": 0.45,
+          "physicalPeak": 8359,
+          "sampleTargetPeak": 8350,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2618
+        },
+        {
+          "from": 6,
+          "to": 5,
+          "shaftTarget": 8400,
+          "brake": 0.9,
+          "physicalPeak": 8251,
+          "sampleTargetPeak": 8251,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2613
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 7600,
+          "brake": 0,
+          "physicalPeak": 7749,
+          "sampleTargetPeak": 7736,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2506
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 7600,
+          "brake": 0.45,
+          "physicalPeak": 7560,
+          "sampleTargetPeak": 7560,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2488
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 7600,
+          "brake": 0.9,
+          "physicalPeak": 7434,
+          "sampleTargetPeak": 7433,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2475
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 8000,
+          "brake": 0,
+          "physicalPeak": 8140,
+          "sampleTargetPeak": 8127,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2587
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 8000,
+          "brake": 0.45,
+          "physicalPeak": 7951,
+          "sampleTargetPeak": 7951,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2573
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 8000,
+          "brake": 0.9,
+          "physicalPeak": 7823,
+          "sampleTargetPeak": 7823,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2563
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 8400,
+          "brake": 0,
+          "physicalPeak": 8530,
+          "sampleTargetPeak": 8517,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2638
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 8400,
+          "brake": 0.45,
+          "physicalPeak": 8342,
+          "sampleTargetPeak": 8342,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2631
+        },
+        {
+          "from": 5,
+          "to": 4,
+          "shaftTarget": 8400,
+          "brake": 0.9,
+          "physicalPeak": 8214,
+          "sampleTargetPeak": 8214,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2626
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 7600,
+          "brake": 0,
+          "physicalPeak": 7759,
+          "sampleTargetPeak": 7747,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2514
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 7600,
+          "brake": 0.45,
+          "physicalPeak": 7516,
+          "sampleTargetPeak": 7516,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2491
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 7600,
+          "brake": 0.9,
+          "physicalPeak": 7380,
+          "sampleTargetPeak": 7380,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2474
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 8000,
+          "brake": 0,
+          "physicalPeak": 8151,
+          "sampleTargetPeak": 8139,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2594
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 8000,
+          "brake": 0.45,
+          "physicalPeak": 7907,
+          "sampleTargetPeak": 7907,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2576
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 8000,
+          "brake": 0.9,
+          "physicalPeak": 7768,
+          "sampleTargetPeak": 7768,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2562
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 8400,
+          "brake": 0,
+          "physicalPeak": 8543,
+          "sampleTargetPeak": 8531,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.264
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 8400,
+          "brake": 0.45,
+          "physicalPeak": 8299,
+          "sampleTargetPeak": 8298,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2633
+        },
+        {
+          "from": 4,
+          "to": 3,
+          "shaftTarget": 8400,
+          "brake": 0.9,
+          "physicalPeak": 8156,
+          "sampleTargetPeak": 8156,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2625
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 7600,
+          "brake": 0,
+          "physicalPeak": 7759,
+          "sampleTargetPeak": 7748,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2518
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 7600,
+          "brake": 0.45,
+          "physicalPeak": 7459,
+          "sampleTargetPeak": 7456,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2487
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 7600,
+          "brake": 0.9,
+          "physicalPeak": 7312,
+          "sampleTargetPeak": 7312,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2465
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 8000,
+          "brake": 0,
+          "physicalPeak": 8152,
+          "sampleTargetPeak": 8141,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2596
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 8000,
+          "brake": 0.45,
+          "physicalPeak": 7850,
+          "sampleTargetPeak": 7848,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2573
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 8000,
+          "brake": 0.9,
+          "physicalPeak": 7698,
+          "sampleTargetPeak": 7698,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2555
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 8400,
+          "brake": 0,
+          "physicalPeak": 8545,
+          "sampleTargetPeak": 8534,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2641
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 8400,
+          "brake": 0.45,
+          "physicalPeak": 8241,
+          "sampleTargetPeak": 8240,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2631
+        },
+        {
+          "from": 3,
+          "to": 2,
+          "shaftTarget": 8400,
+          "brake": 0.9,
+          "physicalPeak": 8086,
+          "sampleTargetPeak": 8084,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2621
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 7600,
+          "brake": 0,
+          "physicalPeak": 7739,
+          "sampleTargetPeak": 7728,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2506
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 7600,
+          "brake": 0.45,
+          "physicalPeak": 7346,
+          "sampleTargetPeak": 7346,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2463
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 7600,
+          "brake": 0.9,
+          "physicalPeak": 7166,
+          "sampleTargetPeak": 7166,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2433
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 8000,
+          "brake": 0,
+          "physicalPeak": 8133,
+          "sampleTargetPeak": 8120,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2588
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 8000,
+          "brake": 0.45,
+          "physicalPeak": 7736,
+          "sampleTargetPeak": 7736,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2552
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 8000,
+          "brake": 0.9,
+          "physicalPeak": 7553,
+          "sampleTargetPeak": 7553,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2525
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 8400,
+          "brake": 0,
+          "physicalPeak": 8526,
+          "sampleTargetPeak": 8513,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2638
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 8400,
+          "brake": 0.45,
+          "physicalPeak": 8125,
+          "sampleTargetPeak": 8125,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.262
+        },
+        {
+          "from": 2,
+          "to": 1,
+          "shaftTarget": 8400,
+          "brake": 0.9,
+          "physicalPeak": 7939,
+          "sampleTargetPeak": 7939,
+          "oldPowerRms": 0.14,
+          "newPowerRms": 0.2602
+        }
+      ],
+      "physical": {
+        "ratios": [
+          0,
+          40,
+          54,
+          70,
+          92,
+          125,
+          192
+        ],
+        "max": 200,
+        "t200": 22.767,
+        "up": [
+          {
+            "gear": 1,
+            "t": 0.467,
+            "seconds": 0.467,
+            "kmh": 41.55,
+            "shaft": 8510,
+            "gauge": 8180
+          },
+          {
+            "gear": 2,
+            "t": 1.067,
+            "seconds": 0.6,
+            "kmh": 56.09,
+            "shaft": 8513,
+            "gauge": 8310
+          },
+          {
+            "gear": 3,
+            "t": 1.85,
+            "seconds": 0.783,
+            "kmh": 72.59,
+            "shaft": 8503,
+            "gauge": 8374
+          },
+          {
+            "gear": 4,
+            "t": 3.125,
+            "seconds": 1.275,
+            "kmh": 95.42,
+            "shaft": 8506,
+            "gauge": 8430
+          },
+          {
+            "gear": 5,
+            "t": 5.683,
+            "seconds": 2.558,
+            "kmh": 129.52,
+            "shaft": 8500,
+            "gauge": 8463
+          }
+        ]
+      }
+    }
+  ],
+  "nativeGraphStatus": "fixture prepared; managed browser CDP navigation and frame retrieval timed out; V34 native execution not verified"
+}

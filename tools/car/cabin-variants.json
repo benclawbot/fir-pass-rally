@@ -1,0 +1,541 @@
+{
+  "i20": {
+    "file": "cabin-variant-i20-00dc0992d1490fbe.bin.gz",
+    "sha256": "00dc0992d1490fbe041bdcad7ed02ba99100083ee1c6023845a92ae8b3645215",
+    "vertices": 8198,
+    "triangles": 5473,
+    "bytes": 101212,
+    "components": [
+      {
+        "component": 138,
+        "role": "genuine bucket seat",
+        "sourceTriangles": 158,
+        "usedTriangles": 158,
+        "sourceBounds": [
+          [
+            0.04899999871850014,
+            -0.484499990940094,
+            0.20029999315738678
+          ],
+          [
+            0.6395999789237976,
+            0.2702000141143799,
+            1.2000999450683594
+          ]
+        ],
+        "fittedBounds": [
+          [
+            0.04,
+            -0.57,
+            -0.99
+          ],
+          [
+            0.59,
+            -0.07,
+            -0.025
+          ]
+        ],
+        "material": "original vertex/livery colour + real cockpit fibre/grit/albedo material",
+        "group": 0
+      },
+      {
+        "component": 73,
+        "role": "genuine bucket seat",
+        "sourceTriangles": 158,
+        "usedTriangles": 140,
+        "sourceBounds": [
+          [
+            -0.633899986743927,
+            -0.484499990940094,
+            0.20029999315738678
+          ],
+          [
+            -0.043299999088048935,
+            0.2702000141143799,
+            1.2000999450683594
+          ]
+        ],
+        "fittedBounds": [
+          [
+            -0.88,
+            -0.22,
+            -0.99
+          ],
+          [
+            -0.27,
+            0.48,
+            0.105
+          ]
+        ],
+        "material": "original vertex/livery colour + real cockpit fibre/grit/albedo material",
+        "group": 0
+      },
+      {
+        "component": 65,
+        "role": "genuine cage member",
+        "sourceTriangles": 70,
+        "usedTriangles": 70,
+        "sourceBounds": [
+          [
+            -0.6725000143051147,
+            -0.5199000239372253,
+            0.19249999523162842
+          ],
+          [
+            -0.499099999666214,
+            0.7771000266075134,
+            1.323199987411499
+          ]
+        ],
+        "fittedBounds": [
+          [
+            -1.045,
+            -0.29,
+            -1.01
+          ],
+          [
+            -0.945,
+            0.97,
+            0.34
+          ]
+        ],
+        "material": "original vertex/livery colour + real cockpit fibre/grit/albedo material",
+        "group": 0
+      },
+      {
+        "component": 165,
+        "role": "genuine cage member",
+        "sourceTriangles": 70,
+        "usedTriangles": 70,
+        "sourceBounds": [
+          [
+            0.499099999666214,
+            -0.5199000239372253,
+            0.19249999523162842
+          ],
+          [
+            0.6725000143051147,
+            0.7771000266075134,
+            1.323199987411499
+          ]
+        ],
+        "fittedBounds": [
+          [
+            0.665,
+            -0.29,
+            -1.01
+          ],
+          [
+            0.768,
+            0.97,
+            0.34
+          ]
+        ],
+        "material": "original vertex/livery colour + real cockpit fibre/grit/albedo material",
+        "group": 0
+      },
+      {
+        "component": 55,
+        "role": "genuine cage member",
+        "sourceTriangles": 20,
+        "usedTriangles": 20,
+        "sourceBounds": [
+          [
+            -0.6967999935150146,
+            -0.5401999950408936,
+            0.17239999771118164
+          ],
+          [
+            -0.4918000102043152,
+            -0.36419999599456787,
+            1.323099970817566
+          ]
+        ],
+        "fittedBounds": [
+          [
+            -1.05,
+            -0.38,
+            -1.0
+          ],
+          [
+            -0.91,
+            -0.2,
+            0.34
+          ]
+        ],
+        "material": "original vertex/livery colour + real cockpit fibre/grit/albedo material",
+        "group": 0
+      },
+      {
+        "component": 163,
+        "role": "genuine cage member",
+        "sourceTriangles": 20,
+        "usedTriangles": 20,
+        "sourceBounds": [
+          [
+            0.4918000102043152,
+            -0.5401999950408936,
+            0.17239999771118164
+          ],
+          [
+            0.6967999935150146,
+            -0.36419999599456787,
+            1.323099970817566
+          ]
+        ],
+        "fittedBounds": [
+          [
+            0.66,
+            -0.38,
+            -1.0
+          ],
+          [
+            0.78,
+            -0.2,
+            0.34
+          ]
+        ],
+        "material": "original vertex/livery colour + real cockpit fibre/grit/albedo material",
+        "group": 0
+      },
+      {
+        "component": 89,
+        "role": "genuine cage member",
+        "sourceTriangles": 20,
+        "usedTriangles": 20,
+        "sourceBounds": [
+          [
+            -0.5626999735832214,
+            0.11010000109672546,
+            1.2654999494552612
+          ],
+          [
+            0.5777999758720398,
+            0.15719999372959137,
+            1.323199987411499
+          ]
+        ],
+        "fittedBounds": [
+          [
+            -0.78,
+            -0.15,
+            0.33
+          ],
+          [
+            0.58,
+            -0.08,
+            0.39
+          ]
+        ],
+        "material": "original vertex/livery colour + real cockpit fibre/grit/albedo material",
+        "group": 0
+      },
+      {
+        "component": 186,
+        "role": "genuine cage member",
+        "sourceTriangles": 12,
+        "usedTriangles": 12,
+        "sourceBounds": [
+          [
+            0.6233999729156494,
+            -0.16019999980926514,
+            0.5178999900817871
+          ],
+          [
+            0.6710000038146973,
+            0.39259999990463257,
+            0.6215000152587891
+          ]
+        ],
+        "fittedBounds": [
+          [
+            0.68,
+            0.03,
+            -0.43
+          ],
+          [
+            0.72,
+            0.81,
+            -0.33
+          ]
+        ],
+        "material": "original vertex/livery colour + real cockpit fibre/grit/albedo material",
+        "group": 0
+      },
+      {
+        "component": 66,
+        "role": "genuine cage member",
+        "sourceTriangles": 12,
+        "usedTriangles": 12,
+        "sourceBounds": [
+          [
+            -0.6710000038146973,
+            -0.16019999980926514,
+            0.5178999900817871
+          ],
+          [
+            -0.6233999729156494,
+            0.39259999990463257,
+            0.6215000152587891
+          ]
+        ],
+        "fittedBounds": [
+          [
+            -0.93,
+            0.03,
+            -0.43
+          ],
+          [
+            -0.89,
+            0.81,
+            -0.33
+          ]
+        ],
+        "material": "original vertex/livery colour + real cockpit fibre/grit/albedo material",
+        "group": 0
+      },
+      {
+        "component": 106,
+        "role": "genuine instrument binnacle",
+        "sourceTriangles": 31,
+        "usedTriangles": 31,
+        "sourceBounds": [
+          [
+            -0.4309000074863434,
+            0.5687000155448914,
+            0.808899998664856
+          ],
+          [
+            -0.23819999396800995,
+            0.6491000056266785,
+            0.9390000104904175
+          ]
+        ],
+        "fittedBounds": [
+          [
+            -0.655,
+            1.229,
+            -0.344
+          ],
+          [
+            -0.448,
+            1.31,
+            -0.219
+          ]
+        ],
+        "material": "original vertex/livery colour + real cockpit fibre/grit/albedo material",
+        "group": 0
+      },
+      {
+        "component": 95,
+        "role": "genuine steering-spoke centre",
+        "sourceTriangles": 112,
+        "usedTriangles": 84,
+        "sourceBounds": [
+          [
+            -0.43700000643730164,
+            0.2957000136375427,
+            0.7440000176429749
+          ],
+          [
+            -0.23280000686645508,
+            0.33719998598098755,
+            0.8734999895095825
+          ]
+        ],
+        "fittedBounds": [
+          [
+            -0.638,
+            0.98,
+            -0.392
+          ],
+          [
+            -0.4,
+            1.016,
+            -0.237
+          ]
+        ],
+        "material": "original vertex/livery colour + real cockpit fibre/grit/albedo material",
+        "group": 1
+      }
+    ]
+  },
+  "gr": {
+    "file": "cabin-variant-gr-132a3af31f8d679c.bin.gz",
+    "sha256": "132a3af31f8d679cc8b1a54b19c21b0aec977430e1a72be361bf4c76bdc19fe6",
+    "vertices": 10982,
+    "triangles": 8782,
+    "bytes": 171890,
+    "components": [
+      {
+        "component": 44,
+        "role": "genuine source door trim",
+        "sourceTriangles": 1225,
+        "usedTriangles": 1225,
+        "sourceBounds": [
+          [
+            -0.8616999983787537,
+            -0.45239999890327454,
+            0.2272000014781952
+          ],
+          [
+            -0.6101999878883362,
+            0.8752999901771545,
+            1.354200005531311
+          ]
+        ],
+        "fittedBounds": [
+          [
+            -1.041,
+            -0.26,
+            -0.945
+          ],
+          [
+            -0.888,
+            1.1,
+            -0.31
+          ]
+        ],
+        "material": "original vertex/livery colour + real cockpit fibre/grit/albedo material",
+        "group": 0
+      },
+      {
+        "component": 535,
+        "role": "genuine source door trim",
+        "sourceTriangles": 1225,
+        "usedTriangles": 1225,
+        "sourceBounds": [
+          [
+            0.604200005531311,
+            -0.451200008392334,
+            0.2378000020980835
+          ],
+          [
+            0.8657000064849854,
+            0.8765000104904175,
+            1.3623000383377075
+          ]
+        ],
+        "fittedBounds": [
+          [
+            0.615,
+            -0.26,
+            -0.945
+          ],
+          [
+            0.769,
+            1.1,
+            -0.31
+          ]
+        ],
+        "material": "original vertex/livery colour + real cockpit fibre/grit/albedo material",
+        "group": 0
+      }
+    ]
+  },
+  "a3": {
+    "file": "cabin-variant-a3-c816afb9717732f9.bin.gz",
+    "sha256": "c816afb9717732f930111817ee97dd2e0d7d3faf86471865463930539ced3903",
+    "vertices": 17798,
+    "triangles": 18559,
+    "bytes": 385217,
+    "components": [
+      {
+        "component": 180,
+        "role": "genuine A3 dashboard profile",
+        "sourceTriangles": 2397,
+        "usedTriangles": 2397,
+        "sourceBounds": [
+          [
+            -0.7391999959945679,
+            0.27160000801086426,
+            0.7950999736785889
+          ],
+          [
+            0.7391999959945679,
+            1.207900047302246,
+            1.281499981880188
+          ]
+        ],
+        "fittedBounds": [
+          [
+            -0.99,
+            1.013,
+            -0.66
+          ],
+          [
+            0.72,
+            1.605,
+            -0.314
+          ]
+        ],
+        "material": "original vertex/livery colour + real cockpit fibre/grit/albedo material",
+        "group": 0
+      },
+      {
+        "component": 55,
+        "role": "genuine inner left door panel",
+        "sourceTriangles": 5310,
+        "usedTriangles": 5310,
+        "sourceBounds": [
+          [
+            -0.8891000151634216,
+            -1.1407999992370605,
+            0.24650000035762787
+          ],
+          [
+            -0.5705000162124634,
+            0.8363000154495239,
+            1.3166999816894531
+          ]
+        ],
+        "fittedBounds": [
+          [
+            -1.052,
+            -0.25,
+            -0.955
+          ],
+          [
+            -0.89,
+            1.16,
+            -0.31
+          ]
+        ],
+        "material": "original vertex/livery colour + real cockpit fibre/grit/albedo material",
+        "group": 0
+      },
+      {
+        "component": 701,
+        "role": "genuine inner right door panel",
+        "sourceTriangles": 5310,
+        "usedTriangles": 5310,
+        "sourceBounds": [
+          [
+            0.5705000162124634,
+            -1.1407999992370605,
+            0.24650000035762787
+          ],
+          [
+            0.8891000151634216,
+            0.8363000154495239,
+            1.3166999816894531
+          ]
+        ],
+        "fittedBounds": [
+          [
+            0.62,
+            -0.25,
+            -0.955
+          ],
+          [
+            0.781,
+            1.16,
+            -0.31
+          ]
+        ],
+        "material": "original vertex/livery colour + real cockpit fibre/grit/albedo material",
+        "group": 0
+      }
+    ]
+  }
+}

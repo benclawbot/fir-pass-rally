@@ -195,7 +195,17 @@ function conditionBackdrop(a){
   // Preserve the close slopes. Round the abrupt 106 m grid perimeter into
   // a lower ridge instead of exposing a serrated row of open grid cells.
   const w=smooth((off[k]-18)/28),rim=smooth((off[k]-58)/48);
-  final[k]=Z[k]+w*(h[k]-Z[k])-rim*(a["course.json"].stage.typ==="alp"?10:15);
+  // World-fixed outer landforms, only outside the entire drive/verge
+  // corridor. Add restrained geology-scale relief, not a noisy heightmap.
+  // Existing stage roots/props are seated on the same conditioned triangles
+  // later below, so no LOD morph or moving landscape is introduced.
+  const type=a["course.json"].stage.typ;
+  const amplitude=({fin:.62,por:1.15,sar:1.65,alp:1.42,swe:.41,ger:.77,wal:1.20})[type]||.70;
+  const xx=x0+(k%nx)*cell,yy=y0+Math.floor(k/nx)*cell;
+  const detail=.55*Math.sin(xx*.080+yy*.039+1.2)+.31*Math.sin(xx*.139-yy*.093+.47)+
+     .18*Math.sin(xx*.035+yy*.147+2.1);
+  const terrainBand=smooth((off[k]-24)/31)*(1.-.55*rim);
+  final[k]=Z[k]+w*(h[k]-Z[k])-rim*(type==="alp"?10:15)+amplitude*terrainBand*detail;
   delta[k]=final[k]-Z[k];
  }
  const blend=(arr,x,y)=>{
@@ -326,11 +336,39 @@ function plantPages(w){
 }
 // Select detail relative to the permanent race corridor, not the moving eye.
 // Cap high-poly trees per verge so the low/high CPU and GPU budgets are bounded.
+// Repartition the existing authored tree meshes into a compact complete-quad
+// subset followed by their original remainder. The far lane uses actual
+// trunk/branch/leaf geometry at ~half the low-mesh cost, never sliced
+// triangles; the detailed lane still reconstructs the complete original
+// mesh and all original texture coordinates. The same vertex buffer size
+// and original per-group total counts are preserved.
+function compactTreeMeshes(raw,info){
+ const original=new Float32Array(raw),data=new Float32Array(original),meta=info.map(row=>row.slice());
+ for(let g=0;g<Math.min(10,meta.length);g++){
+  const row=meta[g],[base,n,extra]=row;let trunk=true,keep=[],rest=[],leafIndex=0;
+  for(let v=base;v<base+n;v+=6){
+   const end=Math.min(v+6,base+n),tag=original[v*12+11];
+   if(tag!==4)trunk=false;
+   // Preserve the entire textured trunk, and keep coherent bough quads
+   // across every crown tier. Half the leaf cards and nearby branches
+   // form the compact mesh; no partially missing triangle or UV seam.
+   const chosen=trunk||(tag===3?(leafIndex++ + g)%2===0:tag===0&&(Math.floor((v-base)/18)+g)%5===0);
+   (chosen?keep:rest).push([v,end]);
+  }
+  let cursor=base;
+  for(const [i,end] of [...keep,...rest]){
+   data.set(original.subarray(i*12,end*12),cursor*12);cursor+=end-i;
+  }
+  const low=keep.reduce((a,[i,end])=>a+end-i,0);
+  row[1]=low;row[2]=n+extra-low;row[5]=n;
+ }
+ return {data:data.buffer,meta};
+}
 function treeModels(groups,course,compact){
  // A fixed regional canopy budget, independent of the camera: the remaining
  // trees keep their authored two-view crowns at every approach distance.
- const road=course.road,period=compact?105:50;
- const flags=groups.map(w=>new Uint8Array(w.length/12)),winners=new Map();
+ const road=course.road,period=compact?48:32;
+ const flags=groups.map(w=>new Uint8Array(w.length/12)),winners=new Map(),mid=new Map();
  for(let g=0;g<Math.min(10,flags.length);g++){
   const roots=groups[g];
   for(let i=0;i<roots.length;i+=12){
@@ -340,10 +378,17 @@ function treeModels(groups,course,compact){
    const side=dx*Math.cos(r[3])-dy*Math.sin(r[3])>=0?1:0;
    const key=2*Math.floor((s+100)/period)+side;
    const score=distance+1.7*Math.sin(roots[i]*.59+roots[i+1]*.28);
+   // More spatially representative real foliage near the route, but a
+   // separate compact mesh budget; scenery never changes with camera distance.
+   if(distance<Math.min(11.8,r[5]+7.2)){
+    const regional=2*Math.floor((s+100)/(compact?19:13))+side;
+    if(!mid.has(regional)||score<mid.get(regional).score)mid.set(regional,{g,i,score});
+   }
    if(!winners.has(key)||score<winners.get(key).score)winners.set(key,{g,i,score,distance});
   }
  }
- for(const {g,i,distance} of winners.values())flags[g][i/12]=distance<8?2:1;
+ for(const {g,i} of mid.values())flags[g][i/12]=1;
+ for(const {g,i,distance} of winners.values())flags[g][i/12]=distance<(compact?6.8:8.2)?2:1;
  // Undergrowth also gets permanent authored detail levels. A moving eye
  // can no longer turn an already visible 3D bush into a billboard (or vice
  // versa). Compact devices have a smaller *spatial*, not distance-LOD, budget.
@@ -373,5 +418,5 @@ function coverage(d,near,far){
  // Assembled from the authoring modules by install_stage_tour.py.
  __ENVIRONMENT__
  const dryRain={beads:[],empty:new Float32Array(0),advance(){return this.empty}};
- return {all,find,active,parse,fetchPack,surface,suspension,inSight,prepareBackdrop,landscapePages,landscapePlanes,preloadFrusta,plantVisible,insideLandscape,prepareLandscape,drawLandscape,plantPages,treeModels,coverage,shade,maps,makeSun,groundCover,dryRain,files,sedan,chaseFrame,cinematicFrame,chaseDefaults,normalizeChase,adjustChase,makeVehicle,chaseLens}
+ return {all,find,active,parse,fetchPack,surface,suspension,inSight,prepareBackdrop,landscapePages,landscapePlanes,preloadFrusta,plantVisible,insideLandscape,prepareLandscape,drawLandscape,plantPages,compactTreeMeshes,treeModels,coverage,shade,maps,makeSun,groundCover,dryRain,files,sedan,chaseFrame,cinematicFrame,chaseDefaults,normalizeChase,adjustChase,makeVehicle,chaseLens}
 })();

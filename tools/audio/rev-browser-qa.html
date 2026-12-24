@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fir Pass Rally sprint RPM QA</title><style>body{font:16px system-ui;background:#172434;color:white;margin:22px;max-width:1000px}button{padding:13px 18px;font-weight:800;color:#152236;background:#ffce38;border:none;font-size:18px}pre{white-space:pre-wrap;overflow:auto}</style>
+<h1>Native sprint rev-match QA</h1><p>Four actual vehicle physics simulations, five upshifts and five downshifts, only the existing uploaded sample banks, at 44.1 and 48 kHz. Muted monitoring.</p><button id="run">Run native sprint checks</button><pre id="report">Ready</pre>
+<script src="audio.js"></script><script>
+const ids=['works','a3','gr','i20'],sleep=ms=>new Promise(r=>setTimeout(r,ms)),report=document.querySelector('#report');
+function assert(x,msg){if(!x)throw Error(msg)}
+const aud=(e,c)=>({active:true,rpm:e.g.rev,vel:e.g.vel,gear:e.g.gear,gas:e.g.gas,shift:e.g.shift,airborne:e.g.airborne,launch:e.g.burnSpeed,limiting:e.g.limiting,sampleRPM:e.q.rallyRawRPM(e.g.vel,e.g.gear)});
+function actualLevels(rec){let power=0,total=0,weighted=0;for(const t of rec.tracks.values()){
+ if(!t.source||!['power','coast','idle'].includes(t.kind))continue;
+ const a=t.gain.value*t.rms,w=a*a;total+=w;weighted+=w*t.source.playbackRate.value*(t.rpm||1250);if(t.kind==='power')power+=w;
+ }return {rpm:total?weighted/total:0,powerRMS:Math.sqrt(power)}}
+async function group(ctx,course){
+ const data=await Promise.all(ids.map(async id=>{
+   const q=qaByCar[id],g=new q.Sn(course);g.reset(false);g.d=60;g.vel=25/3.6;g.gear=1;g.rev=q.Mt(g.vel,1);g.gas=1;
+   const an=ctx.createAnalyser(),sink=ctx.createGain();an.fftSize=2048;sink.gain.value=0;an.connect(sink).connect(ctx.destination);
+   const rec=new RallyRecordedEngine(ctx,an,id,()=>{});await rec.loading;assert(rec.failed===0&&rec.ready,id+' missing actual PCM');
+   return {id,q,g,an,sink,rec,samples:new Float32Array(2048),peaks:0,minRms:1,up:[],down:[],match:null};
+ }));
+ const aggregate=e=>{e.an.getFloatTimeDomainData(e.samples);let s=0,p=0;for(const y of e.samples){s+=y*y;p=Math.max(p,Math.abs(y))}const rms=Math.sqrt(s/e.samples.length);e.peaks=Math.max(e.peaks,p);e.minRms=Math.min(e.minRms,rms);return {rms,peak:p};};
+ for(const e of data)e.rec.update(aud(e));await sleep(400);
+ const sprintStep=()=>{for(const e of data){if(e.up.length>=5)continue;
+   const before=aggregate(e),target=e.rec.lastSampleRPM,actual=actualLevels(e.rec);
+   for(let j=0;j<2;j++){const old=e.g.gear,raw=e.q.rallyRawRPM(e.g.vel,old);
+     e.g.tick(1/120,{gas:1,brake:0,auto:true});
+     if(e.g.gear>old){assert(before.rms>.025&&before.peak<.995,e.id+' pre-shift dropped out/clip');assert(target>8150&&target<=raw+5,e.id+' incorrect shaft mapping '+target+'/'+raw);
+       assert(actual.rpm>8150&&actual.rpm<=raw+30,e.id+' native audible pitch '+actual.rpm+'/'+raw);
+       e.up.push({gear:old,raw:Math.round(raw),target:Math.round(target),audible:Math.round(actual.rpm),rms:+before.rms.toFixed(3)});}
+   }
+   e.rec.update(aud(e));}
+ };
+ for(let i=0;i<600&&!data.every(e=>e.up.length===5);i++){sprintStep();await sleep(16)}
+ assert(data.every(e=>e.up.length===5),'sprint race incomplete');
+ // The straight 200 km/h acceleration was verified in deterministic tests.
+ // Begin the native descending-gear audio test in already engaged sixth.
+ for(const e of data){e.g.reset(false);e.g.d=60;e.g.vel=172/3.6;e.g.gear=6;e.g.rev=e.q.Mt(e.g.vel,6);e.g.gas=0;e.rec.update(aud(e));}
+ await sleep(350);
+ for(let i=0;i<650&&!data.every(e=>e.down.length===5);i++){
+   for(const e of data){if(e.down.length===5)continue;
+     const sound=aggregate(e),actual=actualLevels(e.rec);
+     for(let j=0;j<2;j++){const old=e.g.gear;e.g.tick(1/120,{gas:0,brake:.9,auto:true});
+       if(e.g.gear<old&&e.g.gear>0)e.match={from:old,to:e.g.gear,actualRev:Math.round(e.g.rev),peakPowerRms:0,nativePeak:0,realMatch:0};}
+     if(e.match){e.match.actualRev=Math.max(e.match.actualRev,Math.round(e.g.rev));e.match.peakPowerRms=Math.max(e.match.peakPowerRms,actual.powerRMS);e.match.nativePeak=Math.max(e.match.nativePeak,sound.rms);e.match.realMatch=Math.max(e.match.realMatch,e.rec.lastRevMatch||0);
+       if(e.g.shift<=0){assert(e.match.actualRev>7400&&e.match.peakPowerRms>.10&&e.match.nativePeak>.05&&e.match.realMatch>.78,e.id+' missing actual downshift rev-match '+JSON.stringify(e.match));e.down.push(e.match);e.match=null;}}
+     e.rec.update(aud(e));
+   }
+   await sleep(16)
+ }
+ assert(data.every(e=>e.down.length===5),'downshift tests incomplete');
+ for(const e of data){
+   assert(e.peaks<.995&&e.minRms>.004,e.id+' unexpected full dropout or clipping: '+e.minRms+'/'+e.peaks);
+   e.rec.update({...aud(e),active:false});for(const t of e.rec.tracks.values()){try{t.source?.stop();t.source?.disconnect()}catch{}}e.rec.bus.disconnect();e.an.disconnect();e.sink.disconnect();
+ }
+ return data.map(e=>({id:e.id,rate:ctx.sampleRate,decoded:e.rec.tracks.size,up:e.up,down:e.down,peak:+e.peaks.toFixed(3),minRms:+e.minRms.toFixed(3)}));
+}
+document.querySelector('#run').onclick=async e=>{const all=[];try{
+ e.target.disabled=true;const ctxs=[44100,48000].map(sampleRate=>new AudioContext({sampleRate}));await Promise.all(ctxs.map(c=>c.resume()));
+ const raw=await fetch('course.json').then(r=>r.json()),course={...raw,stage:null,length:12000,solid:[],road:Array.from({length:12300},(_,i)=>[0,i-50,0,0,0,96])};
+ for(const ctx of ctxs){report.textContent='Checking all four at '+ctx.sampleRate+' Hz…\n'+JSON.stringify(all,null,2);all.push(...await group(ctx,course));await ctx.close();}
+ report.textContent='PASS '+all.length+' native graphs\n'+JSON.stringify(all,null,2);
+}catch(err){report.textContent='FAIL '+(err.stack||err.message)+'\n'+JSON.stringify(all,null,2)}};
+</script></html>

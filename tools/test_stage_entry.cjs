@@ -114,13 +114,23 @@ function context(slug,settings={}){const log=[],sels={},controls={},draws={n:0};
   sys.touch.KeyW.onpointerdown({pointerId:4});sys.touch.KeyS.onpointerdown({pointerId:5});
   {const both=poll();assert.equal(both.gas,1);assert.equal(both.brake,1);}
   sys.touch.KeyW.onlostpointercapture();assert.equal(poll().brake,1);sys.touch.KeyS.onlostpointercapture();release();
-  // No R3 reverse shortcut required: automatic brake-at-stop and sequential
-  // manual reverse both use the actual existing transmission.
-  prep(1,0);car.reverse=0;pad.buttons[6].value=1;
-  for(let i=0;i<65;i++)car.tick(1/120,poll());
-  assert.equal(car.gear,-1,'hold LT/L2 at stop in automatic to reverse');release();
+  // Actual routed keyboard, touch and analog trigger input all select
+  // reverse while steering at rest, independently of brake assist.
+  const park=()=>{prep(1,0);Object.assign(car,{d:90,lat:0,yaw:0,side:0,slip:0,steer:0,airborne:false,
+   rearLock:0,handPressure:0,skid:null,reverse:0,reverseByBrake:false,launchHold:false,launchBrakeOnly:0,burnSpeed:0});};
+  function checkReverseInputs(assist){
+   park();pad.axes[0]=.7;pad.buttons[6].value=.18;assert.equal(poll().brakeAssist,assist);
+   for(let i=0;i<65;i++)car.tick(1/120,poll());assert.equal(car.gear,-1,'analog LT/L2 plus steering at stop selects reverse');release();
+   park();sys.keyEvent('keydown','KeyS');sys.keyEvent('keydown','KeyD');
+   for(let i=0;i<65;i++)car.tick(1/120,poll());assert.equal(car.gear,-1,'keyboard brake+steer selects reverse');assert(car.vel<0);
+   sys.keyEvent('keyup','KeyS');sys.keyEvent('keyup','KeyD');release();
+   park();const brk=sys.touch.KeyS,left=sys.touch.KeyA;brk.onpointerdown({pointerId:14});left.onpointerdown({pointerId:15});
+   for(let i=0;i<65;i++)car.tick(1/120,poll());assert.equal(car.gear,-1,'touch brake+steer selects reverse');assert(car.vel<0);
+   brk.onlostpointercapture();left.onlostpointercapture();release();
+  }
+  checkReverseInputs(true);
   sys.keyEvent('keydown','KeyG');sys.keyEvent('keyup','KeyG');assert.equal(c.stageTest.data.auto,false);
-  prep(1,0);press(2);assert.equal(car.gear,-1,'manual X/Square shifts first to reverse');
+  park();press(2);assert.equal(car.gear,-1,'manual X/Square shifts first to reverse');
   pad.buttons[7].value=.8;for(let i=0;i<25;i++)car.tick(1/120,poll());assert.ok(car.vel<0,'RT/R2 accelerates in manual reverse');release();
   sys.keyEvent('keydown','KeyG');sys.keyEvent('keyup','KeyG');assert.equal(c.stageTest.data.auto,auto);
   prep();
@@ -140,7 +150,7 @@ function context(slug,settings={}){const log=[],sels={},controls={},draws={n:0};
   stick(1,0);expect('brake-assist');assert.equal(c.stageTest.data.brakeAssist,true);
   press(0);assert.equal(c.stageTest.data.brakeAssist,false);assert.equal(sys.store.get("firPass.brakeAssist"),"off");assert.equal(node('#brake-assist').getAttribute('aria-pressed'),'false');
   press(1);assert.equal(c.stageTest.data.paused,false);
-  assert.equal(poll().brakeAssist,false,'actual gamepad input must carry saved unassisted mode');press(9);expect('resume');
+  assert.equal(poll().brakeAssist,false,'actual gamepad input must carry saved unassisted mode');checkReverseInputs(false);press(9);expect('resume');
   for(const id of ['recover','restart','watch','stage-pause','garage-pause','mode-pause','brake-assist']){stick(1,0);expect(id);}
   press(0);assert.equal(c.stageTest.data.brakeAssist,true);assert.equal(sys.store.get("firPass.brakeAssist"),"on");press(1);assert.equal(c.stageTest.data.paused,false);
   const g=c.stageTest.run;g.d=g.c.length-.005;g.vel=16;g.running=true;g.clock=85;c.nextFrame(c.performance.now()+40);assert.ok(g.done);poll();expect('again');press(15);expect('replay');press(15);expect('stage-finish');press(0);assert.ok(!node('#stage-tour').hidden);press(1);assert.ok(g.done);const completed=[g.d,g.clock,g.gear,g.hits,g.t],best=sys.store.get(slug?'firPass.tour.v1.'+slug:'firPass.v1');
