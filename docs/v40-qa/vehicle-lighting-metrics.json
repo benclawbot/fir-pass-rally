@@ -1,0 +1,114 @@
+[
+  {
+    "car": "works",
+    "view": "chase",
+    "stage": "vargasen",
+    "station_m": 380,
+    "size": [
+      900,
+      530
+    ],
+    "shared_draws": 435,
+    "changed_pct": 9.7,
+    "changed_RGB_mean_v39": 80.0,
+    "changed_RGB_mean_v40": 87.6
+  },
+  {
+    "car": "works",
+    "view": "driver",
+    "stage": "vargasen",
+    "station_m": 380,
+    "size": [
+      900,
+      530
+    ],
+    "shared_draws": 444,
+    "changed_pct": 38.24,
+    "changed_RGB_mean_v39": 27.7,
+    "changed_RGB_mean_v40": 22.4
+  },
+  {
+    "car": "a3",
+    "view": "chase",
+    "stage": "fir-pass",
+    "station_m": 432,
+    "size": [
+      900,
+      530
+    ],
+    "shared_draws": 428,
+    "changed_pct": 5.65,
+    "changed_RGB_mean_v39": 140.1,
+    "changed_RGB_mean_v40": 148.4
+  },
+  {
+    "car": "a3",
+    "view": "driver",
+    "stage": "fir-pass",
+    "station_m": 432,
+    "size": [
+      900,
+      530
+    ],
+    "shared_draws": 437,
+    "changed_pct": 37.91,
+    "changed_RGB_mean_v39": 24.0,
+    "changed_RGB_mean_v40": 19.1
+  },
+  {
+    "car": "gr",
+    "view": "chase",
+    "stage": "fafe",
+    "station_m": 540,
+    "size": [
+      900,
+      530
+    ],
+    "shared_draws": 289,
+    "changed_pct": 5.2,
+    "changed_RGB_mean_v39": 118.7,
+    "changed_RGB_mean_v40": 130.2
+  },
+  {
+    "car": "gr",
+    "view": "driver",
+    "stage": "fafe",
+    "station_m": 540,
+    "size": [
+      900,
+      530
+    ],
+    "shared_draws": 331,
+    "changed_pct": 41.01,
+    "changed_RGB_mean_v39": 31.2,
+    "changed_RGB_mean_v40": 26.9
+  },
+  {
+    "car": "i20",
+    "view": "chase",
+    "stage": "turini-entrevaux",
+    "station_m": 540,
+    "size": [
+      900,
+      530
+    ],
+    "shared_draws": 424,
+    "changed_pct": 8.86,
+    "changed_RGB_mean_v39": 46.2,
+    "changed_RGB_mean_v40": 34.6
+  },
+  {
+    "car": "i20",
+    "view": "driver",
+    "stage": "turini-entrevaux",
+    "station_m": 540,
+    "size": [
+      900,
+      530
+    ],
+    "shared_draws": 481,
+    "changed_pct": 42.42,
+    "changed_RGB_mean_v39": 19.7,
+    "changed_RGB_mean_v40": 6.7
+  }
+]

@@ -595,7 +595,7 @@ function makeVehicle(gl,mesh,stage,small,bind,compile){
   gl.depthMask(false);
   gl.drawElements(gl.TRIANGLES,buffers.index.length-buffers.solid,gl.UNSIGNED_INT,buffers.solid*4);
   marks(x,reset);
-  dust(x,reset);
+  dust(x,reset,sceneSun);
   gl.depthMask(true);gl.disable(gl.BLEND);
  }
  function reflection(current,previous,blend,size,blur,from,to){

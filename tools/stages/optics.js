@@ -9,7 +9,20 @@ uniform sampler2D frameTex;
 uniform highp sampler2D sceneDepth;
 uniform vec4 info,eye,drive;
 uniform int cinematic;
+uniform vec4 photoOptics; // exposure gain, night flag, camera-space focal distance, max blur px
 out vec4 pixel;
+// Small camera exposure correction in display space, followed by a hue-preserving
+// highlight shoulder. The actual geometry/material lighting is upstream.
+vec3 photoGrade(vec3 rgb,float gain){
+ vec3 c=max(rgb,vec3(0.))*gain;
+ float peak=max(c.r,max(c.g,c.b));
+ if(peak>.94){
+  float shoulder=.94+.06*(1.-exp(-(peak-.94)/.06));
+  c*=shoulder/max(peak,.001);
+ }
+ return c;
+}
+
 float hash(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
 float metres(vec2 p){return .086/(1.-texture(sceneDepth,p).r*(1.-.086/4096.));}
 float lum(vec3 rgb){return dot(rgb,vec3(.256,.657,.087));}
@@ -36,6 +49,24 @@ void main(){
  vec3 blend=.5*(texture(frameTex,uv-dir*.235).rgb+texture(frameTex,uv+dir*.235).rgb);
  c=mix(.72*c+.07*(nw+sw+ne+se),.674*blend+.0815*(nw+sw+ne+se),edge);
  float z=metres(uv);
+ if(cinematic==1 && frame.a>.94 && photoOptics.z>1.0){
+  // A shallow optical focus effect only in broadcast replays. Keep the
+  // recorded car and its nearby plane sharp. Depth/coverage rejection
+  // prevents the car's silhouette bleeding into the blurred background.
+  float coc=smoothstep(.16,.95,abs(z-photoOptics.z)/max(z,1.));
+  if(coc>.02){
+   float radius=photoOptics.w*coc;
+   vec3 accum=c;float sum=1.;
+   for(int j=0;j<4;j++){
+    vec2 axis=j==0?vec2(1.,.35):j==1?vec2(-.35,1.):j==2?vec2(-1.,-.35):vec2(.35,-1.);
+    vec2 q=uv+texel*axis*radius;float nz=metres(q);
+    vec4 other=texture(frameTex,q);
+    float w=step(.94,other.a)*(1.-smoothstep(.06,.17,abs(nz-z)/max(z,1.)));
+    accum+=other.rgb*w;sum+=w;
+   }
+   c=mix(c,accum/sum,coc*.88);
+  }
+ }
  if(z<31.){
   float span=clamp(72./z,1.5,16.);
   vec2 off=texel*span;
@@ -54,11 +85,11 @@ void main(){
  }
  vec3 glow=textureLod(frameTex,uv,3.65).rgb;
  vec3 wide=textureLod(frameTex,uv,5.14).rgb;
- c+=.096*max(glow-.544,0.)+.059*max(wide-.537,0.);
+ c+=(photoOptics.y>.5?.10:.054)*max(glow-.715,0.)+.042*max(wide-.738,0.);
  vec2 r=uv-.5;
  c*=1.026-.257*dot(r,r);
- c=mix(c,vec3(lum(c)),.049);
- c=c*.986+vec3(.004,.006,.009);
+ c=mix(c,vec3(lum(c)),.012);
+ c=photoGrade(c,photoOptics.x);
  c+=(hash(gl_FragCoord.xy+fract(info.x)*187.)-.5)*.01;
  pixel=vec4(c,1.);
 }`;

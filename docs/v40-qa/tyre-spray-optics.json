@@ -1,0 +1,144 @@
+{
+  "matched_gameplay": {
+    "monte-lerno": {
+      "before_native_commands": 14294,
+      "after_native_commands": 14353,
+      "same_binary_draw_uploads": true,
+      "binary_stream_bytes": 39650660
+    },
+    "vargasen": {
+      "before_native_commands": 21488,
+      "after_native_commands": 21547,
+      "same_binary_draw_uploads": true,
+      "binary_stream_bytes": 49389252
+    },
+    "fir-pass": {
+      "before_native_commands": 21880,
+      "after_native_commands": 21939,
+      "same_binary_draw_uploads": true,
+      "binary_stream_bytes": 73944692
+    },
+    "sweet-lamb": {
+      "before_native_commands": 17393,
+      "after_native_commands": 17452,
+      "same_binary_draw_uploads": true,
+      "binary_stream_bytes": 50762996
+    },
+    "turini-ice": {
+      "before_native_commands": 18327,
+      "after_native_commands": 18414,
+      "same_binary_draw_uploads": true,
+      "binary_stream_bytes": 38750228
+    }
+  },
+  "optical_bench_mean_rgb_8bit_against_black": {
+    "dust": {
+      "lit away": [
+        20.29,
+        15.053,
+        9.135
+      ],
+      "lit toward": [
+        32.767,
+        20.526,
+        9.576
+      ],
+      "shelter": [
+        4.889,
+        4.684,
+        3.557
+      ],
+      "lamp on": [
+        20.29,
+        15.053,
+        9.135
+      ],
+      "lamp away": [
+        20.29,
+        15.053,
+        9.136
+      ]
+    },
+    "snow": {
+      "lit away": [
+        20.309,
+        25.085,
+        31.942
+      ],
+      "lit toward": [
+        26.261,
+        29.084,
+        32.755
+      ],
+      "shelter": [
+        16.658,
+        22.174,
+        30.317
+      ],
+      "lamp on": [
+        20.309,
+        25.085,
+        31.942
+      ],
+      "lamp away": [
+        20.309,
+        25.085,
+        31.941
+      ]
+    },
+    "night": {
+      "lit away": [
+        0.103,
+        0.103,
+        0.234
+      ],
+      "lit toward": [
+        0.103,
+        0.103,
+        0.234
+      ],
+      "shelter": [
+        0.103,
+        0.103,
+        0.234
+      ],
+      "lamp on": [
+        30.335,
+        32.007,
+        32.767
+      ],
+      "lamp away": [
+        0.103,
+        0.103,
+        0.234
+      ]
+    },
+    "rain": {
+      "lit away": [
+        11.854,
+        14.824,
+        16.347
+      ],
+      "lit toward": [
+        17.513,
+        20.978,
+        22.112
+      ],
+      "shelter": [
+        7.582,
+        10.169,
+        11.956
+      ],
+      "lamp on": [
+        11.854,
+        14.824,
+        16.347
+      ],
+      "lamp away": [
+        11.854,
+        14.825,
+        16.347
+      ]
+    }
+  }
+}

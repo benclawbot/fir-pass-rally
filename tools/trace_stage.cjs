@@ -191,6 +191,30 @@ if(process.env.RALLY_ROADSIDE_TRACE==="1"){
   if(d%(step*4)===0){game.yaw=1.15;renderer.paint(game.frame(aspect,process.env.RALLY_SEAT==="chase"?"chase":process.env.RALLY_SEAT==="driver"?true:false));commands.push(['qaStageFrame',d,'turn']);}
  }
  game.reset(false);game.d=len-1;game.t=len/20+1;renderer.paint(game.frame(aspect,process.env.RALLY_SEAT==="chase"?"chase":process.env.RALLY_SEAT==="driver"?true:false));commands.push(['qaStageFrame',len-1,'finish']);
+}else if(process.env.RALLY_HEADLAMP_VERIFY==="1"){
+ // Replay the actual renderer from a FIXED camera, not a camera-local
+ // fake cone. The second sampling series orbits the camera with the vehicle
+ // fixed and verifies its lamp uniform is still chassis-anchored.
+ if(selected!=="turini-entrevaux")throw Error("Select the night stage");
+ const neutral=game.frame(aspect,"chase");
+ for(const [n,mode,yaw] of [[0,"bodyLeft",-.48],[1,"straight",0],[2,"bodyRight",.48],[3,"cameraOnly",0]]){
+  game.yaw=yaw;game.chaseSettings=n===3?{yaw:.43,pitch:.01,distance:1.05,offset:0}:{};
+  const f=game.frame(aspect,"chase");
+  if(n!==3)for(const k of ["world","view","inv","eye"]){f[k]=neutral[k];}
+  const from=commands.length;renderer.paint(f);commands.push(["qaStageFrame",n,mode]);
+  // The time-sliced reflection probe deliberately completes six faces
+  // from an immutable historical pose. Inspect each program's most recent
+  // binding, after the foreground scene restores the live frame.
+  const find=name=>[...new Map(commands.slice(from).filter(x=>x[0]==="uniform4f"&&x[1].s===name)
+    .map(x=>[x[1].loc,x.slice(2,5)])).values()];
+  const aims=find("stageAim"),origins=find("beamOrigin");
+  if(!aims.length||!origins.length)throw Error("Lamp uniforms weren't bound");
+  const chassis=f.chassis,angle=[chassis[4],chassis[5],chassis[6]],
+   origin=[chassis[12]+1.63*angle[0],chassis[13]+1.63*angle[1],chassis[14]-.565+1.63*angle[2]];
+  const near=(a,b)=>a.every((x,i)=>Math.abs(x-b[i])<.0001);
+  if(!aims.every(a=>near(a,angle))||!origins.every(a=>near(a,origin)))throw Error("Lamp moved with the camera");
+  console.log(mode,JSON.stringify({aim:angle,origin}));
+ }
 }else renderer.paint(frame);
 fs.closeSync(fd);fs.writeFileSync(out+'.json',JSON.stringify({commands,width:canvas.width,height:canvas.height,eye:frame.eye,d:scene,probeOrigin:frame.probeOrigin||null,car:ctx.qa.RallyStage.sedan.id,stage:assets["course.json"].stage?.id||"fir-pass",aspect}));
 console.log(commands.length,'actual draw/state commands;',Math.ceil(written/1024/1024),'MiB buffers;',canvas.width,canvas.height);

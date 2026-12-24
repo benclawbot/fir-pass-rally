@@ -7,16 +7,46 @@ function maps(stage){
 }
 // Sun vector in game space, skylight in shadow, direct gain, aerial tint,
 // extinction, panorama rotation. The overcast stages use a broad high light.
+// Exposures below are linear irradiance, not a tint over the finished frame.
+// Sky, key and air are independent: a snowy forest remains bright in open
+// shade; unlit ground at night is not illuminated by a daytime blue fog.
 const climates={
- fir:[[-.22,.24,.95],[.70,.77,.85],[.26,.25,.22],[.58,.66,.72],.0070,.16],
- fin:[[-.79,.18,.59],[.48,.55,.63],[.73,.64,.52],[.64,.73,.84],.0013,.30],
- por:[[-.31,-.51,.80],[.52,.59,.72],[.68,.59,.48],[.64,.73,.84],.0014,.755],
- sar:[[-.87,.04,.536],[.498,.518,.592],[.792,.639,.48],[.755,.753,.735],.0029,.95],
- alp:[[-.35,.22,.91],[.10,.136,.205],[.08,.093,.126],[.055,.083,.135],.0048,.23],
- swe:[[-.88,.25,.41],[.52,.626,.765],[.61,.488,.297],[.71,.794,.89],.0019,.30],
- ger:[[-.38,.25,.89],[.69,.735,.785],[.34,.314,.278],[.687,.731,.775],.0024,.37],
- wal:[[.16,.35,.925],[.61,.675,.75],[.34,.32,.266],[.565,.624,.685],.0052,.32]
+ fir:[[-.22,.24,.95],[.56,.649,.711],[.47,.443,.388],[.541,.606,.653],.0070,.16],
+ fin:[[-.79,.18,.59],[.18,.264,.353],[1.29,1.165,.985],[.623,.711,.782],.0012,.30],
+ por:[[-.31,-.51,.80],[.226,.304,.391],[1.31,1.184,1.015],[.639,.721,.792],.0013,.755],
+ sar:[[-.87,.04,.536],[.268,.324,.357],[1.29,1.112,.891],[.737,.704,.644],.00225,.95],
+ alp:[[-.35,.22,.91],[.009,.014,.022],[.0028,.0035,.0047],[.013,.018,.026],.0026,.23],
+ swe:[[-.88,.25,.41],[.536,.643,.785],[.598,.548,.46],[.735,.792,.848],.0017,.30],
+ ger:[[-.38,.25,.89],[.591,.666,.718],[.471,.447,.401],[.65,.695,.737],.0022,.37],
+ wal:[[.16,.35,.925],[.492,.565,.616],[.459,.441,.383],[.523,.581,.617],.0045,.32]
 };
+// The broad dipped lamps and distance spots share the actual chassis pose.
+// This GLSL is also reusable by tyre spray, so powder and wet road see the
+// same beam. All shaping is in metres; turning the camera alone never moves it.
+function sceneryHeadlamps(k){
+ if(k!=="alp")return "vec3 headlamps(vec3 point){return vec3(0.);}";
+ return `vec3 headlamps(vec3 point){
+  vec3 p=point-beamOrigin.xyz;
+  float planar=max(length(stageAim.xy),.001);
+  vec2 f=stageAim.xy/planar;
+  float z=dot(p.xy,f);
+  if(z<=-.42||z>=164.)return vec3(0.);
+  float range=max(0.,z),x=dot(p.xy,vec2(f.y,-f.x)),y=p.z-z*stageAim.z/planar;
+  // Independent left/right optics: 1.4 m spacing resolves close to the car,
+  // the overlapping patterns merge with distance rather than painting rings.
+  float ax=abs(x),z2=range*range;
+  vec2 fan=vec2(max(ax-.71,0.)/(1.75+.61*range),
+               (y+.100*range)/(.90+.135*range));
+  vec2 spot=vec2((ax-.71-.033*range)/(.86+.138*range),
+                (y+.012*range)/(.56+.064*range));
+  float low=exp(-1.48*dot(fan,fan))/(1.+.00077*z2);
+  float high=exp(-1.64*dot(spot,spot))/(1.+.000192*z2);
+  float shoulder=1.-.83*smoothstep(.027,.097,(y-.60)/max(3.,range));
+  float envelope=smoothstep(-.42,.90,z)*(1.-smoothstep(120.,164.,z));
+  return envelope*(vec3(2.07,2.04,1.92)*low*shoulder+
+        vec3(3.42,3.50,3.52)*high);
+ }`;
+}
 const glFloat=n=>Number(n).toFixed(6),vec=a=>"vec3("+a.map(glFloat).join(",")+")";
 function sceneryLight(k){
  const [s,a,b,haze,ext,rot]=climates[k];
@@ -44,45 +74,86 @@ vec3 tourLandscape(vec3 r){
     k==="wal"?`c=mix(c*vec3(.84,.884,.951),air,.22);`:
     k==="ger"?`c=mix(c*vec3(.86,.91,.936),air,.17);`:
     night?`float dusk=smoothstep(.082,.51,r.z);
-    float sky=smoothstep(.68,.98,c.b);
-    c=mix(vec3(.014,.023,.044)+vec3(.042,.076,.128)*c.b*c.b,vec3(.062,.112,.19),sky*.58);
-    c*=1.-.66*dusk;`:
-    k==="swe"?`c=mix(c,c*vec3(1.,.98,.953),.68);c=mix(c,air,.09);`:
+    float sky=smoothstep(.48,.99,luminance(c));
+    c=mix(vec3(.006,.010,.016)+vec3(.012,.019,.028)*c.b*c.b,vec3(.041,.058,.083),sky*.79);
+    c*=1.-.40*dusk;`:
+    k==="swe"?`c=mix(c*vec3(1.014,1.,.984),air,.055);`:
     `c=mix(c,air,.095);`}
  // Fade the bottom of the projection out to our continuous haze colour.
  return mix(c,air,1.-smoothstep(-.26,-.052,r.z));
 }
+// Same snapped caster atlas in the main view, wet mirror and environment
+// capture. Geometry, rather than eye distance, determines its coverage.
+vec3 solarCoord(vec3 p,vec3 n){
+ vec3 q=(vSun*vec4(p+n*.044,1.)).xyz*.5+.5;
+ float slopeCos=abs(dot(n,sunlight));
+ // Upper bound on receiver-depth change across our actual PCF footprint.
+ // The 144 m / 312 m ratio is from the snapped sun atlas projection.
+ // A constant depth bias stripes long, low-angle Swedish snowbanks.
+ float tanSlope=sqrt(max(0.,1.-slopeCos*slopeCos))/max(.12,slopeCos);
+ float kernel=${k==="swe"?"1.6":k==="fir"||k==="ger"||k==="wal"?"2.55":".78"};
+ float bias=(.66+.78*kernel)*.461539*tanSlope/float(textureSize(sunDepth,0).x);
+ q.z-=max(.00038+.00035*(1.-slopeCos),min(.0027,.00016+bias));
+ return q;
+}
+float solarEdge(vec3 q){return max(max(abs(q.x-.5),abs(q.y-.5)),abs(q.z-.5));}
+float solarFade(float e){return smoothstep(.354,.488,e);}
 float shelter(vec3 P,vec3 n){
- vec3 uv=(vSun*vec4(P+n*.044,1.)).xyz*.5+.5;
- float edge=max(abs(uv.x-.5),abs(uv.y-.5));
- if(edge>=.496)return 1.;
- vec2 off=vec2(${k==="swe"?"1.32":k==="fir"||k==="ger"||k==="wal"?"2.12":"1.02"})/vec2(textureSize(sunDepth,0));
- float bias=.00038+.00035*(1.-abs(dot(n,sunlight)));
- uv.z-=bias;
- float v=texture(sunDepth,uv+vec3(off*vec2(-.68,.21),0.))+
-         texture(sunDepth,uv+vec3(off*vec2(.21,.68),0.))+
-         texture(sunDepth,uv+vec3(off*vec2(-.21,-.68),0.))+
-         texture(sunDepth,uv+vec3(off*vec2(.68,-.21),0.));
- return mix(.25*v,1.,smoothstep(.386,.496,edge));
+ vec3 q=solarCoord(P,n);
+ float e=solarEdge(q);if(e>=.488)return 1.;
+ float width=${k==="swe"?"1.60":k==="fir"||k==="ger"||k==="wal"?"2.55":".78"};
+ vec2 off=vec2(width)/vec2(textureSize(sunDepth,0));
+ // Fixed rotation with hardware comparison bilerp: crisp tree/trunk contact
+ // under clear sun, broader penumbra in overcast. No time/screen-space noise.
+ float vis=texture(sunDepth,q+vec3(off*vec2(-.79,.26),0.))+
+           texture(sunDepth,q+vec3(off*vec2(.26,.79),0.))+
+           texture(sunDepth,q+vec3(off*vec2(-.26,-.79),0.))+
+           texture(sunDepth,q+vec3(off*vec2(.79,-.26),0.));
+ return mix(.25*vis,1.,solarFade(e));
 }
-vec3 headlamps(vec3 point){
- ${night?`vec3 p=point-beamOrigin.xyz;
-  vec2 f=normalize(stageAim.xy);
-  float z=dot(p.xy,f),x=abs(dot(p.xy,vec2(f.y,-f.x))),range=max(z,0.);
-  float y=p.z-z*stageAim.z;
-  float spill=1.-smoothstep(.16,1.,length(vec2(x/(2.9+.34*range),y/(1.95+.139*range))));
-  float hot=1.-smoothstep(.15,1.,length(vec2((x-.65)/(2.28+.131*range),(y+.019*range)/(1.6+.096*range))));
-  float falloff=smoothstep(-2.,2.,z)*(1.-smoothstep(29.,95.,z));
-  float cut=1.-.63*smoothstep(.034,.088,(y-.8)/max(range,4.));
-  return (vec3(.68,.755,.865)*spill+vec3(.72,.7,.625)*hot)*falloff*cut;`:"return vec3(0.);"}
+float sceneryVisibility(vec3 p,vec3 n,int pass){
+ if(pass==0)return shelter(p,n);
+ vec3 q=solarCoord(p,n);float e=solarEdge(q);
+ return e>=.488?1.:mix(texture(sunDepth,q),1.,solarFade(e));
 }
+${sceneryHeadlamps(k)}
+// Split-sky irradiance. The upward hemisphere tints open, shadowed surfaces;
+// the downward hemisphere returns the local ground colour (snow bounces much
+// more light than wet leaf litter). It is not a GI bounce/path tracer.
 vec3 incident(vec3 p,vec3 n,float sun,float softness){
- float direct=clamp(dot(n,sunlight)/max(sunlight.z,.56),.0,1.42);
- vec3 fill=ambientLight*(.78+.22*max(n.z,0.));
+ float hemi=clamp(.5+.5*n.z,0.,1.);
+ vec3 ground=${k==="swe"?"vec3(.514,.582,.653)":k==="alp"?"vec3(.003,.004,.005)":k==="fir"||k==="wal"?"vec3(.103,.112,.091)":k==="sar"||k==="por"?"vec3(.209,.159,.105)":"vec3(.151,.153,.104)"};
+ vec3 fill=mix(ground,ambientLight,hemi);
+ fill*=.88+.12*sun;
+ float diffuse=max(dot(n,sunlight),0.)/max(sunlight.z,.57);
+ float wrap=clamp((dot(n,sunlight)+.31)/(max(sunlight.z,.57)+.31),0.,1.45);
+ vec3 key=keyLight*min(1.64,mix(diffuse,wrap,softness))*sun;
  ${night?`vec3 flame=flare.xyz-p;
  float fuzz=1./(1.+.56*dot(flame,flame));
- fill+=vec3(4.02,.302,.093)*fuzz*flare.w*(.55+.45*max(.0,dot(normalize(flame),n)));`:""}
- return fill+keyLight*mix(direct,1.,softness)*sun+headlamps(p);
+ fill+=vec3(4.02,.302,.093)*fuzz*flare.w*(.55+.45*max(.0,dot(flame/max(.1,length(flame)),n)));
+ // Road photometry is expressed at grazing incidence; retain this response
+ // while keeping away-facing banks, walls and props on the dark side.
+ vec3 toLamp=beamOrigin.xyz-p;
+ float alignment=dot(n,toLamp/max(.1,length(toLamp)));
+ float front=.25+.75*smoothstep(-.20,.20,alignment);
+ return fill+key+headlamps(p)*front;`:"return fill+key;"}
+}
+vec3 sceneryDiffuse(vec3 colour,vec3 flux){
+ // Texture scans and atlases are display-referred UNORM. Decode albedo
+ // before multiplying radiance, then use a hue-preserving highlight shoulder
+ // on the receiver only (no global contrast/saturation filter).
+ vec3 a=max(colour,vec3(0.)),r=a*a*max(flux,vec3(0.));
+ float peak=max(r.r,max(r.g,r.b)),w=max(0.,peak-.77);
+ // Above 0.77 the shoulder approaches display white monotonically; it
+ // cannot invert a highlight or independently clip RGB channels.
+ float gain=1.-w*w/max(.00001,peak*(.23+w));
+ return sqrt(r*gain);
+}
+vec3 leafFlux(vec3 n,vec3 ray,float visible,float blade){
+ ${night?'return vec3(0.);':`float facing=max(dot(ray,sunlight),0.);
+ float back=.24+.76*facing*facing;
+ float crossLight=.34+.66*(1.-abs(dot(n,sunlight)));
+ return keyLight*vec3(.69,1.21,.40)*visible*back*crossLight*(.024+.34*blade);`}
 }
 vec3 atmosphere(vec3 c,vec3 ray,float dist){
  float f=1.-exp(-${glFloat(ext)}*dist-${k==="fir"||k==="wal"?".000077":".000010"}*dist*dist);
@@ -90,7 +161,9 @@ vec3 atmosphere(vec3 c,vec3 ray,float dist){
   c=mix(c,vec3(.81,.697,.545),(.057+.038*dust)*smoothstep(8.,53.,dist)*exp(-.16*abs(ray.z)));`:""}
  // Camera-relative panoramas belong in the sky, never on a solid. Airlight
  // lowers contrast but keeps authored landforms visible at the horizon.
- c=mix(c,air,.83*f);
+ // The dark mountains retain their silhouette; there is no luminous blue
+ // airlight lifting unlit roadside geometry on the night stage.
+ c=mix(c,air,${night?".56":k==="swe"?".77":".78"}*f);
  ${night?`if(flare.w>0.){
   vec3 origin=flare.xyz-eye.xyz;
   vec3 r=ray/max(dist,.01);

@@ -47,9 +47,13 @@ function roadShader(k){
   float scour=smoothstep(.15,.83,.28+.58*variation+.24*large.g);
   float dirty=groove*(.55+.56*scour)+.25*C.g;
   vec3 crust=vec3(.865,.906,.954)*(.895+.132*rough.r+.072*grain+.043*(broken-.5));
-  vec3 polish=mix(vec3(.516,.569,.629),vec3(.293,.29,.273),scour*.90);
+  // Repeated passes compact and glaze snow before they uncover dirt.
+  // Cool packed lanes are lighter than mud; only strongly scoured patches
+  // reveal the gravel bed. Ridges retain their white diffuse snow response.
+  float dirtyBed=smoothstep(.61,.95,scour+.16*(large.b-.5));
+  vec3 polish=mix(vec3(.638,.699,.739),vec3(.417,.403,.378),dirtyBed*.82);
   c=mix(crust,polish*(.85+.26*grain+.16*(fine.g-.5)),clamp(dirty,.0,.93));
-  c*=1.-.17*threads-.125*stripes;
+  c*=1.-.097*threads-.079*stripes;
   c=mix(c,crust,smoothstep(.72,1.,edge+.068*(grain-.5)));
   water=.025+.164*groove+.18*C.g;
   smoothFilm=.43+.35*C.g;
@@ -85,7 +89,7 @@ void main(){
  vec3 V=ray/d,n=normalize(N);
  if(n.z<.0)n=-n;
  if(passKind==1){
-  vec3 cheap=${vec(tints[k])}*incident(P,n,1.,.54);
+  vec3 cheap=sceneryDiffuse(${vec(tints[k])},incident(P,n,sceneryVisibility(P,n,passKind),.54));
   pixel=vec4(atmosphere(cheap,ray,d),d/(d+6.));return;
  }
  vec2 p=vec2(uv.x*${glFloat(width)},uv.y);
@@ -151,8 +155,8 @@ void main(){
  // angles via hardware anisotropy. Shadow taps use the geometric normal.
  vec2 bump=(scan.rb-.5)*.93+(chips.rb-.5)*.46;
  vec3 micro=normalize(n+vec3(bump*(1.-.938*smoothFilm),0.));
- float shadow=shelter(P,n);
- c*=incident(P,micro,shadow,.16);
+ float shadow=sceneryVisibility(P,n,passKind);
+ c=sceneryDiffuse(c,incident(P,micro,shadow,.16));
  ${wet?`
   float glance=pow(clamp(1.-abs(dot(V,n)),0.,1.),3.);
   if(passKind==0&&water>.018){
@@ -168,9 +172,9 @@ void main(){
    ${k==="fir"?`strength*=1.-.31*smoothstep(.38,.84,dot(env,vec3(.2126,.7152,.0722)));`:""}
    ${k==="wal"?"strength*=1.-.24*ford;":""}
    c=mix(c,env,clamp(strength,.0,.94)*smoothstep(.01,.45,reflected.w));
-   c+=.032*water;
+   c+=${k==="alp"?".0025":".023"}*water;
   }
-  ${k==="alp"?`c+=headlamps(P)*(.042+.136*water+.126*pow(max(0.,grain),4.));`:
+  ${k==="alp"?`c+=headlamps(P)*(.012+.049*water+.038*pow(max(0.,grain),4.));`:
     `vec3 H=normalize(sunlight-V);c+=keyLight*(.034+.29*water)*shadow*pow(max(.0,dot(H,micro)),24.);`}
  `:""}
  ${k==="fir"?`

@@ -3983,16 +3983,46 @@ function maps(stage){
 }
 // Sun vector in game space, skylight in shadow, direct gain, aerial tint,
 // extinction, panorama rotation. The overcast stages use a broad high light.
+// Exposures below are linear irradiance, not a tint over the finished frame.
+// Sky, key and air are independent: a snowy forest remains bright in open
+// shade; unlit ground at night is not illuminated by a daytime blue fog.
 const climates={
- fir:[[-.22,.24,.95],[.70,.77,.85],[.26,.25,.22],[.58,.66,.72],.0070,.16],
- fin:[[-.79,.18,.59],[.48,.55,.63],[.73,.64,.52],[.64,.73,.84],.0013,.30],
- por:[[-.31,-.51,.80],[.52,.59,.72],[.68,.59,.48],[.64,.73,.84],.0014,.755],
- sar:[[-.87,.04,.536],[.498,.518,.592],[.792,.639,.48],[.755,.753,.735],.0029,.95],
- alp:[[-.35,.22,.91],[.10,.136,.205],[.08,.093,.126],[.055,.083,.135],.0048,.23],
- swe:[[-.88,.25,.41],[.52,.626,.765],[.61,.488,.297],[.71,.794,.89],.0019,.30],
- ger:[[-.38,.25,.89],[.69,.735,.785],[.34,.314,.278],[.687,.731,.775],.0024,.37],
- wal:[[.16,.35,.925],[.61,.675,.75],[.34,.32,.266],[.565,.624,.685],.0052,.32]
+ fir:[[-.22,.24,.95],[.56,.649,.711],[.47,.443,.388],[.541,.606,.653],.0070,.16],
+ fin:[[-.79,.18,.59],[.18,.264,.353],[1.29,1.165,.985],[.623,.711,.782],.0012,.30],
+ por:[[-.31,-.51,.80],[.226,.304,.391],[1.31,1.184,1.015],[.639,.721,.792],.0013,.755],
+ sar:[[-.87,.04,.536],[.268,.324,.357],[1.29,1.112,.891],[.737,.704,.644],.00225,.95],
+ alp:[[-.35,.22,.91],[.009,.014,.022],[.0028,.0035,.0047],[.013,.018,.026],.0026,.23],
+ swe:[[-.88,.25,.41],[.536,.643,.785],[.598,.548,.46],[.735,.792,.848],.0017,.30],
+ ger:[[-.38,.25,.89],[.591,.666,.718],[.471,.447,.401],[.65,.695,.737],.0022,.37],
+ wal:[[.16,.35,.925],[.492,.565,.616],[.459,.441,.383],[.523,.581,.617],.0045,.32]
 };
+// The broad dipped lamps and distance spots share the actual chassis pose.
+// This GLSL is also reusable by tyre spray, so powder and wet road see the
+// same beam. All shaping is in metres; turning the camera alone never moves it.
+function sceneryHeadlamps(k){
+ if(k!=="alp")return "vec3 headlamps(vec3 point){return vec3(0.);}";
+ return `vec3 headlamps(vec3 point){
+  vec3 p=point-beamOrigin.xyz;
+  float planar=max(length(stageAim.xy),.001);
+  vec2 f=stageAim.xy/planar;
+  float z=dot(p.xy,f);
+  if(z<=-.42||z>=164.)return vec3(0.);
+  float range=max(0.,z),x=dot(p.xy,vec2(f.y,-f.x)),y=p.z-z*stageAim.z/planar;
+  // Independent left/right optics: 1.4 m spacing resolves close to the car,
+  // the overlapping patterns merge with distance rather than painting rings.
+  float ax=abs(x),z2=range*range;
+  vec2 fan=vec2(max(ax-.71,0.)/(1.75+.61*range),
+               (y+.100*range)/(.90+.135*range));
+  vec2 spot=vec2((ax-.71-.033*range)/(.86+.138*range),
+                (y+.012*range)/(.56+.064*range));
+  float low=exp(-1.48*dot(fan,fan))/(1.+.00077*z2);
+  float high=exp(-1.64*dot(spot,spot))/(1.+.000192*z2);
+  float shoulder=1.-.83*smoothstep(.027,.097,(y-.60)/max(3.,range));
+  float envelope=smoothstep(-.42,.90,z)*(1.-smoothstep(120.,164.,z));
+  return envelope*(vec3(2.07,2.04,1.92)*low*shoulder+
+        vec3(3.42,3.50,3.52)*high);
+ }`;
+}
 const glFloat=n=>Number(n).toFixed(6),vec=a=>"vec3("+a.map(glFloat).join(",")+")";
 function sceneryLight(k){
  const [s,a,b,haze,ext,rot]=climates[k];
@@ -4020,45 +4050,86 @@ vec3 tourLandscape(vec3 r){
     k==="wal"?`c=mix(c*vec3(.84,.884,.951),air,.22);`:
     k==="ger"?`c=mix(c*vec3(.86,.91,.936),air,.17);`:
     night?`float dusk=smoothstep(.082,.51,r.z);
-    float sky=smoothstep(.68,.98,c.b);
-    c=mix(vec3(.014,.023,.044)+vec3(.042,.076,.128)*c.b*c.b,vec3(.062,.112,.19),sky*.58);
-    c*=1.-.66*dusk;`:
-    k==="swe"?`c=mix(c,c*vec3(1.,.98,.953),.68);c=mix(c,air,.09);`:
+    float sky=smoothstep(.48,.99,luminance(c));
+    c=mix(vec3(.006,.010,.016)+vec3(.012,.019,.028)*c.b*c.b,vec3(.041,.058,.083),sky*.79);
+    c*=1.-.40*dusk;`:
+    k==="swe"?`c=mix(c*vec3(1.014,1.,.984),air,.055);`:
     `c=mix(c,air,.095);`}
  // Fade the bottom of the projection out to our continuous haze colour.
  return mix(c,air,1.-smoothstep(-.26,-.052,r.z));
 }
+// Same snapped caster atlas in the main view, wet mirror and environment
+// capture. Geometry, rather than eye distance, determines its coverage.
+vec3 solarCoord(vec3 p,vec3 n){
+ vec3 q=(vSun*vec4(p+n*.044,1.)).xyz*.5+.5;
+ float slopeCos=abs(dot(n,sunlight));
+ // Upper bound on receiver-depth change across our actual PCF footprint.
+ // The 144 m / 312 m ratio is from the snapped sun atlas projection.
+ // A constant depth bias stripes long, low-angle Swedish snowbanks.
+ float tanSlope=sqrt(max(0.,1.-slopeCos*slopeCos))/max(.12,slopeCos);
+ float kernel=${k==="swe"?"1.6":k==="fir"||k==="ger"||k==="wal"?"2.55":".78"};
+ float bias=(.66+.78*kernel)*.461539*tanSlope/float(textureSize(sunDepth,0).x);
+ q.z-=max(.00038+.00035*(1.-slopeCos),min(.0027,.00016+bias));
+ return q;
+}
+float solarEdge(vec3 q){return max(max(abs(q.x-.5),abs(q.y-.5)),abs(q.z-.5));}
+float solarFade(float e){return smoothstep(.354,.488,e);}
 float shelter(vec3 P,vec3 n){
- vec3 uv=(vSun*vec4(P+n*.044,1.)).xyz*.5+.5;
- float edge=max(abs(uv.x-.5),abs(uv.y-.5));
- if(edge>=.496)return 1.;
- vec2 off=vec2(${k==="swe"?"1.32":k==="fir"||k==="ger"||k==="wal"?"2.12":"1.02"})/vec2(textureSize(sunDepth,0));
- float bias=.00038+.00035*(1.-abs(dot(n,sunlight)));
- uv.z-=bias;
- float v=texture(sunDepth,uv+vec3(off*vec2(-.68,.21),0.))+
-         texture(sunDepth,uv+vec3(off*vec2(.21,.68),0.))+
-         texture(sunDepth,uv+vec3(off*vec2(-.21,-.68),0.))+
-         texture(sunDepth,uv+vec3(off*vec2(.68,-.21),0.));
- return mix(.25*v,1.,smoothstep(.386,.496,edge));
+ vec3 q=solarCoord(P,n);
+ float e=solarEdge(q);if(e>=.488)return 1.;
+ float width=${k==="swe"?"1.60":k==="fir"||k==="ger"||k==="wal"?"2.55":".78"};
+ vec2 off=vec2(width)/vec2(textureSize(sunDepth,0));
+ // Fixed rotation with hardware comparison bilerp: crisp tree/trunk contact
+ // under clear sun, broader penumbra in overcast. No time/screen-space noise.
+ float vis=texture(sunDepth,q+vec3(off*vec2(-.79,.26),0.))+
+           texture(sunDepth,q+vec3(off*vec2(.26,.79),0.))+
+           texture(sunDepth,q+vec3(off*vec2(-.26,-.79),0.))+
+           texture(sunDepth,q+vec3(off*vec2(.79,-.26),0.));
+ return mix(.25*vis,1.,solarFade(e));
 }
-vec3 headlamps(vec3 point){
- ${night?`vec3 p=point-beamOrigin.xyz;
-  vec2 f=normalize(stageAim.xy);
-  float z=dot(p.xy,f),x=abs(dot(p.xy,vec2(f.y,-f.x))),range=max(z,0.);
-  float y=p.z-z*stageAim.z;
-  float spill=1.-smoothstep(.16,1.,length(vec2(x/(2.9+.34*range),y/(1.95+.139*range))));
-  float hot=1.-smoothstep(.15,1.,length(vec2((x-.65)/(2.28+.131*range),(y+.019*range)/(1.6+.096*range))));
-  float falloff=smoothstep(-2.,2.,z)*(1.-smoothstep(29.,95.,z));
-  float cut=1.-.63*smoothstep(.034,.088,(y-.8)/max(range,4.));
-  return (vec3(.68,.755,.865)*spill+vec3(.72,.7,.625)*hot)*falloff*cut;`:"return vec3(0.);"}
+float sceneryVisibility(vec3 p,vec3 n,int pass){
+ if(pass==0)return shelter(p,n);
+ vec3 q=solarCoord(p,n);float e=solarEdge(q);
+ return e>=.488?1.:mix(texture(sunDepth,q),1.,solarFade(e));
 }
+${sceneryHeadlamps(k)}
+// Split-sky irradiance. The upward hemisphere tints open, shadowed surfaces;
+// the downward hemisphere returns the local ground colour (snow bounces much
+// more light than wet leaf litter). It is not a GI bounce/path tracer.
 vec3 incident(vec3 p,vec3 n,float sun,float softness){
- float direct=clamp(dot(n,sunlight)/max(sunlight.z,.56),.0,1.42);
- vec3 fill=ambientLight*(.78+.22*max(n.z,0.));
+ float hemi=clamp(.5+.5*n.z,0.,1.);
+ vec3 ground=${k==="swe"?"vec3(.514,.582,.653)":k==="alp"?"vec3(.003,.004,.005)":k==="fir"||k==="wal"?"vec3(.103,.112,.091)":k==="sar"||k==="por"?"vec3(.209,.159,.105)":"vec3(.151,.153,.104)"};
+ vec3 fill=mix(ground,ambientLight,hemi);
+ fill*=.88+.12*sun;
+ float diffuse=max(dot(n,sunlight),0.)/max(sunlight.z,.57);
+ float wrap=clamp((dot(n,sunlight)+.31)/(max(sunlight.z,.57)+.31),0.,1.45);
+ vec3 key=keyLight*min(1.64,mix(diffuse,wrap,softness))*sun;
  ${night?`vec3 flame=flare.xyz-p;
  float fuzz=1./(1.+.56*dot(flame,flame));
- fill+=vec3(4.02,.302,.093)*fuzz*flare.w*(.55+.45*max(.0,dot(normalize(flame),n)));`:""}
- return fill+keyLight*mix(direct,1.,softness)*sun+headlamps(p);
+ fill+=vec3(4.02,.302,.093)*fuzz*flare.w*(.55+.45*max(.0,dot(flame/max(.1,length(flame)),n)));
+ // Road photometry is expressed at grazing incidence; retain this response
+ // while keeping away-facing banks, walls and props on the dark side.
+ vec3 toLamp=beamOrigin.xyz-p;
+ float alignment=dot(n,toLamp/max(.1,length(toLamp)));
+ float front=.25+.75*smoothstep(-.20,.20,alignment);
+ return fill+key+headlamps(p)*front;`:"return fill+key;"}
+}
+vec3 sceneryDiffuse(vec3 colour,vec3 flux){
+ // Texture scans and atlases are display-referred UNORM. Decode albedo
+ // before multiplying radiance, then use a hue-preserving highlight shoulder
+ // on the receiver only (no global contrast/saturation filter).
+ vec3 a=max(colour,vec3(0.)),r=a*a*max(flux,vec3(0.));
+ float peak=max(r.r,max(r.g,r.b)),w=max(0.,peak-.77);
+ // Above 0.77 the shoulder approaches display white monotonically; it
+ // cannot invert a highlight or independently clip RGB channels.
+ float gain=1.-w*w/max(.00001,peak*(.23+w));
+ return sqrt(r*gain);
+}
+vec3 leafFlux(vec3 n,vec3 ray,float visible,float blade){
+ ${night?'return vec3(0.);':`float facing=max(dot(ray,sunlight),0.);
+ float back=.24+.76*facing*facing;
+ float crossLight=.34+.66*(1.-abs(dot(n,sunlight)));
+ return keyLight*vec3(.69,1.21,.40)*visible*back*crossLight*(.024+.34*blade);`}
 }
 vec3 atmosphere(vec3 c,vec3 ray,float dist){
  float f=1.-exp(-${glFloat(ext)}*dist-${k==="fir"||k==="wal"?".000077":".000010"}*dist*dist);
@@ -4066,7 +4137,9 @@ vec3 atmosphere(vec3 c,vec3 ray,float dist){
   c=mix(c,vec3(.81,.697,.545),(.057+.038*dust)*smoothstep(8.,53.,dist)*exp(-.16*abs(ray.z)));`:""}
  // Camera-relative panoramas belong in the sky, never on a solid. Airlight
  // lowers contrast but keeps authored landforms visible at the horizon.
- c=mix(c,air,.83*f);
+ // The dark mountains retain their silhouette; there is no luminous blue
+ // airlight lifting unlit roadside geometry on the night stage.
+ c=mix(c,air,${night?".56":k==="swe"?".77":".78"}*f);
  ${night?`if(flare.w>0.){
   vec3 origin=flare.xyz-eye.xyz;
   vec3 r=ray/max(dist,.01);
@@ -4282,9 +4355,13 @@ function roadShader(k){
   float scour=smoothstep(.15,.83,.28+.58*variation+.24*large.g);
   float dirty=groove*(.55+.56*scour)+.25*C.g;
   vec3 crust=vec3(.865,.906,.954)*(.895+.132*rough.r+.072*grain+.043*(broken-.5));
-  vec3 polish=mix(vec3(.516,.569,.629),vec3(.293,.29,.273),scour*.90);
+  // Repeated passes compact and glaze snow before they uncover dirt.
+  // Cool packed lanes are lighter than mud; only strongly scoured patches
+  // reveal the gravel bed. Ridges retain their white diffuse snow response.
+  float dirtyBed=smoothstep(.61,.95,scour+.16*(large.b-.5));
+  vec3 polish=mix(vec3(.638,.699,.739),vec3(.417,.403,.378),dirtyBed*.82);
   c=mix(crust,polish*(.85+.26*grain+.16*(fine.g-.5)),clamp(dirty,.0,.93));
-  c*=1.-.17*threads-.125*stripes;
+  c*=1.-.097*threads-.079*stripes;
   c=mix(c,crust,smoothstep(.72,1.,edge+.068*(grain-.5)));
   water=.025+.164*groove+.18*C.g;
   smoothFilm=.43+.35*C.g;
@@ -4320,7 +4397,7 @@ void main(){
  vec3 V=ray/d,n=normalize(N);
  if(n.z<.0)n=-n;
  if(passKind==1){
-  vec3 cheap=${vec(tints[k])}*incident(P,n,1.,.54);
+  vec3 cheap=sceneryDiffuse(${vec(tints[k])},incident(P,n,sceneryVisibility(P,n,passKind),.54));
   pixel=vec4(atmosphere(cheap,ray,d),d/(d+6.));return;
  }
  vec2 p=vec2(uv.x*${glFloat(width)},uv.y);
@@ -4386,8 +4463,8 @@ void main(){
  // angles via hardware anisotropy. Shadow taps use the geometric normal.
  vec2 bump=(scan.rb-.5)*.93+(chips.rb-.5)*.46;
  vec3 micro=normalize(n+vec3(bump*(1.-.938*smoothFilm),0.));
- float shadow=shelter(P,n);
- c*=incident(P,micro,shadow,.16);
+ float shadow=sceneryVisibility(P,n,passKind);
+ c=sceneryDiffuse(c,incident(P,micro,shadow,.16));
  ${wet?`
   float glance=pow(clamp(1.-abs(dot(V,n)),0.,1.),3.);
   if(passKind==0&&water>.018){
@@ -4403,9 +4480,9 @@ void main(){
    ${k==="fir"?`strength*=1.-.31*smoothstep(.38,.84,dot(env,vec3(.2126,.7152,.0722)));`:""}
    ${k==="wal"?"strength*=1.-.24*ford;":""}
    c=mix(c,env,clamp(strength,.0,.94)*smoothstep(.01,.45,reflected.w));
-   c+=.032*water;
+   c+=${k==="alp"?".0025":".023"}*water;
   }
-  ${k==="alp"?`c+=headlamps(P)*(.042+.136*water+.126*pow(max(0.,grain),4.));`:
+  ${k==="alp"?`c+=headlamps(P)*(.012+.049*water+.038*pow(max(0.,grain),4.));`:
     `vec3 H=normalize(sunlight-V);c+=keyLight*(.034+.29*water)*shadow*pow(max(.0,dot(H,micro)),24.);`}
  `:""}
  ${k==="fir"?`
@@ -4577,8 +4654,12 @@ function foliageColour(k){
   c*=mix(vec3(.82,.93,.93),vec3(1.07,1.04,.94),tip);
   c*=.90+.16*tip+.11*(tintPatch-.5);
   ${k==="swe"?`
-   float frost=smoothstep(.185,.45,brightness+.093*n.z+.12*(texture(grit,P.xy*.304+P.z*.083).r-.5));
-   c=mix(c,vec3(.713,.797,.864),.86*frost);
+   float snowGrain=texture(grit,P.xy*.304+P.z*.083).r;
+   // Snow settles preferentially on upward branchlets; dark gaps and
+   // trunks remain visible even inside a heavily frosted crown.
+   float frost=smoothstep(.16,.51,brightness+.072*max(n.z,0.)+.205*(snowGrain-.46));
+   vec3 cap=vec3(.866,.903,.92)*(.89+.19*snowGrain);
+   c=mix(c,cap,.92*frost);
   `:k==="wal"?`
    c=mix(c,c*vec3(1.4,1.,.81),smoothstep(.52,.72,texture(grit,P.xy*.072).r)*.58);
   `:k==="fir"?`
@@ -4608,7 +4689,9 @@ function trackside(k){
   float grain=texture(grit,uv*vec2(.51,1.7)).b;
   float glint=.076+.47*pow(1.-abs(dot(n,ray/d)),3.);
   c=mix(C*(.73+.38*grain),tourLandscape(reflect(ray/d,n)),glint);
-  c+=headlamps(P)*.195;
+  // The steel is not self-emissive. A restrained return appears only
+  // where beams actually reach the facing rail; avoid blown white strips.
+  c+=min(headlamps(P),vec3(2.))*.016;
  }else if(tag==32){
   c=mix(C,vec3(.895,.884,.85),step(.5,fract(uv.x*2.2+uv.y*.42)));
  }else if(tag==33){
@@ -4670,6 +4753,10 @@ function trackside(k){
 }
 function shade(program,src,stage){
  const k=stage?.typ||"fir",night=k==="alp";
+ // Only the cockpit opts into this block. The fragment template’s neutral
+ // fallback can still be compiled independently by the legacy shader check.
+ if(program==="Cockpit")return src.replace("// FIR_CABIN_STAGE_PROFILE",
+  "#define FIR_CABIN_STAGE_LIGHT 1\n"+sceneryLight(k)+"\nconst bool cabinNight="+(night?"true":"false")+";");
  if(program==="Asphalt")return roadShader(k);
  if(program==="Clouds")return `#version 300 es
 precision highp float;
@@ -4725,11 +4812,16 @@ void main(){
  }
  // No switching between competing geometry at a distance threshold.
  if(m.a<(tuft==1?.217:tuft==2?.245:.32))discard;
- vec3 n=tuft==2?normalize(leafNormal):vec3(0.,0.,1.);
+ vec3 n=normalize(leafNormal);
  vec3 c=C*m.rgb;
  if(tuft!=1){${foliageColour(k)}}
- float shadow=d>72.||passKind!=0?1.:shelter(P,n);
- c*=incident(P,n,shadow,tuft==2?.67:.42);
+ float shadow=sceneryVisibility(P,n,passKind);
+ float blade=smoothstep(.046,.46,m.g)*m.a;
+ vec3 flux=incident(P,n,shadow,tuft==1?.83:.52);
+ // Real alpha-cut foliage, not a glowing outline: scatter appears inside
+ // the blade where light arrives from behind, not in bark or sky pixels.
+ if(tuft!=1)flux+=leafFlux(n,ray/d,shadow,blade);
+ c=sceneryDiffuse(c,flux);
  pixel=vec4(atmosphere(c,ray,d),passKind==1?d/(d+6.):1.);
 }`;
  if(program==="Forest floor"||program==="Foliage"){
@@ -4763,8 +4855,10 @@ vec3 tourTri(sampler2D tex,vec3 p,vec3 n,float scale){
 }
 void main(){`)+body+`
  vec3 normal=tag==2&&n.z<.0?-n:n;
- float direct=d>72.||passKind!=0?1.:shelter(P,normal);
- c*=incident(P,normal,direct,${plants?"tag==3?.78:.34":"tag==30?.81:.23"});
+ float direct=sceneryVisibility(P,normal,passKind);
+ vec3 flux=incident(P,normal,direct,${plants?"tag==3?.76:.30":"tag==30?.82:.19"});
+ ${plants?"if(tag==3)flux+=leafFlux(normal,ray/max(d,.001),direct,smoothstep(.034,.40,luminance(c)));":""}
+ c=sceneryDiffuse(c,flux);
  ${night?`
   if(tag==25)c+=C*vec3(5.6,2.18,.65)*(.72+.18*texture(grit,P.xy).g);
   if(tag==37)c+=C*headlamps(P)*.68;
@@ -4803,7 +4897,20 @@ uniform sampler2D frameTex;
 uniform highp sampler2D sceneDepth;
 uniform vec4 info,eye,drive;
 uniform int cinematic;
+uniform vec4 photoOptics; // exposure gain, night flag, camera-space focal distance, max blur px
 out vec4 pixel;
+// Small camera exposure correction in display space, followed by a hue-preserving
+// highlight shoulder. The actual geometry/material lighting is upstream.
+vec3 photoGrade(vec3 rgb,float gain){
+ vec3 c=max(rgb,vec3(0.))*gain;
+ float peak=max(c.r,max(c.g,c.b));
+ if(peak>.94){
+  float shoulder=.94+.06*(1.-exp(-(peak-.94)/.06));
+  c*=shoulder/max(peak,.001);
+ }
+ return c;
+}
+
 float hash(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
 float metres(vec2 p){return .086/(1.-texture(sceneDepth,p).r*(1.-.086/4096.));}
 float lum(vec3 rgb){return dot(rgb,vec3(.256,.657,.087));}
@@ -4830,6 +4937,24 @@ void main(){
  vec3 blend=.5*(texture(frameTex,uv-dir*.235).rgb+texture(frameTex,uv+dir*.235).rgb);
  c=mix(.72*c+.07*(nw+sw+ne+se),.674*blend+.0815*(nw+sw+ne+se),edge);
  float z=metres(uv);
+ if(cinematic==1 && frame.a>.94 && photoOptics.z>1.0){
+  // A shallow optical focus effect only in broadcast replays. Keep the
+  // recorded car and its nearby plane sharp. Depth/coverage rejection
+  // prevents the car's silhouette bleeding into the blurred background.
+  float coc=smoothstep(.16,.95,abs(z-photoOptics.z)/max(z,1.));
+  if(coc>.02){
+   float radius=photoOptics.w*coc;
+   vec3 accum=c;float sum=1.;
+   for(int j=0;j<4;j++){
+    vec2 axis=j==0?vec2(1.,.35):j==1?vec2(-.35,1.):j==2?vec2(-1.,-.35):vec2(.35,-1.);
+    vec2 q=uv+texel*axis*radius;float nz=metres(q);
+    vec4 other=texture(frameTex,q);
+    float w=step(.94,other.a)*(1.-smoothstep(.06,.17,abs(nz-z)/max(z,1.)));
+    accum+=other.rgb*w;sum+=w;
+   }
+   c=mix(c,accum/sum,coc*.88);
+  }
+ }
  if(z<31.){
   float span=clamp(72./z,1.5,16.);
   vec2 off=texel*span;
@@ -4848,11 +4973,11 @@ void main(){
  }
  vec3 glow=textureLod(frameTex,uv,3.65).rgb;
  vec3 wide=textureLod(frameTex,uv,5.14).rgb;
- c+=.096*max(glow-.544,0.)+.059*max(wide-.537,0.);
+ c+=(photoOptics.y>.5?.10:.054)*max(glow-.715,0.)+.042*max(wide-.738,0.);
  vec2 r=uv-.5;
  c*=1.026-.257*dot(r,r);
- c=mix(c,vec3(lum(c)),.049);
- c=c*.986+vec3(.004,.006,.009);
+ c=mix(c,vec3(lum(c)),.012);
+ c=photoGrade(c,photoOptics.x);
  c+=(hash(gl_FragCoord.xy+fract(info.x)*187.)-.5)*.01;
  pixel=vec4(c,1.);
 }`;
@@ -5477,7 +5602,7 @@ function makeVehicle(gl,mesh,stage,small,bind,compile){
   gl.depthMask(false);
   gl.drawElements(gl.TRIANGLES,buffers.index.length-buffers.solid,gl.UNSIGNED_INT,buffers.solid*4);
   marks(x,reset);
-  dust(x,reset);
+  dust(x,reset,sceneSun);
   gl.depthMask(true);gl.disable(gl.BLEND);
  }
  function reflection(current,previous,blend,size,blur,from,to){
@@ -5586,7 +5711,7 @@ vec3 displayColour(vec3 c){
 }
 vec3 fresnel(vec3 f0,float v){return f0+(1.-f0)*pow(1.-clamp(v,0.,1.),5.);}
 float ggx(float nH,float rough){
- float a=max(.055,rough*rough),a2=a*a;
+ float a=max(.032,rough*rough),a2=a*a;
  float d=nH*nH*(a2-1.)+1.;
  return a2/(pi*d*d);
 }
@@ -5623,6 +5748,20 @@ vec3 localIBL(vec3 dir,float rough){
  vec3 a=garageSample(oldProbe,previousOrigin.xyz,dir,level);
  vec3 b=garageSample(probe,currentOrigin.xyz,dir,level);
  return mix(a,b,probeBlend.x);
+}
+// V40: local diffuse irradiance, not another reflection pass. Broad rays reuse
+// the existing complete filtered stage probes. No readback, random rays or
+// geometry rendered for lighting. Each face stays inside its atlas gutter.
+vec3 bodyHemisphere(vec3 dir){
+ if(probeBlend.y<1.)return linearColour(tourLandscape(dir));
+ vec2 coord=garageProbeCoord(dir,4.,probeBlend.y);
+ return linearColour(mix(textureLod(oldProbe,coord,4.).rgb,textureLod(probe,coord,4.).rgb,probeBlend.x));
+}
+float filteredLobe(float base,vec3 n){
+ // Widen only unresolved normal footprints. Resolved curved panels keep a
+ // concentrated moving sun glint while sub-pixel edges don't flicker.
+ vec3 nx=dFdx(n),ny=dFdy(n);
+ return sqrt(base*base+clamp(.20*(dot(nx,nx)+dot(ny,ny)),0.,.075));
 }
 void main(){
  vec3 V=normalize(eye.xyz-P),n=normalize(N);
@@ -5661,28 +5800,36 @@ void main(){
  float metalness=metal?.84:part==18?.16:0.;
  vec3 dirt=${vec(splatter)}*(.64+.74*fine.r);
  vec3 albedo=linearColour(mix(tint,dirt,mud));
- float localAO=clamp(.18+.94*irradiance,.23,1.);
- float groundAO=.75+.25*smoothstep(.03,.48,rest.z);
+ float localAO=clamp(.13+.99*irradiance,.17,1.);
+ // Real vertex occlusion and wheel-arch height, not a screen-space vignette.
+ float groundAO=mix(.61,1.,smoothstep(.025,.61,rest.z));
  float ao=localAO*groundAO;
  if(part==6||part==7)ao*=.52;
  // Keep diffuse/coat energies distinct: diffuse uses both sky and floor
  // bounce, whereas the glossy coat mirrors the REAL local scenery.
  vec3 env=linearColour(localIBL(R,rough));
- vec3 bounce=linearColour(${vec(splatter)});
- vec3 fill=ambientLight*(.30+.49*smoothstep(-.15,.97,n.z))*(.78+.22*state.z)+bounce*.17*(1.-max(0.,n.z));
- fill*=.70+.30*sunShadow;
+ vec3 skyIrradiance=bodyHemisphere(normalize(vec3(.60*n.xy,.87+.06*n.z)));
+ vec3 roadIrradiance=bodyHemisphere(normalize(vec3(.46*n.xy,-.82)));
+ float skySide=smoothstep(-.79,.93,n.z);
+ // A shaded fir canopy and a sky over white snow are not the same fill.
+ // Mean the hemispheres in linear light; the belly can receive road bounce
+ // but the enclosed arches and tyre footprint remain dark.
+ vec3 sampled=mix(roadIrradiance,skyIrradiance,.16+.70*skySide);
+ vec3 fill=ambientLight*(.17+.42*skySide)*(.75+.25*state.z)
+    +sampled*(.34+.21*skySide);
+ fill*=.76+.24*sunShadow;
  vec3 key=keyLight*nL*shade;
  vec3 f0=mix(vec3(.040),albedo,metalness);
  vec3 F=fresnel(f0,nV);
  vec3 diffuse=albedo*(1.-metalness)*(1.-F)*(fill+key*1.20)*ao;
  vec3 envSpec=env*F*(.60+.40*ao)*(1.-.64*rough);
- vec3 spec=directBRDF(f0,rough,nV,nL,nH,vH)*key*1.18;
+ vec3 spec=directBRDF(f0,filteredLobe(rough,n),nV,nL,nH,vH)*key*1.18;
  // Vehicle paint has a thin clear coat over the actual livery; a gentle
  // orange-peel modulation breaks perfect toy-like plastic highlights.
  float clear=paint?(1.-mud*.87)*mix(.28,.91,gloss):0.;
- float clearRough=clamp(.19+.12*mud+(fine.b-.5)*.037,.15,.36);
+ float clearRough=filteredLobe(clamp(${wet?".228":".135"}+.18*mud+(fine.b-.5)*.030,.13,.41),n);
  vec3 Fcoat=fresnel(vec3(.042),nV)*clear;
- vec3 coated=env*Fcoat*(.83+.17*ao)*1.07;
+ vec3 coated=env*Fcoat*(.77+.23*ao)*1.28;
  vec3 coatSun=directBRDF(vec3(.04),clearRough,nV,nL,nH,vH)*key*clear*.92;
  vec3 col=(diffuse+envSpec*(1.-.43*clear)+spec*(1.-.28*clear))*(1.-Fcoat)+coated+coatSun;
  if(part==14)col+=env*.08*(.4+.6*ao);
@@ -5691,7 +5838,10 @@ void main(){
    // Tinted transparency, grazing reflectance and front/rear scene detail,
    // with the original mesh/cage still visible through the pane.
    vec3 fg=fresnel(vec3(.041),nV);
-   col=env*(.24+.75*fg)+vec3(.004,.006,.009)+spec;
+   // The neutral laminated pane has a strong sky-facing reflection, but
+   // a frontal view still transmits the actual cage/cabin. Sharper direct
+   // sunlight travels with the real world sun rather than a painted streak.
+   col=env*(.29+.86*fg)+vec3(.0033)+spec;
    alpha=.65+.23*pow(1.-nV,3.)+.065*sky;
  }
  // Analogue pedal pressure controls only real stop emitters. Keep the
@@ -5720,7 +5870,8 @@ void main(){
    float fluting=smoothstep(.55,.93,sin(rest.x*470.))*(1.-smoothstep(.004,.022,fwidth(rest.x)));
    col+=fluting*.052*env;
  }else if(part==13)col+=albedo*${night?".23":".045"};
- ${night?`col+=vec3(.008,.014,.038)*albedo+vec3(.010,.003,.002)*max(0.,-n.y);`:""}
+ // No camera-facing blue or amber night rim. A rim must come from a real
+ // reflecting sky/tree/road, an actual lamp, or the resolved stage key.
  pixel=vec4(displayColour(col),alpha);
 }`;
 }
@@ -5826,8 +5977,12 @@ function makeTrail(gl,k,small,compile){
  const cap=small?320:640,broadCap=small?54:106,cloudCap=small?58:116,
   grainCap=cap-broadCap-cloudCap,stride=12,values=new Float32Array(stride*cap);
  const broad=[],dust=[],bits=[],offset=[0,0,0,0],seeds=[7123,6274,13951,31627],visible=[],cloudClock=[-9,-9,-9,-9],broadClock=[-9,-9,-9,-9];
- const light=typeof climates==="undefined"?[-.55,.25,.8]:climates[k][0];
- const sun="vec3("+light.map(n=>Number(n).toFixed(5)).join(",")+")";
+ // Use the same world-space incident field as the surfaces, not a tint
+ // chosen from the view direction. Constants specialize each stage once.
+ const climate=typeof climates==="undefined"?[[-.55,.25,.8],[.54,.61,.69],[.73,.64,.53]]:climates[k];
+ const vec3=v=>"vec3("+v.map(x=>Number(x).toFixed(5)).join(",")+")";
+ const sun=vec3(climate[0]),stageFill=vec3(climate[1]),stageKey=vec3(climate[2]),night=k==="alp";
+ const lamp=night&&typeof sceneryHeadlamps==="function"?sceneryHeadlamps(k):"vec3 headlamps(vec3 p){return vec3(0.);}";
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  function random(i){
   seeds[i]=(Math.imul(seeds[i],1664525)+1013904223)>>>0;
@@ -5847,9 +6002,14 @@ function makeTrail(gl,k,small,compile){
  layout(location=1) in vec4 tint;
  layout(location=2) in vec4 state;
  uniform mat4 vp,worldFromView;
- uniform vec4 groundPlane;
+ uniform vec4 groundPlane,sprayEye;
+ ${night?`uniform vec4 stageAim,beamOrigin;
+ ${lamp}`:`uniform mat4 vSun;
+ uniform highp sampler2DShadow sunDepth;`}
  out vec2 uv;
  out float aboveGround;
+ out vec3 lightField;
+ ${night?"out vec3 localLight;":""}
  out vec4 color;
  flat out vec4 params;
  flat out vec2 illumination;
@@ -5869,11 +6029,33 @@ function makeTrail(gl,k,small,compile){
   gl_Position=vp*vec4(p,1.);
   vec2 sl=vec2(dot(${sun},dx),dot(${sun},dy));
   illumination=vec2(dot(sl,across),dot(sl,axis));
+  // Light at the *world position* of the spray, including sparse casts
+  // across the broad puffs. Four existing billboard vertices, no light pass.
+  vec3 sampleP=mix(pos.xyz,p,.67),toP=sampleP-sprayEye.xyz;
+  float mu=dot(toP/max(length(toP),.001),normalize(${sun}));
+  float g=.52,den=max(.12,1.+g*g-2.*g*mu);
+  float phase=(1.-g*g)/(den*sqrt(den));
+  float forward=phase/(1.65+phase);
+  ${night?`float exposure=0.;
+  vec3 dp=sampleP-beamOrigin.xyz;
+  vec2 axis2=normalize(stageAim.xy+vec2(.00001));
+  float ahead=dot(dp.xy,axis2),across2=dot(dp.xy,vec2(axis2.y,-axis2.x));
+  // Very local rear lamps, not an ambient red fog behind the car.
+  vec3 tailP=vec3(abs(across2)-.76,ahead+3.45,dp.z+.04);
+  float tail=(1.-smoothstep(-.70,.22,ahead+3.27))/(1.+2.3*dot(tailP,tailP));
+  localLight=headlamps(sampleP)+vec3(.83,.030,.009)*tail*(.045+.55*groundPlane.z);`:`vec3 st=(vSun*vec4(sampleP+normalize(${sun})*.065,1.)).xyz*.5+.5;
+  float border=max(abs(st.x-.5),abs(st.y-.5));
+  float exposure=1.;
+  if(border<.494&&st.z>.001&&st.z<.999)
+    exposure=mix(texture(sunDepth,vec3(st.xy,st.z-.00036)),1.,smoothstep(.425,.494,border));`}
+  lightField=vec3(exposure,forward,mu);
   uv=corner;color=tint;params=state;
  }`,`#version 300 es
  precision highp float;
  in vec2 uv;
  in float aboveGround;
+ in vec3 lightField;
+ ${night?"in vec3 localLight;":""}
  in vec4 color;
  flat in vec4 params;
  flat in vec2 illumination;
@@ -5888,6 +6070,8 @@ function makeTrail(gl,k,small,compile){
   float lit=clamp(.55+dot(uv,illumination)*.57,0.,1.);
   vec2 offset=vec2(seed,seed*.7631);
   float grit0=texture(grit,uv*.137+offset).r;
+  float optical=0.;
+  bool volume=type<.5||type>4.5;
   if(type>4.5){
    // V33's original broad soft plume: same falloff and two-scale real
    // grit sampling / curl function. It now shares V34 terrain softness,
@@ -5899,7 +6083,8 @@ function makeTrail(gl,k,small,compile){
    float curl=clamp(.67+(a-.48)*2.25+(b-.5)*.9,.03,1.32);
    float contact=smoothstep(.045,.29,aboveGround);
    float edge=1.-smoothstep(.84,1.,max(abs(uv.x),abs(uv.y)));
-   pixel=vec4(color.rgb*(.83+.28*b)*(.91+.14*lit),color.a*fall*fall*curl*contact*edge);
+   optical=clamp(fall*curl,0.,1.);
+   pixel=vec4(color.rgb*(.83+.28*b),color.a*fall*fall*curl*contact*edge);
   }else if(type<.5){
    // A broken, translucent volume, not a soft-edged coloured disc.
    // Two lengths of turbulent structure, asymmetric erosion and an inward
@@ -5922,6 +6107,7 @@ function makeTrail(gl,k,small,compile){
    if(mat==1.)bright=.84+.22*lit+.10*wrinkle;              // soft snow
    if(mat==2.){bright=.82+.28*lit+.11*wisps;op*=.83;}      // water mist
    if(mat==3.)bright*=.88;                                // muddy aerosol
+   optical=clamp(density*cell*fade,0.,1.);
    pixel=vec4(color.rgb*bright,op);
   }else if(type<1.5){
    // Angular stone and irregular wet aggregate, three differently lit facets
@@ -5954,6 +6140,32 @@ function makeTrail(gl,k,small,compile){
    pixel=vec4(dye,color.a*edge*tip*torn*(.69+.29*glare));
   }
   if(pixel.a<.0065)discard;
+  // Approximate one-scatter + skylight at optical depth. Dense centres
+  // self-shadow; forward scattering lights the fine veil facing the sun.
+  // The ten-centimetre motes do not acquire a screen-space glow.
+  float sunlight=lightField.x,phase=lightField.y;
+  vec3 scattered;
+  ${night?`float aperture=volume?.86+.25*(1.-optical):1.06;
+  vec3 fill=${stageFill}*(volume?.27:.32);
+  scattered=pixel.rgb*(fill+localLight*aperture);
+  if(mat==2.)scattered+=localLight*(volume?.035:(.055+.15*lit));`:`vec3 sky=${stageFill};
+  vec3 key=${stageKey};
+  float orientation=.52+.48*lit;
+  float shoulder=volume?(1.-.43*optical):.86;
+  float aniso=volume?(mat==0.?1.75:mat==1.?1.18:mat==2.?1.45:.42):.34;
+  vec3 tint=mat==0.?vec3(1.15,1.01,.78):mat==1.?vec3(1.03,1.01,.99):vec3(1.);
+  vec3 indirect=sky*(volume?.78-.16*optical:.75);
+  if(mat==1.){indirect=sky*vec3(.94,1.,1.075)*(volume?1.22-.09*optical:1.09);key=mix(key,vec3(dot(key,vec3(.23,.65,.12))),.58);}
+  vec3 direct=key*(.68*orientation+phase*phase*aniso*2.7*tint)*shoulder;
+  scattered=pixel.rgb*(indirect+sunlight*direct);
+  if(mat==2.&&!volume)scattered+=sunlight*key*.18*pow(lit,6.); `}
+  // Modulate extinction, not brightness, to restore a coherent body in
+  // overlapping broad/fine clouds while keeping the wind-torn rims clear.
+  if(volume){float tau=pixel.a*(type>4.5?1.35:1.55)*(mat==2.?.94:1.);
+    pixel.a=1.-exp(-tau);}
+  float peak=max(max(scattered.r,scattered.g),scattered.b);
+  float shoulderRGB=peak>.81?(.81+.19*(1.-exp(-max(0.,peak-.81)/.19)))/peak:1.;
+  pixel.rgb=scattered*shoulderRGB;
  }`);
  const vao=gl.createVertexArray(),vbo=gl.createBuffer();
  gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
@@ -6046,7 +6258,7 @@ function makeTrail(gl,k,small,compile){
    }
   }
  }
- return (x,reset)=>{
+ return (x,reset,sceneSun)=>{
   if(reset||prev&&x.t<prev.t){prev=null;broad.length=dust.length=bits.length=0;offset.fill(0);cloudClock.fill(-9);broadClock.fill(-9);seeds.splice(0,4,7123,6274,13951,31627)}
   if(!prev||prev.t!==x.t)source(x);prev=x;
   if(broad.length>broadCap)broad.splice(0,broad.length-broadCap);
@@ -6095,7 +6307,14 @@ function makeTrail(gl,k,small,compile){
   const det=a[0]*b[1]-a[1]*b[0];
   const gx=Math.abs(det)>1e-5?clamp((a[2]*b[1]-b[2]*a[1])/det,-1.3,1.3):0;
   const gy=Math.abs(det)>1e-5?clamp((a[0]*b[2]-b[0]*a[2])/det,-1.3,1.3):0;
-  gl.uniform4f?.(effect.u.groundPlane,gx,gy,0,0);
+  gl.uniform4f?.(effect.u.groundPlane,gx,gy,vv.brake||0,0);
+  if(effect.u.sprayEye!=null)gl.uniform4f(effect.u.sprayEye,x.eye[0],x.eye[1],x.eye[2],1);
+  if(sceneSun&&effect.u.vSun!=null)gl.uniformMatrix4fv(effect.u.vSun,false,sceneSun);
+  if(night&&x.chassis&&effect.u.beamOrigin!=null){
+   const a=x.chassis;
+   gl.uniform4f(effect.u.beamOrigin,a[12]+a[4]*1.63,a[13]+a[5]*1.63,a[14]-.565+a[6]*1.63,1);
+   gl.uniform4f(effect.u.stageAim,a[4],a[5],a[6],1);
+  }
   gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n);
  };
 }
@@ -7013,6 +7232,11 @@ void main(){
    float facing=abs(dot(toEye.xy/max(.001,length(toEye.xy)),vec2(-right.y,right.x)));
    profileFade=(1.-.73*smoothstep(.54,.99,elevated))*smoothstep(.045,.30,facing);
  }
+ // A low-cost smooth crown normal in the planted local frame, independent
+ // of eye yaw or LOD. The captured side of a whole tree is not a flat
+ // upward-facing piece of paper. The two crossed profiles share the zenith.
+ float radial=v.x*2.-1.;
+ leafNormal=normalize(vec3(right*radial*.85,.34+.86*v.y));
  index=index*2+int(parity);
  float z=(bounds.z+(v.y-.5)*bounds.y)*scaleRot.z;
  vec2 xy=right*(v.x*2.-1.)*bounds.x*scale;
@@ -7332,12 +7556,13 @@ precision highp int;
 in vec3 P,N,C,rest;
 in vec2 uv,occlusion;
 flat in int tag;
-uniform vec4 localEye,info,drive,lighting;
+uniform vec4 localEye,info,drive,lighting,eye;
 uniform sampler2D probe,oldProbe,cabinProbe,grit,flock,displayTex,fibre,leather,outsideTex;
 uniform mat4 reflectionBody,liveReflectionView;
 uniform vec4 probeBlend,previousOrigin,currentOrigin;
 uniform int groupID;
 out vec4 pixel;
+// FIR_CABIN_STAGE_PROFILE
 float sat(float f){return clamp(f,0.,1.);}
 float boxlight(vec2 p,float b){
  float d=max(abs(p.x),abs(p.y));
@@ -7494,6 +7719,37 @@ float cabinCarbon(vec2 p){
  return mix(.54,pattern,resolved);
 }
 // END_CABIN_MATERIAL_WEAR_V37
+// V40 daylight enters from the actual three apertures in the cabin. This
+// computes an illumination ratio in linear light, then returns it in the
+// display space of the authored cabin finishes. The live display is emissive.
+vec3 cabinIncident(vec3 n,bool isHood){
+#ifdef FIR_CABIN_STAGE_LIGHT
+ vec3 keyLocal=normalize(transpose(mat3(reflectionBody))*sunlight);
+ vec3 wn=normalize(mat3(reflectionBody)*n);
+ vec3 wp=(reflectionBody*vec4(P,1.)).xyz;
+ float gate=isHood?1.:lights(keyLocal,.095);
+ float incidence=max(0.,dot(n,keyLocal)),lit=0.;
+ if(gate*incidence>.001)lit=gate*incidence*shelter(wp,wn);
+ // Coarsely filtered radiance straight through the windscreen/side glass.
+ // Interpolate exactly the two completed world probes; never mix torn faces.
+ vec3 ray=normalize(mat3(reflectionBody)*vec3(n.x*.65,.82,.12+.31*max(n.z,0.)));
+ vec3 local=ambientLight;
+ if(probeBlend.y>=1.){
+  vec2 at=probeCoord(ray,4.,probeBlend.y);
+  vec3 raw=mix(textureLod(oldProbe,at,4.).rgb,textureLod(probe,at,4.).rgb,probeBlend.x);
+  local=pow(max(raw,vec3(0.)),vec3(2.2));
+ }
+ vec3 passive=mix(vec3(luminance(local)),local,.40);
+ vec3 fill=mix(vec3(luminance(ambientLight)),ambientLight,.28)*.59+passive*.67+vec3(.20);
+ // A rally car's lamps face outwards. At night the instrument backlights
+ // remain legible, not a spurious daytime skylight illuminating the wheel.
+ if(cabinNight)fill=vec3(.020)+ambientLight*.11+passive*.24;
+ vec3 lux=fill+keyLight*lit*(isHood?1.22:1.72);
+ return sqrt(clamp(lux,vec3(.014),vec3(2.55)));
+#else
+ return vec3(1.);
+#endif
+}
 float hash(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
 void main(){
  vec3 view=normalize(localEye.xyz-P),n=normalize(N);
@@ -7690,8 +7946,13 @@ void main(){
  }else if(tag==5){c=C*.96;spec=0.;ao=1.;}
  else if(tag==6){c=texture(displayTex,uv).rgb*(.89+lighting.x*.1)+.041*pow(1.-uv.y,2.);spec=glossy*.047;ao=1.;}
  if(tag!=5&&tag!=6){
-  c=(c+spec*vec3(.882,.938,.986)+glints)*ao*exposure;
-  c=c*vec3(.983,.997,1.007)+vec3(.018,.0185,.019);
+  bool visor=groupID==2&&tag==3;
+  vec3 incidentScale=visor?vec3(1.):cabinIncident(n,tag==14);
+  // Actual capture radiance on the visor must not be lit twice. Nonmetal
+  // materials keep their V37 grain, twill, wear and skinning with physical
+  // aperture lighting and a small stage-relative black level instead of grey.
+  c=((c+spec*vec3(.98,.99,1.))*incidentScale+glints*mix(incidentScale,vec3(1.),.33))*ao*exposure;
+  if(!visor)c+=vec3(.006)*incidentScale;
  }
  c+=(hash(gl_FragCoord.xy)-.5)*.009;
  pixel=vec4(c,1.);
@@ -7822,23 +8083,36 @@ precision highp float;
 in vec2 uv;
 uniform sampler2D frameTex;
 uniform vec4 info;
+uniform vec4 photoOptics;
 out vec4 pixel;
+// Small camera exposure correction in display space, followed by a hue-preserving
+// highlight shoulder. The actual geometry/material lighting is upstream.
+vec3 photoGrade(vec3 rgb,float gain){
+ vec3 c=max(rgb,vec3(0.))*gain;
+ float peak=max(c.r,max(c.g,c.b));
+ if(peak>.94){
+  float shoulder=.94+.06*(1.-exp(-(peak-.94)/.06));
+  c*=shoulder/max(peak,.001);
+ }
+ return c;
+}
+
 float hash(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
 void main(){
  vec2 texel=1./vec2(textureSize(frameTex,0));
  vec2 s=(uv-.5);
- vec2 spread=texel*.775;
+ vec2 spread=texel*.586;
  vec3 raw=texture(frameTex,uv).rgb;
- vec3 c=.427*raw;
+ vec3 c=.618*raw;
  vec3 a=texture(frameTex,uv+spread).rgb,b=texture(frameTex,uv-spread).rgb;
  vec3 d=texture(frameTex,uv+spread*vec2(1.,-1.)).rgb,e=texture(frameTex,uv+spread*vec2(-1.,1.)).rgb;
- c+=(a+b+d+e)*.14325;
+ c+=(a+b+d+e)*.0955;
  vec3 halo=textureLod(frameTex,uv,3.1).rgb;
  vec3 wide=textureLod(frameTex,uv,5.0).rgb;
- c+=.091*max(halo-.418,0.)+.083*max(wide-.321,0.);
+ c+=(photoOptics.y>.5?.09:.052)*max(halo-.72,0.)+.034*max(wide-.74,0.);
  c*=1.029-.245*dot(s,s);
- c=vec3(.013,.014,.016)+max(vec3(.0),c-.015);
- c+=(hash(gl_FragCoord.xy+fract(info.x)*173.)-.5)*.013;
+ c=photoGrade(c,photoOptics.x);
+ c+=(hash(gl_FragCoord.xy+fract(info.x)*173.)-.5)*.009;
  pixel=vec4(c,1.);
 }
 `;async function ks(r){if(globalThis.BUNDLE&&BUNDLE[r]!=null){let t=atob(BUNDLE[r]),n=new Uint8Array(t.length);for(let i=0;i<t.length;i++)n[i]=t.charCodeAt(i);return delete BUNDLE[r],new Response(n)}const leaves={"boughs.webp":"boughs-dea4e9154d3b3abd.webp","forest.webp":"forest-1a4442b48fcb6e5b.webp"};let e=await fetch("assets/"+(leaves[r]||r)+(leaves[r]?"":"?b=5"));if(!e.ok)throw Error(r+" could not load");return e}async function kl(r){
@@ -8063,6 +8337,26 @@ function cabinView(assets){
  activeCockpitVariant=profile;
  return {vertices:newV,indices:combined,groups:newGroups};
 }
+/* CAMERA_EXPOSURE_V40 */
+function photoExposureStep(previous,frame,night,cut=false){
+ const ambient=Number.isFinite(frame.ambient)?frame.ambient:(night?.48:.90);
+ // Conservative exposure compensation using the authored local route light
+ // field. Do not lift true night blacks or wash out snow.
+ const reference=night?.48:.90;
+ const goal=Math.max(night?-.08:-.22,Math.min(night?.08:.30,.78*Math.log2(reference/Math.max(.16,ambient))));
+ const time=Number.isFinite(frame.t)?frame.t:0;
+ if(!previous||cut||time<previous.time||time-previous.time>.40)return {ev:goal,time};
+ const dt=Math.min(.12,Math.max(0,time-previous.time));
+ const rate=goal>previous.ev?1.55:3.20;
+ return {ev:previous.ev+(goal-previous.ev)*(1-Math.exp(-dt*rate)),time};
+}
+function photoFocusDepth(frame){
+ if(!frame.cinematic||!frame.vehicle?.model||!frame.world)return 0;
+ const m=frame.vehicle.model,v=frame.world;
+ const depth=v[3]*m[12]+v[7]*m[13]+v[11]*(m[14]+.65)+v[15];
+ return Number.isFinite(depth)?Math.max(1.01,Math.min(180,depth)):0;
+}
+/* END_CAMERA_EXPOSURE_V40 */
 function Hs(r,e){RallyStage.prepareBackdrop(e);let t=r.getContext("webgl2",{antialias:!1,alpha:!1,powerPreference:"high-performance",depth:!1,stencil:!1});if(!t)throw Error("This game needs WebGL2. Enable hardware acceleration or try a different browser.");let n=t.getExtension("EXT_texture_filter_anisotropic"),i=t.getExtension("WEBGL_debug_renderer_info"),s=!!i&&/swiftshader|llvmpipe|software rasterizer|microsoft basic render/i.test(t.getParameter(i.UNMASKED_RENDERER_WEBGL)),a=t.getParameter(t.MAX_TEXTURE_SIZE),o=matchMedia("(pointer:coarse)").matches||a<=4096,l=s||o,terrain=e["course.json"]?.stage,extra=RallyStage.maps(terrain),c=[...Object.keys(An),"outsideTex","displayTex","mirrorTex","probe","frameTex","drops","wiperTex","cabinProbe","oldProbe","probeScratch",...Object.keys(extra),"sunDepth","carDepth","sceneDepth","livery"],h=(x,L,E)=>{E=RallyStage.shade(x,E,e["course.json"]?.stage);let R=t.createProgram();for(let[A,N]of[[t.VERTEX_SHADER,L],[t.FRAGMENT_SHADER,E]]){let z=t.createShader(A);if(t.shaderSource(z,N),t.compileShader(z),!t.getShaderParameter(z,t.COMPILE_STATUS))throw Error(x+" shader "+t.getShaderInfoLog(z));t.attachShader(R,z),t.deleteShader(z)}if(t.linkProgram(R),!t.getProgramParameter(R,t.LINK_STATUS))throw Error(x+" program "+t.getProgramInfoLog(R));let P={};t.useProgram(R);for(let A=0;A<t.getProgramParameter(R,t.ACTIVE_UNIFORMS);A++){let{name:N}=t.getActiveUniform(R,A);P[N]=t.getUniformLocation(R,N),c.includes(N)&&t.uniform1i(P[N],c.indexOf(N))}return{p:R,u:P}},u=h("Forest floor",Ci,Pi),f=h("Foliage",Is,Pi),d=h("Asphalt",Ci,Fs),p=h("Clouds",Ls,Us),g=h("Water",Ds,Ns),m=h("Cockpit",Ps,Os),cabinCapture=h("Static cabin reflection",Ps,cabinCaptureFS),_=h("Windscreen",Ii,Bs),y=h("Lens",Ii,zs),tracking=h("Chase lens",Ii,RallyStage.chaseLens),b=h("Forest edge",Rs,Cs),S=[u,b,f,d,p,g,m,_,y,tracking],M=(x,L)=>t.uniformMatrix4fv(x,!1,L);let probePrograms=[u,b,f,d,p];function I(x,which=S){for(let{p:L,u:E}of which){t.useProgram(L);for(let R of["eye","info","drive","plane"])E[R]&&t.uniform4fv(E[R],x[R]);if(E.vSun)M(E.vSun,solar.matrix);
 if(E.vCarSun)exterior.cast(E,x);
 if(E.flare){
@@ -8234,7 +8528,7 @@ function advanceProbe(x,cut){
  M(m.u.reflectionBody,x.chassis);M(m.u.liveReflectionView,x.view);
  t.uniform4f(m.u.previousOrigin,...origins[probeOld],1);t.uniform4f(m.u.currentOrigin,...origins[probeLive],1);
 }
-const syncYielding=RallyBarriers.propRenderer(t,earthVBO,e["earth.raw"]);function js(x){syncYielding(x);if(x.replayReset)At.first=undefined;let L=x.chase?null:At.advance(x.t,x.vel,x.drive[2]);
+let photoExposure=null;const syncYielding=RallyBarriers.propRenderer(t,earthVBO,e["earth.raw"]);function js(x){syncYielding(x);if(x.replayReset)At.first=undefined;let L=x.chase?null:At.advance(x.t,x.vel,x.drive[2]);
  solar.update(x);
  const cut=!!x.replayReset||!je||x.t<je.t||x.t-je.t>.40||Math.hypot(...x.probeWorldOrigin.map((v,i)=>v-je.probeWorldOrigin[i]))>6;
  if(x.chase){
@@ -8244,7 +8538,13 @@ const syncYielding=RallyBarriers.propRenderer(t,earthVBO,e["earth.raw"]);functio
  }else{
  Js(x);captureCabin(x);
  advanceProbe(x,cut||!!je?.chase);if(!terrain||["fir","wal","swe","alp"].includes(terrain.typ)){Qe.use();kn(x,x.mirror,2);Qe.filter()}
- It.use(),kn(x,x.world,0),Ni.use(),Bi(x,!0),Fn.use(.5),t.disable(t.DEPTH_TEST),t.useProgram(g.p),t.bindVertexArray(Zt),t.bindBuffer(w,Kt),L.length&&(t.bufferSubData(w,0,L),t.drawArraysInstanced(t.TRIANGLE_STRIP,0,4,L.length/8)),Fn.filter(),Nn.use(),t.useProgram(_.p),M(_.u.vp,x.view),zn(_),Bi(x,!1)}Nn.filter(),t.bindFramebuffer(t.FRAMEBUFFER,null),t.viewport(0,0,ot,lt),t.disable(t.DEPTH_TEST),(t.useProgram(tracking.p),t.uniform1i(tracking.u.cinematic,x.cinematic?1:0)),zn(x.chase?tracking:y),je=x,Bn++}return{paint:js,cpu:s,resize:$t,scale(x){On!==x&&(On=x,$t())},error:()=>t.getError(),get stats(){return{width:ot,height:lt,cpu:s,probes:Bn,drops:At.beads.length}}}}// The original no-metadata Fir Pass intentionally keeps its V7 mix bit for bit.
+ It.use(),kn(x,x.world,0),Ni.use(),Bi(x,!0),Fn.use(.5),t.disable(t.DEPTH_TEST),t.useProgram(g.p),t.bindVertexArray(Zt),t.bindBuffer(w,Kt),L.length&&(t.bufferSubData(w,0,L),t.drawArraysInstanced(t.TRIANGLE_STRIP,0,4,L.length/8)),Fn.filter(),Nn.use(),t.useProgram(_.p),M(_.u.vp,x.view),zn(_),Bi(x,!1)}Nn.filter(),t.bindFramebuffer(t.FRAMEBUFFER,null),t.viewport(0,0,ot,lt),t.disable(t.DEPTH_TEST),(t.useProgram(tracking.p),t.uniform1i(tracking.u.cinematic,x.cinematic?1:0));
+ const output=x.chase?tracking:y,night=terrain?.typ==="alp";
+ photoExposure=photoExposureStep(photoExposure,x,night,cut);
+ const focus=photoFocusDepth(x),blur=Math.max(1.25,Math.min(l?3.1:5.2,Math.min(ot,lt)*.008));
+ t.useProgram(output.p);
+ t.uniform4f(output.u.photoOptics,Math.pow(2,photoExposure.ev/2.2),night?1:0,focus,blur);
+ zn(output);je=x;Bn++;}return{paint:js,cpu:s,resize:$t,scale(x){On!==x&&(On=x,$t())},error:()=>t.getError(),get stats(){return{width:ot,height:lt,cpu:s,probes:Bn,drops:At.beads.length}}}}// The original no-metadata Fir Pass intentionally keeps its V7 mix bit for bit.
 function rallyStageTyres(stage,d){
  if(!stage||stage.typ==='fir'||typeof RallyStage==='undefined')return null;
  const m=RallyStage.surface(stage,Number.isFinite(d)?d:0);

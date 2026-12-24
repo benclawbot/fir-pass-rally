@@ -1,0 +1,310 @@
+{
+  "scope": "V39 versus the V40 environment patch, before combined final optics/car/particles.",
+  "measurement": "Native GLES3 renderer on Mesa llvmpipe, not measured physical GPU FPS.",
+  "runs": [
+    {
+      "view": "compact-final-turini-entrevaux",
+      "stage": "turini-entrevaux",
+      "station_m": 600,
+      "size": [
+        844,
+        390
+      ],
+      "programs_linked": 17,
+      "state_commands": 1867,
+      "same_nonshader_draw_state": true,
+      "same_binary_buffers": true,
+      "mean_luma_display_codes": [
+        26.083,
+        37.0
+      ],
+      "pixels_all_channels_above_247_pct": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "view": "compact-final-vargasen",
+      "stage": "vargasen",
+      "station_m": 600,
+      "size": [
+        844,
+        390
+      ],
+      "programs_linked": 17,
+      "state_commands": 1755,
+      "same_nonshader_draw_state": true,
+      "same_binary_buffers": true,
+      "mean_luma_display_codes": [
+        66.529,
+        71.649
+      ],
+      "pixels_all_channels_above_247_pct": [
+        0.521,
+        0.0
+      ]
+    },
+    {
+      "view": "final-fafe-chase-0",
+      "stage": "fafe",
+      "station_m": 1730,
+      "size": [
+        960,
+        540
+      ],
+      "programs_linked": 17,
+      "state_commands": 1476,
+      "same_nonshader_draw_state": true,
+      "same_binary_buffers": true,
+      "mean_luma_display_codes": [
+        136.46,
+        139.955
+      ],
+      "pixels_all_channels_above_247_pct": [
+        0.0,
+        0.08
+      ]
+    },
+    {
+      "view": "final-fir-pass-chase-0",
+      "stage": "fir-pass",
+      "station_m": 250,
+      "size": [
+        960,
+        540
+      ],
+      "programs_linked": 17,
+      "state_commands": 1877,
+      "same_nonshader_draw_state": true,
+      "same_binary_buffers": true,
+      "mean_luma_display_codes": [
+        58.358,
+        56.593
+      ],
+      "pixels_all_channels_above_247_pct": [
+        0.0,
+        0.239
+      ]
+    },
+    {
+      "view": "final-forest-driver-0",
+      "stage": "ouninpohja",
+      "station_m": 1320,
+      "size": [
+        960,
+        540
+      ],
+      "programs_linked": 17,
+      "state_commands": 1581,
+      "same_nonshader_draw_state": true,
+      "same_binary_buffers": true,
+      "mean_luma_display_codes": [
+        48.148,
+        46.788
+      ],
+      "pixels_all_channels_above_247_pct": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "view": "final-monte-lerno-chase-0",
+      "stage": "monte-lerno",
+      "station_m": 1475,
+      "size": [
+        960,
+        540
+      ],
+      "programs_linked": 17,
+      "state_commands": 1592,
+      "same_nonshader_draw_state": true,
+      "same_binary_buffers": true,
+      "mean_luma_display_codes": [
+        110.672,
+        110.735
+      ],
+      "pixels_all_channels_above_247_pct": [
+        0.001,
+        0.002
+      ]
+    },
+    {
+      "view": "final-ouninpohja-chase-0",
+      "stage": "ouninpohja",
+      "station_m": 525,
+      "size": [
+        960,
+        540
+      ],
+      "programs_linked": 17,
+      "state_commands": 1649,
+      "same_nonshader_draw_state": true,
+      "same_binary_buffers": true,
+      "mean_luma_display_codes": [
+        115.9,
+        113.935
+      ],
+      "pixels_all_channels_above_247_pct": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "view": "final-panzerplatte-chase-0",
+      "stage": "panzerplatte",
+      "station_m": 325,
+      "size": [
+        960,
+        540
+      ],
+      "programs_linked": 17,
+      "state_commands": 1662,
+      "same_nonshader_draw_state": true,
+      "same_binary_buffers": true,
+      "mean_luma_display_codes": [
+        102.499,
+        102.081
+      ],
+      "pixels_all_channels_above_247_pct": [
+        0.075,
+        0.0
+      ]
+    },
+    {
+      "view": "final-sweet-lamb-chase-0",
+      "stage": "sweet-lamb",
+      "station_m": 812,
+      "size": [
+        960,
+        540
+      ],
+      "programs_linked": 17,
+      "state_commands": 1678,
+      "same_nonshader_draw_state": true,
+      "same_binary_buffers": true,
+      "mean_luma_display_codes": [
+        83.509,
+        81.602
+      ],
+      "pixels_all_channels_above_247_pct": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "view": "final-turini-entrevaux-chase-.47",
+      "stage": "turini-entrevaux",
+      "station_m": 266,
+      "size": [
+        960,
+        540
+      ],
+      "programs_linked": 17,
+      "state_commands": 1743,
+      "same_nonshader_draw_state": true,
+      "same_binary_buffers": true,
+      "mean_luma_display_codes": [
+        29.257,
+        28.737
+      ],
+      "pixels_all_channels_above_247_pct": [
+        0.119,
+        0.0
+      ]
+    },
+    {
+      "view": "final-turini-entrevaux-driver-0",
+      "stage": "turini-entrevaux",
+      "station_m": 266,
+      "size": [
+        960,
+        540
+      ],
+      "programs_linked": 17,
+      "state_commands": 1754,
+      "same_nonshader_draw_state": true,
+      "same_binary_buffers": true,
+      "mean_luma_display_codes": [
+        26.139,
+        33.64
+      ],
+      "pixels_all_channels_above_247_pct": [
+        0.246,
+        0.0
+      ],
+      "roi_xyxy": {
+        "unlit_sky": [
+          280,
+          15,
+          795,
+          155
+        ],
+        "lit_road": [
+          631,
+          240,
+          835,
+          314
+        ],
+        "guardrail": [
+          526,
+          183,
+          560,
+          200
+        ]
+      },
+      "roi_before_after_display_codes": {
+        "unlit_sky": [
+          14.322,
+          8.709
+        ],
+        "lit_road": [
+          54.227,
+          90.558
+        ],
+        "guardrail": [
+          119.266,
+          108.099
+        ]
+      }
+    },
+    {
+      "view": "final-vargasen-chase-0",
+      "stage": "vargasen",
+      "station_m": 950,
+      "size": [
+        960,
+        540
+      ],
+      "programs_linked": 17,
+      "state_commands": 1766,
+      "same_nonshader_draw_state": true,
+      "same_binary_buffers": true,
+      "mean_luma_display_codes": [
+        150.462,
+        159.924
+      ],
+      "pixels_all_channels_above_247_pct": [
+        2.999,
+        0.0
+      ]
+    }
+  ],
+  "headlamp_sweep": [
+    {
+      "view": "0000-bodyLeft",
+      "lit_roadside_centroid_x": 380.283
+    },
+    {
+      "view": "0001-straight",
+      "lit_roadside_centroid_x": 561.495
+    },
+    {
+      "view": "0002-bodyRight",
+      "lit_roadside_centroid_x": 729.251
+    },
+    {
+      "view": "0003-cameraOnly",
+      "lit_roadside_centroid_x": 683.825
+    }
+  ]
+}

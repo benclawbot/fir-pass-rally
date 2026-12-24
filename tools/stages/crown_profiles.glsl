@@ -94,6 +94,11 @@ void main(){
    float facing=abs(dot(toEye.xy/max(.001,length(toEye.xy)),vec2(-right.y,right.x)));
    profileFade=(1.-.73*smoothstep(.54,.99,elevated))*smoothstep(.045,.30,facing);
  }
+ // A low-cost smooth crown normal in the planted local frame, independent
+ // of eye yaw or LOD. The captured side of a whole tree is not a flat
+ // upward-facing piece of paper. The two crossed profiles share the zenith.
+ float radial=v.x*2.-1.;
+ leafNormal=normalize(vec3(right*radial*.85,.34+.86*v.y));
  index=index*2+int(parity);
  float z=(bounds.z+(v.y-.5)*bounds.y)*scaleRot.z;
  vec2 xy=right*(v.x*2.-1.)*bounds.x*scale;

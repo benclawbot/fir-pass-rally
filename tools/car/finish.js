@@ -93,7 +93,7 @@ vec3 displayColour(vec3 c){
 }
 vec3 fresnel(vec3 f0,float v){return f0+(1.-f0)*pow(1.-clamp(v,0.,1.),5.);}
 float ggx(float nH,float rough){
- float a=max(.055,rough*rough),a2=a*a;
+ float a=max(.032,rough*rough),a2=a*a;
  float d=nH*nH*(a2-1.)+1.;
  return a2/(pi*d*d);
 }
@@ -130,6 +130,20 @@ vec3 localIBL(vec3 dir,float rough){
  vec3 a=garageSample(oldProbe,previousOrigin.xyz,dir,level);
  vec3 b=garageSample(probe,currentOrigin.xyz,dir,level);
  return mix(a,b,probeBlend.x);
+}
+// V40: local diffuse irradiance, not another reflection pass. Broad rays reuse
+// the existing complete filtered stage probes. No readback, random rays or
+// geometry rendered for lighting. Each face stays inside its atlas gutter.
+vec3 bodyHemisphere(vec3 dir){
+ if(probeBlend.y<1.)return linearColour(tourLandscape(dir));
+ vec2 coord=garageProbeCoord(dir,4.,probeBlend.y);
+ return linearColour(mix(textureLod(oldProbe,coord,4.).rgb,textureLod(probe,coord,4.).rgb,probeBlend.x));
+}
+float filteredLobe(float base,vec3 n){
+ // Widen only unresolved normal footprints. Resolved curved panels keep a
+ // concentrated moving sun glint while sub-pixel edges don't flicker.
+ vec3 nx=dFdx(n),ny=dFdy(n);
+ return sqrt(base*base+clamp(.20*(dot(nx,nx)+dot(ny,ny)),0.,.075));
 }
 void main(){
  vec3 V=normalize(eye.xyz-P),n=normalize(N);
@@ -168,28 +182,36 @@ void main(){
  float metalness=metal?.84:part==18?.16:0.;
  vec3 dirt=${vec(splatter)}*(.64+.74*fine.r);
  vec3 albedo=linearColour(mix(tint,dirt,mud));
- float localAO=clamp(.18+.94*irradiance,.23,1.);
- float groundAO=.75+.25*smoothstep(.03,.48,rest.z);
+ float localAO=clamp(.13+.99*irradiance,.17,1.);
+ // Real vertex occlusion and wheel-arch height, not a screen-space vignette.
+ float groundAO=mix(.61,1.,smoothstep(.025,.61,rest.z));
  float ao=localAO*groundAO;
  if(part==6||part==7)ao*=.52;
  // Keep diffuse/coat energies distinct: diffuse uses both sky and floor
  // bounce, whereas the glossy coat mirrors the REAL local scenery.
  vec3 env=linearColour(localIBL(R,rough));
- vec3 bounce=linearColour(${vec(splatter)});
- vec3 fill=ambientLight*(.30+.49*smoothstep(-.15,.97,n.z))*(.78+.22*state.z)+bounce*.17*(1.-max(0.,n.z));
- fill*=.70+.30*sunShadow;
+ vec3 skyIrradiance=bodyHemisphere(normalize(vec3(.60*n.xy,.87+.06*n.z)));
+ vec3 roadIrradiance=bodyHemisphere(normalize(vec3(.46*n.xy,-.82)));
+ float skySide=smoothstep(-.79,.93,n.z);
+ // A shaded fir canopy and a sky over white snow are not the same fill.
+ // Mean the hemispheres in linear light; the belly can receive road bounce
+ // but the enclosed arches and tyre footprint remain dark.
+ vec3 sampled=mix(roadIrradiance,skyIrradiance,.16+.70*skySide);
+ vec3 fill=ambientLight*(.17+.42*skySide)*(.75+.25*state.z)
+    +sampled*(.34+.21*skySide);
+ fill*=.76+.24*sunShadow;
  vec3 key=keyLight*nL*shade;
  vec3 f0=mix(vec3(.040),albedo,metalness);
  vec3 F=fresnel(f0,nV);
  vec3 diffuse=albedo*(1.-metalness)*(1.-F)*(fill+key*1.20)*ao;
  vec3 envSpec=env*F*(.60+.40*ao)*(1.-.64*rough);
- vec3 spec=directBRDF(f0,rough,nV,nL,nH,vH)*key*1.18;
+ vec3 spec=directBRDF(f0,filteredLobe(rough,n),nV,nL,nH,vH)*key*1.18;
  // Vehicle paint has a thin clear coat over the actual livery; a gentle
  // orange-peel modulation breaks perfect toy-like plastic highlights.
  float clear=paint?(1.-mud*.87)*mix(.28,.91,gloss):0.;
- float clearRough=clamp(.19+.12*mud+(fine.b-.5)*.037,.15,.36);
+ float clearRough=filteredLobe(clamp(${wet?".228":".135"}+.18*mud+(fine.b-.5)*.030,.13,.41),n);
  vec3 Fcoat=fresnel(vec3(.042),nV)*clear;
- vec3 coated=env*Fcoat*(.83+.17*ao)*1.07;
+ vec3 coated=env*Fcoat*(.77+.23*ao)*1.28;
  vec3 coatSun=directBRDF(vec3(.04),clearRough,nV,nL,nH,vH)*key*clear*.92;
  vec3 col=(diffuse+envSpec*(1.-.43*clear)+spec*(1.-.28*clear))*(1.-Fcoat)+coated+coatSun;
  if(part==14)col+=env*.08*(.4+.6*ao);
@@ -198,7 +220,10 @@ void main(){
    // Tinted transparency, grazing reflectance and front/rear scene detail,
    // with the original mesh/cage still visible through the pane.
    vec3 fg=fresnel(vec3(.041),nV);
-   col=env*(.24+.75*fg)+vec3(.004,.006,.009)+spec;
+   // The neutral laminated pane has a strong sky-facing reflection, but
+   // a frontal view still transmits the actual cage/cabin. Sharper direct
+   // sunlight travels with the real world sun rather than a painted streak.
+   col=env*(.29+.86*fg)+vec3(.0033)+spec;
    alpha=.65+.23*pow(1.-nV,3.)+.065*sky;
  }
  // Analogue pedal pressure controls only real stop emitters. Keep the
@@ -227,7 +252,8 @@ void main(){
    float fluting=smoothstep(.55,.93,sin(rest.x*470.))*(1.-smoothstep(.004,.022,fwidth(rest.x)));
    col+=fluting*.052*env;
  }else if(part==13)col+=albedo*${night?".23":".045"};
- ${night?`col+=vec3(.008,.014,.038)*albedo+vec3(.010,.003,.002)*max(0.,-n.y);`:""}
+ // No camera-facing blue or amber night rim. A rim must come from a real
+ // reflecting sky/tree/road, an actual lamp, or the resolved stage key.
  pixel=vec4(displayColour(col),alpha);
 }`;
 }

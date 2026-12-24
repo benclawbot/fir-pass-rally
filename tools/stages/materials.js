@@ -109,8 +109,12 @@ function foliageColour(k){
   c*=mix(vec3(.82,.93,.93),vec3(1.07,1.04,.94),tip);
   c*=.90+.16*tip+.11*(tintPatch-.5);
   ${k==="swe"?`
-   float frost=smoothstep(.185,.45,brightness+.093*n.z+.12*(texture(grit,P.xy*.304+P.z*.083).r-.5));
-   c=mix(c,vec3(.713,.797,.864),.86*frost);
+   float snowGrain=texture(grit,P.xy*.304+P.z*.083).r;
+   // Snow settles preferentially on upward branchlets; dark gaps and
+   // trunks remain visible even inside a heavily frosted crown.
+   float frost=smoothstep(.16,.51,brightness+.072*max(n.z,0.)+.205*(snowGrain-.46));
+   vec3 cap=vec3(.866,.903,.92)*(.89+.19*snowGrain);
+   c=mix(c,cap,.92*frost);
   `:k==="wal"?`
    c=mix(c,c*vec3(1.4,1.,.81),smoothstep(.52,.72,texture(grit,P.xy*.072).r)*.58);
   `:k==="fir"?`
@@ -140,7 +144,9 @@ function trackside(k){
   float grain=texture(grit,uv*vec2(.51,1.7)).b;
   float glint=.076+.47*pow(1.-abs(dot(n,ray/d)),3.);
   c=mix(C*(.73+.38*grain),tourLandscape(reflect(ray/d,n)),glint);
-  c+=headlamps(P)*.195;
+  // The steel is not self-emissive. A restrained return appears only
+  // where beams actually reach the facing rail; avoid blown white strips.
+  c+=min(headlamps(P),vec3(2.))*.016;
  }else if(tag==32){
   c=mix(C,vec3(.895,.884,.85),step(.5,fract(uv.x*2.2+uv.y*.42)));
  }else if(tag==33){
@@ -202,6 +208,10 @@ function trackside(k){
 }
 function shade(program,src,stage){
  const k=stage?.typ||"fir",night=k==="alp";
+ // Only the cockpit opts into this block. The fragment template’s neutral
+ // fallback can still be compiled independently by the legacy shader check.
+ if(program==="Cockpit")return src.replace("// FIR_CABIN_STAGE_PROFILE",
+  "#define FIR_CABIN_STAGE_LIGHT 1\n"+sceneryLight(k)+"\nconst bool cabinNight="+(night?"true":"false")+";");
  if(program==="Asphalt")return roadShader(k);
  if(program==="Clouds")return `#version 300 es
 precision highp float;
@@ -257,11 +267,16 @@ void main(){
  }
  // No switching between competing geometry at a distance threshold.
  if(m.a<(tuft==1?.217:tuft==2?.245:.32))discard;
- vec3 n=tuft==2?normalize(leafNormal):vec3(0.,0.,1.);
+ vec3 n=normalize(leafNormal);
  vec3 c=C*m.rgb;
  if(tuft!=1){${foliageColour(k)}}
- float shadow=d>72.||passKind!=0?1.:shelter(P,n);
- c*=incident(P,n,shadow,tuft==2?.67:.42);
+ float shadow=sceneryVisibility(P,n,passKind);
+ float blade=smoothstep(.046,.46,m.g)*m.a;
+ vec3 flux=incident(P,n,shadow,tuft==1?.83:.52);
+ // Real alpha-cut foliage, not a glowing outline: scatter appears inside
+ // the blade where light arrives from behind, not in bark or sky pixels.
+ if(tuft!=1)flux+=leafFlux(n,ray/d,shadow,blade);
+ c=sceneryDiffuse(c,flux);
  pixel=vec4(atmosphere(c,ray,d),passKind==1?d/(d+6.):1.);
 }`;
  if(program==="Forest floor"||program==="Foliage"){
@@ -293,8 +308,10 @@ vec3 tourTri(sampler2D tex,vec3 p,vec3 n,float scale){
 }
 void main(){`)+body+`
  vec3 normal=tag==2&&n.z<.0?-n:n;
- float direct=d>72.||passKind!=0?1.:shelter(P,normal);
- c*=incident(P,normal,direct,${plants?"tag==3?.78:.34":"tag==30?.81:.23"});
+ float direct=sceneryVisibility(P,normal,passKind);
+ vec3 flux=incident(P,normal,direct,${plants?"tag==3?.76:.30":"tag==30?.82:.19"});
+ ${plants?"if(tag==3)flux+=leafFlux(normal,ray/max(d,.001),direct,smoothstep(.034,.40,luminance(c)));":""}
+ c=sceneryDiffuse(c,flux);
  ${night?`
   if(tag==25)c+=C*vec3(5.6,2.18,.65)*(.72+.18*texture(grit,P.xy).g);
   if(tag==37)c+=C*headlamps(P)*.68;
