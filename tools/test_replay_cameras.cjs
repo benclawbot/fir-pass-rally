@@ -48,6 +48,15 @@ function project(f,boxes){
  }
  return {minW,edge:Math.max(Math.abs(loX),Math.abs(hiX),Math.abs(loY),Math.abs(hiY)),width:(hiX-loX)*.5,height:(hiY-loY)*.5};
 }
+// Real optical axis from two points along the projected centre ray,
+// after camera lead-room, target spring, road height and lens framing.
+function pitch(f){
+ const near=mul(f.inv,[0,0,-1,1]),far=mul(f.inv,[0,0,.9,1]),
+  [x,y,z]=near.slice(0,3).map((v,k)=>far[k]/far[3]-v/near[3]);
+ return Math.abs(Math.atan2(z,Math.hypot(x,y))*180/Math.PI);
+}
+const rejectNadir=process.env.RALLY_CAMERA_BASELINE!=='1';
+let maxPitch=0,steep=0;
 const stateKeys=['d','lat','vel','side','yaw','air','airborne','airTrim','heave','crossfall','grade','roll','pitch','rough','steer','roadWheelAngle','frontSpin','rearSpin','rearLock','slip','brake','t','gear','rev','gas','off','crash','burnSpeed','limiting','landingShake','bump','skid','clock','done'];
 const capture=g=>Object.fromEntries(stateKeys.map(k=>[k,g[k]]));
 function tape(qa,c,carIndex,stageIndex){
@@ -98,6 +107,9 @@ for(const [ci,id] of ['works','i20','a3','gr'].entries()){
    for(const aspect of [16/9,19.5/9,9/16]){
     const q=aspect===16/9?f:g.frame(aspect,"cinematic"),p=project(q,boxes);
     total++;minDepth=Math.min(minDepth,p.minW);
+    const angle=pitch(q);assert(Number.isFinite(angle));maxPitch=Math.max(maxPitch,angle);
+    if(angle>55.001){steep++;if(rejectNadir)assert(false,st.id+' '+id+' '+t+' '+q.cinematicShot+' steep lens '+angle);}
+    if(rejectNadir)assert.notEqual(q.cinematicShot,'overhead','deprecated nadir fallback returned');
     if(p.edge>.999||p.minW<.09){clipped++;localClip++;if(exceptions.length<25)exceptions.push({id,stage:st.id,t,aspect,shot:q.cinematicShot,...p})}
    }
    if(i%29===0){
@@ -108,8 +120,11 @@ for(const [ci,id] of ['works','i20','a3','gr'].entries()){
   console.log(id,st.id,rows.at(-1));
  }
 }
-console.log(JSON.stringify({total,clipped,minDepth,ground,staticDrift,movingSpeed,shots,exceptions,rows},null,2));
+console.log(JSON.stringify({total,clipped,minDepth,ground,staticDrift,movingSpeed,maxPitch,steep,shots,exceptions,rows},null,2));
 assert(total>0&&clipped===0);assert(minDepth>.1);assert(ground>.15);
 assert(movingSpeed<55,"unexpected within-shot camera jump");
 assert(rows.some(r=>r.tripodFrames>0),"no genuine tripod shot");
-assert(Object.keys(shots).length>=5,"not enough distinct camera types");
+const full=!process.env.RALLY_CAMERA_CAR&&!process.env.RALLY_CAMERA_STAGE;
+if(full)assert(Object.keys(shots).length>=5,"not enough distinct camera types");
+if(rejectNadir){assert(steep===0&&maxPitch<=55.001,"direct overhead camera returned");
+if(full)assert(shots.aerial>0,"oblique aerial coverage missing");}

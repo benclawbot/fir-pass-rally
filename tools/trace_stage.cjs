@@ -121,17 +121,18 @@ if(process.env.RALLY_ROADSIDE_TRACE==="1"){
 }else if(process.env.RALLY_CINEMATIC_TRACE){
  // Use a real simulated run and a sampled tape, with the same camera
  // time/sample contract as the application's replay controller.
- game.reset(false);game.d=scene;game.vel=18;game.gear=3;
+ game.reset(false);game.d=scene;const matrix=process.env.RALLY_CINEMA_MATRIX==='1';
+ game.vel=matrix?17:18;game.gear=3;
  const course=assets["course.json"],data=[],keys=["d","lat","vel","side","yaw","air","airborne","airTrim","heave","crossfall","grade","roll","pitch","rough","steer","roadWheelAngle","frontSpin","rearSpin","rearLock","slip","brake","t","gear","rev","gas","off","crash","burnSpeed","limiting","landingShake","bump","skid","clock"];
  const capture=()=>Object.fromEntries(keys.map(k=>[k,game[k]]));
  for(let i=0;i<=120*31;i++){
-  if(i%12===0)data.push(capture());
+  if(i%(matrix?4:12)===0)data.push(capture());
   const here=ctx.qa.ie(course,game.d),next=ctx.qa.ie(course,game.d+7+Math.abs(game.vel)*.5),alpha=here[3]+game.yaw;
   const dx=next[0]-here[0]-Math.cos(here[3])*game.lat,dy=next[1]-here[1]+Math.sin(here[3])*game.lat;
   const turn=Math.max(-1,Math.min(1,Math.atan(4.9*(dx*Math.cos(alpha)-dy*Math.sin(alpha))/Math.max(8,dx*dx+dy*dy))/(.465/(1+.0047*game.vel*game.vel))));
-  const accel=18-game.vel;game.tick(1/120,{auto:true,turn,gas:Math.max(0,Math.min(1,accel*.7)),brake:Math.max(0,Math.min(1,-accel*.5))});
+  const accel=(matrix?19:18)-game.vel;game.tick(1/120,{auto:true,turn:matrix?Math.abs(turn)>.40?Math.sign(turn):turn:turn,gas:Math.max(0,Math.min(1,accel*.7)),brake:Math.max(0,Math.min(1,-accel*.5))});
  }
- const tape={duration:31,sample(t){return data[Math.max(0,Math.min(data.length-1,Math.round(t*10)))]}};
+ const tape={duration:31,sample(t){return data[Math.max(0,Math.min(data.length-1,Math.round(t*(matrix?30:10))))]}};
  const picks=[2.3,6.5,10.3,14.2,19.1,24.1,28.4];if(process.env.RALLY_CINEMA_TIME)picks.splice(0,picks.length,...process.env.RALLY_CINEMA_TIME.split(",").map(Number));
  for(const tm of picks){
   Object.assign(game,tape.sample(tm));game.replayTime=tm;game.replayDuration=tape.duration;game.replayTimeline=tape;

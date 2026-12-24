@@ -4,7 +4,7 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V38 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V39 · Desktop and mobile
 
 Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to the driver or behind-driver cockpit view fitted to the selected car.
 
@@ -27,6 +27,12 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V39 · Driver handling settings and cinematic replay
+
+- **Handling** in the pause menu has two independent, persistent five-level sliders: steering sensitivity (Very low to Very high) and handling balance (More understeer to More oversteer). Reset handling returns both to the tested V38 default without altering vibration, gearbox or brake assist. [Handling settings and measurements](docs/v39-qa/handling-settings.md).
+- The replay director retains oblique aerial, tracking and roadside shots. The straight-down drone camera is removed; cinematic camera pitch is limited to 55° below horizontal. [Camera comparison and native QA](docs/v39-qa/cinematic-replay.md).
+- **Vibration: Full** is the default on new or reset storage; deliberate Low and Off choices remain saved. [Road feedback settings and checks](docs/vibration-v38.md).
 
 ### V38 · Braking stability, roadside interaction and vibration
 
@@ -312,6 +318,8 @@ node tools/test_stage_tour.cjs
 node tools/test_side_barriers.cjs
 node tools/test_full_geometry_drive.cjs
 node tools/test_turn_signs.cjs
+node tools/test_handling_options_v39.cjs
+node tools/test_replay_cameras.cjs
 node tools/test_braking_balance_v38.cjs
 node tools/test_roadside_v38.cjs
 node tools/test_vibration_v38.cjs

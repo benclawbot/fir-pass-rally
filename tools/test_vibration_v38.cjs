@@ -10,6 +10,12 @@ const ctx={T,Se:false,Pn:true,document:{hidden:false},performance:{now:()=>now},
  Y:(v,l,h)=>Math.min(h,Math.max(l,v)),RallyStage:q.RallyStage,Oe:{vibrationActuator:dual},
  navigator:{vibrate(ms){phone.push(ms);return true}},localStorage:{getItem(k){return settings.get(k)},setItem(k,v){settings.set(k,v)}},V:id=>{assert.equal(id,'vibration');return button},st:s=>labels.push(s)};
 vm.runInNewContext(src.split('/* ROAD_FEEDBACK */')[1].split('/* END_ROAD_FEEDBACK */')[0],ctx);
+// New installs and inaccessible/corrupt storage must boot with full feedback.
+const feedbackSource=src.split('/* ROAD_FEEDBACK */')[1].split('/* END_ROAD_FEEDBACK */')[0];
+for(const [saved,expected] of [[undefined,'Full'],['garbage','Full'],['','Full'],['1','Full'],['0.5','Low'],['0','Off'],[Symbol.for('blocked'),'Full']]){
+ const init={...ctx,localStorage:{getItem(k){if(saved===Symbol.for('blocked'))throw Error('storage denied');return k==='firPass.feel'?saved:null}}};
+ vm.runInNewContext(feedbackSource,init);assert.equal(init.vibrationName(),expected);
+}
 const update=(t)=>{now=t;ctx.updateRoad(now)};
 ctx.syncVibrationSetting();assert.equal(button.textContent,'Vibration: Full');
 update(0);const a=motors.at(-1);assert(a.weakMagnitude>0&&a.strongMagnitude>0);

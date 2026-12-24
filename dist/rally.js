@@ -5021,6 +5021,19 @@ const cinematicSequence=[
 ];
 const cinematicCycle=cinematicSequence.reduce((s,r)=>s+r[1],0),cinematicCache=new WeakMap(),cineSceneAssets=new WeakMap(),cineCoverCache=new WeakMap();
 const cineClamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+// Cinematic views remain oblique even in the last-resort raised rig.
+// Fifty-five degrees below horizontal is the hard limit, not a nadir view.
+const cineMaxSlope=Math.tan(55*Math.PI/180);
+function cineOblique(eye,target,heading){
+ const dx=eye.x-target.x,dy=eye.y-target.y,d=Math.hypot(dx,dy),
+  need=Math.max(0,(eye.z-target.z)/cineMaxSlope);
+ if(d>=need)return eye;
+ // Normally just extend the current camera rail outward. At a coincident
+ // switchback (zero radius), use the road's stable rear-facing orientation.
+ if(d<.001){eye.x=target.x-Math.sin(heading)*need;eye.y=target.y-Math.cos(heading)*need;}
+ else{eye.x=target.x+dx*need/d;eye.y=target.y+dy*need/d;}
+ return eye;
+}
 function cineRoad(course,d,lat=0){
  const [x,y,z,h,b,w]=ie(course,d),px=x+Math.cos(h)*lat,py=y-Math.sin(h)*lat;
  return new C(px,py,course.heightAt?.(px,py)??z+b*lat);
@@ -5129,7 +5142,7 @@ function cineTripod(car,shot){
    let score=0,clear=true,minDist=Infinity,maxDist=0;
    for(const s of samples){
     const target=cineRecordedPoint(c,s),dist=eye.distanceTo(target);
-    if(dist<4.45||dist>(low?77:116)||cineClearance(c,eye,target)>eye.z+.02){clear=false;break}
+    if(dist<4.45||dist>(low?77:116)||(eye.z-target.z)>.95*Math.hypot(eye.x-target.x,eye.y-target.y)||cineClearance(c,eye,target)>eye.z+.02){clear=false;break}
     score+=dist;minDist=Math.min(minDist,dist);maxDist=Math.max(maxDist,dist);
    }
    if(clear&&maxDist/minDist<(low?7.2:4.8)){
@@ -5146,19 +5159,26 @@ function cineTripod(car,shot){
 // route at fixed times, choose one side/corridor and a bounded constant lift,
 // then interpolate the dolly path continuously; do not switch viewpoints
 // in the middle of an occluded turn.
-function cineDollyPose(course,state,shot,sideSign,fraction,override){
+function cineDollyPose(course,state,shot,sideSign,fraction,override,lift=0){
  const s=state.d,at=ie(course,s),width=at[5],speed=Math.hypot(state.vel||0,state.side||0),u=shot.progress,e=u*u*(3-2*u);
  let back,side,height,label=shot.kind;
  switch(override||shot.kind){
   // A short, road-centred gimbal is less likely to be obscured by trees
   // at blind bends than a long boom. Keep a three-quarter view instead of
-  // defaulting immediately to a top-down camera on every forest shot.
+  // defaulting immediately to a distant drone camera on every forest shot.
   case "center-track":
    label=shot.kind==="head-on"||shot.kind==="low-pass"||shot.kind==="telephoto"?"front-gimbal":"rear-gimbal";
    back=(label==="front-gimbal"?1:-1)*(6.2+2.1*Math.sin(Math.PI*u));
    side=sideSign*width*.30*Math.sin(Math.PI*u);height=2.7+.8*Math.sin(Math.PI*u);break;
-  case "overhead":
-   label="overhead";back=-2.8-2*Math.sin(Math.PI*u);side=sideSign*width*.12+(state.lat||0);height=28+3*Math.sin(Math.PI*u);break;
+  case "high-track":{
+   // Elevated three-quarter drone: a genuine world-space boom from the
+   // tracked car, rather than looking straight down from the road centre.
+   // Heading-based separation avoids a hairpin doubling back underneath it.
+   const target=cineRecordedPoint(course,state),height=22+3*Math.sin(Math.PI*u)+lift;
+   const range=Math.max(30+5*Math.sin(Math.PI*u),height*1.12),
+    angle=(shot.heading??at[3])+sideSign*(.19+.32*fraction*Math.sin(Math.PI*u));
+   return {eye:target.clone().add(new C(-Math.sin(angle)*range,-Math.cos(angle)*range,height)),label:"high-track"};
+  }
   case "aerial":
    back=-21-6*Math.sin(Math.PI*u);side=sideSign*width*.34*Math.cos(Math.PI*u);height=16+5*Math.sin(Math.PI*u);break;
   case "orbit":
@@ -5175,9 +5195,9 @@ function cineDollyPose(course,state,shot,sideSign,fraction,override){
    back=-13-Math.min(8,speed*.07)+4*e;side=sideSign*width*.42*Math.sin(Math.PI*u);height=5.3+2.2*Math.sin(Math.PI*u);break;
  }
  const station=s+back,road=ie(course,station);
- side=override==="overhead"?side:cineClamp(side*fraction,-road[5]-.16,road[5]+.16);
- const eye=cineRoad(course,station,side);eye.z+=height;
- return {eye,label};
+ side=cineClamp(side*fraction,-road[5]-.16,road[5]+.16);
+ const eye=cineRoad(course,station,side);eye.z+=height+lift;
+ return {eye: cineOblique(eye,cineRecordedPoint(course,state),at[3]),label};
 }
 function cineDollyPlan(car,shot){
  const tape=car.replayTimeline;
@@ -5188,19 +5208,24 @@ function cineDollyPlan(car,shot){
  const course=car.c,samples=Array.from({length:25},(_,i)=>{
   const progress=i/24;return {progress,state:tape.sample(shot.start+(shot.end-shot.start)*progress)};
  }).filter(r=>r.state&&Number.isFinite(r.state.d));
+ // Fix a compass bearing for the whole raised rail. Turning the long
+ // boom through a tight switchback at the road's rate would whip the
+ // drone sideways, whereas this rig translates with the taped car.
+ const heading=ie(course,samples[Math.floor(samples.length/2)]?.state.d??car.d)[3],
+  rail={...shot,heading};
  let best=null;
- for(const override of [null,"center-track","overhead"]){
+ for(const override of [null,"center-track","high-track"]){
   for(const side of [shot.side,-shot.side])for(const fraction of [1,.66,.30]){
    let lift=.3,maxDistance=0,valid=true;
-   const limit=override==="overhead"?16:shot.kind==="aerial"?10:5.0;
+   const limit=override==="high-track"?16:shot.kind==="aerial"?10:5.0;
    // Raising one gimbal rail can move a ray INTO a crown that was previously
    // above it. Recheck the entire final lift, never apply frame-local jumps.
    for(let pass=0;pass<3;pass++){
     let extra=0;
     for(const {progress,state} of samples){
      const target=cineRecordedPoint(course,state);
-     const {eye}=cineDollyPose(course,state,{...shot,progress},side,fraction,override);
-     eye.z+=lift;maxDistance=Math.max(maxDistance,eye.distanceTo(target));
+     const {eye}=cineDollyPose(course,state,{...rail,progress},side,fraction,override,lift);
+     maxDistance=Math.max(maxDistance,eye.distanceTo(target));
      const req=cineClearance(course,eye,target);extra=Math.max(extra,req-eye.z);
      if(lift+extra>limit)break;
     }
@@ -5209,21 +5234,45 @@ function cineDollyPlan(car,shot){
     lift+=extra+.13;if(pass===2)valid=false;
    }
    if(!valid)continue;
-   const cost=lift*1.8+(1-fraction)*2.2+(side===shot.side?0:.6)+(override==="overhead"?18:override?8:0)+maxDistance*.005;
-   if(!best||cost<best.cost)best={side,fraction,lift,override,cost};
+   const cost=lift*1.8+(1-fraction)*2.2+(side===shot.side?0:.6)+(override==="high-track"?18:override?8:0)+maxDistance*.005;
+   if(!best||cost<best.cost)best={side,fraction,lift,override,cost,heading};
   }
   if(best)break;
  }
  if(!best){
   // An off-road recovery may be surrounded by very tall scenery. Prefer a
-  // consistent overhead angle for the whole shot to a last-frame altitude
-  // jump. Actual foliage can still briefly obscure an off-course car.
-  let lift=0;
-  for(const {progress,state} of samples){
-   const {eye}=cineDollyPose(course,state,{...shot,progress},shot.side,1,"overhead");
-   lift=Math.max(lift,cineClearance(course,eye,cineRecordedPoint(course,state))-eye.z);
+  // consistent high oblique angle for the whole shot to a last-frame
+  // altitude jump. Search a bounded raised rail, never a vertical shot.
+  for(const bearing of [heading,heading+Math.PI*.5,heading-Math.PI*.5,heading+Math.PI]){
+   for(const side of [shot.side,-shot.side]){
+    const raised={...rail,heading:bearing},fraction=1;
+    let lift=0;
+    for(let i=0;i<3;i++){
+     let extra=0;
+     for(const {progress,state} of samples){
+      const {eye}=cineDollyPose(course,state,{...raised,progress},side,fraction,"high-track",lift);
+      extra=Math.max(extra,cineClearance(course,eye,cineRecordedPoint(course,state))-eye.z);
+     }
+     if(extra<.05)break;
+     lift=Math.min(25,lift+extra+.25);
+    }
+    // An obstructed off-road car may be under the trees themselves.
+    // Compare actual angular sightline coverage at several fixed compass
+    // bearings, not just the required lift (often saturated at the cap).
+    // The winning bearing is retained for the entire shot.
+    let obscured=0;
+    for(let j=0;j<samples.length;j+=3){
+     const {progress,state}=samples[j],target=cineRecordedPoint(course,state);
+     const {eye}=cineDollyPose(course,state,{...raised,progress},side,fraction,"high-track",lift);
+     for(let i=0;i<18;i++){
+      const f=i/18,x=eye.x+(target.x-eye.x)*f,y=eye.y+(target.y-eye.y)*f,z=eye.z+(target.z-eye.z)*f;
+      if(cineCover(course,x,y,.14,z)+.22>z)obscured+=1+f;
+     }
+    }
+    const cost=obscured*5+lift*.1+(bearing===heading?0:.25)+(side===shot.side?0:.10);
+    if(!best||cost<best.cost)best={side,fraction,lift,override:"high-track",heading:bearing,cost};
+   }
   }
-  best={side:shot.side,fraction:1,lift:cineClamp(lift+.4,0,25),override:"overhead"};
  }
  cache.set(key,best);return best;
 }
@@ -5265,8 +5314,8 @@ function cinematicFrame(frame,car,aspect){
  if(tripod){
   eye=tripod.eye.clone();
  }else{
-  const plan=cineDollyPlan(car,shot),pose=cineDollyPose(c,car,shot,plan.side,plan.fraction,plan.override);
-  eye=pose.eye;label=pose.label;eye.z+=plan.lift;
+  const plan=cineDollyPlan(car,shot),pose=cineDollyPose(c,car,{...shot,heading:plan.heading},plan.side,plan.fraction,plan.override,plan.lift);
+  eye=pose.eye;label=pose.label;
   // A planned replay has a constant clearance lift on a genuinely smooth
   // rail. Do not snap vertically when an individual ray crosses foliage.
   // A standalone QA/free camera without a tape uses the immediate guard.
@@ -5293,8 +5342,11 @@ function cinematicFrame(frame,car,aspect){
   const lead=(.23-.46*eased)*fixedLens*eye.distanceTo(center)*aspect;
   aim.addScaledVector(right,lead);
  }
+ // Protect the *final* lens axis, after slope clearance, physical heave
+ // and lead-room framing. A fallback cannot silently become top-down.
+ cineOblique(eye,aim,at[3]);
  const view=new O().lookAt(eye,aim,new C(0,0,1)).setPosition(eye),iv=view.clone().invert();
- const near=.086,desired=tripod?.86:(label==="aerial"||label==="overhead")?.35:label==="follow"?.49:label==="low-pass"||label==="low-track"?.63:.56;
+ const near=.086,desired=tripod?.86:(label==="aerial"||label==="high-track")?.35:label==="follow"?.49:label==="low-pass"||label==="low-track"?.63:.56;
  let q=0;
  // Full animated-body envelope, not a billboard. Set the real camera FOV
  // to requested shot scale while protecting roof, mirrors, bumper and wheels.
@@ -6344,8 +6396,13 @@ function rallyLeverTorque(p){return 4.4*p+1.2*Math.sin(Math.PI*p)+6.2*p**5}
 // Legacy Fir has no stage metadata; its actual route is the wet forest.
 // Keep its existing lateral, accelerator and rear-only lever tuning.
 function rallyBrakeLongGrip(course,pedal){return (course.stage?.typ||"fir")==="fir"?1-.17*Y((pedal-.04)/.48,0,1):1}
+// Player setup: signed integer notches, centered on the exact release tune.
+function rallyHandlingLevel(x){return typeof x==="number"&&Number.isFinite(x)?Y(Math.round(x),-2,2):0}
+function rallySteeringDemand(input,level){
+ return input===0||level===0?input:Math.sign(input)*Math.pow(Math.abs(input),Math.exp(-.265*level));
+}
 function rallySkidStep(car,dt,S,cmd){
- const {steer,drive,pedal,pressure,grip,rough,grade,resist,assist=true}=cmd;
+ const {steer,drive,pedal,pressure,grip,rough,grade,resist,assist=true,balance=0}=cmd;
  const state=car.skid,af=1.17,ar=1.38,wb=af+ar,iz=1.98*RallyStage.sedan.inertia;
  // Ordinary lift/trail braking uses a rear-stable tyre setup. Retain the
  // locked-rear force response while a real handbrake slide is caught.
@@ -6372,7 +6429,11 @@ function rallySkidStep(car,dt,S,cmd){
   const tarmac=car.c.stage?.typ==="ger"||car.c.stage?.typ==="alp"&&grip>.72||car.c.stage?.typ==="por"&&grip>.88;
   const cgHeight=tarmac?.35:.38;
   const frontShare=Y(ar/wb-cgHeight/wb*state.accel/9.81,.32,.79);
-  const cf=9.81*(.945+(-.021+.111*bite)*roadBalance+.045*pressure)*(1-.095*trailLoad-.16*leverLoad)*mu*frontShare,cr=9.81*(1.08+.23*roadBalance)*mu*(1-frontShare);
+  // Tune front/rear lateral reserve and cornering stiffness only as the
+  // tyres work sideways. A straight stop retains the original capacities.
+  const axleTune=balance*Y((Math.abs(steer)*Math.abs(u)+Math.abs(v)+1.2*Math.abs(rate))/2.6,0,1);
+  const cf=9.81*(.945+(-.021+.111*bite)*roadBalance+.045*pressure)*(1-.095*trailLoad-.16*leverLoad)*mu*frontShare*(1+.13*axleTune),cr=9.81*(1.08+.23*roadBalance)*mu*(1-frontShare)*(1-.13*axleTune);
+  const stiffnessF=(9.2+2.7*bite*roadBalance)*(1+.16*axleTune);
   const frontV=v+af*rate,rearV=v-ar*rate;
   const longF=cw*u+sw*frontV,sideF=cw*frontV-sw*u;
   const frontDrive=drive*(.54+.46*pressure),rearDrive=drive*.46*(1-pressure);
@@ -6383,7 +6444,7 @@ function rallySkidStep(car,dt,S,cmd){
   // FIA rally ABS system. Lever torque bypasses the service-brake assist.
   const service=pedal*13.0;
   const alpha=Math.atan2(sideF,Math.max(2.3,Math.abs(longF)));
-  const corner=Math.tanh((9.2+2.7*bite*roadBalance)*alpha);
+  const corner=Math.tanh(stiffnessF*alpha);
   const stability=Y((Math.abs(u)-12)/16,0,1)*Y(pedal*1.5,0,1)*(1-pressure);
   const setupBias=car.c.stage?.typ==="alp"||car.c.stage?.typ==="ger"?.67:.65;
   const frontBias=assist?Y(.62+.10*Y((frontShare-.54)/.23,0,1),.62,.72):setupBias;
@@ -6401,7 +6462,7 @@ function rallySkidStep(car,dt,S,cmd){
   // forces; a locked front wheel loses steering authority, since the force
   // tends to oppose contact-patch motion rather than the wheel's heading.
   const denF=Math.max(3.8,Math.abs(longF),.55*Math.abs(omegaF));
-  const sxF=9.4*(omegaF-longF)/denF,syF=-(9.2+2.7*bite*roadBalance)*sideF/denF;
+  const sxF=9.4*(omegaF-longF)/denF,syF=-stiffnessF*sideF/denF;
   const demandF=Math.hypot(sxF,syF),slidingF=Y((demandF-.95)/4.7,0,1);
   const fscale=cf*(1-.18*slidingF)*Math.tanh(demandF)/Math.max(demandF,.0001);
   // Rolling tyre lateral force retains the familiar, calibrated steering
@@ -6418,7 +6479,7 @@ function rallySkidStep(car,dt,S,cmd){
   // Rear tyre force uses the same combined-slip ceiling. The hydraulic
   // lever is graded, acts on the rear hubs only and disconnects drive there.
   const den=Math.max(3.8,Math.abs(u),.55*Math.abs(omega));
-  const sx=9.4*(omega-u)/den,sy=-(10.8+2.2*roadBalance+2.6*trailLoad)*rearV/den,demand=Math.hypot(sx,sy);
+  const sx=9.4*(omega-u)/den,sy=-(10.8+2.2*roadBalance+2.6*trailLoad)*(1-.18*axleTune)*rearV/den,demand=Math.hypot(sx,sy);
   const sliding=Y((demand-.95)/4.7,0,1);
   const scale=cr*(1-.15*sliding)*Math.tanh(demand)/Math.max(demand,.0001);
   const fxR=brakeLongGrip*sx*scale,fyR=sy*scale;
@@ -6464,6 +6525,11 @@ function rallySkidStep(car,dt,S,cmd){
  return dyaw;
 }
 function ls(r,e){let{gas:t=0,brake:n=0,turn:i=0,slide:s=0,auto:a=!0,back:o=0,brakeAssist:assist=true}=e;t=Y(t,0,1),n=Y(n,0,1),i=Y(i,-1,1),s=Y(s,0,1),this.cooldown=ge(0,this.cooldown-r),this.override=ge(0,this.override-r);let stageTyre=this.c.stage?RallyStage.surface(this.c.stage,this.d):null,grip=(stageTyre?.grip??1)*RallyStage.sedan.adhesion,contact=this.airborne?0:1;let l=ie(this.c,this.d),c=_e(this.vel);
+ // Sensitivity changes input shape and approach speed, not the tyre setup.
+ // Keep full low-speed steering lock and explicit neutral at every setting.
+ const sensitivity=rallyHandlingLevel(e.steeringSensitivity),balance=.5*rallyHandlingLevel(e.handlingBalance);
+ const response=Math.exp(.18*sensitivity);
+ i=rallySteeringDemand(i,sensitivity);
  this.rackTrim=0;
  // A brake-first automatic launch must not get trapped in pedal-selected R.
  // Preserve deliberate manual/back-button reverse and never snap a moving car.
@@ -6490,7 +6556,7 @@ function ls(r,e){let{gas:t=0,brake:n=0,turn:i=0,slide:s=0,auto:a=!0,back:o=0,bra
   this.launchHold=true;
   this.vel=this.side=this.slip=this.rearLock=this.reverse=this.handPressure=0;
   this.skid=null;this.gas=t;this.brake=n;
-  this.steer=ne(this.steer,i*1.43,1-yt(-8*r));
+  this.steer=ne(this.steer,i*1.43,1-yt(-8*r*response));
   this.roadWheelAngle=this.steer*.465/1.43;
   this.burnSpeed=ne(this.burnSpeed,t*rl[this.gear]*.30,1-yt(-6*r));
   this.pitch=ne(this.pitch,-.009*t,1-yt(-7*r));
@@ -6540,7 +6606,7 @@ function ls(r,e){let{gas:t=0,brake:n=0,turn:i=0,slide:s=0,auto:a=!0,back:o=0,bra
  }
  // No tyres in contact: driver inputs cannot accelerate, brake or turn the chassis.
  // Aero drag acts on the velocity vector; preserve world momentum as the body yaws.
- this.steer=ne(this.steer,i*1.43,1-yt(-(i===0?7.8:5.6)*r));
+ this.steer=ne(this.steer,i*1.43,1-yt(-(i===0?7.8:5.6)*r*response));
  let delta=this.slip*r,drag=yt(-r*(.012+.0012*c)),oldVel=this.vel,oldSide=this.side;
  this.slip*=yt(-r*.35);this.yaw+=delta;
  this.vel=(oldVel*Ne(delta)+oldSide*Ae(delta))*drag;this.side=(oldSide*Ne(delta)-oldVel*Ae(delta))*drag;
@@ -6577,7 +6643,7 @@ let d=this.gear<0,p=(this.rev>=8820?0:t)*(this.shift>.044?.19:1)*(d?-6.8:10.7*Ra
  const jab=Y((Math.abs(input-this.steer/1.43)-.42)/.46,0,1);
  const baseRate=i===0?7.8:5.6-3.4*jab*fast*road*Y((Math.abs(i)-.78)/.22,0,1);
  const steerRate=this.skid && i*this.slip<0?ne(22,24,drift):baseRate+3.1*drift*this.handPressure*(1-Y((c-9)/7,0,1));
- this.steer=ne(this.steer,input*1.43,1-yt(-steerRate*r));
+ this.steer=ne(this.steer,input*1.43,1-yt(-steerRate*r*response));
  let w=this.steer/1.43*I,yawStep;
  if(this.skid){
   const pressure=this.handPressure,angle=Math.abs(Math.atan2(this.side,Math.max(2,c)));
@@ -6603,14 +6669,15 @@ let d=this.gear<0,p=(this.rev>=8820?0:t)*(this.shift>.044?.19:1)*(d?-6.8:10.7*Ra
    target=ne(target,Y(motion,-.36,.36),gain*Y((angle-.012)/.13,0,1));
   }
   const last=this.roadWheelAngle??w;
-  w=last+Y(target-last,-4.8*r,4.8*r);
+  w=last+Y(target-last,-4.8*r*response,4.8*r*response);
   // Use the very same rack position for the cockpit rim and gloves. Replay
   // records the small correction; the original filtered input stays untouched.
   if(this.skid.entrySpeed>0)this.rackTrim=Y(1.43*w/travel,-1.43,1.43)-this.steer;
-  yawStep=rallySkidStep(this,r,S,{steer:w,drive:p,pedal:n,pressure,grip,rough:h,grade,resist:resistance,assist});
+  yawStep=rallySkidStep(this,r,S,{steer:w,drive:p,pedal:n,pressure,grip,rough:h,grade,resist:resistance,assist,balance});
   this.pitch=ne(this.pitch,Y(-this.skid.accel*.0028,-.025,.053),1-yt(-6*r));
   const speed=Math.hypot(this.vel,this.side),beta=Math.abs(Math.atan2(this.side,Math.max(.01,this.vel)));
-  const ordinaryRate=Y(this.vel*Math.tan(w)/2.45,-15.8*grip/ge(2,c),15.8*grip/ge(2,c));
+  const setup=balance*Y((c-2)/12,0,1),steadyLimit=15.8*grip/ge(2,c)*(1+.10*setup);
+  const ordinaryRate=Y(this.vel*Math.tan(w)/2.45/(1-.20*setup),-steadyLimit,steadyLimit);
   const wheelRolling=Math.abs(this.skid.frontWheel-this.skid.frontContact)<Math.max(.65,c*.10)&&Math.abs(this.skid.wheel-this.vel)<Math.max(.65,c*.10);
   if(n<.03 && pressure<.01 && wheelRolling && beta<.071 && Math.abs(this.slip-ordinaryRate)<.26)this.skid.settle+=r;
   else this.skid.settle=0;
@@ -6622,9 +6689,13 @@ let d=this.gear<0,p=(this.rev>=8820?0:t)*(this.shift>.044?.19:1)*(d?-6.8:10.7*Ra
   d?this.vel=ge(-9.5,this.vel):this.vel=kt(this.vel,200/3.6);
   const M=(this.vel-S)/ge(.001,r);
   this.pitch=ne(this.pitch,Y(-M*.0028,-.025,.053),1-yt(-6*r));
-  const D=this.vel*Math.tan(w)/2.45,U=(15.8-h*7)*grip/ge(2,c);
+  // The non-skidding branch estimates steady-state cornering; the skid
+  // branch above resolves individual axle forces. Both honor the same
+  // understeer gradient without inventing lateral velocity at zero steer.
+  const setup=balance*Y((c-2)/12,0,1);
+  const D=this.vel*Math.tan(w)/2.45/(1-.20*setup),U=(15.8-h*7)*grip/ge(2,c)*(1+.10*setup);
   this.slip=ne(this.slip,Y(D,-U,U),1-yt(-(9-h*2.6)*r*(.50+.50*grip)*contact));
-  this.side=ne(this.side,-(.019+.12*(1-grip)+.072*h)*this.slip*this.vel,1-yt(-r*(12.5-6.3*h)*grip));
+  this.side=ne(this.side,-(.019+.12*(1-grip)+.072*h)*this.slip*this.vel*(1+.42*setup),1-yt(-r*(12.5-6.3*h)*grip));
   this.rearLock=s>.98&&c<.1?1:0;
   yawStep=this.slip*r;
  }
@@ -8752,9 +8823,16 @@ syncMenuMusic();se("hud",(r||In)&&!Se&&!T.done&&!replaying),se("menu",Se&&!repla
  V("finish-replay-note").textContent=T.done&&rallyTape?.overflow?"This run exceeded the replay memory limit.":T.done&&!rallyTape?.playable?"No complete replay available for this run.":"";
  r&&se("roadside",!1),se("demo",r),se("hints",r),se("progress",!r),se("instruments",!r),se("stat",!r),se("touch",Pn&&!r&&!ke),se("recover",!r),V("mode").textContent=Be?"AUTO":"MANUAL",V("mode-pause").textContent=Be?"Gearbox: auto":"Gearbox: manual",V("brake-assist").textContent=brakeAssist?"Brake assist: on":"Brake assist: off",V("brake-assist").setAttribute("aria-pressed",String(brakeAssist)),syncVibrationSetting(),V("pad").textContent=Oe?"Connected • "+Oe.id.slice(0,55)+" · Stick / D-pad move · A selects · B returns":"Press a joypad button to connect.",V("waves").style.display=ee.muted?"none":"",V("mute").style.display=ee.muted?"":"none",V("sound").setAttribute("aria-pressed",String(!ee.muted)),V("sound").setAttribute("aria-label",ee.muted?"Enable driving sound":"Mute driving sound"),V("sound").title=ee.muted?"Enable driving sound (M)":"Mute driving sound (M)",ke?V("hints").innerHTML="<span><kbd>Stick / D-pad</kbd> Move</span><span><kbd>A / ✕</kbd> Select</span><span><kbd>B / ○</kbd> Back</span>":V("hints").innerHTML="<span><kbd>WASD</kbd> Drive</span><span><kbd>Q</kbd><kbd>E</kbd> Shift</span><span><kbd>C</kbd> View</span><span><kbd>Esc</kbd> Controls</span>",Xt=!0}
 /* ROAD_FEEDBACK */
-let feel=1,nextBuzz=0,buzzing=false,buzzTarget=null,impact=0,impactEnd=0,impactLength=1,brakeAssist=true;
+// Vibration is enabled at full intensity on a new install, when storage
+// is unavailable, or when the saved value is invalid. Only an explicit
+// saved Low/Off choice overrides the default.
+const defaultRoadFeel=1;
+function loadRoadFeel(){
+ try{const saved=localStorage.getItem("firPass.feel");if(["0","0.5","1"].includes(saved))return Number(saved)}catch{}
+ return defaultRoadFeel;
+}
+let feel=loadRoadFeel(),nextBuzz=0,buzzing=false,buzzTarget=null,impact=0,impactEnd=0,impactLength=1,brakeAssist=true;
 try{brakeAssist=localStorage.getItem("firPass.brakeAssist")!=="off"}catch{}
-try{const saved=localStorage.getItem("firPass.feel");if(["0","0.5","1"].includes(saved))feel=Number(saved)}catch{}
 function roadActuator(){
  const primary=Oe?.vibrationActuator;
  if(primary?.playEffect||primary?.pulse)return primary;
@@ -8777,7 +8855,7 @@ function syncVibrationSetting(){
  const button=V("vibration");
  button.textContent="Vibration: "+vibrationName();
  button.setAttribute("aria-label","Vibration: "+vibrationName()+". Click to change intensity.");
- button.title="Road feedback and impacts. Full / Low / Off. Requires a compatible controller or phone.";
+ button.title="Road feedback and impacts. Full (default) / Low / Off. Requires a compatible controller or phone.";
 }
 function cycleVibration(){
  feel=feel===1?.5:feel===.5?0:1;stopRoad();
@@ -8856,7 +8934,38 @@ function bt(r=!1){if(rallyReplay)replayExit(false);T.reset(r);rallyTape=r?null:n
 function toggleGearbox(){Be=!Be;T.override=0;Xs();st(Be?"Automatic gearbox":"Manual paddles");Ce()}function wt(r){
  if(rallyReplay)return;
  if(r==="KeyJ"){cycleVibration();return}
-if(T.demo&&menuGatePending()&&["Enter","KeyW","KeyA","KeyD","KeyS","KeyZ","Space","KeyQ","KeyE"].includes(r)&&navigator.userActivation?.isActive!==false){unlockMenuMusic();return}if(r==="Escape"||r==="KeyP"){rt(!Se);return}if(r==="KeyR"){bt();return}if(r==="Backspace"){rallyTape?.capture(T,true);T.recover()&&(rallyTape?.capture(T,true),fe.clear(),Se&&rt(!1),Ln(.19,70),st("Back on the road"),Ce());return}if(r==="Enter"){Se?rt(!1):(T.done||T.demo)&&bt();return}if(r==="KeyM"){ee.toggle(!T.demo),Ce();syncMenuMusic(true);return}if(r==="KeyF"){if(!T.demo)ee.wake();else syncMenuMusic(true);rallyFullscreen(true);Ce();return}if(!(Se||T.done)){if(!T.demo&&ee.wake(),r==="KeyC"&&cycleCamera(),r==="KeyG"&&toggleGearbox(),r==="KeyH"&&(In=!In),r==="KeyV"){bt(!0);return}if(["KeyW","KeyA","KeyD","KeyS","KeyZ","Space","KeyQ","KeyE"].includes(r)&&(T.demo?bt():rallyFullscreen()),r==="KeyQ"||r==="KeyE"){let e=T.change(r==="KeyQ"?-1:1,Be);T.deny>0?st("Shift blocked"):e&&Ln(.25,55)}Ce()}}function Vl(){rallyTape?.seal(T);let r=T.c.stage?"firPass.tour.v1."+T.c.stage.id:"firPass.v1",e=0;try{e=parseFloat(localStorage.getItem(r))||0,(!e||T.clock<e)&&localStorage.setItem(r,T.clock)}catch{}V("result").textContent=Di(T.clock),V("best").textContent=(e&&e<=T.clock?"Best  "+Di(e):"Personal best")+"   /   "+T.hits+" barrier contacts   /   Press Enter or A to drive again",Ce(),ee.update(T,!0),Ln(.48,165)}/* GAMEPAD_MENU */
+if(T.demo&&menuGatePending()&&["Enter","KeyW","KeyA","KeyD","KeyS","KeyZ","Space","KeyQ","KeyE"].includes(r)&&navigator.userActivation?.isActive!==false){unlockMenuMusic();return}if(r==="Escape"||r==="KeyP"){rt(!Se);return}if(r==="KeyR"){bt();return}if(r==="Backspace"){rallyTape?.capture(T,true);T.recover()&&(rallyTape?.capture(T,true),fe.clear(),Se&&rt(!1),Ln(.19,70),st("Back on the road"),Ce());return}if(r==="Enter"){Se?rt(!1):(T.done||T.demo)&&bt();return}if(r==="KeyM"){ee.toggle(!T.demo),Ce();syncMenuMusic(true);return}if(r==="KeyF"){if(!T.demo)ee.wake();else syncMenuMusic(true);rallyFullscreen(true);Ce();return}if(!(Se||T.done)){if(!T.demo&&ee.wake(),r==="KeyC"&&cycleCamera(),r==="KeyG"&&toggleGearbox(),r==="KeyH"&&(In=!In),r==="KeyV"){bt(!0);return}if(["KeyW","KeyA","KeyD","KeyS","KeyZ","Space","KeyQ","KeyE"].includes(r)&&(T.demo?bt():rallyFullscreen()),r==="KeyQ"||r==="KeyE"){let e=T.change(r==="KeyQ"?-1:1,Be);T.deny>0?st("Shift blocked"):e&&Ln(.25,55)}Ce()}}function Vl(){rallyTape?.seal(T);let r=T.c.stage?"firPass.tour.v1."+T.c.stage.id:"firPass.v1",e=0;try{e=parseFloat(localStorage.getItem(r))||0,(!e||T.clock<e)&&localStorage.setItem(r,T.clock)}catch{}V("result").textContent=Di(T.clock),V("best").textContent=(e&&e<=T.clock?"Best  "+Di(e):"Personal best")+"   /   "+T.hits+" barrier contacts   /   Press Enter or A to drive again",Ce(),ee.update(T,!0),Ln(.48,165)}/* HANDLING_SETTINGS */
+const handlingFields=["steeringSensitivity","handlingBalance"],handlingIds=["steering-sensitivity","handling-balance"];
+const handlingLabels=[["Very low","Low","Normal","High","Very high"],["More understeer","Understeer","Balanced","Oversteer","More oversteer"]];
+let handlingSettings={steeringSensitivity:0,handlingBalance:0};
+try{const saved=JSON.parse(localStorage.getItem("firPass.handling")||"null");if(saved)for(const key of handlingFields)handlingSettings[key]=rallyHandlingLevel(saved[key])}catch{}
+function syncHandlingSettings(){
+ for(let j=0;j<2;j++){
+  const el=V(handlingIds[j]),level=handlingSettings[handlingFields[j]],label=handlingLabels[j][level+2];
+  el.value=String(level);el.setAttribute("aria-valuetext",label);V(handlingIds[j]+"-value").textContent=label;
+ }
+}
+function changeHandlingSetting(j,value){
+ handlingSettings[handlingFields[j]]=rallyHandlingLevel(value);saveHandlingSettings();
+}
+function saveHandlingSettings(){
+ try{localStorage.setItem("firPass.handling",JSON.stringify(handlingSettings))}catch{}
+ syncHandlingSettings();
+}
+function installHandlingSettings(){
+ for(let j=0;j<2;j++)V(handlingIds[j]).oninput=e=>changeHandlingSetting(j,Number(e.target.value));
+ V("handling-reset").onclick=()=>{handlingSettings={steeringSensitivity:0,handlingBalance:0};saveHandlingSettings()};
+ syncHandlingSettings();
+}
+function handlingSettingsKey(event){
+ // Allow native arrows, Home/End and Space on the focused controls. Escape
+ // continues to resume the game. Never propagate a wheel/pedal input.
+ if(!Se)return false;
+ const id=event.target?.id;
+ return (handlingIds.includes(id)||id==="handling-reset")&&event.code!=="Escape";
+}
+/* END_HANDLING_SETTINGS */
+/* GAMEPAD_MENU */
 const padMenu={scope:null,focus:null,direction:null,repeatAt:0};
 function padMenuScope(){
  if(V("garage")?.open)return "garage";
@@ -8870,7 +8979,7 @@ function padMenuScope(){
 function padMenuItems(scope){
  if(scope==="garage")return [...V("cars").children,V("accept-car"),V("spin-car"),V("close-car")];
  const ids=scope==="preview"?["drive","menu-music-enable","stage-open","garage-open","install-app","mode","camera","camera-adjust","sound","full","pause"]:
- scope==="pause"?["resume","recover","restart","watch","stage-pause","garage-pause","mode-pause","brake-assist","vibration"]:
+ scope==="pause"?["resume","recover","restart","watch","stage-pause","garage-pause","mode-pause","brake-assist","vibration","steering-sensitivity","handling-balance","handling-reset"]:
  scope==="finish"?["again","replay","stage-finish","garage-finish"]:
  scope==="replay"?["replay-play","replay-restart","replay-back5","replay-next5","replay-view-cinematic","replay-view-chase","replay-view-driver","replay-view-behind","replay-adjust","replay-sound","replay-exit"]:["stage-back"];
  const a=ids.map(V);
@@ -8915,7 +9024,10 @@ function runPadMenu(o,pressed,edges){
  if(!x&&!y&&Math.max(Math.abs(ax),Math.abs(ay))>.55){if(Math.abs(ax)>Math.abs(ay))x=Math.sign(ax);else y=Math.sign(ay)}
  const dir=x?(x>0?"right":"left"):y?(y>0?"down":"up"):null,now=performance.now();
  if(dir&&(!padMenu.direction||dir!==padMenu.direction||now>=padMenu.repeatAt)){
-  showPadFocus(movePadFocus(items,dir),scope);padMenu.repeatAt=now+(dir!==padMenu.direction?330:130);
+  const j=scope==="pause"?handlingIds.indexOf(padMenu.focus?.id):-1;
+  if(j>=0&&x)changeHandlingSetting(j,handlingSettings[handlingFields[j]]+Math.sign(x));
+  else showPadFocus(movePadFocus(items,dir),scope);
+  padMenu.repeatAt=now+(dir!==padMenu.direction?330:130);
  }
  padMenu.direction=dir;
  if(cameraPanelOpen&&edges[1]&&(scope==="replay"||scope==="preview")){closeCameraPanel(true);return true}
@@ -8929,6 +9041,7 @@ function runPadMenu(o,pressed,edges){
   else if(edges[9])V("pause").click();
  }else if(edges[0]||(scope==="preview"&&padMenu.focus===V("drive")&&edges[7])){
   if(scope==="garage"&&padMenu.focus?.dataset?.car){padMenu.focus.click();showPadFocus(V("accept-car"),scope)}else if(scope==="tour"&&padMenu.focus?.dataset?.id){padMenu.focus.click();showPadFocus(V("stage-confirm"),scope)}
+  else if(scope==="pause"&&handlingIds.includes(padMenu.focus?.id))showPadFocus(movePadFocus(items,"down"),scope);
   else padMenu.focus?.click();
  }
  return true;
@@ -8954,7 +9067,7 @@ function Zs(){
   a=Math.max(a,c[1]||0);
  }
  if(padMenuScope())return{turn:0,gas:0,brake:0,slide:0,back:0,auto:Be,brakeAssist};
- return{turn:i,gas:t,brake:n,slide:a,back:s,auto:Be,brakeAssist};
+ return{turn:i,gas:t,brake:n,slide:a,back:s,auto:Be,brakeAssist,...handlingSettings};
 }
 /* END_GAMEPAD_MENU */
 /* TOUR_UI */
@@ -9403,7 +9516,7 @@ function installReplayUI(){
  for(const view of rallyReplayViews)V("replay-view-"+view).onclick=()=>replayView(view);
 }
 /* END_PLAYER_REPLAY_UI */
-function Hl(){for(let[r,e]of Object.entries({camera:"KeyC",sound:"KeyM",full:"KeyF",mode:"KeyG",pause:"Escape",drive:"Enter",resume:"Escape",recover:"Backspace",roadside:"Backspace",restart:"KeyR",again:"KeyR"}))V(r).onclick=t=>{t.currentTarget.blur(),wt(e)};V("watch").onclick=()=>bt(!0);installReplayUI();installCameraPanel();V("menu-music-enable").onclick=()=>unlockMenuMusic();V("mode-pause").onclick=t=>{t.currentTarget.blur();toggleGearbox()};V("brake-assist").onclick=t=>{t.currentTarget.blur();toggleBrakeAssist()};V("vibration").onclick=()=>cycleVibration();addEventListener("keydown",r=>{if(cameraPanelKey(r)||replayKey(r))return;let e=Gs[r.code]||r.code;r.altKey||r.ctrlKey||r.metaKey||r.repeat||e==="Enter"&&r.target.tagName==="BUTTON"||(["Space","Backspace","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(r.code)&&r.preventDefault(),["KeyW","KeyA","KeyS","KeyD","KeyZ","KeyQ","KeyE","Space","KeyR","Backspace","KeyP","KeyV","KeyF","KeyM","KeyG","KeyC","KeyH","KeyJ","Escape","Enter"].includes(e)&&(ke=!1,clearPadFocus(),fe.add(e),wt(e)))}),addEventListener("keyup",r=>fe.delete(Gs[r.code]||r.code)),addEventListener("blur",()=>{fe.clear(),T.demo||rt(!0)}),document.addEventListener("visibilitychange",()=>{document.hidden&&(fe.clear(),!T.demo&&rt(!0))}),addEventListener("resize",()=>Xt=!0),document.addEventListener("fullscreenchange",()=>Xt=!0),document.addEventListener("webkitfullscreenchange",()=>Xt=!0),addEventListener("pointerdown",r=>{if(r.pointerType==="touch"&&!Pn&&(Pn=!0,ke=!1,Ce()),r.target===V("road")){if(rallyReplay)return;if(!T.demo)ee.wake();let e=Ei(Cn,r.clientX,r.clientY);e&&!T.demo?wt(e):Ce()}}),V("road").addEventListener("pointermove",r=>{let e=T.demo||rallyReplay?null:Ei(Cn,r.clientX,r.clientY);V("road").style.cursor=e?"pointer":"default",V("road").title=e?e==="KeyQ"?"Downshift (Q)":"Upshift (E)":""});for(let r of document.querySelectorAll("[data-key]")){let e=r.dataset.key;r.onpointerdown=t=>{r.setPointerCapture(t.pointerId),fe.add(e),r.classList.add("down"),wt(e)},r.onlostpointercapture=()=>{fe.delete(e),r.classList.remove("down")}}V("road").addEventListener("webglcontextlost",r=>{r.preventDefault(),rt(!0),st("Graphics interrupted")}),V("road").addEventListener("webglcontextrestored",()=>location.reload())}var Li=0,qs=0;function Ks(r){let e=Zs(),elapsed=Math.max(0,(r-Tt)*.001),t=Math.min(elapsed,.115);
+function Hl(){for(let[r,e]of Object.entries({camera:"KeyC",sound:"KeyM",full:"KeyF",mode:"KeyG",pause:"Escape",drive:"Enter",resume:"Escape",recover:"Backspace",roadside:"Backspace",restart:"KeyR",again:"KeyR"}))V(r).onclick=t=>{t.currentTarget.blur(),wt(e)};V("watch").onclick=()=>bt(!0);installReplayUI();installCameraPanel();installHandlingSettings();V("menu-music-enable").onclick=()=>unlockMenuMusic();V("mode-pause").onclick=t=>{t.currentTarget.blur();toggleGearbox()};V("brake-assist").onclick=t=>{t.currentTarget.blur();toggleBrakeAssist()};V("vibration").onclick=()=>cycleVibration();addEventListener("keydown",r=>{if(handlingSettingsKey(r)||cameraPanelKey(r)||replayKey(r))return;let e=Gs[r.code]||r.code;r.altKey||r.ctrlKey||r.metaKey||r.repeat||e==="Enter"&&r.target.tagName==="BUTTON"||(["Space","Backspace","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(r.code)&&r.preventDefault(),["KeyW","KeyA","KeyS","KeyD","KeyZ","KeyQ","KeyE","Space","KeyR","Backspace","KeyP","KeyV","KeyF","KeyM","KeyG","KeyC","KeyH","KeyJ","Escape","Enter"].includes(e)&&(ke=!1,clearPadFocus(),fe.add(e),wt(e)))}),addEventListener("keyup",r=>fe.delete(Gs[r.code]||r.code)),addEventListener("blur",()=>{fe.clear(),T.demo||rt(!0)}),document.addEventListener("visibilitychange",()=>{document.hidden&&(fe.clear(),!T.demo&&rt(!0))}),addEventListener("resize",()=>Xt=!0),document.addEventListener("fullscreenchange",()=>Xt=!0),document.addEventListener("webkitfullscreenchange",()=>Xt=!0),addEventListener("pointerdown",r=>{if(r.pointerType==="touch"&&!Pn&&(Pn=!0,ke=!1,Ce()),r.target===V("road")){if(rallyReplay)return;if(!T.demo)ee.wake();let e=Ei(Cn,r.clientX,r.clientY);e&&!T.demo?wt(e):Ce()}}),V("road").addEventListener("pointermove",r=>{let e=T.demo||rallyReplay?null:Ei(Cn,r.clientX,r.clientY);V("road").style.cursor=e?"pointer":"default",V("road").title=e?e==="KeyQ"?"Downshift (Q)":"Upshift (E)":""});for(let r of document.querySelectorAll("[data-key]")){let e=r.dataset.key;r.onpointerdown=t=>{r.setPointerCapture(t.pointerId),fe.add(e),r.classList.add("down"),wt(e)},r.onlostpointercapture=()=>{fe.delete(e),r.classList.remove("down")}}V("road").addEventListener("webglcontextlost",r=>{r.preventDefault(),rt(!0),st("Graphics interrupted")}),V("road").addEventListener("webglcontextrestored",()=>location.reload())}var Li=0,qs=0;function Ks(r){let e=Zs(),elapsed=Math.max(0,(r-Tt)*.001),t=Math.min(elapsed,.115);
  if(rallyReplay){
   Tt=r;stopRoad();const replay=rallyReplay;pollChaseCamera(Oe,t,r);
   if(replay.advance(elapsed))Xt=true; // Replay keeps real time even if a graphics frame is late.
@@ -9414,4 +9527,4 @@ function Hl(){for(let[r,e]of Object.entries({camera:"KeyC",sound:"KeyM",full:"Ke
   }
   requestAnimationFrame(Ks);return;
  }
- pollChaseCamera(Oe,t,r);T.chaseSettings=cameraTunings.chase;T.interiorSettings=cameraTunings;if(Tt=r,!Se&&!T.done&&!V("garage").open){let n=T.hits,land=T.landingCount||0,i=Math.max(1,Math.ceil(t*120)),contact=0;for(let s=0;s<i&&!T.done;s++){const serial=T.impactSerial||0;T.tick(t/i,e);if((T.impactSerial||0)!==serial)contact=Math.max(contact,Y(T.lastImpactStrength||0,0,1));rallyTape?.capture(T)}contact>0?Ln(contact,65+115*contact):T.hits>n&&Ln(.94,180);T.landingCount>land&&Ln(Math.min(.85,.17*T.lastLanding),Math.min(180,70+T.lastLanding*15)),T.done&&Vl(),Xt=!0}updateRoad(performance.now());if(Xt){let n=T.frame(innerWidth/innerHeight,ze);Cn=n.chase?[]:Es(n,innerWidth,innerHeight),Et.paint(n),Xt=!1,ee.update(T,Se||T.done||T.demo),T.demo||(V("gear").textContent=T.gear<0?"R":T.gear,V("gear").style.color=T.rev>(T.demo?7420:8250)?"#ff614a":"var(--gold)",V("speed").textContent=Math.round(Math.hypot(T.vel,T.side)*3.6),V("clock").textContent=Di(T.clock),V("distance").textContent=T.d<0?Math.round(-T.d)+" m before start":(T.d/1e3).toFixed(2)+" / "+(T.c.length/1e3).toFixed(2)+" km",se("roadside",T.off>.86&&Math.abs(T.vel)<2.5&&T.gear>0),V("roadside").textContent=ke?"D-pad \u2193   Recover car":Pn?"Recover car":"Backspace   Recover car",Ui("#progress i").style.width=100*Math.max(0,T.d)/T.c.length+"%"),Li<60&&Li>4&&(qs+=t),++Li===60&&qs>2.3&&!Et.cpu&&Et.scale(.78)}requestAnimationFrame(Ks)}async function Gl(){let selectedStage=RallyStage.active();if(selectedStage.id!=="fir-pass"){Ui("#boot h1").textContent=selectedStage.name;Ui("#boot .stamp").textContent=selectedStage.event.toUpperCase()}let r=await Vs(e=>Ui("#load i").style.width=Math.round(e*100)+"%");V("message").textContent="Preparing the cockpit\u2026",T=new Sn(r["course.json"]),Et=Hs(V("road"),r),Hl(),stageUI(),garageUI(),Ce(),se("boot",!1),location.search.includes("qa=1")&&(window.stageTest={run:T,game:Et,action:wt,controls:Zs,get levers(){return Cn},get chase(){return{...cameraTunings.chase,mode:cameraModes.chase}},get cameras(){return Object.fromEntries(Object.keys(cameraTunings).map(view=>[view,{...cameraTunings[view],mode:cameraModes[view]}]))},get replay(){return rallyReplay?{time:rallyReplay.time,duration:rallyReplay.tape.duration,playing:rallyReplay.playing,view:rallyReplay.view,s:rallyReplay.state.d,clock:rallyReplay.state.clock,hitCount:rallyReplay.state.hits,gear:rallyReplay.state.gear,rpm:rallyReplay.state.rev,length:rallyReplay.tape.length}:null},get tape(){return rallyTape?{length:rallyTape.length,duration:rallyTape.duration,playable:rallyTape.playable,bytes:rallyTape.bytes}:null},get data(){return{fp:ze===true,view:cameraName(),auto:Be,brakeAssist,feel,paused:Se,hits:T.hits,yaw:T.yaw,off:T.off,lat:T.lat,recoveries:T.recoveries,gear:T.gear,speed:T.vel,rpm:T.rev,d:T.d,demo:T.demo,live:ee.live,hud:In,joy:!!Oe,error:Et.error(),audio:ee.ctx?.state,node:ee.node?.constructor.name}}}),Tt=performance.now(),Ks(Tt)}installMenuMusic();Gl().catch(r=>{menuMusic.sync(false);console.error(r),V("message").textContent=r.message,se("boot",!0)});})();
+ pollChaseCamera(Oe,t,r);T.chaseSettings=cameraTunings.chase;T.interiorSettings=cameraTunings;if(Tt=r,!Se&&!T.done&&!V("garage").open){let n=T.hits,land=T.landingCount||0,i=Math.max(1,Math.ceil(t*120)),contact=0;for(let s=0;s<i&&!T.done;s++){const serial=T.impactSerial||0;T.tick(t/i,e);if((T.impactSerial||0)!==serial)contact=Math.max(contact,Y(T.lastImpactStrength||0,0,1));rallyTape?.capture(T)}contact>0?Ln(contact,65+115*contact):T.hits>n&&Ln(.94,180);T.landingCount>land&&Ln(Math.min(.85,.17*T.lastLanding),Math.min(180,70+T.lastLanding*15)),T.done&&Vl(),Xt=!0}updateRoad(performance.now());if(Xt){let n=T.frame(innerWidth/innerHeight,ze);Cn=n.chase?[]:Es(n,innerWidth,innerHeight),Et.paint(n),Xt=!1,ee.update(T,Se||T.done||T.demo),T.demo||(V("gear").textContent=T.gear<0?"R":T.gear,V("gear").style.color=T.rev>(T.demo?7420:8250)?"#ff614a":"var(--gold)",V("speed").textContent=Math.round(Math.hypot(T.vel,T.side)*3.6),V("clock").textContent=Di(T.clock),V("distance").textContent=T.d<0?Math.round(-T.d)+" m before start":(T.d/1e3).toFixed(2)+" / "+(T.c.length/1e3).toFixed(2)+" km",se("roadside",T.off>.86&&Math.abs(T.vel)<2.5&&T.gear>0),V("roadside").textContent=ke?"D-pad \u2193   Recover car":Pn?"Recover car":"Backspace   Recover car",Ui("#progress i").style.width=100*Math.max(0,T.d)/T.c.length+"%"),Li<60&&Li>4&&(qs+=t),++Li===60&&qs>2.3&&!Et.cpu&&Et.scale(.78)}requestAnimationFrame(Ks)}async function Gl(){let selectedStage=RallyStage.active();if(selectedStage.id!=="fir-pass"){Ui("#boot h1").textContent=selectedStage.name;Ui("#boot .stamp").textContent=selectedStage.event.toUpperCase()}let r=await Vs(e=>Ui("#load i").style.width=Math.round(e*100)+"%");V("message").textContent="Preparing the cockpit\u2026",T=new Sn(r["course.json"]),Et=Hs(V("road"),r),Hl(),stageUI(),garageUI(),Ce(),se("boot",!1),location.search.includes("qa=1")&&(window.stageTest={run:T,game:Et,action:wt,controls:Zs,get levers(){return Cn},get chase(){return{...cameraTunings.chase,mode:cameraModes.chase}},get cameras(){return Object.fromEntries(Object.keys(cameraTunings).map(view=>[view,{...cameraTunings[view],mode:cameraModes[view]}]))},get replay(){return rallyReplay?{time:rallyReplay.time,duration:rallyReplay.tape.duration,playing:rallyReplay.playing,view:rallyReplay.view,s:rallyReplay.state.d,clock:rallyReplay.state.clock,hitCount:rallyReplay.state.hits,gear:rallyReplay.state.gear,rpm:rallyReplay.state.rev,length:rallyReplay.tape.length}:null},get tape(){return rallyTape?{length:rallyTape.length,duration:rallyTape.duration,playable:rallyTape.playable,bytes:rallyTape.bytes}:null},get data(){return{fp:ze===true,view:cameraName(),auto:Be,brakeAssist,feel,handling:{...handlingSettings},paused:Se,hits:T.hits,yaw:T.yaw,off:T.off,lat:T.lat,recoveries:T.recoveries,gear:T.gear,speed:T.vel,rpm:T.rev,d:T.d,demo:T.demo,live:ee.live,hud:In,joy:!!Oe,error:Et.error(),audio:ee.ctx?.state,node:ee.node?.constructor.name}}}),Tt=performance.now(),Ks(Tt)}installMenuMusic();Gl().catch(r=>{menuMusic.sync(false);console.error(r),V("message").textContent=r.message,se("boot",!0)});})();

@@ -171,6 +171,16 @@ td:last-child,#pad{color:var(--gold)}
 #camera-adjust[aria-expanded="true"],#replay-adjust[aria-expanded="true"]{border-color:#ffd255;color:#ffd255}
 @media(max-height:520px) and (orientation:landscape){#camera-tune-panel{top:46px;max-height:calc(100dvh - 54px);padding:6px 10px}#camera-tune-panel label{margin:2px 0 0}#camera-tune-panel input{height:20px}#camera-tune-panel .camera-tune-head{margin-bottom:2px}}
 /* END_CAMERA_TUNE_CSS */
+.handling-settings{border:1px solid #ffffff29;border-radius:8px;padding:9px 13px;margin:.6rem 0 1rem}
+.handling-settings legend{font:700 11px var(--mono);color:var(--gold);text-transform:uppercase;letter-spacing:.10em;padding:0 6px}
+.handling-settings label{display:flex;justify-content:space-between;gap:8px;color:#fff;font-weight:700;font-size:13px}
+.handling-settings output{color:var(--gold);font-weight:700;font-size:12px}
+.handling-settings input[type=range]{display:block;width:100%;height:40px;margin:0;accent-color:var(--gold);cursor:pointer;touch-action:pan-y}
+.handling-settings input[type=range]:focus-visible,.handling-settings input[type=range][data-pad-focus=true]{outline:2px solid var(--gold);outline-offset:1px;border-radius:6px}
+.handling-settings .handling-foot{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:4px}
+.handling-settings small{font-size:11px;color:#c4cdd1}
+.handling-settings #handling-reset{min-height:38px;white-space:nowrap;padding:0 10px;border:1px solid #ffffff44;border-radius:5px;background:#101719;color:#ffd255;font:700 11px var(--mono)}
+@media(max-height:580px){.handling-settings{margin:.4rem 0;padding:5px 9px}.handling-settings input[type=range]{height:32px}.handling-settings .handling-foot small{font-size:10px}}
 </style></head>
 <body><audio id="menu-track" preload="auto" loop src="assets/nightly-build-sprint-7b55dc3ddca6999b.mp3"></audio><canvas id="road" aria-label="Fir Pass 3D rally stage"></canvas>
 <div id="boot"><section><div class="stamp">SS 01 &nbsp; / &nbsp; FOREST RALLY</div><h1>Fir Pass</h1><div id="load"><i></i></div><p id="message">Loading the stage…</p></section></div>
@@ -196,6 +206,13 @@ td:last-child,#pad{color:var(--gold)}
 <button id="roadside" hidden>Recover car</button><div id="toast" hidden></div></main>
 <div id="menu" hidden><article>
 <div class="stamp">SS 01 &nbsp; / &nbsp; FIR PASS</div><h1>Stage paused</h1>
+<fieldset class="handling-settings"><legend>Handling</legend>
+<label for="steering-sensitivity">Steering sensitivity <output id="steering-sensitivity-value" for="steering-sensitivity">Normal</output></label>
+<input id="steering-sensitivity" type="range" min="-2" max="2" step="1" value="0" aria-valuetext="Normal" aria-describedby="handling-tip">
+<label for="handling-balance">Handling balance <output id="handling-balance-value" for="handling-balance">Balanced</output></label>
+<input id="handling-balance" type="range" min="-2" max="2" step="1" value="0" aria-valuetext="Balanced" aria-describedby="handling-tip">
+<div class="handling-foot"><small id="handling-tip">Left: slower steering / more understeer. Right: quicker / more oversteer. Joypad: ← / → adjust, ↑ / ↓ move.</small><button id="handling-reset" type="button">Reset handling</button></div>
+</fieldset>
 <table><thead><tr><th>Control</th><th>Keyboard</th><th>Joypad</th></tr></thead><tbody>
 <tr><td>Steer</td><td>A / D or ← / →</td><td>Left stick</td></tr>
 <tr><td>Throttle / brake</td><td>W / S or ↑ / ↓</td><td>RT / LT · R2 / L2</td></tr>
@@ -252,5 +269,5 @@ td:last-child,#pad{color:var(--gold)}
 <div class="stage-card"><small id="stage-ranking"></small><div id="stage-map"></div><small id="stage-region"></small><h2 id="stage-title"></h2><b id="stage-surface"></b><p id="stage-summary"></p><div id="stage-pb"></div><button id="stage-confirm" class="primary">Load stage</button></div></div>
 <p class="pad-guide">Joypad: left stick / D-pad to move · A / ✕ to select · B / ○ to go back</p><p class="route-note">The seven World Tour routes are compact, original interpretations, not full-length replicas. Loading another stage restarts the run.</p>
 </section></div>
-<!-- END_STAGE_TOUR --><script src="rally-245976ee2bb28cb9.js"></script>
+<!-- END_STAGE_TOUR --><script src="rally-4f36479338f6db62.js"></script>
 </body></html>

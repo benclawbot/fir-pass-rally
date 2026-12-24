@@ -1,6 +1,6 @@
 # V38 · Road feedback controls
 
-Pause the stage and select **Vibration: Full / Low / Off**. The same setting cycles with keyboard J or a controller's left-stick click (L3) while driving. Settings use the existing `firPass.feel` preference, so earlier saved Off/Low choices are preserved. The menu is navigable by pointer, touch and controller.
+Pause the stage and select **Vibration: Full / Low / Off**. The same setting cycles with keyboard J or a controller's left-stick click (L3) while driving. Settings use the existing `firPass.feel` preference, so earlier saved Off/Low choices are preserved. From V39, Full is the explicitly tested fallback for missing, invalid or unavailable storage; it is on by default. A deliberate Off choice is not silently undone each time the game opens. The menu is navigable by pointer, touch and controller.
 
 The existing road texture, braking, wheel slip and landing signals drive compatible dual-motor controllers. Low scales both channels by exactly 50%. Legacy pulse actuators use one bounded intensity; phones that expose a vibration API use shorter pulses in Low mode because the API cannot set motor amplitude. No actuator calls are made on unsupported hardware. Off cancels the active command immediately. Pause, preview, finish, airborne and page visibility transitions cancel feedback, and replay is intentionally silent in the motors.
 

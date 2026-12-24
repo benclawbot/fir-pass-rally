@@ -143,6 +143,19 @@ const cinematicSequence=[
 ];
 const cinematicCycle=cinematicSequence.reduce((s,r)=>s+r[1],0),cinematicCache=new WeakMap(),cineSceneAssets=new WeakMap(),cineCoverCache=new WeakMap();
 const cineClamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+// Cinematic views remain oblique even in the last-resort raised rig.
+// Fifty-five degrees below horizontal is the hard limit, not a nadir view.
+const cineMaxSlope=Math.tan(55*Math.PI/180);
+function cineOblique(eye,target,heading){
+ const dx=eye.x-target.x,dy=eye.y-target.y,d=Math.hypot(dx,dy),
+  need=Math.max(0,(eye.z-target.z)/cineMaxSlope);
+ if(d>=need)return eye;
+ // Normally just extend the current camera rail outward. At a coincident
+ // switchback (zero radius), use the road's stable rear-facing orientation.
+ if(d<.001){eye.x=target.x-Math.sin(heading)*need;eye.y=target.y-Math.cos(heading)*need;}
+ else{eye.x=target.x+dx*need/d;eye.y=target.y+dy*need/d;}
+ return eye;
+}
 function cineRoad(course,d,lat=0){
  const [x,y,z,h,b,w]=ie(course,d),px=x+Math.cos(h)*lat,py=y-Math.sin(h)*lat;
  return new C(px,py,course.heightAt?.(px,py)??z+b*lat);
@@ -251,7 +264,7 @@ function cineTripod(car,shot){
    let score=0,clear=true,minDist=Infinity,maxDist=0;
    for(const s of samples){
     const target=cineRecordedPoint(c,s),dist=eye.distanceTo(target);
-    if(dist<4.45||dist>(low?77:116)||cineClearance(c,eye,target)>eye.z+.02){clear=false;break}
+    if(dist<4.45||dist>(low?77:116)||(eye.z-target.z)>.95*Math.hypot(eye.x-target.x,eye.y-target.y)||cineClearance(c,eye,target)>eye.z+.02){clear=false;break}
     score+=dist;minDist=Math.min(minDist,dist);maxDist=Math.max(maxDist,dist);
    }
    if(clear&&maxDist/minDist<(low?7.2:4.8)){
@@ -268,19 +281,26 @@ function cineTripod(car,shot){
 // route at fixed times, choose one side/corridor and a bounded constant lift,
 // then interpolate the dolly path continuously; do not switch viewpoints
 // in the middle of an occluded turn.
-function cineDollyPose(course,state,shot,sideSign,fraction,override){
+function cineDollyPose(course,state,shot,sideSign,fraction,override,lift=0){
  const s=state.d,at=ie(course,s),width=at[5],speed=Math.hypot(state.vel||0,state.side||0),u=shot.progress,e=u*u*(3-2*u);
  let back,side,height,label=shot.kind;
  switch(override||shot.kind){
   // A short, road-centred gimbal is less likely to be obscured by trees
   // at blind bends than a long boom. Keep a three-quarter view instead of
-  // defaulting immediately to a top-down camera on every forest shot.
+  // defaulting immediately to a distant drone camera on every forest shot.
   case "center-track":
    label=shot.kind==="head-on"||shot.kind==="low-pass"||shot.kind==="telephoto"?"front-gimbal":"rear-gimbal";
    back=(label==="front-gimbal"?1:-1)*(6.2+2.1*Math.sin(Math.PI*u));
    side=sideSign*width*.30*Math.sin(Math.PI*u);height=2.7+.8*Math.sin(Math.PI*u);break;
-  case "overhead":
-   label="overhead";back=-2.8-2*Math.sin(Math.PI*u);side=sideSign*width*.12+(state.lat||0);height=28+3*Math.sin(Math.PI*u);break;
+  case "high-track":{
+   // Elevated three-quarter drone: a genuine world-space boom from the
+   // tracked car, rather than looking straight down from the road centre.
+   // Heading-based separation avoids a hairpin doubling back underneath it.
+   const target=cineRecordedPoint(course,state),height=22+3*Math.sin(Math.PI*u)+lift;
+   const range=Math.max(30+5*Math.sin(Math.PI*u),height*1.12),
+    angle=(shot.heading??at[3])+sideSign*(.19+.32*fraction*Math.sin(Math.PI*u));
+   return {eye:target.clone().add(new C(-Math.sin(angle)*range,-Math.cos(angle)*range,height)),label:"high-track"};
+  }
   case "aerial":
    back=-21-6*Math.sin(Math.PI*u);side=sideSign*width*.34*Math.cos(Math.PI*u);height=16+5*Math.sin(Math.PI*u);break;
   case "orbit":
@@ -297,9 +317,9 @@ function cineDollyPose(course,state,shot,sideSign,fraction,override){
    back=-13-Math.min(8,speed*.07)+4*e;side=sideSign*width*.42*Math.sin(Math.PI*u);height=5.3+2.2*Math.sin(Math.PI*u);break;
  }
  const station=s+back,road=ie(course,station);
- side=override==="overhead"?side:cineClamp(side*fraction,-road[5]-.16,road[5]+.16);
- const eye=cineRoad(course,station,side);eye.z+=height;
- return {eye,label};
+ side=cineClamp(side*fraction,-road[5]-.16,road[5]+.16);
+ const eye=cineRoad(course,station,side);eye.z+=height+lift;
+ return {eye: cineOblique(eye,cineRecordedPoint(course,state),at[3]),label};
 }
 function cineDollyPlan(car,shot){
  const tape=car.replayTimeline;
@@ -310,19 +330,24 @@ function cineDollyPlan(car,shot){
  const course=car.c,samples=Array.from({length:25},(_,i)=>{
   const progress=i/24;return {progress,state:tape.sample(shot.start+(shot.end-shot.start)*progress)};
  }).filter(r=>r.state&&Number.isFinite(r.state.d));
+ // Fix a compass bearing for the whole raised rail. Turning the long
+ // boom through a tight switchback at the road's rate would whip the
+ // drone sideways, whereas this rig translates with the taped car.
+ const heading=ie(course,samples[Math.floor(samples.length/2)]?.state.d??car.d)[3],
+  rail={...shot,heading};
  let best=null;
- for(const override of [null,"center-track","overhead"]){
+ for(const override of [null,"center-track","high-track"]){
   for(const side of [shot.side,-shot.side])for(const fraction of [1,.66,.30]){
    let lift=.3,maxDistance=0,valid=true;
-   const limit=override==="overhead"?16:shot.kind==="aerial"?10:5.0;
+   const limit=override==="high-track"?16:shot.kind==="aerial"?10:5.0;
    // Raising one gimbal rail can move a ray INTO a crown that was previously
    // above it. Recheck the entire final lift, never apply frame-local jumps.
    for(let pass=0;pass<3;pass++){
     let extra=0;
     for(const {progress,state} of samples){
      const target=cineRecordedPoint(course,state);
-     const {eye}=cineDollyPose(course,state,{...shot,progress},side,fraction,override);
-     eye.z+=lift;maxDistance=Math.max(maxDistance,eye.distanceTo(target));
+     const {eye}=cineDollyPose(course,state,{...rail,progress},side,fraction,override,lift);
+     maxDistance=Math.max(maxDistance,eye.distanceTo(target));
      const req=cineClearance(course,eye,target);extra=Math.max(extra,req-eye.z);
      if(lift+extra>limit)break;
     }
@@ -331,21 +356,45 @@ function cineDollyPlan(car,shot){
     lift+=extra+.13;if(pass===2)valid=false;
    }
    if(!valid)continue;
-   const cost=lift*1.8+(1-fraction)*2.2+(side===shot.side?0:.6)+(override==="overhead"?18:override?8:0)+maxDistance*.005;
-   if(!best||cost<best.cost)best={side,fraction,lift,override,cost};
+   const cost=lift*1.8+(1-fraction)*2.2+(side===shot.side?0:.6)+(override==="high-track"?18:override?8:0)+maxDistance*.005;
+   if(!best||cost<best.cost)best={side,fraction,lift,override,cost,heading};
   }
   if(best)break;
  }
  if(!best){
   // An off-road recovery may be surrounded by very tall scenery. Prefer a
-  // consistent overhead angle for the whole shot to a last-frame altitude
-  // jump. Actual foliage can still briefly obscure an off-course car.
-  let lift=0;
-  for(const {progress,state} of samples){
-   const {eye}=cineDollyPose(course,state,{...shot,progress},shot.side,1,"overhead");
-   lift=Math.max(lift,cineClearance(course,eye,cineRecordedPoint(course,state))-eye.z);
+  // consistent high oblique angle for the whole shot to a last-frame
+  // altitude jump. Search a bounded raised rail, never a vertical shot.
+  for(const bearing of [heading,heading+Math.PI*.5,heading-Math.PI*.5,heading+Math.PI]){
+   for(const side of [shot.side,-shot.side]){
+    const raised={...rail,heading:bearing},fraction=1;
+    let lift=0;
+    for(let i=0;i<3;i++){
+     let extra=0;
+     for(const {progress,state} of samples){
+      const {eye}=cineDollyPose(course,state,{...raised,progress},side,fraction,"high-track",lift);
+      extra=Math.max(extra,cineClearance(course,eye,cineRecordedPoint(course,state))-eye.z);
+     }
+     if(extra<.05)break;
+     lift=Math.min(25,lift+extra+.25);
+    }
+    // An obstructed off-road car may be under the trees themselves.
+    // Compare actual angular sightline coverage at several fixed compass
+    // bearings, not just the required lift (often saturated at the cap).
+    // The winning bearing is retained for the entire shot.
+    let obscured=0;
+    for(let j=0;j<samples.length;j+=3){
+     const {progress,state}=samples[j],target=cineRecordedPoint(course,state);
+     const {eye}=cineDollyPose(course,state,{...raised,progress},side,fraction,"high-track",lift);
+     for(let i=0;i<18;i++){
+      const f=i/18,x=eye.x+(target.x-eye.x)*f,y=eye.y+(target.y-eye.y)*f,z=eye.z+(target.z-eye.z)*f;
+      if(cineCover(course,x,y,.14,z)+.22>z)obscured+=1+f;
+     }
+    }
+    const cost=obscured*5+lift*.1+(bearing===heading?0:.25)+(side===shot.side?0:.10);
+    if(!best||cost<best.cost)best={side,fraction,lift,override:"high-track",heading:bearing,cost};
+   }
   }
-  best={side:shot.side,fraction:1,lift:cineClamp(lift+.4,0,25),override:"overhead"};
  }
  cache.set(key,best);return best;
 }
@@ -387,8 +436,8 @@ function cinematicFrame(frame,car,aspect){
  if(tripod){
   eye=tripod.eye.clone();
  }else{
-  const plan=cineDollyPlan(car,shot),pose=cineDollyPose(c,car,shot,plan.side,plan.fraction,plan.override);
-  eye=pose.eye;label=pose.label;eye.z+=plan.lift;
+  const plan=cineDollyPlan(car,shot),pose=cineDollyPose(c,car,{...shot,heading:plan.heading},plan.side,plan.fraction,plan.override,plan.lift);
+  eye=pose.eye;label=pose.label;
   // A planned replay has a constant clearance lift on a genuinely smooth
   // rail. Do not snap vertically when an individual ray crosses foliage.
   // A standalone QA/free camera without a tape uses the immediate guard.
@@ -415,8 +464,11 @@ function cinematicFrame(frame,car,aspect){
   const lead=(.23-.46*eased)*fixedLens*eye.distanceTo(center)*aspect;
   aim.addScaledVector(right,lead);
  }
+ // Protect the *final* lens axis, after slope clearance, physical heave
+ // and lead-room framing. A fallback cannot silently become top-down.
+ cineOblique(eye,aim,at[3]);
  const view=new O().lookAt(eye,aim,new C(0,0,1)).setPosition(eye),iv=view.clone().invert();
- const near=.086,desired=tripod?.86:(label==="aerial"||label==="overhead")?.35:label==="follow"?.49:label==="low-pass"||label==="low-track"?.63:.56;
+ const near=.086,desired=tripod?.86:(label==="aerial"||label==="high-track")?.35:label==="follow"?.49:label==="low-pass"||label==="low-track"?.63:.56;
  let q=0;
  // Full animated-body envelope, not a billboard. Set the real camera FOV
  // to requested shot scale while protecting roof, mirrors, bumper and wheels.
