@@ -30,7 +30,7 @@ for(const st of RallyStage.all){
   const dx=ahead[0]-here[0]-Math.cos(here[3])*g.lat,dy=ahead[1]-here[1]+Math.sin(here[3])*g.lat;
   const demand=2*(dx*Math.cos(hd)-dy*Math.sin(hd))/Math.max(25,dx*dx+dy*dy),limit=.465/(1+Math.abs(g.vel)**2*.0047);
   const turn=clamp(Math.atan(demand*2.45)/limit,-1,1);
-  g.tick(1/120,{turn,gas:clamp((target-g.vel)*.45,0,1),brake:clamp((g.vel-target)*.34,0,1),slide:0,back:0,auto:true});
+  g.tick(1/120,{turn,gas:clamp((target-g.vel)*.45,0,1),brake:clamp((g.vel-target)*.34,0,1),slide:0,back:0,auto:true,brakeAssist:process.env.RALLY_BRAKE_ASSIST!=="off"});
   if(!Number.isFinite(g.d)||!Number.isFinite(g.lat))throw Error(st.id+' nonfinite driving state');
   maxAir=Math.max(maxAir,g.air||0);maxSp=Math.max(maxSp,g.vel);maxLat=Math.max(maxLat,Math.abs(g.lat));assert.equal(g.hits,0,st.id+' unintended contact at '+g.d);gripMin=Math.min(gripMin,tyre.grip);gripMax=Math.max(gripMax,tyre.grip);
   if(g.air>.035&&!air)airEvents++;air=g.air>.035;

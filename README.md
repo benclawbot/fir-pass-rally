@@ -4,7 +4,7 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V32 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V33 · Desktop and mobile
 
 Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to either shared cockpit view.
 
@@ -27,6 +27,13 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V33 · Realistic braking and hydraulic handbrake
+
+- Service braking now uses genuine front/rear wheel slip and axle load transfer, with progressive response, lower wet-tarmac longitudinal grip, and distinct gravel/snow/ice behavior.
+- The hydraulic handbrake locks the rear axle progressively, leaves the front wheels rolling when service braking is released, rotates the car with steering input and preserves momentum on release.
+- A persistent **Brake assist** toggle in the pause menu allows either the default threshold assistance or direct unassisted pedal pressure.
+- [Measured tests and real rally/vehicle dynamics references](docs/braking-v33.md).
 
 ### V32 · Cinematic replay, garage, camera and audio update
 
@@ -238,7 +245,7 @@ Requires a current browser with WebGL 2 and Web Audio. No npm build or server-si
 python3 -m http.server 8080 --directory dist
 ```
 
-Open http://localhost:8080/. The readable runtime is `dist/rally.js`. The page loads its identical, content-hashed copy `rally-b7b7b197648497c2.js`.
+Open http://localhost:8080/. The readable runtime is `dist/rally.js`. The page loads its identical, content-hashed copy `rally-fafe891656d2a9de.js`.
 
 ## How it works
 
