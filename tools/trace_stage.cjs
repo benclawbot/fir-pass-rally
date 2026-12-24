@@ -75,7 +75,28 @@ if(process.env.RALLY_PADDLE_SIDE){game.dir=Math.sign(Number(process.env.RALLY_PA
 if(process.env.RALLY_CHASE_SETTINGS)game.chaseSettings=JSON.parse(process.env.RALLY_CHASE_SETTINGS);
 if(process.env.RALLY_INTERIOR_SETTINGS)game.interiorSettings=JSON.parse(process.env.RALLY_INTERIOR_SETTINGS);
 const canvas={getContext:()=>gl},renderer=ctx.qa.Hs(canvas,assets),frame=game.frame(aspect,process.env.RALLY_SEAT==="chase"?"chase":process.env.RALLY_SEAT==="driver"?true:false);
-if(process.env.RALLY_PREVIEW_TRACE==="1"){
+if(process.env.RALLY_ROADSIDE_TRACE==="1"){
+ // Hit an actual Fir Pass red-and-white marker, then show its original and
+ // tipped vertex positions from the same camera, all through Hs.paint.
+ game.reset(false);game.d=432.00266;game.lat=-2.38804;game.vel=70/3.6;game.gear=3;
+ const e=assets['earth.raw'],writes=[],r=game.frame(aspect,'chase'),earthBytes=e.byteLength;
+ const vertexUpload=commands.findIndex(([op,target,data])=>op==='bufferData'&&target===gl.ARRAY_BUFFER&&data?.n===earthBytes);
+ if(vertexUpload<1)throw Error('terrain VBO not located');const earthID=commands[vertexUpload-1][2]?.i;
+ if(!earthID)throw Error('terrain VBO not bound');
+ function exactly(out,t,ft){const before=commands.length;renderer.paint(out);commands.push(['qaStageFrame',t,ft]);
+  let buffer;for(const [op,target,arg,size] of commands.slice(before)){if(op==='bindBuffer'&&target===gl.ARRAY_BUFFER)buffer=arg?.i;
+   if(op==='bufferSubData'&&buffer===earthID)writes.push([t,arg,size.n]);}}
+ exactly(r,0,'upright');
+ for(let i=0;i<72;i++)game.tick(1/120,{auto:false});
+ const g=game._propRun.events[0];if(!g)throw Error('no detector event');
+ if(!Number.isFinite(g.up))throw Error('spring still occupied after the rear bumper cleared');
+ const camera={...r,propRun:game._propRun,t:g.t+.035};exactly(camera,1,'bending');
+ exactly({...camera,t:g.t+.12},2,'folded');exactly({...camera,t:g.up+.20},3,'springing');
+ exactly({...camera,t:g.up+.70},4,'upright-again');exactly({...r,t:0},5,'rewind');
+ exactly({...camera,t:g.t+.12},6,'folded-after-seek');exactly({...r,t:0},7,'rewind-from-folded');
+ if(writes.length!==6||writes.some(([,at,size])=>at!==g.g.first*4||size!==g.g.length*4))throw Error('wrong active terrain writes '+JSON.stringify(writes));
+ console.log('Live Hs.paint terrain VBO #'+earthID+' isolated writes:',writes);
+}else if(process.env.RALLY_PREVIEW_TRACE==="1"){
  // Render the actual menu driving loop, at real contiguous simulation times.
  game.reset(true);
  const seats=process.env.RALLY_SEAT==="chase"?"chase":process.env.RALLY_SEAT==="behind"?false:true;

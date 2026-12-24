@@ -3713,6 +3713,7 @@ function prepareBackdrop(a){
  conditionBackdrop(a);
  RallyBarriers.prepare(a);
  if(a["earth.raw"]&&a["course.json"]&&!a["course.json"].heightAt)indexTerrain(a["course.json"],a["earth.raw"]);
+ RallyBarriers.finishTerrain(a["course.json"]);
  if(a["course.json"]&&a["grove.raw"])cineSceneAssets.set(a["course.json"],Object.fromEntries(["grove.raw","grove.json","forest.json","plants.json"].map(k=>[k,a[k]])));
 }
 function conditionBackdrop(a){
@@ -6073,26 +6074,79 @@ const RallyBarriers=(()=>{
   bins(b,k=>{if(!index.cells.has(k))index.cells.set(k,[]);index.cells.get(k).push(shape)});return shape;}
  function prepare(assets){
   const course=assets['course.json'],buf=assets['earth.raw'];if(!course||!buf||course.roadside)return;
-  const v=new Float32Array(buf),index={cells:new Map(),shapes:[]};
+  const v=new Float32Array(buf),index={cells:new Map(),shapes:[],rideCells:new Map(),props:[]};
+  // Packed scenery has no scene graph. Recognise complete authored props
+  // (never classify individual triangles by size), preserving fixed fences,
+  // German range stones and any unrecognised geometry as rigid.
+  const ranges=(i,count)=>{let a=[];for(let j=i;j<i+count*48;j+=12)a.push([v[j],v[j+1],v[j+2]]);return bounds(a)};
+  const proxy=(i,count,kind,mass,fold,stone=false)=>{
+   const b=ranges(i,count),x=(b[0]+b[1])*.5,y=(b[2]+b[3])*.5,g={first:i,length:count*48,b,x,y,kind,mass,fold,spring:fold&&mass<=20};
+   index.props.push(g);
+   if(stone){
+    const faces=[];
+    for(let j=i;j<i+count*48;j+=48)for(const [a,c,d] of [[j,j+12,j+24],[j,j+24,j+36]]){
+     const ax=v[c]-v[a],ay=v[c+1]-v[a+1],bx=v[d]-v[a],by=v[d+1]-v[a+1],det=ax*by-ay*bx;
+     if(Math.abs(det)>1e-7)faces.push([v[a],v[a+1],v[a+2],by/det,-bx/det,-ay/det,ax/det,v[c+2]-v[a+2],v[d+2]-v[a+2]]);
+    }
+    g.surfaces=faces;bins(b,k=>{if(!index.rideCells.has(k))index.rideCells.set(k,[]);index.rideCells.get(k).push(g)});
+   }
+   // Use exact side faces, including the neck and reflective trim.
+   for(let j=i;j<i+count*48;j+=48){const o=face(j,kind);if(o)o.prop=g;}
+   return g;
+  };
+  const shade=(i,r,g,b)=>Math.abs(v[i+8]-r)<.008&&Math.abs(v[i+9]-g)<.008&&Math.abs(v[i+10]-b)<.008;
+  const has=(i,k,tag)=>i+k*48+11<v.length&&v[i+k*48+11]===tag;
   const face=(i,tag)=>{
    const p=[];for(let k=0;k<48;k+=12)p.push([v[i+k],v[i+k+1],v[i+k+2]]);
    // Horizontal roofs and pavement are not vertical obstacles. The actual
    // sloped side faces of stones remain, including their segmented contours.
    if(Math.abs(v[i+5])>.957||bounds(p)[5]-bounds(p)[4]<.008)return;
-   insert(index,p,tag);
+   return insert(index,p,tag);
   };
   const xyz=(a,b)=>v[a]===v[b]&&v[a+1]===v[b+1]&&v[a+2]===v[b+2];
   for(let i=0;i<v.length;i+=48){
    const tag=v[i+11];
-   if(!course.stage&&tag===0){face(i,'fir-fence/post');continue;}
+   if(!course.stage&&tag===0){
+    // The original road pins use two five-sided bands. By contrast the
+    // similar-looking 1.54 m timber fence uprights carry five wire rails.
+    let count=0,m=0;
+    if(shade(i,.86,.16,.06)&&has(i,9,0)&&shade(i+240,1,.96,.81)){count=10;m=11}
+    else if(shade(i,.71,.63,.53)&&has(i,4,0)){count=5;m=16}
+    else if(shade(i,.80,.81,.82)&&has(i,5,6)){count=6;m=76}
+    if(count){proxy(i,count,'marker',m,true);i+=(count-1)*48;continue;}
+    face(i,'fir-fence/post');continue;
+   }
+   if(tag===21&&course.stage?.typ!=='ger'&&has(i,9,21)){
+    // Five sides and five alternating crown triangles, all one low outcrop.
+    // Keep taller/wider boulders rigid. Model wheel/underbody support on the
+    // real triangles of stones small enough to ride up, not a vertical wall.
+    const closed=xyz(i+48+24,i+9*48+24)&&xyz(i,i+8*48+12);
+    if(closed){const b=ranges(i,10),h=b[5]-b[4],w=b[1]-b[0],l=b[3]-b[2];
+     if(h<=.49&&Math.max(w,l)<=1.32){proxy(i,10,'low-stone',clamp(w*l*h*1000,85,530),false,true);i+=9*48;continue;}
+    }
+   }
    if(meshTags.has(tag)){face(i,({21:'stone',22:'building',23:'building',27:'timber',31:'guardrail',33:'safety-net',36:'wall',41:'bale',44:'building'})[tag]);continue;}
    if(tag!==20)continue;
    // Boxes have four ordered vertical sides plus a lid. This semantic
    // signature distinguishes both types of concrete block from a banner or
-   // a flag quad sharing material 20. Skip flexible tape stakes/delineators.
+   // a flag quad sharing material 20. Measure complete flexible marker assemblies separately.
    if(i+240<=v.length&&v[i+203]===20&&xyz(i+12,i+48)&&xyz(i+60,i+96)&&xyz(i+108,i+144)&&xyz(i+156,i)){
     const w=Math.hypot(v[i]-v[i+12],v[i+1]-v[i+13]),l=Math.hypot(v[i+12]-v[i+60],v[i+13]-v[i+61]);
     if(Math.min(w,l)>.20&&Math.max(w,l)>.40)for(let k=0;k<4;k++)face(i+48*k,'block');
+    else if(w<.18&&l<.18){
+     const h=v[i+26]-v[i+2],sameBox=k=>has(i,k+4,20)&&Math.abs(v[i+k*48]-v[i])<.18&&Math.abs(v[i+k*48+1]-v[i+1])<.18;
+     let count=0,m=10;
+     // Colours below are of the first (87%-lit) face, as packed. No
+     // incidental rail, building, flag or bridge support is made yielding.
+     if(has(i,10,34)&&Math.abs(w-.062)<.005){count=11;m=88} // paired chevron legs + sign
+     else if(has(i,5,39)||has(i,5,35)||has(i,5,6)){count=6;m=67}
+     else if(h>.99&&h<1.10&&Math.abs(w-.122)<.005&&has(i,5,40)&&has(i,6,40)&&has(i,7,37))count=8;
+     else if(Math.abs(w-.042)<.004&&Math.abs(h-1.2)<.01&&shade(i,.661,.200,.139))count=5;
+     else if(Math.abs(w-.14)<.004&&Math.abs(h-.73)<.01&&sameBox(5)){count=10;m=16}
+     else if(course.stage?.typ==='wal'&&Math.abs(w-.079)<.003&&Math.abs(h-.27)<.004&&[5,10,15,20,25].every(sameBox)){count=30;m=13} // striped ford depth wand
+
+     if(count){proxy(i,count,'marker',m,true);i+=(count-1)*48;continue;}
+    }
     i+=48*4;continue;
    }
    // The two unpainted timber/wire fence runs next to the Sweet Lamb ford
@@ -6110,8 +6164,22 @@ const RallyBarriers=(()=>{
   }
   Object.defineProperty(course,'roadside',{value:index,configurable:true});
  }
+ // Register only low-stone triangles with the wheel/underbody height query;
+ // same vertices as the visible stone, no new height field on the roadway.
+ function finishTerrain(c){
+  const idx=c?.roadside;if(!idx?.rideCells.size||!c.heightAt||idx.hasFloor)return;idx.hasFloor=true;
+  const base=c.heightAt;c.heightAt=(x,y)=>{let z=base(x,y),lo=z??-Infinity;
+   for(const g of idx.rideCells.get(key(Math.floor(x/cell),Math.floor(y/cell)))||[]){
+    const b=g.b;if(x<b[0]||x>b[1]||y<b[2]||y>b[3])continue;
+    for(const f of g.surfaces){const dx=x-f[0],dy=y-f[1],u=dx*f[3]+dy*f[4],v=dx*f[5]+dy*f[6];
+     if(u>=0&&v>=0&&u+v<=1)lo=Math.max(lo,f[2]+u*f[7]+v*f[8]);}
+   }return Number.isFinite(lo)?lo:z;
+  };
+ }
+ function reset(r){r._propRun={down:new Set(),touch:new Set(),springs:new Map(),events:[]};r.impactSerial??=0;r.lastImpactStrength=0;r.lastImpactKind=null;}
+ function event(r,kind,strength){r.impactSerial=(r.impactSerial||0)+1;r.lastImpactKind=kind;r.lastImpactStrength=clamp(strength,0,1);}
  function world(course,d,lat){const a=ie(course,d),s=Math.sin(a[3]),c=Math.cos(a[3]);return [a[0]+c*lat,a[1]-s*lat,a[2]+a[4]*lat,a[3]];}
- function begin(r){r.barrierTouch=null;
+ function begin(r){r.barrierTouch=null;if(!r._propRun)reset(r);
   if(!r.c.roadside)return;const p=world(r.c,r.d,r.lat);r._barrierStart=[p[0],p[1],r.airborne&&Number.isFinite(r.airWorld)?r.airWorld:p[2]+(r.heave||0),p[3]+r.yaw,r.d];}
  function body(a,d){
   const [w,f,b]=d,s=Math.sin(a),c=Math.cos(a),cut=.25;
@@ -6158,10 +6226,17 @@ const RallyBarriers=(()=>{
   const z1=r.airborne&&Number.isFinite(r.airWorld)?r.airWorld+(r.airV||0)*dt-.5*9.81*dt*dt:end[2]+(r.heave||0);
   const dx=end[0]-prev[0],dy=end[1]-prev[1],extent=Math.hypot(dims[0],Math.max(dims[1],dims[2]))+.06;
   const bb=[Math.min(prev[0],end[0])-extent,Math.max(prev[0],end[0])+extent,Math.min(prev[1],end[1])-extent,Math.max(prev[1],end[1])+extent];
+  const run=r._propRun,reach=extent+.22;
+  // Release a rock contact only after the body exits its neighbourhood, not
+  // once per triangle/tick. A return trip over the same outcrop still thumps.
+  for(const g of run.touch){const b=g.b;if(prev[0]<b[0]-reach||prev[0]>b[1]+reach||prev[1]<b[2]-reach||prev[1]>b[3]+reach){
+    run.touch.delete(g);const spring=run.springs.get(g);
+    if(spring){spring.up=r.t;run.springs.delete(g);run.down.delete(g);}
+   }}
   const candidates=new Set();bins(bb,k=>{for(const o of r.c.roadside.cells.get(k)||[]){
    const b=o.b;if(b[0]<=bb[1]&&b[1]>=bb[0]&&b[2]<=bb[3]&&b[3]>=bb[2]&&b[5]>=Math.min(prev[2],z1)-.2&&b[4]<=Math.max(prev[2],z1)+dims[3]+.2)candidates.add(o);
   }});if(!candidates.size)return;
-  let p=[prev[0],prev[1]],blocked=false;
+  let p=[prev[0],prev[1]],blocked=false,biasX=0,biasY=0;
   const subdivisions=Math.max(1,Math.ceil(Math.abs(az)/.012));
   let limitN=null;
   // With the normal 120 Hz production step at most two small rotations are
@@ -6170,15 +6245,44 @@ const RallyBarriers=(()=>{
    const a0=prev[3]+az*j/subdivisions,a1=prev[3]+az*(j+1)/subdivisions,mid=(a0+a1)*.5,B=body(mid,dims);
    const z0=prev[2]+(z1-prev[2])*j/subdivisions,ze=prev[2]+(z1-prev[2])*(j+1)/subdivisions;
    const pad=skin+extent*Math.abs(Math.sin((a1-a0)*.5));
-   let move=[dx/subdivisions,dy/subdivisions];if(limitN){const into=dot(move,limitN);if(into<0){move[0]-=into*limitN[0];move[1]-=into*limitN[1];}}
+   let move=[(dx+biasX*dt)/subdivisions,(dy+biasY*dt)/subdivisions],remain=dt/subdivisions;if(limitN){const into=dot(move,limitN);if(into<0){move[0]-=into*limitN[0];move[1]-=into*limitN[1];}}
    for(let iter=0;iter<4;iter++){
     let best=null;
     for(const o of candidates){
+     if(o.prop&&(run.down.has(o.prop)||run.touch.has(o.prop)))continue;
      const h=sweep(p,move,B,o,Math.min(z0,ze)+.055,Math.max(z0,ze)+dims[3]-.03,pad);
      if(h&&(!best||h.t<best.t-1e-7||(Math.abs(h.t-best.t)<1e-7&&h.dep>best.dep)))best=h;
     }
     if(!best){p=[p[0]+move[0],p[1]+move[1]];break;}
-    const n=best.n,t=best.t;
+    const n=best.n,t=best.t,g=best.o.prop;
+    if(g){
+     // A breakaway post or a climbable rock is NOT an infinite-mass wall.
+     // Carry on from time of impact with the amended velocity, including
+     // the remaining sweep: a hard wall behind the prop is still solid.
+     const si=Math.sin(alpha),co=Math.cos(alpha),vx=si*r.vel+co*r.side,vy=co*r.vel-si*r.side;
+     p=[p[0]+move[0]*t,p[1]+move[1]*t];remain*=1-t;
+     move=[move[0]*(1-t),move[1]*(1-t)];
+     const right=clamp((g.x-p[0])*co-(g.y-p[1])*si,-dims[0],dims[0]);
+     const fwd=clamp((g.x-p[0])*si+(g.y-p[1])*co,-dims[2],dims[1]);
+     const armX=co*right+si*fwd,armY=-si*right+co*fwd,lever=armY*n[0]-armX*n[1];
+     const invI=1/(2.35*(RallyStage.sedan.inertia||1)),closing=-(vx*n[0]+vy*n[1]+(r.slip||0)*lever);
+     run.touch.add(g); // ignore the other faces of this exact prop
+     if(closing>.01){
+      // Effective mass also represents post bending or loading the tyre
+      // against an embedded rock. Never add kinetic energy or bounce the
+      // car backward. An eccentric contact creates a small steering kick.
+      const impulse=Math.min(g.fold?1.75:4.6,closing/(1+1250/g.mass+lever*lever*invI));
+      const dvx=impulse*n[0],dvy=impulse*n[1];r.vel+=si*dvx+co*dvy;r.side+=co*dvx-si*dvy;
+      r.slip+=clamp(impulse*lever*invI,-.64,.64);biasX+=dvx;biasY+=dvy;
+      move[0]+=dvx*remain;move[1]+=dvy*remain;blocked=true;
+      if(!g.fold&&!r.airborne)r.bumpV=Math.min(1.55,(r.bumpV||0)+impulse*.28);
+      if(g.fold){run.down.add(g);const ax=vx-.45*closing*n[0],ay=vy-.45*closing*n[1],q=Math.hypot(ax,ay);
+       const e={g,t:r.t,x:q>.01?ax/q:-n[0],y:q>.01?ay/q:-n[1]};run.events.push(e);if(g.spring)run.springs.set(g,e);}
+      if(impulse>(g.spring?.005:.025)){event(r,g.kind,Math.min(g.fold?.30:.52,.065+.095*impulse));if(!g.fold&&impulse>2.3)al(r,impulse);}
+      r.barrierTouch={kind:g.kind,normal:n,station:r.d,impulse};
+     }
+     continue;
+    }
     p=[p[0]+move[0]*t+n[0]*(best.dep+.0008),p[1]+move[1]*t+n[1]*(best.dep+.0008)];
     blocked=true;limitN=n;
     const si=Math.sin(alpha),co=Math.cos(alpha);
@@ -6191,18 +6295,44 @@ const RallyBarriers=(()=>{
      const impulse=-(1+(nv<-2&&!net?.035:0))*nv/(1+lever*lever*invI),tangent=[-n[1],n[0]];
      const drag=(net?.34:.16)*impulse,friction=clamp(-(vx*tangent[0]+vy*tangent[1]),-drag,drag);
      const X=vx+impulse*n[0]+friction*tangent[0],Y=vy+impulse*n[1]+friction*tangent[1];
-     r.vel=si*X+co*Y;r.side=co*X-si*Y;r.slip=clamp(r.slip+impulse*lever*invI,-2.6,2.6);al(r,-nv);
+     r.vel=si*X+co*Y;r.side=co*X-si*Y;r.slip=clamp(r.slip+impulse*lever*invI,-2.6,2.6);
+     const oldHits=r.hits;al(r,-nv);if(r.hits>oldHits)event(r,best.o.kind,clamp(.18+.067*(-nv),.20,1));
     }
     r.barrierTouch={kind:best.o.kind,normal:n,station:r.d};const inward=Math.min(0,dot(move,n));
-    move=[(move[0]-inward*n[0])*(1-t),(move[1]-inward*n[1])*(1-t)];
+    remain*=1-t;move=[(move[0]-inward*n[0])*(1-t),(move[1]-inward*n[1])*(1-t)];
     if(Math.hypot(...move)<.00003)break;
    }
   }
   if(blocked){projectRoad(r,p,r.d);if(r.d<-24)r.d=-24;}
  }
- return {prepare,begin,resolve,dimensions};
+ // Reuse the terrain VBO: touch only the tiny subrange of a bending post,
+ // not the stage mesh each frame. The same VBO feeds all views and shadows.
+ // Rewinding/seeking a replay restores the exact pristine vertex subranges.
+ function propRenderer(gl,buffer,raw){
+  const base=new Float32Array(raw),active=new Map(),used=new Set();let previous=null,time=-Infinity,next=0;
+  function upload(g,data){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferSubData(gl.ARRAY_BUFFER,g.first*4,data);}
+  const folded=u=>1.47*(1-(1-clamp(u/.10,0,1))**3);
+  return frame=>{
+   const run=frame.propRun,t=frame.t;if(!run&&!previous)return;
+   if(run!==previous||t<time-1e-7){for(const g of used)upload(g,base.subarray(g.first,g.first+g.length));used.clear();active.clear();next=0;previous=run;}
+   time=t;if(!run)return;
+   while(next<run.events.length&&run.events[next].t<=t+1e-8){const e=run.events[next++];active.set(e.g,{e,angle:NaN});used.add(e.g);}
+   for(const [g,pose] of active){const e=pose.e,after=t-e.up;
+    // Flexible markers stay down under a stopped car. They damp back to
+    // vertical only after the rear bumper has cleared; no timer popping.
+    if(after>=.67){upload(g,base.subarray(g.first,g.first+g.length));active.delete(g);used.delete(g);continue;}
+    const a=after>=0?folded(e.up-e.t)*Math.exp(-7.8*after)*(Math.cos(11*after)+.50*Math.sin(11*after)):folded(t-e.t);
+    if(a===pose.angle)continue;pose.angle=a;const c=Math.cos(a),s=Math.sin(a);
+    const out=base.slice(g.first,g.first+g.length),ox=g.x,oy=g.y,oz=g.b[4];
+    for(let i=0;i<out.length;i+=12)for(const o of [0,3]){const pos=o===0,dx=out[i+o]-(pos?ox:0),dy=out[i+o+1]-(pos?oy:0),z=out[i+o+2]-(pos?oz:0),f=dx*e.x+dy*e.y,ff=f*c+z*s;
+     out[i+o]+=e.x*(ff-f);out[i+o+1]+=e.y*(ff-f);out[i+o+2]=(pos?oz:0)+z*c-f*s;}
+    upload(g,out);if(!g.spring&&t-e.t>=.10)active.delete(g);
+   }
+  };
+ }
+ return {prepare,begin,reset,resolve,finishTerrain,propRenderer,dimensions};
 })();
-/* END_WORLD_BARRIER_CONTACTS */function ie(r,e){let t=Y(e+50,0,r.road.length-1.001),n=Math.floor(t);return r.road[n].map((i,s)=>ne(i,r.road[n+1][s],t-n))}function yi(){return{t:0,d:0,lat:0,yaw:0,slip:0,vel:0,side:0,steer:0,roadWheelAngle:null,rearLock:0,handPressure:0,skid:null,brake:0,frontSpin:0,rearSpin:0,burnSpeed:0,limiting:false,landingCount:0,landingShake:0,bumpV:0,lastGroundY:null,airPitch:0,airPitchV:0,lastLandingTime:0,roll:0,pitch:0,gear:1,shift:0,dir:0,rev:1150,gas:0,hits:0,crash:0,deny:0,clock:0,reverse:0,reverseByBrake:false,launchHold:false,launchBrakeOnly:0,override:0,off:0,heave:0,grade:0,crossfall:0,rough:0,cooldown:0,recoveries:0,rested:0}}function rs(r){let e=new Map;for(let[t,n,i=.16]of r.solid||[]){let[s,a,o,l]=ie(r,t),c={x:s+Ne(l)*n,y:a-Ae(l)*n,r:i},h=Math.floor(t/6);for(let u=h-1;u<=h+1;u++)e.has(u)||e.set(u,[]),e.get(u).push(c)}return e}function as(r,e=!1){if(this.shift>0||this.done||!r)return!1;let t=this.gear+Math.sign(r);return t||(t+=Math.sign(r)),t>6||t<-1||(t===-1||this.gear===-1)&&_e(this.vel)>.58||rallyRawRPM(this.vel,t)>8900?(this.deny=.35,!1):((t===-1||this.gear===-1)&&(this.vel=0),this.gear=t,this.shift=.164,this.dir=r,this.deny=0,this.override=e?1.6:0,this.reverse=0,this.reverseByBrake=false,this.launchHold=false,this.launchBrakeOnly=0,!0)}function os(){if(this.demo||this.done)return!1;this.airWorld=null;this.airV=0;this.air=0;this.bump=0;this.airborne=false;this.airTrim=0;this.lastLanding=0;let{t:r,d:e,clock:t,hits:n,running:i,recoveries:s}=this;return Object.assign(this,yi(),{t:r,d:e,clock:t,hits:n,running:i,recoveries:s+1}),!0}function al(r,e){e>1.5&&r.cooldown<=0&&(r.hits++,r.cooldown=.26,r.crash=Y(.068*e,.18,1))}function ol(r,e,t){if(r.c.roadside)return RallyBarriers.resolve(r,e,t);let[n,i,s,a,o,l]=t,c=r.cells.get(Math.floor(r.d/6))||[],h=Ae(a),u=Ne(a),f=Ae(r.yaw),d=Ne(r.yaw),p=f*r.vel+d*r.side,g=d*r.vel-f*r.side,m=r.d;function _(b,S,M,I){let w=I*(d*b-f*S),D=p*b+g*S+r.slip*w;if(r.lat+=M*b,r.d+=M*S,D>=0)return;al(r,-D);let U=-D*1.07/(1+w*w*.47);p+=U*b,g+=U*S,r.slip=Y(r.slip+U*w*.47,-2.6,2.6)}if(_e(r.lat)>l-.85)for(let b of c){let S=b.x-n,M=b.y-i,I=r.lat-(u*S-h*M),w=r.d-m-(h*S+u*M);if(_e(I)>3.1||_e(w)>3.1)continue;let D=Y(-(I*f+w*d),-1.152,1.194);I+=D*f,w+=D*d;let U=ss(I,w);U<.835+b.r&&_(I/ge(1e-5,U),w/ge(1e-5,U),.835+b.r-U,D)}let y=l+10.65;_e(r.lat)>y&&_(-vi(r.lat),0,_e(r.lat)-y,0),r.d<-24&&_(0,1,-24-r.d,0),r.vel=f*p+d*g,r.side=d*p-f*g}function ll(r,e,t){let n=vi(e),i=ge(0,_e(e)-t);return-.114*kt(i*2,1)+kt(1,i/3)*(.24*Ae(r*.23+2*n+e*.31)+.2*Ae(1.3*e+r*.58)+.09*Ne(r*1.2+e*4))+i*(.119+.142*Ae(r*.04+n*1.4)+.09*Ne(r*.078)+.064*Ae(e*.7))}function yn(r,e,t){let n=r.d+e,i=r.lat+t,[s,a,o,l,c,h]=ie(r.c,n);if(r.c.heightAt&&Math.abs(r.lat)>h-1.25){
+/* END_WORLD_BARRIER_CONTACTS */function ie(r,e){let t=Y(e+50,0,r.road.length-1.001),n=Math.floor(t);return r.road[n].map((i,s)=>ne(i,r.road[n+1][s],t-n))}function yi(){return{t:0,d:0,lat:0,yaw:0,slip:0,vel:0,side:0,steer:0,rackTrim:0,roadWheelAngle:null,rearLock:0,handPressure:0,skid:null,brake:0,frontSpin:0,rearSpin:0,burnSpeed:0,limiting:false,landingCount:0,landingShake:0,bumpV:0,lastGroundY:null,airPitch:0,airPitchV:0,lastLandingTime:0,roll:0,pitch:0,gear:1,shift:0,dir:0,rev:1150,gas:0,hits:0,crash:0,deny:0,clock:0,reverse:0,reverseByBrake:false,launchHold:false,launchBrakeOnly:0,override:0,off:0,heave:0,grade:0,crossfall:0,rough:0,cooldown:0,recoveries:0,rested:0}}function rs(r){let e=new Map;for(let[t,n,i=.16]of r.solid||[]){let[s,a,o,l]=ie(r,t),c={x:s+Ne(l)*n,y:a-Ae(l)*n,r:i},h=Math.floor(t/6);for(let u=h-1;u<=h+1;u++)e.has(u)||e.set(u,[]),e.get(u).push(c)}return e}function as(r,e=!1){if(this.shift>0||this.done||!r)return!1;let t=this.gear+Math.sign(r);return t||(t+=Math.sign(r)),t>6||t<-1||(t===-1||this.gear===-1)&&_e(this.vel)>.58||rallyRawRPM(this.vel,t)>8900?(this.deny=.35,!1):((t===-1||this.gear===-1)&&(this.vel=0),this.gear=t,this.shift=.164,this.dir=r,this.deny=0,this.override=e?1.6:0,this.reverse=0,this.reverseByBrake=false,this.launchHold=false,this.launchBrakeOnly=0,!0)}function os(){if(this.demo||this.done)return!1;this.airWorld=null;this.airV=0;this.air=0;this.bump=0;this.airborne=false;this.airTrim=0;this.lastLanding=0;let{t:r,d:e,clock:t,hits:n,running:i,recoveries:s}=this;return Object.assign(this,yi(),{t:r,d:e,clock:t,hits:n,running:i,recoveries:s+1}),!0}function al(r,e){e>1.5&&r.cooldown<=0&&(r.hits++,r.cooldown=.26,r.crash=Y(.068*e,.18,1))}function ol(r,e,t){if(r.c.roadside)return RallyBarriers.resolve(r,e,t);let[n,i,s,a,o,l]=t,c=r.cells.get(Math.floor(r.d/6))||[],h=Ae(a),u=Ne(a),f=Ae(r.yaw),d=Ne(r.yaw),p=f*r.vel+d*r.side,g=d*r.vel-f*r.side,m=r.d;function _(b,S,M,I){let w=I*(d*b-f*S),D=p*b+g*S+r.slip*w;if(r.lat+=M*b,r.d+=M*S,D>=0)return;al(r,-D);let U=-D*1.07/(1+w*w*.47);p+=U*b,g+=U*S,r.slip=Y(r.slip+U*w*.47,-2.6,2.6)}if(_e(r.lat)>l-.85)for(let b of c){let S=b.x-n,M=b.y-i,I=r.lat-(u*S-h*M),w=r.d-m-(h*S+u*M);if(_e(I)>3.1||_e(w)>3.1)continue;let D=Y(-(I*f+w*d),-1.152,1.194);I+=D*f,w+=D*d;let U=ss(I,w);U<.835+b.r&&_(I/ge(1e-5,U),w/ge(1e-5,U),.835+b.r-U,D)}let y=l+10.65;_e(r.lat)>y&&_(-vi(r.lat),0,_e(r.lat)-y,0),r.d<-24&&_(0,1,-24-r.d,0),r.vel=f*p+d*g,r.side=d*p-f*g}function ll(r,e,t){let n=vi(e),i=ge(0,_e(e)-t);return-.114*kt(i*2,1)+kt(1,i/3)*(.24*Ae(r*.23+2*n+e*.31)+.2*Ae(1.3*e+r*.58)+.09*Ne(r*1.2+e*4))+i*(.119+.142*Ae(r*.04+n*1.4)+.09*Ne(r*.078)+.064*Ae(e*.7))}function yn(r,e,t){let n=r.d+e,i=r.lat+t,[s,a,o,l,c,h]=ie(r.c,n);if(r.c.heightAt&&Math.abs(r.lat)>h-1.25){
  const [x,y,,angle]=ie(r.c,r.d);
  const z=r.c.heightAt(x+Math.cos(angle)*i+Math.sin(angle)*e,y-Math.sin(angle)*i+Math.cos(angle)*e);
  if(z!=null)return z;
@@ -6223,6 +6353,11 @@ function rallySkidStep(car,dt,S,cmd){
  const substeps=Math.max(1,Math.ceil(dt*600-1e-8)),h=dt/substeps;
  let u=S,v=car.side,rate=car.slip,omega=state.wheel,omegaF=state.frontWheel??S,dyaw=0;
  const sw=Math.sin(steer),cw=Math.cos(steer),mu=1.38*grip*(1-.39*rough);
+ // Steering demand consumes the outside-front tyre's reserve under load.
+ // Leave straight-line brake balance and the rolling / locked hub state intact.
+ const lateralDemand=Y(Math.abs(Math.tan(steer))*S*S/(wb*9.81*Math.max(.45,grip)),0,1);
+ const trailLoad=Y(pedal*1.65,0,1)*lateralDemand;
+ const leverLoad=pressure*lateralDemand*Y((Math.abs(S)-9)/7,0,1);
  // The legacy Fir course intentionally has no stage metadata, but is a
  // rain-soaked tarmac stage. Narrow only the service-brake longitudinal
  // grip ellipse on that wet surface; keep its established lateral,
@@ -6237,7 +6372,7 @@ function rallySkidStep(car,dt,S,cmd){
   const tarmac=car.c.stage?.typ==="ger"||car.c.stage?.typ==="alp"&&grip>.72||car.c.stage?.typ==="por"&&grip>.88;
   const cgHeight=tarmac?.35:.38;
   const frontShare=Y(ar/wb-cgHeight/wb*state.accel/9.81,.32,.79);
-  const cf=9.81*(.945+(-.021+.111*bite)*roadBalance+.045*pressure)*mu*frontShare,cr=9.81*(1.08+.23*roadBalance)*mu*(1-frontShare);
+  const cf=9.81*(.945+(-.021+.111*bite)*roadBalance+.045*pressure)*(1-.095*trailLoad-.16*leverLoad)*mu*frontShare,cr=9.81*(1.08+.23*roadBalance)*mu*(1-frontShare);
   const frontV=v+af*rate,rearV=v-ar*rate;
   const longF=cw*u+sw*frontV,sideF=cw*frontV-sw*u;
   const frontDrive=drive*(.54+.46*pressure),rearDrive=drive*.46*(1-pressure);
@@ -6254,7 +6389,7 @@ function rallySkidStep(car,dt,S,cmd){
   const frontBias=assist?Y(.62+.10*Y((frontShare-.54)/.23,0,1),.62,.72):setupBias;
   const rawF=service*frontBias,rawR=service*(1-frontBias);
   const frontLimit=cf*brakeLongGrip*Math.sqrt(.92-(.54-.32*stability)*corner*corner);
-  const rearLimit=cr*brakeLongGrip*(.90-.14*stability-.23*Math.abs(Math.tanh(8*rearV/Math.max(3.8,Math.abs(u)))));
+  const rearLimit=cr*brakeLongGrip*(.90-.14*stability-.12*trailLoad-.23*Math.abs(Math.tanh(8*rearV/Math.max(3.8,Math.abs(u)))));
   const excess=Y((pedal-.86)/.14,0,1)**1.7;
   // Progressive front lock under heavy, unmodulated braking. Protect the
   // unloaded rear first so straight braking doesn't become an instant spin.
@@ -6283,7 +6418,7 @@ function rallySkidStep(car,dt,S,cmd){
   // Rear tyre force uses the same combined-slip ceiling. The hydraulic
   // lever is graded, acts on the rear hubs only and disconnects drive there.
   const den=Math.max(3.8,Math.abs(u),.55*Math.abs(omega));
-  const sx=9.4*(omega-u)/den,sy=-(10.8+2.2*roadBalance)*rearV/den,demand=Math.hypot(sx,sy);
+  const sx=9.4*(omega-u)/den,sy=-(10.8+2.2*roadBalance+2.6*trailLoad)*rearV/den,demand=Math.hypot(sx,sy);
   const sliding=Y((demand-.95)/4.7,0,1);
   const scale=cr*(1-.15*sliding)*Math.tanh(demand)/Math.max(demand,.0001);
   const fxR=brakeLongGrip*sx*scale,fyR=sy*scale;
@@ -6301,11 +6436,11 @@ function rallySkidStep(car,dt,S,cmd){
   // slide. It needs rear wheel contact/roll, decays on release, and costs
   // ground speed. A neutral wheel by itself never initiates the correction.
   let catchBrake=0,arrest=0;
-  if(assist&&state.drift>.001 && state.entrySpeed>12.5){
+  if(assist&&state.entrySpeed>12.5){
    const beta=Math.atan2(-v,Math.max(2,u));
-   const catchInput=Y(-Math.sign(beta)*steer/.24,0,1)*Y((Math.abs(beta)-.12)/.28,0,1);
+   const catchInput=Y(-Math.sign(beta)*car.steer/.42,0,1)*Y(-Math.sign(beta)*steer/.24,0,1)*Y((Math.abs(beta)-.12)/.28,0,1);
    const rolling=Y((1-Math.abs(omega-u)/Math.max(2,Math.abs(u))-.25)/.65,0,1);
-   const target=state.drift*catchInput*Y((state.entrySpeed-12.5)/5,0,1);
+   const target=Math.max(state.drift||0,Y((Math.abs(beta)-.05)/.18,0,1))*catchInput*Y((state.entrySpeed-12.5)/5,0,1);
    state.catch=ne(state.catch||0,target,1-yt(-h*(target>(state.catch||0)?16:2.1)));
    const arm=RallyStage.sedan.track||.785;
    catchBrake=Y(Math.sign(beta)*(rate+2.6*beta)*3.8*iz/arm,0,.68*9.81*mu)*state.catch*rolling*(1-pressure);
@@ -6329,6 +6464,7 @@ function rallySkidStep(car,dt,S,cmd){
  return dyaw;
 }
 function ls(r,e){let{gas:t=0,brake:n=0,turn:i=0,slide:s=0,auto:a=!0,back:o=0,brakeAssist:assist=true}=e;t=Y(t,0,1),n=Y(n,0,1),i=Y(i,-1,1),s=Y(s,0,1),this.cooldown=ge(0,this.cooldown-r),this.override=ge(0,this.override-r);let stageTyre=this.c.stage?RallyStage.surface(this.c.stage,this.d):null,grip=(stageTyre?.grip??1)*RallyStage.sedan.adhesion,contact=this.airborne?0:1;let l=ie(this.c,this.d),c=_e(this.vel);
+ this.rackTrim=0;
  // A brake-first automatic launch must not get trapped in pedal-selected R.
  // Preserve deliberate manual/back-button reverse and never snap a moving car.
  const brakeHeld=!this.airborne&&s<.1&&o<.06&&n>.12;
@@ -6365,7 +6501,7 @@ function ls(r,e){let{gas:t=0,brake:n=0,turn:i=0,slide:s=0,auto:a=!0,back:o=0,bra
  this.burnSpeed=0;
  // Hydraulic pressure measures the lever; rearLock measures the spinning wheel.
  const prevPressure=this.handPressure||0;
- this.handPressure=ne(prevPressure,s,1-yt(-r*(s>prevPressure?38:44)));
+ this.handPressure=ne(prevPressure,s,1-yt(-r*(s>prevPressure?24:44)));
  if(this.handPressure<.0008)this.handPressure=0;
  if(!this.skid && this.vel>2 && (this.handPressure>.015 || (n>.04 || (this.vel>7 && Math.abs(i)>.27 && this.gas>.55 && t<.14))))
   this.skid={wheel:this.vel,frontWheel:this.vel,accel:-this.pitch/.0028,settle:0};
@@ -6422,11 +6558,17 @@ let d=this.gear<0,p=(this.rev>=8820?0:t)*(this.shift>.044?.19:1)*(d?-6.8:10.7*Ra
  const fast=Y((c-12)/10,0,1);
  let drift=0;
  if(this.skid){
-  const beta=Math.abs(Math.atan2(this.side,Math.max(2,c)));
   const prev=this.skid.drift||0;
-  if(this.handPressure>.025)this.skid.entrySpeed=Math.max(this.skid.entrySpeed||0,c);
-  drift=Math.max(Y((this.handPressure-.025)/.12,0,1),
-    prev*(this.handPressure>.025||beta>.065||this.rearLock>.15?1:yt(-r*5)));
+  if(this.handPressure>.025){this.skid.entrySpeed=Math.max(this.skid.entrySpeed||0,c);this.skid.leverReleasedFor=0;}
+  else if(this.skid.entrySpeed>0){
+   this.skid.leverReleasedFor=(this.skid.leverReleasedFor||0)+r;
+   const settled=Math.abs(this.side)<Math.max(.10,c*.045)&&this.rearLock<.12;
+   if(this.skid.leverReleasedFor>(settled?.65:2.65)){this.skid.entrySpeed=0;this.skid.catch=0;}
+  }
+  // Partial lever pulls must not select the full drift tune. Rear stability
+  // recovers as hub slip drops; an existing body angle alone cannot latch it.
+  drift=Math.max(Y((this.handPressure-.025)/.975,0,1),
+    prev*yt(-r*(this.rearLock>.30?1.5:5)));
   this.skid.drift=drift;
  }
  const road=1-drift,I=.465*RallyStage.sedan.steering/(1+c*c*.0047);
@@ -6434,7 +6576,7 @@ let d=this.gear<0,p=(this.rev>=8820?0:t)*(this.shift>.044?.19:1)*(d?-6.8:10.7*Ra
  // Soften a sudden full-key/stick jab without taking away sustained steer.
  const jab=Y((Math.abs(input-this.steer/1.43)-.42)/.46,0,1);
  const baseRate=i===0?7.8:5.6-3.4*jab*fast*road*Y((Math.abs(i)-.78)/.22,0,1);
- const steerRate=this.skid && i*this.slip<0?ne(22,24,drift):baseRate+3.1*drift*this.handPressure;
+ const steerRate=this.skid && i*this.slip<0?ne(22,24,drift):baseRate+3.1*drift*this.handPressure*(1-Y((c-9)/7,0,1));
  this.steer=ne(this.steer,input*1.43,1-yt(-steerRate*r));
  let w=this.steer/1.43*I,yawStep;
  if(this.skid){
@@ -6445,12 +6587,26 @@ let d=this.gear<0,p=(this.rev>=8820?0:t)*(this.shift>.044?.19:1)*(d?-6.8:10.7*Ra
   // At speed a lever pull does not magically increase same-direction
   // steering lock as the body rotates. Preserve low-speed manoeuvrability
   // and the genuine opposite lock below for catching the slide.
-  const steerRoom=1-.35*Y((c-21)/12,0,1);
-  const lock=ne(I,.46,Y(drift*Math.max(.205*pressure,angle*1.2)*steerRoom,0,1));
+  const speedBlend=Y((c-9)/7,0,1);
+  const lock=ne(I,.46,Y(drift*Math.max(.205*pressure,angle*1.2)*(1-speedBlend),0,1));
   // Keep drift counter-lock for a lever pull or a genuine large sideslip.
-  const target=this.steer/1.43*ne(lock,.69,Math.max(drift,.32*Y((angle-.16)/.35,0,1))*opposite*Y(.6+angle*1.7,0,1));
+  const travel=ne(lock,.69,Math.max(drift,.32*Y((angle-.16)/.35,0,1))*opposite*Y(.6+angle*1.7,0,1));
+  const asked=this.steer/1.43*travel;let target=asked;
+  // Wheel self-alignment on unwind: positive caster trails the actual
+  // front contact velocity. It never injects a chassis yaw-rate correction.
+  // A deliberate steer input overrides it; direct (assist-off) keeps a
+  // light mechanical self-centering response with the same physical limits.
+  if(this.skid.entrySpeed>0 && pressure<.55){
+   const neutral=1-Y(Math.abs(input)/.42,0,1);
+   const motion=Math.atan2(this.side+1.17*this.slip,Math.max(3.8,c));
+   const gain=(assist?.82:.42)*Y((this.skid.entrySpeed-11.5)/4.5,0,1)*neutral*(1-Y(pressure/.55,0,1))*Y((c-3)/5,0,1);
+   target=ne(target,Y(motion,-.36,.36),gain*Y((angle-.012)/.13,0,1));
+  }
   const last=this.roadWheelAngle??w;
   w=last+Y(target-last,-4.8*r,4.8*r);
+  // Use the very same rack position for the cockpit rim and gloves. Replay
+  // records the small correction; the original filtered input stays untouched.
+  if(this.skid.entrySpeed>0)this.rackTrim=Y(1.43*w/travel,-1.43,1.43)-this.steer;
   yawStep=rallySkidStep(this,r,S,{steer:w,drive:p,pedal:n,pressure,grip,rough:h,grade,resist:resistance,assist});
   this.pitch=ne(this.pitch,Y(-this.skid.accel*.0028,-.025,.053),1-yt(-6*r));
   const speed=Math.hypot(this.vel,this.side),beta=Math.abs(Math.atan2(this.side,Math.max(.01,this.vel)));
@@ -6556,7 +6712,7 @@ function rallyPreviewStart(car){
  cl(car,1/60);RallyStage.suspension(car,1/60);
 }
 /* END_PREVIEW_AUTOPILOT */
-var{sin:le,cos:vs,abs:xl,sqrt:om,PI:ys,exp:Ms}=Math,wi=new C(1,0,0),Ss=new C(0,1,0),Mn=new C(0,0,1),lm=new C,it=(r,e,t)=>new O().makeTranslation(r,e,t),Re=(r,e)=>new O().makeRotationAxis(r,e),bs=(r,e,t,n)=>it(r,e,t).multiply(n).multiply(it(-r,-e,-t)),ws=(r,e)=>new C(0,r,e).normalize(),Sn=class{constructor(e){this.c=e,this.cells=rs(e),this.reset(!0)}reset(e=!1){this.airWorld=null,this.airV=0,this.air=0,this.bump=0,this.airborne=false,this.airTrim=0,this.lastLanding=0,Object.assign(this,yi()),this.demo=e,this.done=!1,this.running=!1,e?rallyPreviewStart(this):this.tick(0,{})}change(e,t=!1){return as.call(this,e,t)}recover(){return os.call(this)}tick(e,t){if((this.demo||this.c.stage||this.airborne)&&e>1/120+1e-8){const steps=Math.ceil(e*120-1e-8);for(let k=0;k<steps&&!this.done;k++)this.tick(e/steps,t);return}if(!this.done){if(this.t+=e,this.shift=Math.max(0,this.shift-e),this.deny=Math.max(0,this.deny-e),this.crash*=Ms(-e*7),this.demo){if(this.t>=20||this.d>=this.c.length-2){this.reset(!0);return}
+var{sin:le,cos:vs,abs:xl,sqrt:om,PI:ys,exp:Ms}=Math,wi=new C(1,0,0),Ss=new C(0,1,0),Mn=new C(0,0,1),lm=new C,it=(r,e,t)=>new O().makeTranslation(r,e,t),Re=(r,e)=>new O().makeRotationAxis(r,e),bs=(r,e,t,n)=>it(r,e,t).multiply(n).multiply(it(-r,-e,-t)),ws=(r,e)=>new C(0,r,e).normalize(),Sn=class{constructor(e){this.c=e,this.cells=rs(e),this.reset(!0)}reset(e=!1){RallyBarriers.reset(this);this.airWorld=null,this.airV=0,this.air=0,this.bump=0,this.airborne=false,this.airTrim=0,this.lastLanding=0,Object.assign(this,yi()),this.demo=e,this.done=!1,this.running=!1,e?rallyPreviewStart(this):this.tick(0,{})}change(e,t=!1){return as.call(this,e,t)}recover(){return os.call(this)}tick(e,t){if((this.demo||this.c.stage||this.airborne)&&e>1/120+1e-8){const steps=Math.ceil(e*120-1e-8);for(let k=0;k<steps&&!this.done;k++)this.tick(e/steps,t);return}if(!this.done){if(this.t+=e,this.shift=Math.max(0,this.shift-e),this.deny=Math.max(0,this.deny-e),this.crash*=Ms(-e*7),this.demo){if(this.t>=20||this.d>=this.c.length-2){this.reset(!0);return}
  if(e>0){RallyBarriers.begin(this);ls.call(this,e,rallyPreviewInput(this));if(this.done){this.reset(!0);return}}
  }else{RallyBarriers.begin(this);ls.call(this,e,t);}
  const travel=e*this.vel/.339;
@@ -6564,7 +6720,7 @@ var{sin:le,cos:vs,abs:xl,sqrt:om,PI:ys,exp:Ms}=Math,wi=new C(1,0,0),Ss=new C(0,1
  this.rearSpin=(this.rearSpin-(this.burnSpeed?e*this.burnSpeed/.339:this.skid?e*this.skid.wheel/.339:travel*(1-this.rearLock)))%6.283185307179586;
  this.rev=ne(this.rev,Math.min(8900,this.burnSpeed?Mt(this.burnSpeed,this.gear):Mt(this.vel,this.gear)+(this.shift>0&&this.dir<0?320:0)+(this.airborne?this.gas*700:0)),1-Ms(-e*20));
  this.limiting=!this.demo&&!this.done&&this.gas>.25&&this.shift<=0&&this.rev>=(this.limiting?8390:8600);
- }}frame(e,t=!1){const cinema=t==="cinematic",chase=t==="chase"||cinema;if(chase)t=false;let[n,i,s,a,o]=ie(this.c,this.d),l=ie(this.c,this.d+1.24),c=ie(this.c,this.d-1.24),h=Math.atan((l[2]-c[2])/2.48),u=this.t,f=xl(this.vel),d=Math.min(1,f/14),p=d*(.004*le(this.d*.84)+.002*le(this.d*2.04)+.0028*le(this.d*.45))+.018*this.crash*le(u*85)+.025*(this.landingShake||0)*le(u*47),g=d*(.0024*le(49*u)+.002*le(69*u)+.0036*le(17.7*u))+.019*this.crash*le(u*71)+.022*(this.landingShake||0)*le(u*58),m=h+this.grade+this.pitch*.62+g*.6+(this.airTrim||0),_=it(n+vs(a)*this.lat,i-le(a)*this.lat,s+1.334+o*this.lat+p+this.heave+this.rough+(this.air||0)-(this.bump||0)).multiply(Re(Mn,-a-this.yaw)).multiply(Re(wi,m)).multiply(Re(Ss,-o-this.crossfall+this.roll+this.rough*.76+g*.6)).multiply(it(.137,-.43,0)),y=null,b=this.d+50,S=Math.floor(b),M=this.c.lights?ne(this.c.lights[S],this.c.lights[S+1],b-S):1,I=t?new C(-.518+.014*le(u*3)*d,.463,.026+p):new C(0,0,p*.28),w=t?this.steer*.052+g*1.2:-.18+(y?-y.dx/1420:g+.004*le(u*3.2)*d),D=t?-.179+g*1.6:-.124+(y?y.dy/1400:g*.65),icView=t?"driver":"behind",icPose=chase?null:interiorCameraPose(icView,I,w,D,this.interiorSettings?.[icView]),U=it(...I.toArray()).multiply(Re(Mn,-(icPose?.yaw??w))).multiply(Re(wi,ys/2+(icPose?.pitch??D))).multiply(Re(Mn,g*.53)),J=new O,X=.043,q=t?.51:.414;e<1.68&&(q*=Math.min(1.68/e,1.53)),J.makePerspective(-q*e*X,q*e*X,q*X,-q*X,X,4096);let $=J.clone().multiply(U.clone().invert()),k=$.clone().multiply(_.clone().invert()),ce=bs(-.518,1,-.315,Re(ws(vs(.237),-le(.237)),this.steer)),he=Y(this.steer*.8+this.slip*.29,-.43,.87),[be,Ie,Ve,we,He,qt]=y?.head??[-.517+.03*he+.0025*d*le(u*3),.395-.018*he,.004+1.36*p,-.411-.39*he-.034*d*le(u*2),-.165+this.pitch*.65+.019*le(u*4)*d,-.069+.223*he+this.roll],Pe=it(be,Ie,Ve).multiply(Re(Mn,we)).multiply(Re(wi,He)).multiply(Re(Ss,qt)),{angle:Yt,extension:Ke,rate:Zt}=this.c.stage?.rain===false?{angle:-1.169,extension:.13,rate:0}:nt(u),Kt=bs(-.072,1.546,-.329,Re(ws(.822,.57),Yt)),At=y?y.press:le(ys*Y(this.shift/.182,0,1)),Dn=adaptCockpitPose([new O,ce,Pe,Kt,...xs(ce,y?y.hand:this.dir,At),Kt.clone().multiply(it(0,-.57*Ke,.822*Ke))]),Je=I.clone().applyMatrix4(_),Rt=$.clone().invert(),Ct=Qe=>Qe.applyMatrix4($),Le=Ct(new C(0,1e3,0)),$e=Ct(new C(1e3,1e3,0)),at=($e.y-Le.y)/($e.x-Le.x),Ge=(1+Le.y-Le.x*at)*.5,It={s:this.d,t:u,gear:this.gear,rpm:this.rev,gas:this.gas,vel:f,shift:this.shift,dir:this.dir,cam:U.elements,chassis:_.elements,eye:[...Je.toArray(),f],local:[...I.toArray(),Yt],info:[u,this.d,Ge,at],ambient:this.c.stage?((this.c.stage.typ==="alp"?.37:.20)+(this.c.stage.typ==="alp"?.18:.82)*M):(y?.light??.26+.81*M),led:y?Math.min(14,Math.floor((y.led+8)/23)):Y(Math.floor((this.rev-5500)/214),0,14),press:At,rate:Zt,extension:Ke,world:k.elements,view:$.elements,inv:Rt.elements,parts:Dn.map(Qe=>Qe.elements),fp:t,drive:[Le.x*.5+.5,Le.y*.5+.5,this.steer,M],yaw:this.yaw};if(chase)RallyStage.chaseFrame(It,this,e);if(cinema)RallyStage.cinematicFrame(It,this,e);return Object.assign(It,cs(It,this.c,this.d,this.yaw,this.lat))}};/* PLAYER_RUN_TAPE */
+ }}frame(e,t=!1){const cinema=t==="cinematic",chase=t==="chase"||cinema;if(chase)t=false;let[n,i,s,a,o]=ie(this.c,this.d),l=ie(this.c,this.d+1.24),c=ie(this.c,this.d-1.24),h=Math.atan((l[2]-c[2])/2.48),u=this.t,f=xl(this.vel),d=Math.min(1,f/14),p=d*(.004*le(this.d*.84)+.002*le(this.d*2.04)+.0028*le(this.d*.45))+.018*this.crash*le(u*85)+.025*(this.landingShake||0)*le(u*47),g=d*(.0024*le(49*u)+.002*le(69*u)+.0036*le(17.7*u))+.019*this.crash*le(u*71)+.022*(this.landingShake||0)*le(u*58),m=h+this.grade+this.pitch*.62+g*.6+(this.airTrim||0),_=it(n+vs(a)*this.lat,i-le(a)*this.lat,s+1.334+o*this.lat+p+this.heave+this.rough+(this.air||0)-(this.bump||0)).multiply(Re(Mn,-a-this.yaw)).multiply(Re(wi,m)).multiply(Re(Ss,-o-this.crossfall+this.roll+this.rough*.76+g*.6)).multiply(it(.137,-.43,0)),y=null,b=this.d+50,S=Math.floor(b),M=this.c.lights?ne(this.c.lights[S],this.c.lights[S+1],b-S):1,I=t?new C(-.518+.014*le(u*3)*d,.463,.026+p):new C(0,0,p*.28),w=t?this.steer*.052+g*1.2:-.18+(y?-y.dx/1420:g+.004*le(u*3.2)*d),D=t?-.179+g*1.6:-.124+(y?y.dy/1400:g*.65),icView=t?"driver":"behind",icPose=chase?null:interiorCameraPose(icView,I,w,D,this.interiorSettings?.[icView]),U=it(...I.toArray()).multiply(Re(Mn,-(icPose?.yaw??w))).multiply(Re(wi,ys/2+(icPose?.pitch??D))).multiply(Re(Mn,g*.53)),J=new O,X=.043,q=t?.51:.414;e<1.68&&(q*=Math.min(1.68/e,1.53)),J.makePerspective(-q*e*X,q*e*X,q*X,-q*X,X,4096);let $=J.clone().multiply(U.clone().invert()),k=$.clone().multiply(_.clone().invert()),ce=bs(-.518,1,-.315,Re(ws(vs(.237),-le(.237)),this.steer+(this.rackTrim||0))),he=Y(this.steer*.8+this.slip*.29,-.43,.87),[be,Ie,Ve,we,He,qt]=y?.head??[-.517+.03*he+.0025*d*le(u*3),.395-.018*he,.004+1.36*p,-.411-.39*he-.034*d*le(u*2),-.165+this.pitch*.65+.019*le(u*4)*d,-.069+.223*he+this.roll],Pe=it(be,Ie,Ve).multiply(Re(Mn,we)).multiply(Re(wi,He)).multiply(Re(Ss,qt)),{angle:Yt,extension:Ke,rate:Zt}=this.c.stage?.rain===false?{angle:-1.169,extension:.13,rate:0}:nt(u),Kt=bs(-.072,1.546,-.329,Re(ws(.822,.57),Yt)),At=y?y.press:le(ys*Y(this.shift/.182,0,1)),Dn=adaptCockpitPose([new O,ce,Pe,Kt,...xs(ce,y?y.hand:this.dir,At),Kt.clone().multiply(it(0,-.57*Ke,.822*Ke))]),Je=I.clone().applyMatrix4(_),Rt=$.clone().invert(),Ct=Qe=>Qe.applyMatrix4($),Le=Ct(new C(0,1e3,0)),$e=Ct(new C(1e3,1e3,0)),at=($e.y-Le.y)/($e.x-Le.x),Ge=(1+Le.y-Le.x*at)*.5,It={s:this.d,t:u,gear:this.gear,rpm:this.rev,gas:this.gas,vel:f,shift:this.shift,dir:this.dir,cam:U.elements,chassis:_.elements,eye:[...Je.toArray(),f],local:[...I.toArray(),Yt],info:[u,this.d,Ge,at],ambient:this.c.stage?((this.c.stage.typ==="alp"?.37:.20)+(this.c.stage.typ==="alp"?.18:.82)*M):(y?.light??.26+.81*M),led:y?Math.min(14,Math.floor((y.led+8)/23)):Y(Math.floor((this.rev-5500)/214),0,14),press:At,rate:Zt,extension:Ke,world:k.elements,view:$.elements,inv:Rt.elements,parts:Dn.map(Qe=>Qe.elements),fp:t,drive:[Le.x*.5+.5,Le.y*.5+.5,this.steer,M],yaw:this.yaw};if(chase)RallyStage.chaseFrame(It,this,e);if(cinema)RallyStage.cinematicFrame(It,this,e);It.propRun=this._propRun||this.replayTimeline?.propRun;return Object.assign(It,cs(It,this.c,this.d,this.yaw,this.lat))}};/* PLAYER_RUN_TAPE */
 /* Player-run recorder. Raw physics state, not the canned attract film.
  * Nothing in playback calls tick/recover/change or writes the live Sn object.
  * The compact chunked tape has a 48 MiB ceiling (roughly 30+ minutes at 120Hz).
@@ -6574,7 +6730,7 @@ const rallyReplayFields=["clock","d","lat","yaw","slip","vel","side","steer","ro
  "rearLock","handPressure","brake","gas","frontSpin","rearSpin","burnSpeed","limiting","landingCount",
  "lastLanding","landingShake","bumpV","air","airTrim","airborne","bump","airPitch","airPitchV","airV",
  "roll","pitch","gear","shift","dir","rev","hits","crash","deny","off","heave","grade","crossfall",
- "rough","recoveries","running","done","skidWheel","skidFront","skidPresent"];
+ "rough","recoveries","running","done","skidWheel","skidFront","skidPresent","rackTrim"];
 const rallyReplayFlags=new Set(["limiting","airborne","running","done","skidPresent"]);
 const rallyReplayDiscrete=new Set(["gear","dir","hits","landingCount","recoveries",...rallyReplayFlags]);
 const rallyReplayAngles=new Set(["frontSpin","rearSpin"]);
@@ -6582,7 +6738,7 @@ const rallyReplayStride=rallyReplayFields.length, rallyReplayChunk=1024;
 const rallyReplayMaxChunks=Math.floor(48*1024*1024/(rallyReplayChunk*(16+4*rallyReplayStride)));
 class RallyRunTape {
  constructor(car){
-  this.course=car.c;this.carId=RallyStage.sedan.id;this.stageId=car.c.stage?.id||"fir-pass";
+  this.course=car.c;this.propRun=car._propRun;this.carId=RallyStage.sedan.id;this.stageId=car.c.stage?.id||"fir-pass";
   this.chunks=[];this.length=0;this.duration=0;this.resultClock=0;this.resultHits=0;
   this.origin=null;this.sealed=false;this.overflow=false;this.invalid=false;
   this.pending=this.read(car);
@@ -7845,7 +8001,7 @@ if(E.flare){
   Math.abs(station-x.s)<96?.94+.075*Math.sin(22*x.t):0);
 }
 if(E.beamOrigin&&x.chassis){const a=x.chassis;t.uniform4f(E.beamOrigin,a[12]+a[4]*1.63,a[13]+a[5]*1.63,a[14]-.565+a[6]*1.63,1)}
-E.stageAim&&x.chassis&&t.uniform4f(E.stageAim,x.chassis[4],x.chassis[5],x.chassis[6],1),E.localEye&&t.uniform4fv(E.localEye,x.local),E.inv&&M(E.inv,x.inv),E.mirror&&M(E.mirror,x.mirror),E.lighting&&t.uniform4f(E.lighting,.846+.883*(x.ambient-.904),x.led,x.rate,x.extension)}}let w=t.ARRAY_BUFFER,D=t.ELEMENT_ARRAY_BUFFER,U=t.TEXTURE_2D;function J(x,L=w,E=!1){let R=t.createBuffer();return t.bindBuffer(L,R),t.bufferData(L,x,E?t.DYNAMIC_DRAW:t.STATIC_DRAW),R}function X(x,L,E=0,R=0,P=0){let A=P;for(let[N,z]of x.entries())t.enableVertexAttribArray(N+E),t.vertexAttribPointer(N+E,z,t.FLOAT,!1,L,A),t.vertexAttribDivisor(N+E,R),A+=4*z}function q(x,L,E=null){let R=t.createVertexArray();return t.bindVertexArray(R),J(x),X(L,L.reduce((P,A)=>P+A)*4),E&&J(E,D),R}let $=[3,3,2,3,1],k=new Uint32Array(e["earth.raw"].byteLength/48*1.5);for(let x=0,L=0;x<k.length;x+=6,L+=4)k[x]=k[x+3]=L,k[x+1]=L+1,k[x+2]=k[x+4]=L+2,k[x+5]=L+3;let ce=q(e["earth.raw"],$,k),cockpit=cabinView(e),he=q(cockpit.vertices||e["cabin.raw"],[...$,4],cockpit.indices),compactPlants=RallyStage.compactTreeMeshes(e["plants.raw"],e["plants.json"]),be=compactPlants.meta,Ie=e["grove.json"],Ve=q(compactPlants.data,$),we=new Float32Array(16384*12),He=J(we.byteLength,w,!0);X([4,4,4],48,5,1);let qt=t.createVertexArray();t.bindVertexArray(qt);let Pe=new Float32Array((16384+Ie.reduce((a,b)=>a+b,0))*16),Yt=J(Pe.byteLength,w,!0);X([4,4,4,4],64,5,1);let Ke=e["forest.json"].slice(),Zt=t.createVertexArray();t.bindVertexArray(Zt);let Kt=J(Ht*32,w,!0);X([4,4],32,0,1);let At=e["course.json"]?.stage?.rain===false?RallyStage.dryRain:new Tn;t.bindVertexArray(null);let Dn=new Float32Array(e["grove.raw"]),Je=[],Rt=0;for(let x of Ie)Je.push(Dn.subarray(Rt,Rt+x*12)),Rt+=x*12;
+E.stageAim&&x.chassis&&t.uniform4f(E.stageAim,x.chassis[4],x.chassis[5],x.chassis[6],1),E.localEye&&t.uniform4fv(E.localEye,x.local),E.inv&&M(E.inv,x.inv),E.mirror&&M(E.mirror,x.mirror),E.lighting&&t.uniform4f(E.lighting,.846+.883*(x.ambient-.904),x.led,x.rate,x.extension)}}let w=t.ARRAY_BUFFER,D=t.ELEMENT_ARRAY_BUFFER,U=t.TEXTURE_2D;function J(x,L=w,E=!1){let R=t.createBuffer();return t.bindBuffer(L,R),t.bufferData(L,x,E?t.DYNAMIC_DRAW:t.STATIC_DRAW),R}function X(x,L,E=0,R=0,P=0){let A=P;for(let[N,z]of x.entries())t.enableVertexAttribArray(N+E),t.vertexAttribPointer(N+E,z,t.FLOAT,!1,L,A),t.vertexAttribDivisor(N+E,R),A+=4*z}let earthVBO;function q(x,L,E=null){let R=t.createVertexArray();return t.bindVertexArray(R),x===e["earth.raw"]?(earthVBO=J(x)):J(x),X(L,L.reduce((P,A)=>P+A)*4),E&&J(E,D),R}let $=[3,3,2,3,1],k=new Uint32Array(e["earth.raw"].byteLength/48*1.5);for(let x=0,L=0;x<k.length;x+=6,L+=4)k[x]=k[x+3]=L,k[x+1]=L+1,k[x+2]=k[x+4]=L+2,k[x+5]=L+3;let ce=q(e["earth.raw"],$,k),cockpit=cabinView(e),he=q(cockpit.vertices||e["cabin.raw"],[...$,4],cockpit.indices),compactPlants=RallyStage.compactTreeMeshes(e["plants.raw"],e["plants.json"]),be=compactPlants.meta,Ie=e["grove.json"],Ve=q(compactPlants.data,$),we=new Float32Array(16384*12),He=J(we.byteLength,w,!0);X([4,4,4],48,5,1);let qt=t.createVertexArray();t.bindVertexArray(qt);let Pe=new Float32Array((16384+Ie.reduce((a,b)=>a+b,0))*16),Yt=J(Pe.byteLength,w,!0);X([4,4,4,4],64,5,1);let Ke=e["forest.json"].slice(),Zt=t.createVertexArray();t.bindVertexArray(Zt);let Kt=J(Ht*32,w,!0);X([4,4],32,0,1);let At=e["course.json"]?.stage?.rain===false?RallyStage.dryRain:new Tn;t.bindVertexArray(null);let Dn=new Float32Array(e["grove.raw"]),Je=[],Rt=0;for(let x of Ie)Je.push(Dn.subarray(Rt,Rt+x*12)),Rt+=x*12;
 const cover=RallyStage.groundCover(e,Je);
 const cardCapacity=Je.reduce((n,w)=>n+w.length/12,0)+cover.length/12;
 if(Pe.length<cardCapacity*16){Pe=new Float32Array(cardCapacity*16);t.bindBuffer(w,Yt);t.bufferData(w,Pe.byteLength,t.DYNAMIC_DRAW);}
@@ -8007,7 +8163,7 @@ function advanceProbe(x,cut){
  M(m.u.reflectionBody,x.chassis);M(m.u.liveReflectionView,x.view);
  t.uniform4f(m.u.previousOrigin,...origins[probeOld],1);t.uniform4f(m.u.currentOrigin,...origins[probeLive],1);
 }
-function js(x){if(x.replayReset)At.first=undefined;let L=x.chase?null:At.advance(x.t,x.vel,x.drive[2]);
+const syncYielding=RallyBarriers.propRenderer(t,earthVBO,e["earth.raw"]);function js(x){syncYielding(x);if(x.replayReset)At.first=undefined;let L=x.chase?null:At.advance(x.t,x.vel,x.drive[2]);
  solar.update(x);
  const cut=!!x.replayReset||!je||x.t<je.t||x.t-je.t>.40||Math.hypot(...x.probeWorldOrigin.map((v,i)=>v-je.probeWorldOrigin[i]))>6;
  if(x.chase){
@@ -8594,15 +8750,39 @@ function cycleCamera(){
 syncMenuMusic();se("hud",(r||In)&&!Se&&!T.done&&!replaying),se("menu",Se&&!replaying),se("finish",T.done&&!replaying),se("replay-panel",replaying);
  V("replay").disabled=!rallyTape?.playable;
  V("finish-replay-note").textContent=T.done&&rallyTape?.overflow?"This run exceeded the replay memory limit.":T.done&&!rallyTape?.playable?"No complete replay available for this run.":"";
- r&&se("roadside",!1),se("demo",r),se("hints",r),se("progress",!r),se("instruments",!r),se("stat",!r),se("touch",Pn&&!r&&!ke),se("recover",!r),V("mode").textContent=Be?"AUTO":"MANUAL",V("mode-pause").textContent=Be?"Gearbox: auto":"Gearbox: manual",V("brake-assist").textContent=brakeAssist?"Brake assist: on":"Brake assist: off",V("brake-assist").setAttribute("aria-pressed",String(brakeAssist)),V("pad").textContent=Oe?"Connected • "+Oe.id.slice(0,55)+" · Stick / D-pad move · A selects · B returns":"Press a joypad button to connect.",V("waves").style.display=ee.muted?"none":"",V("mute").style.display=ee.muted?"":"none",V("sound").setAttribute("aria-pressed",String(!ee.muted)),V("sound").setAttribute("aria-label",ee.muted?"Enable driving sound":"Mute driving sound"),V("sound").title=ee.muted?"Enable driving sound (M)":"Mute driving sound (M)",ke?V("hints").innerHTML="<span><kbd>Stick / D-pad</kbd> Move</span><span><kbd>A / ✕</kbd> Select</span><span><kbd>B / ○</kbd> Back</span>":V("hints").innerHTML="<span><kbd>WASD</kbd> Drive</span><span><kbd>Q</kbd><kbd>E</kbd> Shift</span><span><kbd>C</kbd> View</span><span><kbd>Esc</kbd> Controls</span>",Xt=!0}
+ r&&se("roadside",!1),se("demo",r),se("hints",r),se("progress",!r),se("instruments",!r),se("stat",!r),se("touch",Pn&&!r&&!ke),se("recover",!r),V("mode").textContent=Be?"AUTO":"MANUAL",V("mode-pause").textContent=Be?"Gearbox: auto":"Gearbox: manual",V("brake-assist").textContent=brakeAssist?"Brake assist: on":"Brake assist: off",V("brake-assist").setAttribute("aria-pressed",String(brakeAssist)),syncVibrationSetting(),V("pad").textContent=Oe?"Connected • "+Oe.id.slice(0,55)+" · Stick / D-pad move · A selects · B returns":"Press a joypad button to connect.",V("waves").style.display=ee.muted?"none":"",V("mute").style.display=ee.muted?"":"none",V("sound").setAttribute("aria-pressed",String(!ee.muted)),V("sound").setAttribute("aria-label",ee.muted?"Enable driving sound":"Mute driving sound"),V("sound").title=ee.muted?"Enable driving sound (M)":"Mute driving sound (M)",ke?V("hints").innerHTML="<span><kbd>Stick / D-pad</kbd> Move</span><span><kbd>A / ✕</kbd> Select</span><span><kbd>B / ○</kbd> Back</span>":V("hints").innerHTML="<span><kbd>WASD</kbd> Drive</span><span><kbd>Q</kbd><kbd>E</kbd> Shift</span><span><kbd>C</kbd> View</span><span><kbd>Esc</kbd> Controls</span>",Xt=!0}
 /* ROAD_FEEDBACK */
-let feel=1,nextBuzz=0,buzzing=false,impact=0,impactEnd=0,impactLength=1,brakeAssist=true;
+let feel=1,nextBuzz=0,buzzing=false,buzzTarget=null,impact=0,impactEnd=0,impactLength=1,brakeAssist=true;
 try{brakeAssist=localStorage.getItem("firPass.brakeAssist")!=="off"}catch{}
 try{const saved=localStorage.getItem("firPass.feel");if(["0","0.5","1"].includes(saved))feel=Number(saved)}catch{}
+function roadActuator(){
+ const primary=Oe?.vibrationActuator;
+ if(primary?.playEffect||primary?.pulse)return primary;
+ return Array.from(Oe?.hapticActuators||[]).find(a=>a?.playEffect||a?.pulse)||null;
+}
+function phoneVibration(){
+ return !Oe&&typeof Pn!=="undefined"&&Pn&&typeof navigator!=="undefined"&&typeof navigator.vibrate==="function";
+}
 function stopRoad(){
  nextBuzz=impact=impactEnd=0;
- if(buzzing)try{Oe?.vibrationActuator?.reset?.()?.catch(()=>{})}catch{}
- buzzing=false;
+ if(buzzing)try{
+  if(buzzTarget==="phone")navigator.vibrate(0);
+  else if(buzzTarget?.reset)buzzTarget.reset()?.catch?.(()=>{});
+  else buzzTarget?.pulse?.(0,0)?.catch?.(()=>{});
+ }catch{}
+ buzzing=false;buzzTarget=null;
+}
+function vibrationName(){return feel===1?"Full":feel===.5?"Low":"Off"}
+function syncVibrationSetting(){
+ const button=V("vibration");
+ button.textContent="Vibration: "+vibrationName();
+ button.setAttribute("aria-label","Vibration: "+vibrationName()+". Click to change intensity.");
+ button.title="Road feedback and impacts. Full / Low / Off. Requires a compatible controller or phone.";
+}
+function cycleVibration(){
+ feel=feel===1?.5:feel===.5?0:1;stopRoad();
+ try{localStorage.setItem("firPass.feel",String(feel))}catch{}
+ syncVibrationSetting();st("Vibration "+vibrationName().toLowerCase());
 }
 function Ln(level,ms){
  const now=performance.now();
@@ -8630,19 +8810,26 @@ function roadMotors(car,now){
  return [rolling*fine,rolling*heavy];
 }
 function updateRoad(now){
- const motor=Oe?.vibrationActuator;
- if(!motor?.playEffect||!feel||Se||T.done||T.demo||document.hidden||T.airborne){stopRoad();return}
+ const motor=roadActuator(),phone=phoneVibration();
+ if((!motor&&!phone)||!feel||Se||T.done||T.demo||document.hidden||T.airborne){stopRoad();return}
  if(now<nextBuzz)return;
  const [fine,heavy]=roadMotors(T,now);
  const hit=impact*Y((impactEnd-now)/impactLength,0,1);
  if(!fine&&!hit){stopRoad();return}
- // Overlap short effects for continuous feedback without a long stale command.
- nextBuzz=now+33;
+ const weak=feel*Y(fine+.68*hit,0,1),strong=feel*Y(heavy+hit,0,1);
  try{
-  buzzing=true;
-  motor.playEffect("dual-rumble",{startDelay:0,duration:105,
-   weakMagnitude:feel*Y(fine+.68*hit,0,1),strongMagnitude:feel*Y(heavy+hit,0,1)})?.catch(()=>{});
- }catch{buzzing=false;nextBuzz=now+1000}
+  if(motor){
+   // Short overlapping commands stay responsive to the real surface and impacts.
+   nextBuzz=now+33;buzzing=true;buzzTarget=motor;
+   if(motor.playEffect)motor.playEffect("dual-rumble",{startDelay:0,duration:105,weakMagnitude:weak,strongMagnitude:strong})?.catch?.(()=>{});
+   else motor.pulse(Math.max(weak,strong),105)?.catch?.(()=>{});
+  }else{
+   // Phone vibration has no amplitude API: vary pulse length at a bounded cadence.
+   nextBuzz=now+140;buzzing=true;buzzTarget="phone";
+   const accepted=navigator.vibrate(Math.round(12+66*Math.max(weak,strong)));
+   if(accepted===false){buzzing=false;buzzTarget=null;nextBuzz=now+1000}
+  }
+ }catch{buzzing=false;buzzTarget=null;nextBuzz=now+1000}
 }
 /* END_ROAD_FEEDBACK */
 let fullscreenAttempted=false;
@@ -8668,11 +8855,7 @@ function bt(r=!1){if(rallyReplay)replayExit(false);T.reset(r);rallyTape=r?null:n
 }
 function toggleGearbox(){Be=!Be;T.override=0;Xs();st(Be?"Automatic gearbox":"Manual paddles");Ce()}function wt(r){
  if(rallyReplay)return;
- if(r==="KeyJ"){
-  feel=feel===1?.5:feel===.5?0:1;stopRoad();
-  try{localStorage.setItem("firPass.feel",String(feel))}catch{}
-  st("Road feedback "+(feel===1?"full":feel?"low":"off"));return
- }
+ if(r==="KeyJ"){cycleVibration();return}
 if(T.demo&&menuGatePending()&&["Enter","KeyW","KeyA","KeyD","KeyS","KeyZ","Space","KeyQ","KeyE"].includes(r)&&navigator.userActivation?.isActive!==false){unlockMenuMusic();return}if(r==="Escape"||r==="KeyP"){rt(!Se);return}if(r==="KeyR"){bt();return}if(r==="Backspace"){rallyTape?.capture(T,true);T.recover()&&(rallyTape?.capture(T,true),fe.clear(),Se&&rt(!1),Ln(.19,70),st("Back on the road"),Ce());return}if(r==="Enter"){Se?rt(!1):(T.done||T.demo)&&bt();return}if(r==="KeyM"){ee.toggle(!T.demo),Ce();syncMenuMusic(true);return}if(r==="KeyF"){if(!T.demo)ee.wake();else syncMenuMusic(true);rallyFullscreen(true);Ce();return}if(!(Se||T.done)){if(!T.demo&&ee.wake(),r==="KeyC"&&cycleCamera(),r==="KeyG"&&toggleGearbox(),r==="KeyH"&&(In=!In),r==="KeyV"){bt(!0);return}if(["KeyW","KeyA","KeyD","KeyS","KeyZ","Space","KeyQ","KeyE"].includes(r)&&(T.demo?bt():rallyFullscreen()),r==="KeyQ"||r==="KeyE"){let e=T.change(r==="KeyQ"?-1:1,Be);T.deny>0?st("Shift blocked"):e&&Ln(.25,55)}Ce()}}function Vl(){rallyTape?.seal(T);let r=T.c.stage?"firPass.tour.v1."+T.c.stage.id:"firPass.v1",e=0;try{e=parseFloat(localStorage.getItem(r))||0,(!e||T.clock<e)&&localStorage.setItem(r,T.clock)}catch{}V("result").textContent=Di(T.clock),V("best").textContent=(e&&e<=T.clock?"Best  "+Di(e):"Personal best")+"   /   "+T.hits+" barrier contacts   /   Press Enter or A to drive again",Ce(),ee.update(T,!0),Ln(.48,165)}/* GAMEPAD_MENU */
 const padMenu={scope:null,focus:null,direction:null,repeatAt:0};
 function padMenuScope(){
@@ -8687,7 +8870,7 @@ function padMenuScope(){
 function padMenuItems(scope){
  if(scope==="garage")return [...V("cars").children,V("accept-car"),V("spin-car"),V("close-car")];
  const ids=scope==="preview"?["drive","menu-music-enable","stage-open","garage-open","install-app","mode","camera","camera-adjust","sound","full","pause"]:
- scope==="pause"?["resume","recover","restart","watch","stage-pause","garage-pause","mode-pause","brake-assist"]:
+ scope==="pause"?["resume","recover","restart","watch","stage-pause","garage-pause","mode-pause","brake-assist","vibration"]:
  scope==="finish"?["again","replay","stage-finish","garage-finish"]:
  scope==="replay"?["replay-play","replay-restart","replay-back5","replay-next5","replay-view-cinematic","replay-view-chase","replay-view-driver","replay-view-behind","replay-adjust","replay-sound","replay-exit"]:["stage-back"];
  const a=ids.map(V);
@@ -9220,7 +9403,7 @@ function installReplayUI(){
  for(const view of rallyReplayViews)V("replay-view-"+view).onclick=()=>replayView(view);
 }
 /* END_PLAYER_REPLAY_UI */
-function Hl(){for(let[r,e]of Object.entries({camera:"KeyC",sound:"KeyM",full:"KeyF",mode:"KeyG",pause:"Escape",drive:"Enter",resume:"Escape",recover:"Backspace",roadside:"Backspace",restart:"KeyR",again:"KeyR"}))V(r).onclick=t=>{t.currentTarget.blur(),wt(e)};V("watch").onclick=()=>bt(!0);installReplayUI();installCameraPanel();V("menu-music-enable").onclick=()=>unlockMenuMusic();V("mode-pause").onclick=t=>{t.currentTarget.blur();toggleGearbox()};V("brake-assist").onclick=t=>{t.currentTarget.blur();toggleBrakeAssist()};addEventListener("keydown",r=>{if(cameraPanelKey(r)||replayKey(r))return;let e=Gs[r.code]||r.code;r.altKey||r.ctrlKey||r.metaKey||r.repeat||e==="Enter"&&r.target.tagName==="BUTTON"||(["Space","Backspace","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(r.code)&&r.preventDefault(),["KeyW","KeyA","KeyS","KeyD","KeyZ","KeyQ","KeyE","Space","KeyR","Backspace","KeyP","KeyV","KeyF","KeyM","KeyG","KeyC","KeyH","KeyJ","Escape","Enter"].includes(e)&&(ke=!1,clearPadFocus(),fe.add(e),wt(e)))}),addEventListener("keyup",r=>fe.delete(Gs[r.code]||r.code)),addEventListener("blur",()=>{fe.clear(),T.demo||rt(!0)}),document.addEventListener("visibilitychange",()=>{document.hidden&&(fe.clear(),!T.demo&&rt(!0))}),addEventListener("resize",()=>Xt=!0),document.addEventListener("fullscreenchange",()=>Xt=!0),document.addEventListener("webkitfullscreenchange",()=>Xt=!0),addEventListener("pointerdown",r=>{if(r.pointerType==="touch"&&!Pn&&(Pn=!0,ke=!1,Ce()),r.target===V("road")){if(rallyReplay)return;if(!T.demo)ee.wake();let e=Ei(Cn,r.clientX,r.clientY);e&&!T.demo?wt(e):Ce()}}),V("road").addEventListener("pointermove",r=>{let e=T.demo||rallyReplay?null:Ei(Cn,r.clientX,r.clientY);V("road").style.cursor=e?"pointer":"default",V("road").title=e?e==="KeyQ"?"Downshift (Q)":"Upshift (E)":""});for(let r of document.querySelectorAll("[data-key]")){let e=r.dataset.key;r.onpointerdown=t=>{r.setPointerCapture(t.pointerId),fe.add(e),r.classList.add("down"),wt(e)},r.onlostpointercapture=()=>{fe.delete(e),r.classList.remove("down")}}V("road").addEventListener("webglcontextlost",r=>{r.preventDefault(),rt(!0),st("Graphics interrupted")}),V("road").addEventListener("webglcontextrestored",()=>location.reload())}var Li=0,qs=0;function Ks(r){let e=Zs(),elapsed=Math.max(0,(r-Tt)*.001),t=Math.min(elapsed,.115);
+function Hl(){for(let[r,e]of Object.entries({camera:"KeyC",sound:"KeyM",full:"KeyF",mode:"KeyG",pause:"Escape",drive:"Enter",resume:"Escape",recover:"Backspace",roadside:"Backspace",restart:"KeyR",again:"KeyR"}))V(r).onclick=t=>{t.currentTarget.blur(),wt(e)};V("watch").onclick=()=>bt(!0);installReplayUI();installCameraPanel();V("menu-music-enable").onclick=()=>unlockMenuMusic();V("mode-pause").onclick=t=>{t.currentTarget.blur();toggleGearbox()};V("brake-assist").onclick=t=>{t.currentTarget.blur();toggleBrakeAssist()};V("vibration").onclick=()=>cycleVibration();addEventListener("keydown",r=>{if(cameraPanelKey(r)||replayKey(r))return;let e=Gs[r.code]||r.code;r.altKey||r.ctrlKey||r.metaKey||r.repeat||e==="Enter"&&r.target.tagName==="BUTTON"||(["Space","Backspace","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(r.code)&&r.preventDefault(),["KeyW","KeyA","KeyS","KeyD","KeyZ","KeyQ","KeyE","Space","KeyR","Backspace","KeyP","KeyV","KeyF","KeyM","KeyG","KeyC","KeyH","KeyJ","Escape","Enter"].includes(e)&&(ke=!1,clearPadFocus(),fe.add(e),wt(e)))}),addEventListener("keyup",r=>fe.delete(Gs[r.code]||r.code)),addEventListener("blur",()=>{fe.clear(),T.demo||rt(!0)}),document.addEventListener("visibilitychange",()=>{document.hidden&&(fe.clear(),!T.demo&&rt(!0))}),addEventListener("resize",()=>Xt=!0),document.addEventListener("fullscreenchange",()=>Xt=!0),document.addEventListener("webkitfullscreenchange",()=>Xt=!0),addEventListener("pointerdown",r=>{if(r.pointerType==="touch"&&!Pn&&(Pn=!0,ke=!1,Ce()),r.target===V("road")){if(rallyReplay)return;if(!T.demo)ee.wake();let e=Ei(Cn,r.clientX,r.clientY);e&&!T.demo?wt(e):Ce()}}),V("road").addEventListener("pointermove",r=>{let e=T.demo||rallyReplay?null:Ei(Cn,r.clientX,r.clientY);V("road").style.cursor=e?"pointer":"default",V("road").title=e?e==="KeyQ"?"Downshift (Q)":"Upshift (E)":""});for(let r of document.querySelectorAll("[data-key]")){let e=r.dataset.key;r.onpointerdown=t=>{r.setPointerCapture(t.pointerId),fe.add(e),r.classList.add("down"),wt(e)},r.onlostpointercapture=()=>{fe.delete(e),r.classList.remove("down")}}V("road").addEventListener("webglcontextlost",r=>{r.preventDefault(),rt(!0),st("Graphics interrupted")}),V("road").addEventListener("webglcontextrestored",()=>location.reload())}var Li=0,qs=0;function Ks(r){let e=Zs(),elapsed=Math.max(0,(r-Tt)*.001),t=Math.min(elapsed,.115);
  if(rallyReplay){
   Tt=r;stopRoad();const replay=rallyReplay;pollChaseCamera(Oe,t,r);
   if(replay.advance(elapsed))Xt=true; // Replay keeps real time even if a graphics frame is late.
@@ -9231,4 +9414,4 @@ function Hl(){for(let[r,e]of Object.entries({camera:"KeyC",sound:"KeyM",full:"Ke
   }
   requestAnimationFrame(Ks);return;
  }
- pollChaseCamera(Oe,t,r);T.chaseSettings=cameraTunings.chase;T.interiorSettings=cameraTunings;if(Tt=r,!Se&&!T.done&&!V("garage").open){let n=T.hits,land=T.landingCount||0,i=Math.max(1,Math.ceil(t*120));for(let s=0;s<i&&!T.done;s++){T.tick(t/i,e);rallyTape?.capture(T)}T.hits>n&&Ln(.94,180),T.landingCount>land&&Ln(Math.min(.85,.17*T.lastLanding),Math.min(180,70+T.lastLanding*15)),T.done&&Vl(),Xt=!0}updateRoad(performance.now());if(Xt){let n=T.frame(innerWidth/innerHeight,ze);Cn=n.chase?[]:Es(n,innerWidth,innerHeight),Et.paint(n),Xt=!1,ee.update(T,Se||T.done||T.demo),T.demo||(V("gear").textContent=T.gear<0?"R":T.gear,V("gear").style.color=T.rev>(T.demo?7420:8250)?"#ff614a":"var(--gold)",V("speed").textContent=Math.round(Math.hypot(T.vel,T.side)*3.6),V("clock").textContent=Di(T.clock),V("distance").textContent=T.d<0?Math.round(-T.d)+" m before start":(T.d/1e3).toFixed(2)+" / "+(T.c.length/1e3).toFixed(2)+" km",se("roadside",T.off>.86&&Math.abs(T.vel)<2.5&&T.gear>0),V("roadside").textContent=ke?"D-pad \u2193   Recover car":Pn?"Recover car":"Backspace   Recover car",Ui("#progress i").style.width=100*Math.max(0,T.d)/T.c.length+"%"),Li<60&&Li>4&&(qs+=t),++Li===60&&qs>2.3&&!Et.cpu&&Et.scale(.78)}requestAnimationFrame(Ks)}async function Gl(){let selectedStage=RallyStage.active();if(selectedStage.id!=="fir-pass"){Ui("#boot h1").textContent=selectedStage.name;Ui("#boot .stamp").textContent=selectedStage.event.toUpperCase()}let r=await Vs(e=>Ui("#load i").style.width=Math.round(e*100)+"%");V("message").textContent="Preparing the cockpit\u2026",T=new Sn(r["course.json"]),Et=Hs(V("road"),r),Hl(),stageUI(),garageUI(),Ce(),se("boot",!1),location.search.includes("qa=1")&&(window.stageTest={run:T,game:Et,action:wt,controls:Zs,get levers(){return Cn},get chase(){return{...cameraTunings.chase,mode:cameraModes.chase}},get cameras(){return Object.fromEntries(Object.keys(cameraTunings).map(view=>[view,{...cameraTunings[view],mode:cameraModes[view]}]))},get replay(){return rallyReplay?{time:rallyReplay.time,duration:rallyReplay.tape.duration,playing:rallyReplay.playing,view:rallyReplay.view,s:rallyReplay.state.d,clock:rallyReplay.state.clock,hitCount:rallyReplay.state.hits,gear:rallyReplay.state.gear,rpm:rallyReplay.state.rev,length:rallyReplay.tape.length}:null},get tape(){return rallyTape?{length:rallyTape.length,duration:rallyTape.duration,playable:rallyTape.playable,bytes:rallyTape.bytes}:null},get data(){return{fp:ze===true,view:cameraName(),auto:Be,brakeAssist,paused:Se,hits:T.hits,yaw:T.yaw,off:T.off,lat:T.lat,recoveries:T.recoveries,gear:T.gear,speed:T.vel,rpm:T.rev,d:T.d,demo:T.demo,live:ee.live,hud:In,joy:!!Oe,error:Et.error(),audio:ee.ctx?.state,node:ee.node?.constructor.name}}}),Tt=performance.now(),Ks(Tt)}installMenuMusic();Gl().catch(r=>{menuMusic.sync(false);console.error(r),V("message").textContent=r.message,se("boot",!0)});})();
+ pollChaseCamera(Oe,t,r);T.chaseSettings=cameraTunings.chase;T.interiorSettings=cameraTunings;if(Tt=r,!Se&&!T.done&&!V("garage").open){let n=T.hits,land=T.landingCount||0,i=Math.max(1,Math.ceil(t*120)),contact=0;for(let s=0;s<i&&!T.done;s++){const serial=T.impactSerial||0;T.tick(t/i,e);if((T.impactSerial||0)!==serial)contact=Math.max(contact,Y(T.lastImpactStrength||0,0,1));rallyTape?.capture(T)}contact>0?Ln(contact,65+115*contact):T.hits>n&&Ln(.94,180);T.landingCount>land&&Ln(Math.min(.85,.17*T.lastLanding),Math.min(180,70+T.lastLanding*15)),T.done&&Vl(),Xt=!0}updateRoad(performance.now());if(Xt){let n=T.frame(innerWidth/innerHeight,ze);Cn=n.chase?[]:Es(n,innerWidth,innerHeight),Et.paint(n),Xt=!1,ee.update(T,Se||T.done||T.demo),T.demo||(V("gear").textContent=T.gear<0?"R":T.gear,V("gear").style.color=T.rev>(T.demo?7420:8250)?"#ff614a":"var(--gold)",V("speed").textContent=Math.round(Math.hypot(T.vel,T.side)*3.6),V("clock").textContent=Di(T.clock),V("distance").textContent=T.d<0?Math.round(-T.d)+" m before start":(T.d/1e3).toFixed(2)+" / "+(T.c.length/1e3).toFixed(2)+" km",se("roadside",T.off>.86&&Math.abs(T.vel)<2.5&&T.gear>0),V("roadside").textContent=ke?"D-pad \u2193   Recover car":Pn?"Recover car":"Backspace   Recover car",Ui("#progress i").style.width=100*Math.max(0,T.d)/T.c.length+"%"),Li<60&&Li>4&&(qs+=t),++Li===60&&qs>2.3&&!Et.cpu&&Et.scale(.78)}requestAnimationFrame(Ks)}async function Gl(){let selectedStage=RallyStage.active();if(selectedStage.id!=="fir-pass"){Ui("#boot h1").textContent=selectedStage.name;Ui("#boot .stamp").textContent=selectedStage.event.toUpperCase()}let r=await Vs(e=>Ui("#load i").style.width=Math.round(e*100)+"%");V("message").textContent="Preparing the cockpit\u2026",T=new Sn(r["course.json"]),Et=Hs(V("road"),r),Hl(),stageUI(),garageUI(),Ce(),se("boot",!1),location.search.includes("qa=1")&&(window.stageTest={run:T,game:Et,action:wt,controls:Zs,get levers(){return Cn},get chase(){return{...cameraTunings.chase,mode:cameraModes.chase}},get cameras(){return Object.fromEntries(Object.keys(cameraTunings).map(view=>[view,{...cameraTunings[view],mode:cameraModes[view]}]))},get replay(){return rallyReplay?{time:rallyReplay.time,duration:rallyReplay.tape.duration,playing:rallyReplay.playing,view:rallyReplay.view,s:rallyReplay.state.d,clock:rallyReplay.state.clock,hitCount:rallyReplay.state.hits,gear:rallyReplay.state.gear,rpm:rallyReplay.state.rev,length:rallyReplay.tape.length}:null},get tape(){return rallyTape?{length:rallyTape.length,duration:rallyTape.duration,playable:rallyTape.playable,bytes:rallyTape.bytes}:null},get data(){return{fp:ze===true,view:cameraName(),auto:Be,brakeAssist,feel,paused:Se,hits:T.hits,yaw:T.yaw,off:T.off,lat:T.lat,recoveries:T.recoveries,gear:T.gear,speed:T.vel,rpm:T.rev,d:T.d,demo:T.demo,live:ee.live,hud:In,joy:!!Oe,error:Et.error(),audio:ee.ctx?.state,node:ee.node?.constructor.name}}}),Tt=performance.now(),Ks(Tt)}installMenuMusic();Gl().catch(r=>{menuMusic.sync(false);console.error(r),V("message").textContent=r.message,se("boot",!0)});})();

@@ -4,7 +4,7 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V37 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V38 · Desktop and mobile
 
 Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to the driver or behind-driver cockpit view fitted to the selected car.
 
@@ -27,6 +27,12 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V38 · Braking stability, roadside interaction and vibration
+
+- More progressive hydraulic handbrake pressure, less amplification of steering at speed, and better rear-axle reserve during braking and release. Real rear-wheel locking and useful rotation remain available for hairpins. [Measured handling comparison](docs/v38-qa/braking-stability.md).
+- Flexible roadside guide poles bend easily, stay down while the car is over them and spring back after it clears. Low stones provide finite deflection and suspension contact. Guardrails, walls, trees, buildings and fixed concrete remain solid. Pole movement also matches the recorded replay. [Roadside measurements](docs/v38-qa/roadside-contacts.md).
+- Restored persistent **Vibration: Full / Low / Off** in the pause menu, with J/L3 shortcuts and support for compatible controller actuators and phone vibration APIs. [Settings and validation](docs/vibration-v38.md).
 
 ### V37 · Tactile cockpit materials
 
@@ -268,7 +274,7 @@ Requires a current browser with WebGL 2 and Web Audio. No npm build or server-si
 python3 -m http.server 8080 --directory dist
 ```
 
-Open http://localhost:8080/. The readable runtime is `dist/rally.js`. The page loads its identical, content-hashed copy `rally-fafe891656d2a9de.js`.
+Open http://localhost:8080/. The readable runtime is `dist/rally.js`. The page loads its identical, content-hashed copy specified in `dist/index.html`.
 
 ## How it works
 
@@ -289,7 +295,7 @@ The browser animates the selected exterior and its four wheel joints from live v
 
 ## Development & verification
 
-V30 is the solid-barrier, turn-sign and handling update. The garage tests compare acceleration and steering and check braking in both directions on eight stages.
+V38 balances trail braking and handbrake recovery, introduces yielding roadside props, and restores vibration settings. Current release tests compare braking against the immutable V37 implementation, check full rear-wheel lock and actual hairpins, and retain hard-barrier collision coverage. Earlier version-specific minimum slide-angle targets are historical and deliberately superseded by V38.
 
 V23 builds on V21 (Sites source `bcf443bce6f021c989e08443725cdb530f2c78f4`). It retains the eight stage routes, ballistic jumps, damped landings and impact audio while correcting terrain continuity and rear-axle skid dynamics. The original V21 gallery is retained for comparison. V23 adds surface-specific rear-tyre dust, stones, snow powder and wet spray driven by local wheel velocity and yaw, transferred into world space.
 
@@ -306,11 +312,11 @@ node tools/test_stage_tour.cjs
 node tools/test_side_barriers.cjs
 node tools/test_full_geometry_drive.cjs
 node tools/test_turn_signs.cjs
-node tools/test_handling_v30.cjs
+node tools/test_braking_balance_v38.cjs
+node tools/test_roadside_v38.cjs
+node tools/test_vibration_v38.cjs
 node tools/test_pwa.cjs
 node tools/test_chase_closeup.cjs
-node tools/test_handbrake_drift.cjs
-node tools/test_handbrake_rotation.cjs
 node tools/test_landscape_continuity.cjs
 node tools/test_tyre_spray.cjs
 node tools/test_jump_landing.cjs

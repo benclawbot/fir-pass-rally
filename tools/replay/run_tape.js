@@ -7,7 +7,7 @@ const rallyReplayFields=["clock","d","lat","yaw","slip","vel","side","steer","ro
  "rearLock","handPressure","brake","gas","frontSpin","rearSpin","burnSpeed","limiting","landingCount",
  "lastLanding","landingShake","bumpV","air","airTrim","airborne","bump","airPitch","airPitchV","airV",
  "roll","pitch","gear","shift","dir","rev","hits","crash","deny","off","heave","grade","crossfall",
- "rough","recoveries","running","done","skidWheel","skidFront","skidPresent"];
+ "rough","recoveries","running","done","skidWheel","skidFront","skidPresent","rackTrim"];
 const rallyReplayFlags=new Set(["limiting","airborne","running","done","skidPresent"]);
 const rallyReplayDiscrete=new Set(["gear","dir","hits","landingCount","recoveries",...rallyReplayFlags]);
 const rallyReplayAngles=new Set(["frontSpin","rearSpin"]);
@@ -15,7 +15,7 @@ const rallyReplayStride=rallyReplayFields.length, rallyReplayChunk=1024;
 const rallyReplayMaxChunks=Math.floor(48*1024*1024/(rallyReplayChunk*(16+4*rallyReplayStride)));
 class RallyRunTape {
  constructor(car){
-  this.course=car.c;this.carId=RallyStage.sedan.id;this.stageId=car.c.stage?.id||"fir-pass";
+  this.course=car.c;this.propRun=car._propRun;this.carId=RallyStage.sedan.id;this.stageId=car.c.stage?.id||"fir-pass";
   this.chunks=[];this.length=0;this.duration=0;this.resultClock=0;this.resultHits=0;
   this.origin=null;this.sealed=false;this.overflow=false;this.invalid=false;
   this.pending=this.read(car);

@@ -8,7 +8,7 @@ for(const id of ['fir-pass','ouninpohja','vargasen','panzerplatte','monte-lerno'
   const pair=[-1,1].map(sign=>{
    const t=car(q,c,100,speed);
    for(let i=0;i<120;i++){
-    t.tick(1/120,{brake,turn:sign*amount});
+    t.tick(1/120,{brake,turn:sign*amount,auto:false}); // Keep this stop test out of automatic reverse.
     assert(t.yaw*sign>=-1e-6 && t.lat*sign>=-1e-6,id+' reversed at '+speed+' '+brake+' '+amount);
     assert(t.gear>0);
    }

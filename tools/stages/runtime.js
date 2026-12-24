@@ -156,6 +156,7 @@ function prepareBackdrop(a){
  conditionBackdrop(a);
  RallyBarriers.prepare(a);
  if(a["earth.raw"]&&a["course.json"]&&!a["course.json"].heightAt)indexTerrain(a["course.json"],a["earth.raw"]);
+ RallyBarriers.finishTerrain(a["course.json"]);
  if(a["course.json"]&&a["grove.raw"])cineSceneAssets.set(a["course.json"],Object.fromEntries(["grove.raw","grove.json","forest.json","plants.json"].map(k=>[k,a[k]])));
 }
 function conditionBackdrop(a){

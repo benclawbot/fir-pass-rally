@@ -20,26 +20,79 @@ const RallyBarriers=(()=>{
   bins(b,k=>{if(!index.cells.has(k))index.cells.set(k,[]);index.cells.get(k).push(shape)});return shape;}
  function prepare(assets){
   const course=assets['course.json'],buf=assets['earth.raw'];if(!course||!buf||course.roadside)return;
-  const v=new Float32Array(buf),index={cells:new Map(),shapes:[]};
+  const v=new Float32Array(buf),index={cells:new Map(),shapes:[],rideCells:new Map(),props:[]};
+  // Packed scenery has no scene graph. Recognise complete authored props
+  // (never classify individual triangles by size), preserving fixed fences,
+  // German range stones and any unrecognised geometry as rigid.
+  const ranges=(i,count)=>{let a=[];for(let j=i;j<i+count*48;j+=12)a.push([v[j],v[j+1],v[j+2]]);return bounds(a)};
+  const proxy=(i,count,kind,mass,fold,stone=false)=>{
+   const b=ranges(i,count),x=(b[0]+b[1])*.5,y=(b[2]+b[3])*.5,g={first:i,length:count*48,b,x,y,kind,mass,fold,spring:fold&&mass<=20};
+   index.props.push(g);
+   if(stone){
+    const faces=[];
+    for(let j=i;j<i+count*48;j+=48)for(const [a,c,d] of [[j,j+12,j+24],[j,j+24,j+36]]){
+     const ax=v[c]-v[a],ay=v[c+1]-v[a+1],bx=v[d]-v[a],by=v[d+1]-v[a+1],det=ax*by-ay*bx;
+     if(Math.abs(det)>1e-7)faces.push([v[a],v[a+1],v[a+2],by/det,-bx/det,-ay/det,ax/det,v[c+2]-v[a+2],v[d+2]-v[a+2]]);
+    }
+    g.surfaces=faces;bins(b,k=>{if(!index.rideCells.has(k))index.rideCells.set(k,[]);index.rideCells.get(k).push(g)});
+   }
+   // Use exact side faces, including the neck and reflective trim.
+   for(let j=i;j<i+count*48;j+=48){const o=face(j,kind);if(o)o.prop=g;}
+   return g;
+  };
+  const shade=(i,r,g,b)=>Math.abs(v[i+8]-r)<.008&&Math.abs(v[i+9]-g)<.008&&Math.abs(v[i+10]-b)<.008;
+  const has=(i,k,tag)=>i+k*48+11<v.length&&v[i+k*48+11]===tag;
   const face=(i,tag)=>{
    const p=[];for(let k=0;k<48;k+=12)p.push([v[i+k],v[i+k+1],v[i+k+2]]);
    // Horizontal roofs and pavement are not vertical obstacles. The actual
    // sloped side faces of stones remain, including their segmented contours.
    if(Math.abs(v[i+5])>.957||bounds(p)[5]-bounds(p)[4]<.008)return;
-   insert(index,p,tag);
+   return insert(index,p,tag);
   };
   const xyz=(a,b)=>v[a]===v[b]&&v[a+1]===v[b+1]&&v[a+2]===v[b+2];
   for(let i=0;i<v.length;i+=48){
    const tag=v[i+11];
-   if(!course.stage&&tag===0){face(i,'fir-fence/post');continue;}
+   if(!course.stage&&tag===0){
+    // The original road pins use two five-sided bands. By contrast the
+    // similar-looking 1.54 m timber fence uprights carry five wire rails.
+    let count=0,m=0;
+    if(shade(i,.86,.16,.06)&&has(i,9,0)&&shade(i+240,1,.96,.81)){count=10;m=11}
+    else if(shade(i,.71,.63,.53)&&has(i,4,0)){count=5;m=16}
+    else if(shade(i,.80,.81,.82)&&has(i,5,6)){count=6;m=76}
+    if(count){proxy(i,count,'marker',m,true);i+=(count-1)*48;continue;}
+    face(i,'fir-fence/post');continue;
+   }
+   if(tag===21&&course.stage?.typ!=='ger'&&has(i,9,21)){
+    // Five sides and five alternating crown triangles, all one low outcrop.
+    // Keep taller/wider boulders rigid. Model wheel/underbody support on the
+    // real triangles of stones small enough to ride up, not a vertical wall.
+    const closed=xyz(i+48+24,i+9*48+24)&&xyz(i,i+8*48+12);
+    if(closed){const b=ranges(i,10),h=b[5]-b[4],w=b[1]-b[0],l=b[3]-b[2];
+     if(h<=.49&&Math.max(w,l)<=1.32){proxy(i,10,'low-stone',clamp(w*l*h*1000,85,530),false,true);i+=9*48;continue;}
+    }
+   }
    if(meshTags.has(tag)){face(i,({21:'stone',22:'building',23:'building',27:'timber',31:'guardrail',33:'safety-net',36:'wall',41:'bale',44:'building'})[tag]);continue;}
    if(tag!==20)continue;
    // Boxes have four ordered vertical sides plus a lid. This semantic
    // signature distinguishes both types of concrete block from a banner or
-   // a flag quad sharing material 20. Skip flexible tape stakes/delineators.
+   // a flag quad sharing material 20. Measure complete flexible marker assemblies separately.
    if(i+240<=v.length&&v[i+203]===20&&xyz(i+12,i+48)&&xyz(i+60,i+96)&&xyz(i+108,i+144)&&xyz(i+156,i)){
     const w=Math.hypot(v[i]-v[i+12],v[i+1]-v[i+13]),l=Math.hypot(v[i+12]-v[i+60],v[i+13]-v[i+61]);
     if(Math.min(w,l)>.20&&Math.max(w,l)>.40)for(let k=0;k<4;k++)face(i+48*k,'block');
+    else if(w<.18&&l<.18){
+     const h=v[i+26]-v[i+2],sameBox=k=>has(i,k+4,20)&&Math.abs(v[i+k*48]-v[i])<.18&&Math.abs(v[i+k*48+1]-v[i+1])<.18;
+     let count=0,m=10;
+     // Colours below are of the first (87%-lit) face, as packed. No
+     // incidental rail, building, flag or bridge support is made yielding.
+     if(has(i,10,34)&&Math.abs(w-.062)<.005){count=11;m=88} // paired chevron legs + sign
+     else if(has(i,5,39)||has(i,5,35)||has(i,5,6)){count=6;m=67}
+     else if(h>.99&&h<1.10&&Math.abs(w-.122)<.005&&has(i,5,40)&&has(i,6,40)&&has(i,7,37))count=8;
+     else if(Math.abs(w-.042)<.004&&Math.abs(h-1.2)<.01&&shade(i,.661,.200,.139))count=5;
+     else if(Math.abs(w-.14)<.004&&Math.abs(h-.73)<.01&&sameBox(5)){count=10;m=16}
+     else if(course.stage?.typ==='wal'&&Math.abs(w-.079)<.003&&Math.abs(h-.27)<.004&&[5,10,15,20,25].every(sameBox)){count=30;m=13} // striped ford depth wand
+
+     if(count){proxy(i,count,'marker',m,true);i+=(count-1)*48;continue;}
+    }
     i+=48*4;continue;
    }
    // The two unpainted timber/wire fence runs next to the Sweet Lamb ford
@@ -57,8 +110,22 @@ const RallyBarriers=(()=>{
   }
   Object.defineProperty(course,'roadside',{value:index,configurable:true});
  }
+ // Register only low-stone triangles with the wheel/underbody height query;
+ // same vertices as the visible stone, no new height field on the roadway.
+ function finishTerrain(c){
+  const idx=c?.roadside;if(!idx?.rideCells.size||!c.heightAt||idx.hasFloor)return;idx.hasFloor=true;
+  const base=c.heightAt;c.heightAt=(x,y)=>{let z=base(x,y),lo=z??-Infinity;
+   for(const g of idx.rideCells.get(key(Math.floor(x/cell),Math.floor(y/cell)))||[]){
+    const b=g.b;if(x<b[0]||x>b[1]||y<b[2]||y>b[3])continue;
+    for(const f of g.surfaces){const dx=x-f[0],dy=y-f[1],u=dx*f[3]+dy*f[4],v=dx*f[5]+dy*f[6];
+     if(u>=0&&v>=0&&u+v<=1)lo=Math.max(lo,f[2]+u*f[7]+v*f[8]);}
+   }return Number.isFinite(lo)?lo:z;
+  };
+ }
+ function reset(r){r._propRun={down:new Set(),touch:new Set(),springs:new Map(),events:[]};r.impactSerial??=0;r.lastImpactStrength=0;r.lastImpactKind=null;}
+ function event(r,kind,strength){r.impactSerial=(r.impactSerial||0)+1;r.lastImpactKind=kind;r.lastImpactStrength=clamp(strength,0,1);}
  function world(course,d,lat){const a=ie(course,d),s=Math.sin(a[3]),c=Math.cos(a[3]);return [a[0]+c*lat,a[1]-s*lat,a[2]+a[4]*lat,a[3]];}
- function begin(r){r.barrierTouch=null;
+ function begin(r){r.barrierTouch=null;if(!r._propRun)reset(r);
   if(!r.c.roadside)return;const p=world(r.c,r.d,r.lat);r._barrierStart=[p[0],p[1],r.airborne&&Number.isFinite(r.airWorld)?r.airWorld:p[2]+(r.heave||0),p[3]+r.yaw,r.d];}
  function body(a,d){
   const [w,f,b]=d,s=Math.sin(a),c=Math.cos(a),cut=.25;
@@ -105,10 +172,17 @@ const RallyBarriers=(()=>{
   const z1=r.airborne&&Number.isFinite(r.airWorld)?r.airWorld+(r.airV||0)*dt-.5*9.81*dt*dt:end[2]+(r.heave||0);
   const dx=end[0]-prev[0],dy=end[1]-prev[1],extent=Math.hypot(dims[0],Math.max(dims[1],dims[2]))+.06;
   const bb=[Math.min(prev[0],end[0])-extent,Math.max(prev[0],end[0])+extent,Math.min(prev[1],end[1])-extent,Math.max(prev[1],end[1])+extent];
+  const run=r._propRun,reach=extent+.22;
+  // Release a rock contact only after the body exits its neighbourhood, not
+  // once per triangle/tick. A return trip over the same outcrop still thumps.
+  for(const g of run.touch){const b=g.b;if(prev[0]<b[0]-reach||prev[0]>b[1]+reach||prev[1]<b[2]-reach||prev[1]>b[3]+reach){
+    run.touch.delete(g);const spring=run.springs.get(g);
+    if(spring){spring.up=r.t;run.springs.delete(g);run.down.delete(g);}
+   }}
   const candidates=new Set();bins(bb,k=>{for(const o of r.c.roadside.cells.get(k)||[]){
    const b=o.b;if(b[0]<=bb[1]&&b[1]>=bb[0]&&b[2]<=bb[3]&&b[3]>=bb[2]&&b[5]>=Math.min(prev[2],z1)-.2&&b[4]<=Math.max(prev[2],z1)+dims[3]+.2)candidates.add(o);
   }});if(!candidates.size)return;
-  let p=[prev[0],prev[1]],blocked=false;
+  let p=[prev[0],prev[1]],blocked=false,biasX=0,biasY=0;
   const subdivisions=Math.max(1,Math.ceil(Math.abs(az)/.012));
   let limitN=null;
   // With the normal 120 Hz production step at most two small rotations are
@@ -117,15 +191,44 @@ const RallyBarriers=(()=>{
    const a0=prev[3]+az*j/subdivisions,a1=prev[3]+az*(j+1)/subdivisions,mid=(a0+a1)*.5,B=body(mid,dims);
    const z0=prev[2]+(z1-prev[2])*j/subdivisions,ze=prev[2]+(z1-prev[2])*(j+1)/subdivisions;
    const pad=skin+extent*Math.abs(Math.sin((a1-a0)*.5));
-   let move=[dx/subdivisions,dy/subdivisions];if(limitN){const into=dot(move,limitN);if(into<0){move[0]-=into*limitN[0];move[1]-=into*limitN[1];}}
+   let move=[(dx+biasX*dt)/subdivisions,(dy+biasY*dt)/subdivisions],remain=dt/subdivisions;if(limitN){const into=dot(move,limitN);if(into<0){move[0]-=into*limitN[0];move[1]-=into*limitN[1];}}
    for(let iter=0;iter<4;iter++){
     let best=null;
     for(const o of candidates){
+     if(o.prop&&(run.down.has(o.prop)||run.touch.has(o.prop)))continue;
      const h=sweep(p,move,B,o,Math.min(z0,ze)+.055,Math.max(z0,ze)+dims[3]-.03,pad);
      if(h&&(!best||h.t<best.t-1e-7||(Math.abs(h.t-best.t)<1e-7&&h.dep>best.dep)))best=h;
     }
     if(!best){p=[p[0]+move[0],p[1]+move[1]];break;}
-    const n=best.n,t=best.t;
+    const n=best.n,t=best.t,g=best.o.prop;
+    if(g){
+     // A breakaway post or a climbable rock is NOT an infinite-mass wall.
+     // Carry on from time of impact with the amended velocity, including
+     // the remaining sweep: a hard wall behind the prop is still solid.
+     const si=Math.sin(alpha),co=Math.cos(alpha),vx=si*r.vel+co*r.side,vy=co*r.vel-si*r.side;
+     p=[p[0]+move[0]*t,p[1]+move[1]*t];remain*=1-t;
+     move=[move[0]*(1-t),move[1]*(1-t)];
+     const right=clamp((g.x-p[0])*co-(g.y-p[1])*si,-dims[0],dims[0]);
+     const fwd=clamp((g.x-p[0])*si+(g.y-p[1])*co,-dims[2],dims[1]);
+     const armX=co*right+si*fwd,armY=-si*right+co*fwd,lever=armY*n[0]-armX*n[1];
+     const invI=1/(2.35*(RallyStage.sedan.inertia||1)),closing=-(vx*n[0]+vy*n[1]+(r.slip||0)*lever);
+     run.touch.add(g); // ignore the other faces of this exact prop
+     if(closing>.01){
+      // Effective mass also represents post bending or loading the tyre
+      // against an embedded rock. Never add kinetic energy or bounce the
+      // car backward. An eccentric contact creates a small steering kick.
+      const impulse=Math.min(g.fold?1.75:4.6,closing/(1+1250/g.mass+lever*lever*invI));
+      const dvx=impulse*n[0],dvy=impulse*n[1];r.vel+=si*dvx+co*dvy;r.side+=co*dvx-si*dvy;
+      r.slip+=clamp(impulse*lever*invI,-.64,.64);biasX+=dvx;biasY+=dvy;
+      move[0]+=dvx*remain;move[1]+=dvy*remain;blocked=true;
+      if(!g.fold&&!r.airborne)r.bumpV=Math.min(1.55,(r.bumpV||0)+impulse*.28);
+      if(g.fold){run.down.add(g);const ax=vx-.45*closing*n[0],ay=vy-.45*closing*n[1],q=Math.hypot(ax,ay);
+       const e={g,t:r.t,x:q>.01?ax/q:-n[0],y:q>.01?ay/q:-n[1]};run.events.push(e);if(g.spring)run.springs.set(g,e);}
+      if(impulse>(g.spring?.005:.025)){event(r,g.kind,Math.min(g.fold?.30:.52,.065+.095*impulse));if(!g.fold&&impulse>2.3)al(r,impulse);}
+      r.barrierTouch={kind:g.kind,normal:n,station:r.d,impulse};
+     }
+     continue;
+    }
     p=[p[0]+move[0]*t+n[0]*(best.dep+.0008),p[1]+move[1]*t+n[1]*(best.dep+.0008)];
     blocked=true;limitN=n;
     const si=Math.sin(alpha),co=Math.cos(alpha);
@@ -138,14 +241,40 @@ const RallyBarriers=(()=>{
      const impulse=-(1+(nv<-2&&!net?.035:0))*nv/(1+lever*lever*invI),tangent=[-n[1],n[0]];
      const drag=(net?.34:.16)*impulse,friction=clamp(-(vx*tangent[0]+vy*tangent[1]),-drag,drag);
      const X=vx+impulse*n[0]+friction*tangent[0],Y=vy+impulse*n[1]+friction*tangent[1];
-     r.vel=si*X+co*Y;r.side=co*X-si*Y;r.slip=clamp(r.slip+impulse*lever*invI,-2.6,2.6);al(r,-nv);
+     r.vel=si*X+co*Y;r.side=co*X-si*Y;r.slip=clamp(r.slip+impulse*lever*invI,-2.6,2.6);
+     const oldHits=r.hits;al(r,-nv);if(r.hits>oldHits)event(r,best.o.kind,clamp(.18+.067*(-nv),.20,1));
     }
     r.barrierTouch={kind:best.o.kind,normal:n,station:r.d};const inward=Math.min(0,dot(move,n));
-    move=[(move[0]-inward*n[0])*(1-t),(move[1]-inward*n[1])*(1-t)];
+    remain*=1-t;move=[(move[0]-inward*n[0])*(1-t),(move[1]-inward*n[1])*(1-t)];
     if(Math.hypot(...move)<.00003)break;
    }
   }
   if(blocked){projectRoad(r,p,r.d);if(r.d<-24)r.d=-24;}
  }
- return {prepare,begin,resolve,dimensions};
+ // Reuse the terrain VBO: touch only the tiny subrange of a bending post,
+ // not the stage mesh each frame. The same VBO feeds all views and shadows.
+ // Rewinding/seeking a replay restores the exact pristine vertex subranges.
+ function propRenderer(gl,buffer,raw){
+  const base=new Float32Array(raw),active=new Map(),used=new Set();let previous=null,time=-Infinity,next=0;
+  function upload(g,data){gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferSubData(gl.ARRAY_BUFFER,g.first*4,data);}
+  const folded=u=>1.47*(1-(1-clamp(u/.10,0,1))**3);
+  return frame=>{
+   const run=frame.propRun,t=frame.t;if(!run&&!previous)return;
+   if(run!==previous||t<time-1e-7){for(const g of used)upload(g,base.subarray(g.first,g.first+g.length));used.clear();active.clear();next=0;previous=run;}
+   time=t;if(!run)return;
+   while(next<run.events.length&&run.events[next].t<=t+1e-8){const e=run.events[next++];active.set(e.g,{e,angle:NaN});used.add(e.g);}
+   for(const [g,pose] of active){const e=pose.e,after=t-e.up;
+    // Flexible markers stay down under a stopped car. They damp back to
+    // vertical only after the rear bumper has cleared; no timer popping.
+    if(after>=.67){upload(g,base.subarray(g.first,g.first+g.length));active.delete(g);used.delete(g);continue;}
+    const a=after>=0?folded(e.up-e.t)*Math.exp(-7.8*after)*(Math.cos(11*after)+.50*Math.sin(11*after)):folded(t-e.t);
+    if(a===pose.angle)continue;pose.angle=a;const c=Math.cos(a),s=Math.sin(a);
+    const out=base.slice(g.first,g.first+g.length),ox=g.x,oy=g.y,oz=g.b[4];
+    for(let i=0;i<out.length;i+=12)for(const o of [0,3]){const pos=o===0,dx=out[i+o]-(pos?ox:0),dy=out[i+o+1]-(pos?oy:0),z=out[i+o+2]-(pos?oz:0),f=dx*e.x+dy*e.y,ff=f*c+z*s;
+     out[i+o]+=e.x*(ff-f);out[i+o+1]+=e.y*(ff-f);out[i+o+2]=(pos?oz:0)+z*c-f*s;}
+    upload(g,out);if(!g.spring&&t-e.t>=.10)active.delete(g);
+   }
+  };
+ }
+ return {prepare,begin,reset,resolve,finishTerrain,propRenderer,dimensions};
 })();
