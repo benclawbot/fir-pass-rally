@@ -4,7 +4,7 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V36 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V37 · Desktop and mobile
 
 Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to the driver or behind-driver cockpit view fitted to the selected car.
 
@@ -27,6 +27,10 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V37 · Tactile cockpit materials
+
+Passenger-side dash trim and auxiliary panels now show satin woven carbon, granular powder-coated/painted surfaces, subtly rubbed vent and switch bezels, and fine local scratches. The worn material is attached to the actual cabin surfaces and fades at distance rather than flickering. [Native close-up comparison and material QA](docs/cabin-materials-v37.md).
 
 ### V36 · Physical stage previews
 

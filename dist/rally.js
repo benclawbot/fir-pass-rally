@@ -7223,6 +7223,50 @@ float enamelScratch(vec2 p,vec2 footprint){
  float coverage=(1.-smoothstep(max(0.,widthM-aa),widthM+aa,dist))*min(1.,widthM/aa);
  return coverage*taper*smoothstep(.31,.72,enamelSeed(id+vec2(42.,5.)));
 }
+// CABIN_MATERIAL_WEAR_V37 — physical scales in cabin-local metres.
+// Stable on the surface even when the camera, steering or reflections move.
+// Use nearest face plane on beveled hard surfaces; no screen-space wear.
+vec2 cabinMaterialUV(vec3 point,vec3 normal){
+ vec3 a=abs(normal);return a.y>=a.x&&a.y>=a.z?point.xz:(a.z>=a.x?point.xy:point.yz);
+}
+float cabinMono(vec3 v){return dot(v,vec3(.2126,.7152,.0722));}
+float cabinWearMark(vec2 p,vec2 cell,float probability,float widthM){
+ vec2 id=floor(p/cell),q=(fract(p/cell)-.5)*cell;
+ float a=enamelSeed(id+vec2(12.1,8.3)),b=enamelSeed(id+vec2(3.7,19.4));
+ q-=(vec2(a,b)-.5)*cell*.38;
+ vec2 axis=normalize(vec2(.28+1.18*(a-.5),1.));
+ vec2 crossAxis=vec2(-axis.y,axis.x);
+ float along=dot(q,axis), across=abs(dot(q,crossAxis)+along*along*(b-.5)*3.);
+ float len=min(cell.x,cell.y)*(.13+.21*b);
+ float taper=1.-smoothstep(.46,1.,abs(along)/len);
+ float aa=max(.00009,.65*dot(abs(crossAxis),fwidth(p)));
+ float radius=widthM*(.48+.52*taper)*(.65+.68*a);
+ float coverage=(1.-smoothstep(max(0.,radius-aa),radius+aa,across))*min(1.,radius/aa);
+ return coverage*taper*step(1.-probability,enamelSeed(id+vec2(43.6,5.1)));
+}
+vec3 cabinFinish(vec2 p){
+ // Actual existing fibre/grit maps sampled at two object-space scales.
+ // Low-amplitude rubbed patches are distinct from the fine texture.
+ float coarse=cabinMono(texture(fibre,p*1.73+vec2(.21,.31)).rgb)-.5;
+ float fine=cabinMono(texture(fibre,p*5.9+vec2(.62,.19)).rgb)-.5;
+ float rubbed=smoothstep(.49,.64,cabinMono(texture(grit,p*2.3+vec2(.14,.72)).rgb));
+ return vec3(coarse,fine,rubbed);
+}
+float cabinCarbon(vec2 p){
+ // Real 2x2 twill: two over, two under. 3.7 mm tow width, with sub-tow
+ // highlights attenuated in the pixel footprint; no moire at wide FOV.
+ vec2 q=mat2(.96,-.28,.28,.96)*p*270.;
+ vec2 cell=floor(q),f=fract(q);
+ float over=1.-step(2.,mod(cell.x+cell.y,4.));
+ vec2 w=max(fwidth(q),vec2(.0001));
+ float resolved=1.-smoothstep(.40,1.22,max(w.x,w.y));
+ float crossRidge=mix(.5+.5*cos(6.2831853*(f.y-.5)),.5+.5*cos(6.2831853*(f.x-.5)),over);
+ float longitudinal=mix(.5+.5*cos(6.2831853*f.x*3.),.5+.5*cos(6.2831853*f.y*3.),over);
+ float strips=1.-smoothstep(.11,.39,max(w.x,w.y));
+ float pattern=.31+.28*over+.28*crossRidge+.13*longitudinal*strips;
+ return mix(.54,pattern,resolved);
+}
+// END_CABIN_MATERIAL_WEAR_V37
 float hash(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
 void main(){
  vec3 view=normalize(localEye.xyz-P),n=normalize(N);
@@ -7307,6 +7351,14 @@ void main(){
   c=C*(.224+.358*up+.25*facing+.161*rim)*(.871+t.r*.49+t.g*.36+speck.r*.23);
   glints=.052*edgeTint*(glancing+.69*up*narrow);
   spec=(.008+.039*f+.026*shine)*(.37+.63*up);
+ }else if(tag==0&&groupID==0){
+  // Powder-coated inner dash/door substrates: dry fine grain, no plastic shine.
+  vec2 p=cabinMaterialUV(rest,n);vec3 finish=cabinFinish(p);
+  float scratches=cabinWearMark(p,vec2(.13,.11),.50,.00054);
+  float rub=.045*finish.z+.35*scratches;
+  c=C*(.205+.30*up+.28*facing+.12*rim)*(1.+.94*finish.x+1.24*finish.y)+vec3(.060,.064,.068)*(rub+.22*finish.x+.19*finish.y);
+  glints=.024*edgeTint*(glancing+.55*narrow)*(1.+.25*finish.z);
+  spec=(.008+.018*f+.018*shine)*(1.+.48*finish.y);
  }else if(tag==15){
   // Genuine low-poly sourced trim receives the same photographic material detail
   // as the original cabin: stable object-space textured micro-normal and grain.
@@ -7314,18 +7366,29 @@ void main(){
   vec3 bitangent=normalize(cross(n,tangent));vec3 bent=normalize(n+(grain.r-.5)*tangent*.30+(grain.g-.5)*bitangent*.28);
   float lobe=.17+.44*sat(.5+.5*bent.z)+.21*facing+.11*rim;
   c=C*lobe*(.87+.42*grain.b+.16*t.g+.12*speck.r);
-  glints=reflection(r,3.35)*(.027+.061*narrow)*(.55+.45*up);spec=.006+.014*shine;
+  vec2 p=cabinMaterialUV(rest,n);vec3 finish=cabinFinish(p);
+  float sc=cabinWearMark(p,vec2(.17,.19),.39,.00035);
+  c=c*(1.+.34*finish.x+.53*finish.y)+vec3(.060,.064,.066)*(sc*.15+finish.z*.030);
+  glints=reflection(r,3.35)*(.024+.049*narrow)*(.55+.45*up);spec=.006+.012*shine;
  }else if(tag==16){
   // Painted cage tubing: enamel, slight orange peel, stable tiny abrasions.
   vec3 env=reflection(r,2.2);float sc=enamelScratch(rest.xy,fwidth(rest.xy))*.53;
   c=mix(C*(.39+.40*up+.16*facing),vec3(.33,.35,.36),sc)*(.95+.10*t.r);
   glints=env*(.084+.245*narrow)*(.72+.28*shine);spec=.026+.085*shine;
  }else if(tag==17){
-  // Full angled carbon weave under a satin resin coat, filtered at distance.
-  vec2 weave=vec2(uv.x+uv.y,uv.y-uv.x)*15.5;vec3 fibreSample=texture(fibre,weave).rgb;
-  float fabric=dot(fibreSample,vec3(.23,.56,.21));
-  c=C*(.24+.47*up+.16*facing+.12*rim)*(.42+1.10*fabric+.18*speck.r);
-  glints=reflection(r,2.9)*(.064+.16*narrow)*(.78+.22*shine);spec=.011+.072*shine;
+  // Woven carbon laminate with actual tow-scale 2x2 twill and satin resin.
+  vec2 p=cabinMaterialUV(rest,n);vec3 finish=cabinFinish(p);float fabric=cabinCarbon(p);
+  float scratch=cabinWearMark(p,vec2(.105,.093),.53,.00047);
+  float crossScratch=cabinWearMark(p.yx+vec2(.037,.081),vec2(.16,.12),.32,.00032);
+  // Handling polishes the raised bevels very slightly, rather than making
+  // the whole trim dirty. Thin crossed scratches are in the resin, not paint.
+  float microRub=.043*finish.z*(.58+.42*(1.-abs(n.y)));
+  float contactMark=cabinWearMark(p+vec2(.033,.121),vec2(.24,.17),.57,.00095);
+  float edgeRub=(1.-abs(n.y))*.032*smoothstep(.36,.72,cabinMono(texture(grit,p*4.8+vec2(.5,.21)).rgb));
+  vec3 carbon=C*(.33+.44*up+.19*facing+.10*rim)*(.55+.85*fabric+.42*finish.x+.44*finish.y);
+  c=carbon+vec3(.102,.107,.112)*(microRub+edgeRub+.46*scratch+.25*crossScratch+.42*contactMark);
+  glints=reflection(r,3.15)*(.034+.091*narrow)*(.70+.30*shine)*(.76+.45*fabric);
+  spec=(.008+.025*shine)*(.63+.77*fabric);
  }else if(tag==13){
   vec3 suede=texture(flock,uv,-.35).rgb;
   vec3 axis=normalize(vec3(1.,-.446*(P.x+.133),-.074*(P.x+.133)));
@@ -7354,9 +7417,24 @@ void main(){
   c=C*(.216+.384*up+.207*facing+.16*rim)*(.77+t.r*.54+t.g*.34+speck.r*.35);
   spec=(.009*up+.062*f+.167*shine)*(.51+.47*up)*(1.+t.b*.27);
   glints=(.133*glossy+.064*narrow)*reflection(r,2.8);
+  if(groupID==0){
+   // Satin machined hardware: directional fine brush marks, worn contact spots.
+   vec2 p=cabinMaterialUV(rest,n);vec3 finish=cabinFinish(p);
+   float brush=cabinMono(texture(fibre,p*vec2(1.1,18.)+vec2(.2,.34)).rgb)-.5;
+   float sc=cabinWearMark(p,vec2(.12,.10),.60,.00034);
+   c=c*(1.+.70*brush+.41*finish.y)+vec3(.16,.17,.18)*sc*.19;
+   spec*=.80+.38*finish.y+.22*finish.z;glints*=.85;
+  }
  }else if(tag==12){
   c=C*(.15+.18*up+.108*facing+.08*rim+.12*shine)*(.86+speck.b*.186);
   spec=.006*up+(.11*shine+.075*f)*(.18+.82*up*up);
+  if(groupID==0){
+   // Injection-moulded vents and bezels: stipple and soft wear rather than flat plastic.
+   vec2 p=cabinMaterialUV(rest,n);vec3 finish=cabinFinish(p);
+   float sc=cabinWearMark(p,vec2(.10,.08),.43,.00038);
+   c=c*(1.+1.03*finish.x+1.35*finish.y)+vec3(.090,.095,.100)*(.038*finish.z+.28*sc+.08*finish.y);
+   spec*=.62+.45*finish.z+.35*finish.y;
+  }
  }else if(tag==1){
   c=C*(.117+.129*up+.08*facing+.047*rim+.27*shine);
   spec=.021*up+.187*shine+.036*f+.052*glossy;
