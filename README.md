@@ -4,7 +4,7 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V34 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V35 · Desktop and mobile
 
 Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to the driver or behind-driver cockpit view fitted to the selected car.
 
@@ -28,13 +28,20 @@ Select a screenshot to drive that car and stage.
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
 
+### V35 · Adjustable cockpits, layered tyre projections and sprint tuning
+
+- Corrected steering wheel-to-column alignment across the fitted cockpits, preserving the original animated gloves and natural steering response. Use genuine supplied parts where clean; otherwise retain the original detailed cockpit with distinct wheel colors. [Mounting and actual source details](docs/v35-qa/steering-mount.md).
+- Adjust the driver and behind-driver views individually, just like chase: right stick changes look angle, click R3 switches to distance/pan, and hold R3 resets. Open **Adjust this camera** for mouse/touch sliders. All view settings persist, including replays. [Camera controls and checks](docs/interior-camera-v35.md).
+- Layered tyre spray combines the older wide plumes with a denser field of smaller, surface-specific physical particles. [Surface projection tests](docs/tyre-spray-v35.md) · [Native comparison](docs/v35-qa/tyre-spray-native.jpg).
+- The Works Sedan (Impreza engine profile) matches the Audi's sprint shift cadence while retaining its handling and recorded engine identity. Common six-speed ratios and the 200 km/h maximum are preserved. [Measured gearbox comparison](docs/works-audi-gearing-v35.md).
+
 ### V34 · Landscape, car-specific cockpits, spray and sprint response
 
 - Richer world-space foliage, layered canopies, textured bark, terrain microdetail and more natural snowbanks; predictive background coverage stays enabled. [Landscape validation](docs/v34-qa/landscape.md).
 - Four cockpit treatments preserve the original detailed wheel, glove, helmet and driving rig. Audi and Hyundai use verified parts of the supplied models; GR Yaris uses the available trim and a reference-inspired fitted cockpit, not an exact complete factory model. [Actual rendered cockpit views and provenance](docs/v34-qa/cockpits.md).
 - More distinct surface-specific tyre projection: lingering powder, angular grains and gravel, fine road mist, mud clods and deeper water fans. [Tyre spray and flight checks](docs/tyre-spray-v34.md) · [Native comparison](docs/v34-qa/tyre-spray-native.jpg).
 - Recorded engine playback follows real shaft RPM much more closely before the existing high-rev shifts, with stronger actual downshift rev-matching even off-throttle. Sprint gearing and the 200 km/h limit are unchanged. [Measured source-only audio validation](docs/sprint-audio-v34.md).
-- Automatic transmission engages reverse at a standstill with brake alone, including steering and partial pedal input. Both pedals still allow stationary engine revs; manual reverse remains an explicit gear choice. [Reverse input and safety tests](docs/automatic-reverse-v34.md). [Reverse input and safety tests](docs/automatic-reverse-v34.md).
+- Automatic transmission engages reverse at a standstill with brake alone, including steering and partial pedal input. Both pedals still allow stationary engine revs; manual reverse remains an explicit gear choice. [Reverse input and safety tests](docs/automatic-reverse-v34.md).
 
 ### V33 · Realistic braking and hydraulic handbrake
 

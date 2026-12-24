@@ -1,0 +1,39 @@
+[
+  {
+    "car": "works",
+    "oldOffsetMm": 0,
+    "maxReceiverErrorMm": 0,
+    "maxRearErrorMm": 0,
+    "maxWheelAxisErrorMm": 1.1775693440128312e-13,
+    "minMatingOverlapMm": 13.001161969073,
+    "poseChecks": 162
+  },
+  {
+    "car": "i20",
+    "oldOffsetMm": 26.34984653083449,
+    "maxReceiverErrorMm": 0.00006538474785142717,
+    "maxRearErrorMm": 0,
+    "maxWheelAxisErrorMm": 3.510833468576701e-13,
+    "minMatingOverlapMm": 13.00115111365735,
+    "poseChecks": 162
+  },
+  {
+    "car": "gr",
+    "oldOffsetMm": 17.395023356098672,
+    "maxReceiverErrorMm": 0.00006070584301175925,
+    "maxRearErrorMm": 0,
+    "maxWheelAxisErrorMm": 2.482534153247273e-13,
+    "minMatingOverlapMm": 13.00114166814713,
+    "poseChecks": 162
+  },
+  {
+    "car": "a3",
+    "oldOffsetMm": 26.91284815765335,
+    "maxReceiverErrorMm": 0.000060429889334921725,
+    "maxRearErrorMm": 0,
+    "maxWheelAxisErrorMm": 4.4754520913118095e-13,
+    "minMatingOverlapMm": 13.001160665727332,
+    "poseChecks": 162
+  }
+]
+PASS: exact source components, coaxial receiver/shaft, unchanged rear anchor, closed pod mount and 648 actual driver/behind/paddle pose checks.

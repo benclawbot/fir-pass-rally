@@ -71,9 +71,20 @@ if(ctx.qa.RallyStage?.sedan){
 const cabinId=process.env.RALLY_CAR||"works",variant=ctx.qa.cockpitVariants[cabinId];
 if(variant){const buf=zlib.gunzipSync(fs.readFileSync(base+variant.file));assets["cabin.variant"]=ctx.qa.parseCockpitVariant(buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength),cabinId);}
 const game=new ctx.qa.Sn(assets['course.json']);game.reset(false);game.d=scene;game.yaw=Number(process.env.RALLY_YAW||0);game.steer=Number(process.env.RALLY_STEER||.08);game.t=1;game.vel=10;game.brake=Math.max(0,Math.min(1,Number(process.env.RALLY_BRAKE||0)));
+if(process.env.RALLY_PADDLE_SIDE){game.dir=Math.sign(Number(process.env.RALLY_PADDLE_SIDE));game.shift=Math.asin(Math.max(0,Math.min(1,Number(process.env.RALLY_PADDLE_PRESS||1))))*.182/Math.PI;}
 if(process.env.RALLY_CHASE_SETTINGS)game.chaseSettings=JSON.parse(process.env.RALLY_CHASE_SETTINGS);
 const canvas={getContext:()=>gl},renderer=ctx.qa.Hs(canvas,assets),frame=game.frame(aspect,process.env.RALLY_SEAT==="chase"?"chase":process.env.RALLY_SEAT==="driver"?true:false);
-if(process.env.RALLY_CINEMATIC_TRACE){
+if(process.env.RALLY_INTERIOR_TRACE==="1"){
+ // Same-position native render: neutral and opposing bounded extreme
+ // settings for both cabin seats. No added projection/shader mock.
+ for(const view of ["driver","behind"]){
+  const limits=view==="driver"?{yaw:.31,pitch:[-.14,.15],distance:[.85,1.15],offset:.072}:{yaw:.35,pitch:[-.15,.17],distance:[.80,1.20],offset:.090};
+  for(const [label,tune] of [["neutral",{yaw:0,pitch:0,distance:1,offset:0}],["left-down-back",{yaw:-limits.yaw,pitch:limits.pitch[0],distance:limits.distance[1],offset:-limits.offset}],["right-up-forward",{yaw:limits.yaw,pitch:limits.pitch[1],distance:limits.distance[0],offset:limits.offset}]]){
+   game.interiorSettings={[view]:tune};renderer.paint(game.frame(aspect,view==="driver"));
+   commands.push(["qaStageFrame",scene,view+"-"+label]);
+  }
+ }
+}else if(process.env.RALLY_CINEMATIC_TRACE){
  // Use a real simulated run and a sampled tape, with the same camera
  // time/sample contract as the application's replay controller.
  game.reset(false);game.d=scene;game.vel=18;game.gear=3;

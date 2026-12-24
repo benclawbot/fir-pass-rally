@@ -16,7 +16,7 @@ function context(slug,settings={}){const log=[],sels={},controls={},draws={n:0};
 
  const paint=new Proxy({}, {get:(t,k)=>k in t?t[k]:(()=>{})});
  function node(n){if(sels[n])return sels[n];let attrs={},children=[],inner='';const x={dataset:{},hidden:false,style:{},tagName:n.includes('button')?'BUTTON':'DIV',textContent:'',getContext:k=>k==='webgl2'?gl:paint,blur(){},focus(){doc.activeElement=this},setAttribute(k,v){attrs[k]=String(v)},getAttribute(k){return attrs[k]},removeAttribute(k){delete attrs[k]},click(){if(n.startsWith('button:'))node('#stage-list').onclick({target:this});else this.onclick?.({currentTarget:this,target:this})},closest(q){return this},addEventListener(){},append(...nodes){children.push(...nodes)},get children(){return children},querySelector(q){return q==='[aria-pressed=true]'?children.find(b=>b.getAttribute('aria-pressed')==='true'):children[0]},querySelectorAll(q){return children},showModal(){this.open=true},close(){this.open=false},get innerHTML(){return inner},set innerHTML(v){inner=v;if(n==='#stage-list')children=Array.from(v.matchAll(/data-id="([^"]+)"/g),m=>{const b=node('button:'+m[1]);b.dataset.id=m[1];return b})}};return sels[n]=x}
- for(let a of html.matchAll(/<[^>]+\bid="([^"]+)"[^>]*>/g))node('#'+a[1]).hidden=/\bhidden\b/.test(a[0]);
+ for(let a of html.matchAll(/<[^>]+\bid="([^"]+)"[^>]*>/g)){const el=node('#'+a[1]);el.hidden=/\bhidden\b/.test(a[0]);el.id=a[1];el.tagName=a[0].match(/^<(\w+)/)[1].toUpperCase();}
  for(const m of html.matchAll(/<button[^>]*data-key="([^"]+)"[^>]*>/g)){
   const key=m[1],b=controls[key]=node('key:'+key);b.dataset.key=key;b.setPointerCapture=()=>{};b.classList={add(){},remove(){}};
  }
@@ -26,9 +26,9 @@ function context(slug,settings={}){const log=[],sels={},controls={},draws={n:0};
  const pad={connected:true,index:0,id:'QA Standard Mapping',mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false}))};let connected=false;
  const c={innerWidth:949,innerHeight:423,devicePixelRatio:1,performance,console:{log(){},warn(){},error:e=>log.push('ERROR: '+e?.stack)},document:doc,location:loc,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v))},navigator:{getGamepads:()=>connected?[pad]:[],userActivation:{isActive:true}},AudioContext:QAContext,AudioWorkletNode:QANode,matchMedia:()=>({matches:true}),addEventListener(k,fn){hs.set(k,fn)},requestAnimationFrame(fn){c.nextFrame=fn},setTimeout,clearTimeout,URL,URLSearchParams,TextDecoder,TextEncoder,Blob,Response,DecompressionStream,crypto:crypto.webcrypto,
  fetch:async url=>{const f=url.split('?')[0];assert.ok(f.startsWith('assets/')&&!f.includes('..'));log.push(f);return new Response(fs.readFileSync(path.join('dist',f)))},createImageBitmap:async()=>({close(){}})};
- c.window=c;vm.createContext(c);vm.runInContext(src,c);return{c,doc,log,draws,node,full,audio,track,pad,touch:controls,keyEvent(name,code){hs.get(name)?.({code,target:{tagName:'BODY'},preventDefault(){}})},gesture(name){for(const fn of docEvents[name]||[])fn({isTrusted:true})},rejectAutoplay(){lateReject?.(Object.assign(Error('Autoplay denied late'),{name:'NotAllowedError'}))},connect(){connected=true},disconnect(){connected=false},get plays(){return plays},get pauses(){return pauses},get nav(){return nav},store}
+ c.window=c;vm.createContext(c);vm.runInContext(src,c);return{c,doc,log,draws,node,full,audio,track,pad,touch:controls,keyEvent(name,code,target={tagName:'BODY'}){hs.get(name)?.({code,target,preventDefault(){}})},gesture(name){for(const fn of docEvents[name]||[])fn({isTrusted:true})},rejectAutoplay(){lateReject?.(Object.assign(Error('Autoplay denied late'),{name:'NotAllowedError'}))},connect(){connected=true},disconnect(){connected=false},get plays(){return plays},get pauses(){return pauses},get nav(){return nav},store}
 }
-(async()=>{for(const slug of process.argv.includes('--early-music')?['fafe']:process.argv.includes('--gamepad')?['','fafe']:process.argv.includes('--replay-quick')?['','fafe']:['',...catalog.map(x=>x.id)]){const sys=context(slug,slug==="sweet-lamb"?{"firPass.brakeAssist":"off"}:{});
+(async()=>{for(const slug of process.argv.includes('--early-music')?['fafe']:process.argv.includes('--gamepad')?['','fafe']:process.argv.includes('--replay-quick')?['','fafe']:['',...catalog.map(x=>x.id)]){const sys=context(slug,slug==="sweet-lamb"?{"firPass.brakeAssist":"off","firPass.driverCamera":JSON.stringify({yaw:.12,pitch:.04,distance:1.03,offset:.02}),"firPass.behindCamera":JSON.stringify({yaw:-.11,pitch:-.03,distance:.95,offset:-.01})}:{});
  if(process.argv.includes('--early-music')){
   assert.equal(sys.plays,1,'autoplay must be requested before stage fetch completes');
   assert.equal(sys.c.stageTest,undefined,'stage still loading');
@@ -36,7 +36,7 @@ function context(slug,settings={}){const log=[],sels={},controls={},draws={n:0};
   assert.equal(sys.track.paused,false);sys.rejectAutoplay();await Promise.resolve();await Promise.resolve();assert.equal(sys.track.paused,false,'stale autoplay rejection must not stop valid playback');
  }
  for(let k=0;k<160&&!sys.c.stageTest&&!sys.log.some(x=>x.startsWith('ERROR'));k++)await new Promise(r=>setTimeout(r,10));
- assert.ok(sys.c.stageTest,slug+': boot failed '+sys.log.filter(x=>x.startsWith('ERROR')));const {c,log,draws,node,full,audio,doc,track}=sys,act=(id)=>{const q=node('#'+id);assert.ok(q.onclick,id);q.onclick({currentTarget:q})};assert.ok(draws.n>0);assert.equal(c.stageTest.data.brakeAssist,slug!=="sweet-lamb","restore persisted brake assist, default on");assert.ok(!node('#hud').hidden&&node('#boot').hidden);assert.equal(c.stageTest.run.c.stage?.id||'',slug);
+ assert.ok(sys.c.stageTest,slug+': boot failed '+sys.log.filter(x=>x.startsWith('ERROR')));const {c,log,draws,node,full,audio,doc,track}=sys,act=(id)=>{const q=node('#'+id);assert.ok(q.onclick,id);q.onclick({currentTarget:q})};assert.ok(draws.n>0);assert.equal(c.stageTest.data.brakeAssist,slug!=="sweet-lamb","restore persisted brake assist, default on");assert.equal(c.stageTest.cameras.driver.yaw,slug==='sweet-lamb'?.12:0);assert.equal(c.stageTest.cameras.behind.yaw,slug==='sweet-lamb'?-.11:0);assert.ok(!node('#hud').hidden&&node('#boot').hidden);assert.equal(c.stageTest.run.c.stage?.id||'',slug);
  assert.ok(log.some(f=>f.includes('cockpit-')));let packs=log.filter(f=>f.includes('/stage-tour/'));assert.equal(packs.length,slug?1:0);assert.equal(log.some(f=>f==='assets/earth.raw.gz'),!slug);assert.equal(log.some(f=>f==='assets/course.json'),!slug);
  await Promise.resolve();await Promise.resolve();assert.equal(track.loop,true);assert.equal(track.volume,.36);
  assert.equal(node('#sound').getAttribute('aria-pressed'),'true');assert.equal(audio.starts,0);assert.equal(full.requests,0);
@@ -92,9 +92,29 @@ function context(slug,settings={}){const log=[],sels={},controls={},draws={n:0};
   assert.deepEqual(chase(),placed,'pause menu must not adjust camera');
   pad.buttons[1].value=1;frames(1);pad.buttons[1].value=0;frames(1);assert(!c.stageTest.data.paused);
   pad.buttons[11].value=1;frames(55);pad.buttons[11].value=0;frames(1);assert.deepEqual(chase(),initial);
+  // Each interior seat has its own real R3 look / position controls.
+  const cameras=()=>JSON.parse(JSON.stringify(c.stageTest.cameras)),beforeSeats=cameras();
+  press(3);assert.equal(c.stageTest.data.view,'driver');frames(1);
+  pad.axes[2]=.9;pad.axes[3]=-.8;frames(20);pad.axes[2]=pad.axes[3]=0;frames(1);
+  const driverLook=cameras().driver;assert(driverLook.yaw>.10&&driverLook.pitch>.05);assert.deepEqual(cameras().behind,beforeSeats.behind);assert.deepEqual(cameras().chase,beforeSeats.chase);
+  pad.buttons[11].value=1;frames(1);pad.buttons[11].value=0;frames(1);assert.equal(cameras().driver.mode,'position');
+  pad.axes[2]=-.9;pad.axes[3]=.8;frames(24);pad.axes[2]=pad.axes[3]=0;frames(1);
+  const driverTuned=cameras().driver;assert(driverTuned.offset<-.03&&driverTuned.distance>1.05);assert.equal(JSON.parse(sys.store.get('firPass.driverCamera')).distance,driverTuned.distance);
+  press(3);assert.equal(c.stageTest.data.view,'behind');frames(1);pad.axes[2]=-.9;pad.axes[3]=.8;frames(20);pad.axes[2]=pad.axes[3]=0;frames(1);
+  const behindTuned=cameras().behind;assert(behindTuned.yaw<-.10&&behindTuned.pitch<-.05);assert.deepEqual(cameras().driver,driverTuned);assert.deepEqual(cameras().chase,beforeSeats.chase);
+  pad.buttons[11].value=1;frames(55);pad.buttons[11].value=0;frames(1);assert.deepEqual(cameras().behind,beforeSeats.behind);assert.deepEqual(cameras().driver,driverTuned);
+  // A mouse/touch range changes only camera data; its arrow keys do not
+  // propagate to driving, nor block actual touch pedal input.
+  press(3);assert.equal(c.stageTest.data.view,'chase');press(3);assert.equal(c.stageTest.data.view,'driver');frames(1);
+  act('camera-adjust');assert.equal(node('#camera-tune-panel').hidden,false);
+  const slider=node('#camera-tune-yaw');slider.oninput({target:{value:'0.18'}});assert.equal(cameras().driver.yaw,.18);
+  sys.keyEvent('keydown','ArrowLeft',slider);assert.equal(poll().turn,0);sys.keyEvent('keyup','ArrowLeft',slider);
+  sys.touch.KeyW.onpointerdown({pointerId:27});assert.equal(poll().gas,1);sys.touch.KeyW.onlostpointercapture();
+  act('camera-tune-reset');assert.deepEqual(cameras().driver,beforeSeats.driver);act('camera-tune-close');assert(node('#camera-tune-panel').hidden);
+  press(3);press(3);assert.equal(c.stageTest.data.view,'chase');frames(1);
   // Restore wall-clock rAF time before the following shift/menu regression.
   c.nextFrame(c.performance.now());
-  console.log('PASS R3 click, orbit, elevation, pan, distance, persistence and hold-to-reset on real frame loop');
+  console.log('PASS independent chase/driver/behind R3 angle, position, persistence, hold-reset and touch/keyboard camera sliders');
   const car=c.stageTest.run,prep=(gear=2,speed=10)=>{car.gear=gear;car.vel=speed;car.shift=car.deny=car.override=0;};
   prep();press(0);assert.equal(car.gear,3,'A/Cross upshift');assert.equal(c.stageTest.data.auto,auto,'A must not toggle mode');
   prep(3);press(2);assert.equal(car.gear,2,'X/Square downshift');assert.equal(c.stageTest.data.auto,auto,'X must not toggle mode');
@@ -155,7 +175,12 @@ function context(slug,settings={}){const log=[],sels={},controls={},draws={n:0};
   press(0);assert.equal(c.stageTest.data.brakeAssist,true);assert.equal(sys.store.get("firPass.brakeAssist"),"on");press(1);assert.equal(c.stageTest.data.paused,false);
   const g=c.stageTest.run;g.d=g.c.length-.005;g.vel=16;g.running=true;g.clock=85;c.nextFrame(c.performance.now()+40);assert.ok(g.done);poll();expect('again');press(15);expect('replay');press(15);expect('stage-finish');press(0);assert.ok(!node('#stage-tour').hidden);press(1);assert.ok(g.done);const completed=[g.d,g.clock,g.gear,g.hits,g.t],best=sys.store.get(slug?'firPass.tour.v1.'+slug:'firPass.v1');
   press(1);assert.ok(c.stageTest.replay&&g.done&&!g.demo);assert.ok(!node('#replay-panel').hidden&&node('#finish').hidden);assert.equal(track.paused,true);expect('replay-play');
-  press(9);assert.equal(c.stageTest.replay.playing,false);press(3);assert.equal(c.stageTest.replay.view,'chase');press(0);assert.equal(c.stageTest.replay.playing,true);
+  press(9);assert.equal(c.stageTest.replay.playing,false);press(3);assert.equal(c.stageTest.replay.view,'chase');press(3);assert.equal(c.stageTest.replay.view,'driver');
+  cameraTime=c.performance.now()+5;frames(1);const frozenReplay=c.stageTest.replay.time,beforeReplayCamera=cameras().driver;
+  pad.axes[2]=.9;pad.axes[3]=-.8;frames(20);pad.axes[2]=pad.axes[3]=0;frames(1);
+  assert(cameras().driver.yaw>beforeReplayCamera.yaw+.08);assert.equal(c.stageTest.replay.time,frozenReplay);
+  assert.deepEqual([g.d,g.clock,g.gear,g.hits,g.t],completed,'replay right stick cannot mutate finished run');
+  press(0);assert.equal(c.stageTest.replay.playing,true);
   press(1);assert.equal(c.stageTest.replay,null);assert.ok(g.done&&!g.demo&&!node('#finish').hidden);assert.deepEqual([g.d,g.clock,g.gear,g.hits,g.t],completed);
   assert.equal(sys.store.get(slug?'firPass.tour.v1.'+slug:'firPass.v1'),best);assert.ok(track.paused);
   // Stage preview remains a separate deliberate action on a new race.
@@ -180,7 +205,7 @@ function context(slug,settings={}){const log=[],sels={},controls={},draws={n:0};
  const g=c.stageTest.run;g.d=g.c.length-.005;g.vel=16;g.running=true;g.clock=85;c.nextFrame(c.performance.now()+40);assert.ok(g.done);assert.ok(!node('#finish').hidden);assert.ok(sys.store.has(slug?'firPass.tour.v1.'+slug:'firPass.v1'));act('stage-finish');act('stage-back');const completed=[g.d,g.clock,g.gear,g.hits,g.recoveries,g.t],pbkey=slug?'firPass.tour.v1.'+slug:'firPass.v1',pb=sys.store.get(pbkey);
  act('replay');assert.ok(g.done&&!g.demo&&c.stageTest.tape.playable);assert.ok(!node('#replay-panel').hidden&&node('#finish').hidden);assert.ok(track.paused,'menu music off during actual replay');
  assert.equal(c.stageTest.replay.view,'cinematic');assert.equal(c.stageTest.replay.time,0);
- act('replay-view-driver');assert.equal(c.stageTest.replay.view,'driver');act('replay-view-behind');assert.equal(c.stageTest.replay.view,'behind');act('replay-view-chase');assert.equal(c.stageTest.replay.view,'chase');
+ act('replay-view-driver');assert.equal(c.stageTest.replay.view,'driver');act('replay-adjust');assert(!node('#camera-tune-panel').hidden);node('#camera-tune-distance').oninput({target:{value:'1.12'}});assert.equal(c.stageTest.cameras.driver.distance,1.12);act('camera-tune-close');act('replay-view-behind');assert.equal(c.stageTest.replay.view,'behind');act('replay-view-chase');assert.equal(c.stageTest.replay.view,'chase');
  act('replay-play');assert.equal(c.stageTest.replay.playing,false);assert.equal(audio.frames.at(-1)?.active,false,'audio paused');
  const dur=c.stageTest.replay.duration;node('#replay-timeline').oninput({target:{value:String(dur)}});assert.equal(c.stageTest.replay.time,dur);assert.equal(c.stageTest.replay.s,g.c.length);assert.equal(c.stageTest.replay.playing,false);
  node('#replay-timeline').oninput({target:{value:String(dur*.25)}});assert.equal(c.stageTest.replay.time,dur*.25);

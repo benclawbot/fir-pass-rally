@@ -25,7 +25,7 @@ function fixture(k,small=true){
 }
 function run(k,v=vehicle(),hz=60){const f=fixture(k);let rows=[];for(let i=0;i<=hz;i++)rows=f.step(i/hz,v,i===0);return rows}
 const expect=[['fir',vehicle({grip:1,rough:0}),3],['fin',vehicle(),1],['sar',vehicle(),1],['swe',vehicle({grip:.57,rough:.24}),2],['alp',vehicle({grip:.39,rough:.10}),2],['wal',vehicle({grip:.64}),1],['wal',vehicle({ford:true,grip:.47}),3]];
-for(const [id,v,type] of expect){const rows=run(id,v);assert(rows.length>16,id+' no visible spray');assert(rows.some(p=>p[10]===0)&&rows.some(p=>p[10]===type),id+' wrong material');assert(rows.length<=220);console.log(id,material(id,v).kind,rows.length,'particles',type)}
+for(const [id,v,type] of expect){const rows=run(id,v);assert(rows.length>16,id+' no visible spray');assert(rows.some(p=>p[10]===0)&&rows.some(p=>p[10]===type),id+' wrong material');assert(rows.length<=320);console.log(id,material(id,v).kind,rows.length,'particles',type)}
 for(const [id,v] of [['ger',vehicle({rough:.2,grip:.96})],['por',vehicle({rough:.416,grip:.95})],['alp',vehicle({rough:.16,grip:.94})]])assert.equal(run(id,v).length,0,id+' dry road produces fake gravel');
 assert.equal(run('sar',vehicle({speed:0,velocity:0,rearWheelSpeed:16})).length,0,'stationary projection');
 assert.equal(run('sar',vehicle({grounded:false})).length,0,'airborne wheel projection');

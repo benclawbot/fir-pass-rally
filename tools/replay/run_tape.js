@@ -116,8 +116,8 @@ class RallyReplaySession {
   if(!rallyReplayViews.includes(view)||view===this.view)return;
   this.view=view; // Camera selection does not change the physical timeline.
  }
- frame(aspect,settings){
-  this.state.chaseSettings=settings;const view=this.view==="driver"?true:this.view==="behind"?false:this.view;
+ frame(aspect,settings,interior){
+  this.state.chaseSettings=settings;this.state.interiorSettings=interior;const view=this.view==="driver"?true:this.view==="behind"?false:this.view;
   const frame=this.state.frame(aspect,view);
   frame.replayReset=this.visualReset;frame.replay=true;frame.replayTime=this.time;
   this.visualReset=false;this.state.replaySeeking=false;return frame;

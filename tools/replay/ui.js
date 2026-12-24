@@ -21,7 +21,7 @@ function replaySync(){
  attr(V("replay-play"),"aria-label",ended?"Play replay again":session.playing?"Pause replay":"Play replay");
  text("replay-sound",ee.muted?"Sound off":"Sound on");attr(V("replay-sound"),"aria-pressed",String(!ee.muted));
  for(const view of rallyReplayViews)attr(V("replay-view-"+view),"aria-pressed",String(session.view===view));
- text("replay-status",ended?"Replay complete":session.playing?"Playing":"Paused");
+ text("replay-status",ended?"Replay complete":session.playing?"Playing":"Paused");syncCameraPanel();
 }
 function replayStart(){
  if(!T.done||!rallyTape?.playable)return;

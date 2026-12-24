@@ -24,7 +24,7 @@ for(const [id,m] of Object.entries(manifest)){
  assert.throws(()=>qa.parseCockpitVariant(buffer(tamper),id),/index/);
  assert.throws(()=>qa.parseCockpitVariant(buffer(bytes.subarray(0,bytes.length-1)),id),/size/);
  const result=qa.cabinView({...baseData,'cabin.variant':d});
- assert.equal(result.vertices.length,baseData['cabin.raw'].byteLength/4+d.vertices.length);
+ assert.equal(result.vertices.length,baseData['cabin.raw'].byteLength/4+d.vertices.length+96*16);
  assert.deepEqual(Array.from(result.groups.slice(2)),Array.from(origGroups.slice(2)));
  let fromOrig=0,fromNew=0;
  for(let j=0;j<origGroups.length;j++){

@@ -55,7 +55,15 @@ function hear(rec){let e=0,v=0,power=0;for(const t of rec.tracks.values()){
  assert.deepEqual(capped.ratios,[0,40,54,70,92,125,192]);assert.equal(capped.max,200);
  const rows=[];
  for(const id of ids){
-  const q=boot(current,id),historic=sprint(boot(v30,id)),actual=sprint(q);assert.deepEqual(actual,historic,id+' changed V30 sprint gearing/physical times');assert.equal(actual.max,200);
+  const q=boot(current,id),paceId=id==='works'&&current.includes('WORKS_A3_GEAR_PACE_V35')?'a3':id,
+    historic=sprint(boot(v30,paceId)),actual=sprint(q);
+  if(paceId!==id){
+   assert.deepEqual(actual.ratios,historic.ratios);
+   assert.equal(actual.max,historic.max);
+   assert(Math.abs(actual.t200-historic.t200)<.12);
+   assert.equal(actual.up.length,historic.up.length);
+   for(let i=0;i<actual.up.length;i++){const a=actual.up[i],h=historic.up[i];assert.equal(a.gear,h.gear);assert(Math.abs(a.t-h.t)<=.018&&Math.abs(a.kmh-h.kmh)<.15&&Math.abs(a.shaft-h.shaft)<25);}
+  }else assert.deepEqual(actual,historic,id+' changed the approved sprint gearing/physical times');assert.equal(actual.max,200);
   const g=flat(q),ctx=new Context(),Old=getPlayer(prior,q),New=getPlayer(current,q),a=new Old(ctx,ctx.createGain(),id,()=>{}),b=new New(ctx,ctx.createGain(),id,()=>{});await Promise.all([a.loading,b.loading]);assert.equal(a.failed+b.failed,0);
   assert.equal(a.tracks.size,b.tracks.size);for(const [name,t]of a.tracks){assert.equal(t.sha256,b.tracks.get(name).sha256);assert.equal(crypto.createHash('sha256').update(fs.readFileSync(root+'/assets/recorded-engine/'+t.asset)).digest('hex'),t.sha256);}
   let up=[],down=[],downWindow=null,clock=0;
@@ -96,5 +104,5 @@ function hear(rec){let e=0,v=0,power=0;for(const t of rec.tracks.values()){
   }
   rows.push({id,up,down,manual,physical:actual});
  }
- console.log(JSON.stringify({v13:early,earliestRetained200Tune:capped,vehicles:rows},null,2));console.log('PASS all 20 high-rev upshifts, 20 automatic and 180 manual downshifts at zero accelerator including brakes, same V30 per-car physical sprint and 200km/h max, no artificial pitch or new audio assets.');
+ console.log(JSON.stringify({v13:early,earliestRetained200Tune:capped,vehicles:rows},null,2));console.log('PASS all 20 high-rev upshifts, 20 automatic and 180 manual downshifts at zero accelerator including brakes, approved physical sprint and 200km/h max, no artificial pitch or new audio assets.');
 })().catch(e=>{console.error(e);process.exitCode=1;});
