@@ -41,10 +41,10 @@ function chaseFrame(frame,car,aspect){
  // Track the velocity along the road. A slip angle is the difference between
  // where the nose points and where the tyres are taking us. Keep both road
  // edges in view through hairpins, and look into the next corner.
- const drift=Math.atan2(car.side,Math.max(3,speed));
+ const drift=Math.atan2(car.side,Math.max(3,car.vel));
  const lead=ie(car.c,car.d+Math.min(12,5+.21*speed));
  const curve=clamp(lead[3]-h,-.45,.45);
- const roadYaw=clamp(yaw*.33+drift*.47-.071*car.slip,-.20,.20);
+ const roadYaw=clamp(yaw*.44+drift*.46-.025*car.slip,-.20,.20);
  const arm=6.91+Math.min(speed,42)*.009+Math.max(0,1.39-aspect)*1.2;
  const back=ie(car.c,car.d-arm);
  const follow=clamp(.89*car.lat-arm*Math.sin(roadYaw),-Math.max(1.8,back[5]-.52),Math.max(1.8,back[5]-.52));
@@ -52,7 +52,7 @@ function chaseFrame(frame,car,aspect){
  const bounce=.011*kick+.066*car.crash*Math.sin(53*car.t)+.002*Math.sin(car.d*2);
  const camZ=Math.max(nearGround+1.68,.64*nearGround+.36*(terrain-arm*Math.sin(grade))+2.38+.34*air)+bounce;
  const eye=new C(back[0]+follow*Math.cos(back[3]),back[1]-follow*Math.sin(back[3]),camZ);
- const aim=h+clamp(curve*.782+yaw*.458+drift*.055,-.452,.452);
+ const aim=h+clamp(curve*.782+yaw*.458+drift*.36,-.452,.452);
  const target=new C(px+Math.sin(aim)*3.86,py+Math.cos(aim)*3.86,targetZ+.867+Math.sin(grade)*3.86);
  const view=new O().lookAt(eye,target,new C(0,0,1)).setPosition(eye);
  view.multiply(Re(Mn,-.135*car.roll-.084*bank));
@@ -70,7 +70,7 @@ function chaseFrame(frame,car,aspect){
     rearLock:car.rearLock,brake:Math.max(car.brake||0,car.rearLock),side:car.side,
     off:car.off,velocity:car.vel,grounded:!car.airborne,ground:terrain,rough:surface(stage,car.d).rough,
     ford:stage?.typ==="wal"&&car.d>=831&&car.d<=847,spin:car.rearSpin,
-    rearWheelSpeed:car.skid?.wheel??car.vel*(1-car.rearLock),frontWheelSpeed:car.skid?.frontWheel??car.vel,
+    burnSpeed:car.burnSpeed,rearWheelSpeed:car.burnSpeed||car.skid?.wheel||car.vel*(1-car.rearLock),frontWheelSpeed:car.skid?.frontWheel??car.vel,
     throttle:car.gas||0,grip:surface(stage,car.d).grip};
 }
 // A small second depth map follows the moving car. The static road shadow
@@ -112,7 +112,7 @@ function makeVehicle(gl,mesh,stage,small,bind,compile){
  gl.bindVertexArray(vao);
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
  gl.bufferData(gl.ARRAY_BUFFER,buffers.vertices,gl.STATIC_DRAW);
- for(const [index,count,type,offset] of [[0,3,gl.FLOAT,0],[1,3,gl.SHORT,12],[2,4,gl.UNSIGNED_BYTE,20]]){
+ for(const [index,count,type,offset] of [[0,3,gl.FLOAT,0],[1,4,gl.SHORT,12],[2,4,gl.UNSIGNED_BYTE,20]]){
   gl.enableVertexAttribArray(index);
   gl.vertexAttribPointer(index,count,type,index!==0,24,offset);
  }

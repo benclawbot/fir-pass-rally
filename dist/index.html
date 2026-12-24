@@ -100,6 +100,33 @@ td:last-child,#pad{color:var(--gold)}
 #menu-music-line a{pointer-events:auto;color:#e8e8e8;text-decoration:underline;text-underline-offset:2px}
 #menu-music-enable{border:1px solid #ffffff65;border-radius:5px;background:#091013a0;padding:6px 10px;pointer-events:auto;color:#ffd255;font-weight:700;font-size:12px}
 #menu-music-enable[data-entry="true"]{height:44px;min-width:142px;padding:0 20px;border:0;background:var(--gold);color:#101314;font-size:14px}
+#garage-open{height:32px;padding:0 12px;background:#101619d9;border:1px solid #ffffff55;border-radius:5px;font:700 11px var(--mono)}
+#garage::backdrop{background:#020709bc;backdrop-filter:blur(8px)}
+#garage{padding:clamp(12px,2vw,25px);color:white;background:#12191c;border:1px solid #ffffff24;border-radius:14px;width:min(950px,96vw);max-height:96dvh;overflow:auto;box-shadow:0 24px 90px #0009}
+#garage,#garage *{touch-action:pan-y}
+#garage header,#garage footer,.turn-controls{position:static;pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#garage h2{font:bold italic clamp(21px,3vw,31px) Arial;margin:0;letter-spacing:-.04em}
+#garage button{color:white;background:#ffffff0a;border:1px solid #ffffff32;padding:9px 14px;border-radius:6px;font:700 14px Arial;cursor:pointer}
+#garage button:hover,#garage button:focus-visible,#garage button[data-pad-focus]{outline:2px solid var(--gold);outline-offset:2px}
+#garage #accept-car{background:var(--gold);color:#161a1c;min-width:134px;padding:13px 17px}
+#bay{position:relative;background:radial-gradient(ellipse at 50% 66%,#546268,#233036 51%,#192226);margin:14px 0;border-radius:8px;overflow:hidden}
+#bay:before{content:"";position:absolute;inset:61% 14% 4%;background:radial-gradient(ellipse,#020609c9,transparent 65%)}
+#garage #showroom{position:relative;width:100%;height:clamp(180px,36vh,355px);display:block;cursor:grab;touch-action:none}
+#garage #showroom:active{cursor:grabbing}
+#car-status{position:absolute;top:42%;width:100%;text-align:center;pointer-events:none}
+.turn-controls{padding:0 13px 10px;color:#cfdbde;font-size:13px}
+#cars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#cars button{display:flex;flex-direction:column;text-align:left;gap:5px;padding:12px}
+#cars img{height:clamp(46px,9vh,90px);width:100%;object-fit:contain;filter:drop-shadow(0 5px 4px #0006)}
+#cars small{color:var(--gold);text-transform:uppercase;font:700 12px var(--mono);letter-spacing:.05em}
+#cars strong{font-size:16px}
+#cars span,#garage footer span{color:#b8c5ca;font:400 14px/1.35 Arial}
+#cars [aria-pressed=true]{background:#ffd25512;border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+#garage footer{margin-top:14px}
+#garage a{color:#b7c5cc;font-size:12px}
+@media(max-width:690px){#cars{grid-template-columns:1fr 1fr;gap:7px}#cars button{padding:8px}#cars strong{font-size:14px}#cars img{display:none}#garage #showroom{height:26dvh}#demo .stage-actions{flex-wrap:wrap;gap:5px}.turn-controls{font-size:12px}}
+@media(max-height:520px) and (min-width:691px){#cars img,#cars span{display:none}#garage #showroom{height:38dvh}#bay{margin:6px 0}#garage{padding:10px}#garage footer{margin-top:6px}}
+
 </style></head>
 <body><audio id="menu-track" preload="auto" loop src="assets/nightly-build-sprint-7b55dc3ddca6999b.mp3"></audio><canvas id="road" aria-label="Fir Pass 3D rally stage"></canvas>
 <div id="boot"><section><div class="stamp">SS 01 &nbsp; / &nbsp; FOREST RALLY</div><h1>Fir Pass</h1><div id="load"><i></i></div><p id="message">Loading the stage…</p></section></div>
@@ -115,7 +142,7 @@ td:last-child,#pad{color:var(--gold)}
 <div id="touch" hidden><div class="row"><button data-key="KeyA">◀</button><button data-key="KeyD">▶</button><button class="shift" data-key="KeyQ">−</button></div>
 <div class="row pedals"><div class="stack"><button class="shift" data-key="KeyE">+</button><button class="shift" data-key="Space" aria-label="Hold rear handbrake" title="Hold rear handbrake">HB</button></div><div class="stack"><button class="shift" data-key="KeyZ">REV</button><button class="shift" data-key="KeyS">BRK</button></div><button data-key="KeyW">GAS</button></div></div>
 <footer>
-<div id="demo"><label><i class="dot"></i>Stage preview</label><div class="stage-actions"><button class="primary" id="drive">Drive stage <svg viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button><button id="menu-music-enable" hidden>Enter rally</button><button id="stage-open">STAGES</button></div><div id="menu-music-line"><span>Music: <a href="https://neonhusky.dev/tracks/nightly-build-sprint/" target="_blank" rel="noopener noreferrer">Nightly Build Sprint · Neon Husky</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span></div></div>
+<div id="demo"><label><i class="dot"></i>Stage preview</label><div class="stage-actions"><button class="primary" id="drive">Drive stage <svg viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button><button id="menu-music-enable" hidden>Enter rally</button><button id="stage-open">STAGES</button><button class="secondary" id="garage-open">CARS</button></div><div id="menu-music-line"><span>Music: <a href="https://neonhusky.dev/tracks/nightly-build-sprint/" target="_blank" rel="noopener noreferrer">Nightly Build Sprint · Neon Husky</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span></div></div>
 <div id="instruments" hidden><div id="gear">1</div><div class="readout"><b id="speed">0</b>km/h</div></div>
 <div id="hints"><span><kbd>WASD</kbd> Drive</span><span><kbd>Q</kbd><kbd>E</kbd> Shift</span><span><kbd>C</kbd> View</span><span><kbd>Esc</kbd> Controls</span></div>
 <div id="stat" hidden><span id="clock">00:00.00</span><span id="distance" class="mono"></span></div>
@@ -134,19 +161,26 @@ td:last-child,#pad{color:var(--gold)}
 <tr><td>Hold to reverse</td><td>Z</td><td>Right stick click</td></tr>
 <tr><td>Recover car</td><td>Backspace</td><td>D-pad down</td></tr>
 <tr><td>Restart</td><td>R</td><td>View / Share</td></tr>
+<tr><td>Road feedback</td><td>J</td><td>Left stick click</td></tr>
 <tr><td>Pause / resume</td><td>Esc</td><td>Menu</td></tr>
 <tr><td>Hide controls</td><td>H</td><td>D-pad up</td></tr>
 </tbody></table>
 <p>Auto lets you override a gear with the paddles. Hold the brake at a stop to reverse. In manual, shift down from first and use the throttle. Recovery keeps your stage time.</p><p id="pad">Press a joypad button to connect.</p>
-<div class="actions"><button class="primary" id="resume">Resume</button><button class="secondary" id="recover">Recover</button><button class="secondary" id="restart">Restart</button><button class="secondary" id="watch">Replay film</button><button class="secondary" id="stage-pause">Stages</button></div>
+<div class="actions"><button class="primary" id="resume">Resume</button><button class="secondary" id="recover">Recover</button><button class="secondary" id="restart">Restart</button><button class="secondary" id="watch">Replay film</button><button class="secondary" id="stage-pause">Stages</button><button class="secondary" id="garage-pause">Cars</button></div>
 </article></div>
-<div id="finish" hidden><article><div class="stamp">FIR PASS &nbsp; / &nbsp; FINISH</div><h1 id="result"></h1><p id="best"></p><p class="pad-guide">Joypad: stick / D-pad to move · A / ✕ to select · B / ○ to replay</p><div class="actions"><button class="primary" id="again">Drive again</button><button class="secondary" id="replay">Replay film</button><button class="secondary" id="stage-finish">Stages</button></div></article></div>
-<!-- STAGE_TOUR --><div id="stage-tour" role="dialog" aria-modal="true" aria-labelledby="stage-chooser-title" hidden>
+<div id="finish" hidden><article><div class="stamp">FIR PASS &nbsp; / &nbsp; FINISH</div><h1 id="result"></h1><p id="best"></p><p class="pad-guide">Joypad: stick / D-pad to move · A / ✕ to select · B / ○ to replay</p><div class="actions"><button class="primary" id="again">Drive again</button><button class="secondary" id="replay">Replay film</button><button class="secondary" id="stage-finish">Stages</button><button class="secondary" id="garage-finish">Cars</button></div></article></div>
+<dialog id="garage" aria-labelledby="garage-title">
+<header><h2 id="garage-title">Choose your car</h2><button id="close-car">Back</button></header>
+<div id="bay"><canvas id="showroom" tabindex="0" aria-label="3D car preview. Drag or use left and right arrows to rotate."></canvas><span id="car-status" role="status"></span>
+<div class="turn-controls"><span>Drag or use the right stick to rotate</span><button id="spin-car">Pause rotation</button></div></div>
+<div id="cars"></div>
+<footer><div><span id="car-note"></span><br><a href="assets/car-credits.txt" target="_blank" rel="noopener">Model credits &amp; licences</a></div><button id="accept-car">Drive this car</button></footer>
+</dialog><!-- STAGE_TOUR --><div id="stage-tour" role="dialog" aria-modal="true" aria-labelledby="stage-chooser-title" hidden>
 <section class="stage-box">
 <div class="stage-head"><div><small>FIR PASS RALLY  /  ROUTE BOOK</small><h1 id="stage-chooser-title">Select a stage</h1></div><button id="stage-back" aria-label="Close stage selection">✕</button></div>
 <div class="stage-chooser"><div id="stage-list" aria-label="Available stages"></div>
 <div class="stage-card"><small id="stage-ranking"></small><div id="stage-map"></div><small id="stage-region"></small><h2 id="stage-title"></h2><b id="stage-surface"></b><p id="stage-summary"></p><div id="stage-pb"></div><button id="stage-confirm" class="primary">Load stage</button></div></div>
 <p class="pad-guide">Joypad: left stick / D-pad to move · A / ✕ to select · B / ○ to go back</p><p class="route-note">The seven World Tour routes are compact, original interpretations, not full-length replicas. Loading another stage restarts the run.</p>
 </section></div>
-<!-- END_STAGE_TOUR --><script src="rally-9c002157be071306.js"></script>
+<!-- END_STAGE_TOUR --><script src="rally-fc4c4474d0b12e2d.js"></script>
 </body></html>

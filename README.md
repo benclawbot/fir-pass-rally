@@ -1,10 +1,35 @@
 # Fir Pass Rally
 
-![Fir Pass Rally — Monte Lerno in chase view](docs/hero.jpg)
+![The four-car garage with the Toyota GR Yaris Rally1 on the rotating stand](docs/garage.jpg)
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V23 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V29 · Desktop and mobile
 
-Race eight short stages in a browser, from Welsh mud to Swedish snow. The red rally sedan steers, slides and settles on its suspension in response to your inputs. Watch the rear tyres kick up gravel or spray, then switch to either hood-free cockpit view.
+Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to either shared cockpit view.
+
+## Choose your car
+
+Open **Cars** from the stage preview, pause menu or finish screen. Drag the 3D model, use the right stick or turn on automatic rotation. Changing cars restarts the stage in chase view. The browser remembers your pick.
+
+Select a screenshot to drive that car and stage.
+
+| Toyota GR Yaris Rally1 | Hyundai i20 WRC |
+|---|---|
+| [![Toyota at Monte Lerno](docs/gr.jpg)](https://fir-pass-rally.benclawbot.chatgpt.site/?car=gr&stage=monte-lerno&view=chase) | [![Hyundai on snow at Vargåsen](docs/i20.jpg)](https://fir-pass-rally.benclawbot.chatgpt.site/?car=i20&stage=vargasen&view=chase) |
+| Monte Lerno · Strong acceleration and extra grip | Vargåsen · Quick turn-in and gentler acceleration |
+
+| Audi A3 Sportback · Pegasus 3 | Works Sedan |
+|---|---|
+| [![Audi at Fafe](docs/a3.jpg)](https://fir-pass-rally.benclawbot.chatgpt.site/?car=a3&stage=fafe&view=chase) | [![Works Sedan at Ouninpohja](docs/works.jpg)](https://fir-pass-rally.benclawbot.chatgpt.site/?car=works&stage=ouninpohja&view=chase) |
+| Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
+
+The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### Driving updates since V23
+
+- Brake and steer together with load-sensitive brake balance. Lift off or trail brake into a turn to start rotation, then countersteer to catch the slide.
+- Surface texture, suspension movement and tyre slip change dual-rumble feedback. Click the left stick or press **J** for full, low or off.
+- Hold both pedals in a forward gear at rest for a burnout. Release the brake to launch. In manual mode the limiter sounds at 8,600 RPM under throttle.
+- Wet Fir Pass reflections have softer highlights. Suspension samples rendered terrain off the road.
 
 **[Chase at Monte Lerno](https://fir-pass-rally.benclawbot.chatgpt.site/?stage=monte-lerno&view=chase)** · [Driver](https://fir-pass-rally.benclawbot.chatgpt.site/?view=driver) · [Behind the driver](https://fir-pass-rally.benclawbot.chatgpt.site/?view=behind)
 
@@ -177,13 +202,15 @@ Requires a current browser with WebGL 2 and Web Audio. No npm build or server-si
 python3 -m http.server 8080 --directory dist
 ```
 
-Open http://localhost:8080/. The readable runtime is `dist/rally.js`. The page loads its identical, content-hashed copy `rally-9c002157be071306.js`.
+Open http://localhost:8080/. The readable runtime is `dist/rally.js`. The page loads its identical, content-hashed copy `rally-fc4c4474d0b12e2d.js`.
 
 ## How it works
 
 ```mermaid
 flowchart LR
     Blender[Blender car and wheel rig] --> Mesh[Packed model]
+    GLB[Converted GLB exteriors and liveries] --> Mesh
+    Mesh --> Garage[3D turntable]
     Mesh --> Renderer[WebGL 2]
     Packs[Stage geometry and scanned materials] --> Renderer
     Controls[Keyboard, touch or gamepad] --> Physics[Vehicle physics]
@@ -192,13 +219,19 @@ flowchart LR
     Physics --> Sound[Web Audio]
 ```
 
-The browser animates the Blender model from live vehicle physics. The Blender script also builds a separate keyframed scene for Cycles. See [scenery, car and rebuild instructions](tools/stages/SCENERY.md) for the source assets and workflow.
+The browser animates the selected exterior and its four wheel joints from live vehicle physics. The Blender script also builds a separate keyframed scene for Cycles. See [scenery, car and rebuild instructions](tools/stages/SCENERY.md) for the source assets and workflow.
 
 ## Development & verification
+
+V29 matches Sites commit `e5e3fe47ece8d09fd294ca85288b668b6f4ba935`. The garage tests compare acceleration and steering and check braking in both directions on eight stages.
 
 V23 builds on V21 (Sites source `bcf443bce6f021c989e08443725cdb530f2c78f4`). It retains the eight stage routes, ballistic jumps, damped landings and impact audio while correcting terrain continuity and rear-axle skid dynamics. The original V21 gallery is retained for comparison. V23 adds surface-specific rear-tyre dust, stones, snow powder and wet spray driven by local wheel velocity and yaw, transferred into world space.
 
 ```sh
+node tools/test_garage.cjs
+node tools/test_launch.cjs
+node tools/test_road_feedback.cjs
+node tools/test_terrain_contact.cjs
 node tools/test_stage_entry.cjs
 node tools/test_stage_entry.cjs --gamepad
 node tools/test_stage_entry.cjs --early-music
@@ -215,6 +248,8 @@ node tools/verify_200kmh_gearing.cjs
 With Playwright and Chrome installed, run `node tools/test_views_browser.cjs` for desktop and touch viewport checks. Supply a deployed URL as the first argument to check a hosted copy. Set `RALLY_SCREENSHOTS` to a directory to capture the gallery. The stage maps were generated with `tools/export_stage_gallery.py`. See [technical documentation](tools/README.md) for additional tools.
 
 ## Credits
+
+[Model credits and licences](dist/assets/car-credits.txt) cover the Hyundai by amogusstrikesback2 and Toyota by vecarz under CC BY 4.0, and the Audi by Ddiaz Design under **CC BY-NC-SA 4.0**. The limiter effect was generated with Sound.
 
 [Poly Haven](https://polyhaven.com/license) supplied CC0 sky panoramas and scanned terrain materials. See the [per-stage asset list](tools/stages/SCENERY.md).
 

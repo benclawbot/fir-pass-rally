@@ -3,7 +3,8 @@
 const vehicleVS=`#version 300 es
 precision highp float;
 layout(location=0) in vec3 vertex;
-layout(location=1) in vec3 normal;
+layout(location=1) in vec4 normal;
+out float irradiance;
 layout(location=2) in vec4 paint;
 uniform mat4 vp,body,wheel0,wheel1,wheel2,wheel3;
 out vec3 P,N,C,rest;
@@ -19,7 +20,8 @@ void main(){
  if(axle==4)model*=wheel3;
  vec4 local=model*vec4(vertex,1.);
  P=(body*local).xyz;
- N=mat3(body)*mat3(model)*normal;
+ N=mat3(body)*mat3(model)*normal.xyz;
+ irradiance=normal.w;
  C=paint.rgb;rest=vertex;
  gl_Position=vp*local;
 }`;
@@ -29,6 +31,7 @@ function vehicleFS(k){
   alp:[.37,.387,.372],ger:[.38,.362,.311],wal:[.252,.191,.138],swe:[.744,.795,.827]}[k];
  return `#version 300 es
 precision highp float;
+in float irradiance;
 in vec3 P,N,C,rest;
 flat in int part;
 uniform vec4 eye,info,state;
@@ -54,6 +57,8 @@ void main(){
  vec3 key=keyLight*sun;
  vec3 fill=ambientLight*(.682+.36*max(n.z,.0))*(.74+.26*state.z);
  if(part==14||part==7||part==6){fill*=.62;key*=.53;}
+ fill*=.28+.86*irradiance;
+ fill+=bounce*(.24*irradiance*(1.-n.z));
  vec3 tint=C;
  float alpha=0.;
  vec2 st=vec2(rest.x+rest.y*.884,rest.z+rest.y*.37);

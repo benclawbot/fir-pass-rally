@@ -165,12 +165,22 @@ void main(){
    vec2 dy=vec2(0.,.002+.012*(1.-smoothFilm));
    vec3 env=.50*textureLod(mirrorTex,at,level).rgb+.25*(textureLod(mirrorTex,at+dy,level).rgb+textureLod(mirrorTex,at-dy,level).rgb);
    float strength=water*(.27+.73*glance);
+   ${k==="fir"?`strength*=1.-.31*smoothstep(.38,.84,dot(env,vec3(.2126,.7152,.0722)));`:""}
    ${k==="wal"?"strength*=1.-.24*ford;":""}
    c=mix(c,env,clamp(strength,.0,.94)*smoothstep(.01,.45,reflected.w));
    c+=.032*water;
   }
   ${k==="alp"?`c+=headlamps(P)*(.042+.136*water+.126*pow(max(0.,grain),4.));`:
     `vec3 H=normalize(sunlight-V);c+=keyLight*(.034+.29*water)*shadow*pow(max(.0,dot(H,micro)),24.);`}
+ `:""}
+ ${k==="fir"?`
+ // Wet sky reflections can read violet even when green equals red.
+ // Preserve foliage and edge debris, compress sky chroma toward neutral.
+ float blueCast=smoothstep(.0,.032,c.b-min(c.r,c.g));
+ float skyMask=blueCast*(1.-smoothstep(.015,.085,c.g-c.r));
+ float luminance=dot(c,vec3(.2126,.7152,.0722));
+ vec3 slate=luminance*vec3(.985,1.006,.987);
+ c=mix(c,slate,max(.50*water*(1.-spill),skyMask));
  `:""}
  if(passKind==0)c=footprint(c,P,shadow);
  pixel=vec4(atmosphere(c,ray,d),passKind==1?d/(d+6.):1.);

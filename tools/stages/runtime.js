@@ -34,7 +34,7 @@ var RallyStage=(()=>{
  function suspension(car,dt){
   if(!dt)return;
   const road=car.c.road,at=d=>{const i=Math.max(0,Math.min(road.length-2,Math.floor(d+50))),f=Math.max(0,Math.min(1,d+50-i));return road[i][2]+(road[i+1][2]-road[i][2])*f};
-  const y=at(car.d),ym=at(car.d-2),yp=at(car.d+2),slope=(yp-ym)/4,curve=(yp+ym-2*y)/4,g=9.81;
+  const center=at(car.d),y=center+supportFloor(car),ym=at(car.d-2),yp=at(car.d+2),slope=(yp-ym)/4,curve=(yp+ym-2*center)/4,g=9.81;
   const groundV=car.vel*slope,previousGround=car.lastGroundY??y,basePitch=Math.atan((at(car.d+1.24)-at(car.d-1.24))/2.48)+car.grade+car.pitch*.62;
   car.lastGroundY=y;
   // Sprung-mass compression and damped rebound, separate from a collision.
@@ -85,7 +85,52 @@ var RallyStage=(()=>{
 // hills. Condition that off-course grid ONCE, in world space, before upload.
 // No draw-time morphs; all road samples, roadside geometry and collisions stay.
 const preparedBackdrops=new WeakSet();
+// Sample the same two triangles per quad as the renderer. At the shoulder
+// seam the visible surface is the higher of the ribbon and the hillside.
+function indexTerrain(course,buffer){
+ const p=new Float32Array(buffer), cells=new Map(), key=(x,y)=>x*65536+y;
+ for(let i=0;i<p.length;i+=48){
+  if(p[i+11]!==2&&p[i+11]!==1)continue;
+  const x0=Math.floor(Math.min(p[i],p[i+12],p[i+24],p[i+36])/4),x1=Math.floor(Math.max(p[i],p[i+12],p[i+24],p[i+36])/4);
+  const y0=Math.floor(Math.min(p[i+1],p[i+13],p[i+25],p[i+37])/4),y1=Math.floor(Math.max(p[i+1],p[i+13],p[i+25],p[i+37])/4);
+  for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){
+   const k=key(x,y);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(i);
+  }
+ }
+ course.heightAt=(x,y)=>{
+  const list=cells.get(key(Math.floor(x/4),Math.floor(y/4)));
+  if(!list)return;
+  let top=-Infinity;
+  for(const i of list)for(let j=i+12;j<=i+24;j+=12){
+   const k=j+12,ax=p[j]-p[i],ay=p[j+1]-p[i+1],bx=p[k]-p[i],by=p[k+1]-p[i+1];
+   const det=ax*by-ay*bx;if(Math.abs(det)<1e-8)continue;
+   const dx=x-p[i],dy=y-p[i+1],u=(dx*by-dy*bx)/det,v=(dy*ax-dx*ay)/det;
+   if(u>=-1e-5&&v>=-1e-5&&u+v<=1.00001)top=Math.max(top,p[i+2]+u*(p[j+2]-p[i+2])+v*(p[k+2]-p[i+2]));
+  }
+  if(Number.isFinite(top))return top;
+ };
+}
+function supportFloor(car){
+ const height=car.c.heightAt;
+ if(!height)return 0;
+ const [x,y,z,h,b,w]=ie(car.c,car.d);
+ if(Math.abs(car.lat)<=w-1.25)return 0;
+ const cx=x+Math.cos(h)*car.lat,cy=y-Math.sin(h)*car.lat,base=z+b*car.lat;
+ const co=Math.cos(h+car.yaw),si=Math.sin(h+car.yaw);
+ const grade=(ie(car.c,car.d+1.27)[2]-ie(car.c,car.d-1.27)[2])/2.54+car.grade;
+ let floor=height(cx,cy)??base;
+ for(const dx of [-.785,.785])for(const dy of [-1.275,1.275]){
+  const ground=height(cx+dx*co+dy*si,cy-dx*si+dy*co);
+  if(ground!=null)floor=Math.max(floor,ground-dx*(b+car.crossfall)-dy*grade-.09);
+ }
+ car.heave=Math.max(car.heave,floor-base);
+ return car.heave;
+}
 function prepareBackdrop(a){
+ conditionBackdrop(a);
+ if(a["earth.raw"]&&a["course.json"]&&!a["course.json"].heightAt)indexTerrain(a["course.json"],a["earth.raw"]);
+}
+function conditionBackdrop(a){
  const asset=a["earth.raw"];
  if(!asset||!a["course.json"]?.stage||preparedBackdrops.has(asset))return;
  const p=new Float32Array(asset),g=new Float32Array(a["grove.raw"]),cell=4;

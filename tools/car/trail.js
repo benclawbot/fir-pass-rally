@@ -81,7 +81,7 @@ function makeTrail(gl,k,small,compile){
  let prev=null;
  function source(x){
   const v=x.vehicle,material=sprayMaterial(k,v);
-  const speed=Math.min(1,Math.max(0,(v.speed-.75)/19));
+  const speed=Math.min(1,Math.max(0,(Math.max(v.speed,v.burnSpeed||0)-.75)/19));
   if(!v.grounded||speed<=0){offset.fill(0);return}
   if(prev&&!prev.vehicle.grounded)offset.fill(0);
   const dt=prev?x.t-prev.t:0;
@@ -98,7 +98,7 @@ function makeTrail(gl,k,small,compile){
    const distance=Math.hypot(dst[0]-from[0],dst[1]-from[1],dst[2]-from[2]);
    if(distance>Math.max(4,1.8*v.speed*Math.max(.017,dt)+1)){offset[i]=0;continue}
    const pitch=(small?.30:.18)/(.50+.75*amount);
-   offset[i]+=distance;const count=prev?Math.min(24,Math.floor(offset[i]/pitch)):1;
+   offset[i]+=rear&&v.burnSpeed?v.burnSpeed*Math.max(0,dt)*.65:distance;const count=prev?Math.min(24,Math.floor(offset[i]/pitch)):1;
    offset[i]%=pitch;
    for(let j=0;j<count;j++){
     const f=(j+.5)/count,born=x.t-Math.max(0,dt)*(1-f);

@@ -1,0 +1,20 @@
+Fir Pass Rally / Car models
+
+Works Sedan — original project model.
+
+2013 hyundai i20 wrc
+amogusstrikesback2 (https://sketchfab.com/amogusstrikesback2)
+https://sketchfab.com/3d-models/2013-hyundai-i20-wrc-ebed05a17ac14cbdbd8f921864e68f2b
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+Toyota GR Yaris Rally WRC | www.vecarz.com
+vecarz (https://sketchfab.com/heynic)
+https://sketchfab.com/3d-models/toyota-gr-yaris-rally-wrc-wwwvecarzcom-1c2ce5ff548f4ab49d72183d1e0f2afe
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+2025 Audi A3 Sportback - Pegasus 3 Rally Car
+Ddiaz Design (https://sketchfab.com/ddiaz-design)
+https://sketchfab.com/3d-models/2025-audi-a3-sportback-pegasus-3-rally-car-c011c3de96d0439eafc27351db386dbb
+CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+Converted from supplied GLBs. Adjusted coordinates, materials, wheel joints and mesh detail. Baked lighting and rendered previews. Adapted models and previews retain each source licence. Audi assets are noncommercial and share-alike.
