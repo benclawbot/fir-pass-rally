@@ -2,7 +2,8 @@
 const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm');
 const {loadQA,car,course}=require('./test_handbrake_rotation.cjs');
 const src=fs.readFileSync('dist/rally.js','utf8'),q=loadQA('dist/rally.js');
-const T=car(q,course(q,'fir-pass',true),100,80);
+// A rolling gravel fixture exercises the phone's pulse lengths; V44 intentionally silences phones on smooth asphalt.
+const T=car(q,course(q,'ouninpohja',true),100,80);
 const motors=[],legacy=[],phone=[],settings=new Map(),labels=[];let resets=0,now=0;
 const button={textContent:'',setAttribute(k,v){this[k]=v}};
 const dual={playEffect(mode,o){assert.equal(mode,'dual-rumble');motors.push({...o})},reset(){resets++}};

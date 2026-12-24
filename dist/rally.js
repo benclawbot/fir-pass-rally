@@ -3612,6 +3612,46 @@ var RallyStage=(()=>{
   const variant={por:.95,alp:.39,ger:.96,wal:.47,swe:.42}[stage.typ]||stage.grip;
   return {grip:stage.grip+(variant-stage.grip)*mix,rough:({fin:.65,por:.65,sar:1,swe:.24,ger:.20,wal:.66,alp:.16}[stage.typ]||0)*(1-.36*mix)}
  }
+ // Geometry and authored surface blends, not speed or grip alone, determine road texture.
+ // This is purely a read of the road. No extra force, random bump or change to traction.
+ function roadFeelProfile(car,speed,mat){
+  const c=car.c,d=car.d,stage=c.stage,k=stage?.typ||"fir",surfaceMat=mat||surface(stage,d);
+  const sat=x=>Math.max(0,Math.min(1,x)),ground=car.airborne?0:1;
+  // Presence of a paved surface is independent from its grip (wet tarmac and ice can both be smooth).
+  const paved=.025,loose=.14+.85*surfaceMat.rough,shoulder=sat(car.off||0);
+  let texture=paved,concrete=0;
+  if(k==="por"){
+   const gravel=sat((.95-surfaceMat.grip)/(.95-.73));
+   texture=paved+(.70-paved)*gravel;
+  }else if(k==="ger"){
+   concrete=sat((.96-surfaceMat.grip)/(.96-.84));
+   texture=paved+.095*concrete;
+  }else if(k==="swe"){
+   texture=.11+.27*sat((surfaceMat.grip-.42)/(.57-.42));
+  }else if(k!=="fir"&&k!=="alp")texture=loose;
+  texture=sat(texture+(1-texture)*shoulder);
+  const moving=sat(Math.abs(speed)/16)*ground,rows=c.road;
+  let relief=0;
+  if(moving&&rows?.length>14){
+   const s=d+50,i=Math.floor(s),f=s-i;
+   if(i>=6&&i+7<rows.length){
+    const z=n=>rows[i+n][2]+(rows[i+n+1][2]-rows[i+n][2])*f;
+    // Difference of chord errors at 3/6 m: regular grades AND broad constant
+    // curvature cancel. Retains signed local heaves/depressions (in metres).
+    relief=(6*z(0)-4*(z(-3)+z(3))+z(-6)+z(6))*.125;
+   }
+  }
+  const bump=ground*sat(Math.max(0,Math.abs(relief)-.0065)/.021*Math.min(1.42,Math.abs(speed)/22));
+  let joint=0;
+  if(concrete&&moving){
+   // Match the renderer's transverse concrete seams exactly: p.y is chainage.
+   // Each axle crosses separately; the road shoulder and blacktop link have no joints.
+   const contact=x=>{const p=x+8,dis=Math.abs(p-5.8*Math.round(p/5.8));return Math.max(0,1-dis/.46)**2;};
+   joint=concrete*(1-shoulder)*moving*Math.max(.88*contact(d+1.24),contact(d-1.24));
+  }
+  return {texture,bump,joint,visual:ground*Math.min(1,.085+.915*texture+.65*bump),
+   lift:moving*(Math.sign(relief)*.008*bump+.0035*joint)};
+ }
  // Vertical speed is integrated in world space; only sufficient speed over convex relief can lift the car.
  // Recovery/reset wipes every extra degree of freedom; an ordinary slow crest stays grounded.
  function suspension(car,dt){
@@ -5136,7 +5176,7 @@ function adjustChase(value,x,y,dt,mode){
  else {a.yaw+=x*.60*dt;a.pitch-=y*.31*dt}
  return normalizeChase(a);
 }
-function chaseFrame(frame,car,aspect){
+function chaseFrame(frame,car,aspect,profile=roadFeelProfile(car,Math.hypot(car.vel,car.side))){
  const [cx,cy,cz,h,bank,width]=ie(car.c,car.d),speed=Math.hypot(car.vel,car.side),yaw=car.yaw;
  const air=car.air||0,kick=(car.landingShake||0)*Math.sin(47*car.t),stage=car.c.stage;
  const px=cx+Math.cos(h)*car.lat,py=cy-Math.sin(h)*car.lat;
@@ -5178,7 +5218,7 @@ function chaseFrame(frame,car,aspect){
  const arm=wide*(.86+driftRoom),back=ie(car.c,car.d-arm);
  const follow=clamp(.89*car.lat-arm*Math.sin(roadYaw),-Math.max(1.8,back[5]-.52),Math.max(1.8,back[5]-.52));
  const nearGround=back[2]+follow*back[4],targetZ=terrain+air*.69;
- const bounce=.011*kick+.066*car.crash*Math.sin(53*car.t)+.002*Math.sin(car.d*2);
+ const bounce=.011*kick+.066*car.crash*Math.sin(53*car.t)+.002*profile.visual*Math.sin(car.d*2)+.41*profile.lift;
  const camZ=Math.max(nearGround+2.58,.64*nearGround+.36*(terrain-arm*Math.sin(grade))+2.86+.34*air)+bounce;
  const eye=new C(back[0]+follow*Math.cos(back[3]),back[1]-follow*Math.sin(back[3]),camZ);
  const aim=h+clamp(curve*.782+yaw*.458+drift*.36,-.452,.452);
@@ -6455,7 +6495,7 @@ function makeTrail(gl,k,small,compile){
 }
 
  const dryRain={beads:[],empty:new Float32Array(0),advance(){return this.empty}};
- return {all,find,active,parse,fetchPack,surface,suspension,inSight,prepareBackdrop,landscapePages,landscapePlanes,preloadFrusta,plantVisible,insideLandscape,prepareLandscape,drawLandscape,plantPages,compactTreeMeshes,treeModels,coverage,shade,maps,makeSun,groundCover,dryRain,files,sedan,fleet,chaseFrame,cinematicFrame,chaseDefaults,normalizeChase,adjustChase,makeVehicle,chaseLens}
+ return {all,find,active,parse,fetchPack,surface,roadFeelProfile,suspension,inSight,prepareBackdrop,landscapePages,landscapePlanes,preloadFrusta,plantVisible,insideLandscape,prepareLandscape,drawLandscape,plantPages,compactTreeMeshes,treeModels,coverage,shade,maps,makeSun,groundCover,dryRain,files,sedan,fleet,chaseFrame,cinematicFrame,chaseDefaults,normalizeChase,adjustChase,makeVehicle,chaseLens}
 })();
 /* END_TOUR_MODULE *//* WORLD_BARRIER_CONTACTS */
 // World-space roadside contacts. Inputs are the *rendered* earth faces and grove
@@ -6792,24 +6832,45 @@ function rallySkidStep(car,dt,S,cmd){
   const longF=cw*u+sw*frontV,sideF=cw*frontV-sw*u;
   const frontDrive=drive*(.54+.46*pressure),rearDrive=drive*.46*(1-pressure);
   // Brake hydraulics deliver pedal torque, not surface-scaled chassis force.
-  // The current (player-friendly) threshold assist limits moderate pedal
-  // demand to the usable tyre budget; a deliberate near-full pull can exceed
-  // that threshold and really skid the front contact patch. This is not an
-  // FIA rally ABS system. Lever torque bypasses the service-brake assist.
-  const service=pedal*13.0;
+  // The optional player-friendly threshold assist modulates service torque
+  // to preserve rolling contact at high demand. Direct brake pressure can
+  // still lock wheels, and lever torque always bypasses service assistance.
   const alpha=Math.atan2(sideF,Math.max(2.3,Math.abs(longF)));
   const corner=Math.tanh(stiffnessF*alpha);
   const stability=Y((Math.abs(u)-12)/16,0,1)*Y(pedal*1.5,0,1)*(1-pressure);
   const setupBias=car.c.stage?.typ==="alp"||car.c.stage?.typ==="ger"?.67:.65;
   const frontBias=assist?Y(.62+.10*Y((frontShare-.54)/.23,0,1),.62,.72):setupBias;
+  // V44: a full digital foot-brake press previously locked the front
+  // tyres for most of a stop even with Brake assist enabled. Keep the
+  // unassisted and hydraulic lever mechanics, but use progressive
+  // threshold modulation on the player-friendly service brake.
+  const threshold=assist?(1-Y(pressure/.09,0,1))*(1-Y((state.drift||0)/.16,0,1)):0;
+  const service=pedal*(13.0+4.0*pedal*threshold);
   const rawF=service*frontBias,rawR=service*(1-frontBias);
   const frontLimit=cf*brakeLongGrip*Math.sqrt(.92-(.54-.32*stability)*corner*corner);
   const rearLimit=cr*brakeLongGrip*(.90-.14*stability-.12*trailLoad-.23*Math.abs(Math.tanh(8*rearV/Math.max(3.8,Math.abs(u)))));
   const excess=Y((pedal-.86)/.14,0,1)**1.7;
-  // Progressive front lock under heavy, unmodulated braking. Protect the
-  // unloaded rear first so straight braking doesn't become an instant spin.
-  const frontBrake=assist?Math.min(rawF,frontLimit)+Math.max(0,rawF-frontLimit)*(.33*excess):rawF;
-  const rearBrake=assist?Math.min(rawR,rearLimit)+Math.max(0,rawR-rearLimit)*(.065*excess):rawR;
+  let frontBrake=assist?Math.min(rawF,frontLimit)+Math.max(0,rawF-frontLimit)*(.33*excess):rawF;
+  let rearBrake=assist?Math.min(rawR,rearLimit)+Math.max(0,rawR-rearLimit)*(.065*excess):rawR;
+  if(threshold>0&&pedal>0){
+   // Request a usable slip ratio from each axle, balancing the available
+   // combined braking/cornering forces rather than applying fixed torque
+   // to the already loaded front. Preserve lateral reserve under steering.
+   const rearCorner=Math.tanh(8*rearV/Math.max(3.8,Math.abs(u)));
+   const capF=cf*brakeLongGrip*Math.sqrt(.97-.48*corner*corner);
+   const capR=cr*brakeLongGrip*Math.sqrt(.94-.56*rearCorner*rearCorner)*(1-.07*trailLoad);
+   const sum=Math.max(.0001,capF+capR);
+   const demanded=Math.min(1,service/sum);
+   const slipNowF=(Math.abs(longF)-Math.abs(omegaF))/Math.max(3.8,Math.abs(longF));
+   const slipNowR=(Math.abs(u)-Math.abs(omega))/Math.max(3.8,Math.abs(u));
+   const targetF=.183-.055*Math.abs(corner),targetR=.177-.040*Math.abs(rearCorner);
+   const releaseF=Y((slipNowF-targetF)/.085,0,1);
+   const releaseR=Y((slipNowR-targetR)/.085,0,1);
+   const demandF=capF*demanded*(1-.86*releaseF);
+   const demandR=capR*demanded*(1-.86*releaseR);
+   frontBrake=ne(frontBrake,demandF,threshold);
+   rearBrake=ne(rearBrake,demandR,threshold);
+  }
   state.absDuty=assist&&pedal>0?Y(1-(frontBrake+rearBrake)/service,0,1):0;
   state.brakeAssist=assist;
   // Both axles carry a wheel angular state. Combined slip controls both
@@ -7145,7 +7206,7 @@ var{sin:le,cos:vs,abs:xl,sqrt:om,PI:ys,exp:Ms}=Math,wi=new C(1,0,0),Ss=new C(0,1
  this.rearSpin=(this.rearSpin-(this.burnSpeed?e*this.burnSpeed/.339:this.skid?e*this.skid.wheel/.339:travel*(1-this.rearLock)))%6.283185307179586;
  this.rev=ne(this.rev,Math.min(8900,this.burnSpeed?Mt(this.burnSpeed,this.gear):Mt(this.vel,this.gear)+(this.shift>0&&this.dir<0?320:0)+(this.airborne?this.gas*700:0)),1-Ms(-e*20));
  this.limiting=!this.demo&&!this.done&&this.gas>.25&&this.shift<=0&&this.rev>=(this.limiting?8390:8600);
- }}frame(e,t=!1){const cinema=t==="cinematic",chase=t==="chase"||cinema;if(chase)t=false;let[n,i,s,a,o]=ie(this.c,this.d),l=ie(this.c,this.d+1.24),c=ie(this.c,this.d-1.24),h=Math.atan((l[2]-c[2])/2.48),u=this.t,f=xl(this.vel),d=Math.min(1,f/14),p=d*(.004*le(this.d*.84)+.002*le(this.d*2.04)+.0028*le(this.d*.45))+.018*this.crash*le(u*85)+.025*(this.landingShake||0)*le(u*47),g=d*(.0024*le(49*u)+.002*le(69*u)+.0036*le(17.7*u))+.019*this.crash*le(u*71)+.022*(this.landingShake||0)*le(u*58),m=h+this.grade+this.pitch*.62+g*.6+(this.airTrim||0),_=it(n+vs(a)*this.lat,i-le(a)*this.lat,s+1.334+o*this.lat+p+this.heave+this.rough+(this.air||0)-(this.bump||0)).multiply(Re(Mn,-a-this.yaw)).multiply(Re(wi,m)).multiply(Re(Ss,-o-this.crossfall+this.roll+this.rough*.76+g*.6)).multiply(it(.137,-.43,0)),y=null,b=this.d+50,S=Math.floor(b),M=this.c.lights?ne(this.c.lights[S],this.c.lights[S+1],b-S):1,I=t?new C(-.518+.014*le(u*3)*d,.463,.026+p):new C(0,0,p*.28),w=t?this.steer*.052+g*1.2:-.18+(y?-y.dx/1420:g+.004*le(u*3.2)*d),D=t?-.179+g*1.6:-.124+(y?y.dy/1400:g*.65),icView=t?"driver":"behind",icPose=chase?null:interiorCameraPose(icView,I,w,D,this.interiorSettings?.[icView]),U=it(...I.toArray()).multiply(Re(Mn,-(icPose?.yaw??w))).multiply(Re(wi,ys/2+(icPose?.pitch??D))).multiply(Re(Mn,g*.53)),J=new O,X=.043,q=t?.51:.414;e<1.68&&(q*=Math.min(1.68/e,1.53)),J.makePerspective(-q*e*X,q*e*X,q*X,-q*X,X,4096);let $=J.clone().multiply(U.clone().invert()),k=$.clone().multiply(_.clone().invert()),ce=bs(-.518,1,-.315,Re(ws(vs(.237),-le(.237)),this.steer+(this.rackTrim||0))),he=Y(this.steer*.8+this.slip*.29,-.43,.87),[be,Ie,Ve,we,He,qt]=y?.head??[-.517+.03*he+.0025*d*le(u*3),.395-.018*he,.004+1.36*p,-.411-.39*he-.034*d*le(u*2),-.165+this.pitch*.65+.019*le(u*4)*d,-.069+.223*he+this.roll],Pe=it(be,Ie,Ve).multiply(Re(Mn,we)).multiply(Re(wi,He)).multiply(Re(Ss,qt)),{angle:Yt,extension:Ke,rate:Zt}=this.c.stage?.rain===false?{angle:-1.169,extension:.13,rate:0}:nt(u),Kt=bs(-.072,1.546,-.329,Re(ws(.822,.57),Yt)),At=y?y.press:le(ys*Y(this.shift/.182,0,1)),Dn=adaptCockpitPose([new O,ce,Pe,Kt,...xs(ce,y?y.hand:this.dir,At),Kt.clone().multiply(it(0,-.57*Ke,.822*Ke))]),Je=I.clone().applyMatrix4(_),Rt=$.clone().invert(),Ct=Qe=>Qe.applyMatrix4($),Le=Ct(new C(0,1e3,0)),$e=Ct(new C(1e3,1e3,0)),at=($e.y-Le.y)/($e.x-Le.x),Ge=(1+Le.y-Le.x*at)*.5,It={s:this.d,t:u,gear:this.gear,rpm:this.rev,gas:this.gas,vel:f,shift:this.shift,dir:this.dir,cam:U.elements,chassis:_.elements,eye:[...Je.toArray(),f],local:[...I.toArray(),Yt],info:[u,this.d,Ge,at],ambient:this.c.stage?((this.c.stage.typ==="alp"?.37:.20)+(this.c.stage.typ==="alp"?.18:.82)*M):(y?.light??.26+.81*M),led:y?Math.min(14,Math.floor((y.led+8)/23)):Y(Math.floor((this.rev-5500)/214),0,14),press:At,rate:Zt,extension:Ke,world:k.elements,view:$.elements,inv:Rt.elements,parts:Dn.map(Qe=>Qe.elements),fp:t,drive:[Le.x*.5+.5,Le.y*.5+.5,this.steer,M],yaw:this.yaw};if(chase)RallyStage.chaseFrame(It,this,e);if(cinema)RallyStage.cinematicFrame(It,this,e);It.propRun=this._propRun||this.replayTimeline?.propRun;return Object.assign(It,cs(It,this.c,this.d,this.yaw,this.lat))}};/* PLAYER_RUN_TAPE */
+ }}frame(e,t=!1){const cinema=t==="cinematic",chase=t==="chase"||cinema;if(chase)t=false;let[n,i,s,a,o]=ie(this.c,this.d),l=ie(this.c,this.d+1.24),c=ie(this.c,this.d-1.24),h=Math.atan((l[2]-c[2])/2.48),u=this.t,f=xl(this.vel),feedback=RallyStage.roadFeelProfile(this,Math.hypot(this.vel,this.side)),d=Math.min(1,f/14)*feedback.visual,p=feedback.lift+d*(.004*le(this.d*.84)+.002*le(this.d*2.04)+.0028*le(this.d*.45))+.018*this.crash*le(u*85)+.025*(this.landingShake||0)*le(u*47),g=d*(.0024*le(49*u)+.002*le(69*u)+.0036*le(17.7*u))+.019*this.crash*le(u*71)+.022*(this.landingShake||0)*le(u*58),m=h+this.grade+this.pitch*.62+g*.6+(this.airTrim||0),_=it(n+vs(a)*this.lat,i-le(a)*this.lat,s+1.334+o*this.lat+p+this.heave+this.rough+(this.air||0)-(this.bump||0)).multiply(Re(Mn,-a-this.yaw)).multiply(Re(wi,m)).multiply(Re(Ss,-o-this.crossfall+this.roll+this.rough*.76+g*.6)).multiply(it(.137,-.43,0)),y=null,b=this.d+50,S=Math.floor(b),M=this.c.lights?ne(this.c.lights[S],this.c.lights[S+1],b-S):1,I=t?new C(-.518+.014*le(u*3)*d,.463,.026+p):new C(0,0,p*.28),w=t?this.steer*.052+g*1.2:-.18+(y?-y.dx/1420:g+.004*le(u*3.2)*d),D=t?-.179+g*1.6:-.124+(y?y.dy/1400:g*.65),icView=t?"driver":"behind",icPose=chase?null:interiorCameraPose(icView,I,w,D,this.interiorSettings?.[icView]),U=it(...I.toArray()).multiply(Re(Mn,-(icPose?.yaw??w))).multiply(Re(wi,ys/2+(icPose?.pitch??D))).multiply(Re(Mn,g*.53)),J=new O,X=.043,q=t?.51:.414;e<1.68&&(q*=Math.min(1.68/e,1.53)),J.makePerspective(-q*e*X,q*e*X,q*X,-q*X,X,4096);let $=J.clone().multiply(U.clone().invert()),k=$.clone().multiply(_.clone().invert()),ce=bs(-.518,1,-.315,Re(ws(vs(.237),-le(.237)),this.steer+(this.rackTrim||0))),he=Y(this.steer*.8+this.slip*.29,-.43,.87),[be,Ie,Ve,we,He,qt]=y?.head??[-.517+.03*he+.0025*d*le(u*3),.395-.018*he,.004+1.36*p,-.411-.39*he-.034*d*le(u*2),-.165+this.pitch*.65+.019*le(u*4)*d,-.069+.223*he+this.roll],Pe=it(be,Ie,Ve).multiply(Re(Mn,we)).multiply(Re(wi,He)).multiply(Re(Ss,qt)),{angle:Yt,extension:Ke,rate:Zt}=this.c.stage?.rain===false?{angle:-1.169,extension:.13,rate:0}:nt(u),Kt=bs(-.072,1.546,-.329,Re(ws(.822,.57),Yt)),At=y?y.press:le(ys*Y(this.shift/.182,0,1)),Dn=adaptCockpitPose([new O,ce,Pe,Kt,...xs(ce,y?y.hand:this.dir,At),Kt.clone().multiply(it(0,-.57*Ke,.822*Ke))]),Je=I.clone().applyMatrix4(_),Rt=$.clone().invert(),Ct=Qe=>Qe.applyMatrix4($),Le=Ct(new C(0,1e3,0)),$e=Ct(new C(1e3,1e3,0)),at=($e.y-Le.y)/($e.x-Le.x),Ge=(1+Le.y-Le.x*at)*.5,It={s:this.d,t:u,gear:this.gear,rpm:this.rev,gas:this.gas,vel:f,shift:this.shift,dir:this.dir,cam:U.elements,chassis:_.elements,eye:[...Je.toArray(),f],local:[...I.toArray(),Yt],info:[u,this.d,Ge,at],ambient:this.c.stage?((this.c.stage.typ==="alp"?.37:.20)+(this.c.stage.typ==="alp"?.18:.82)*M):(y?.light??.26+.81*M),led:y?Math.min(14,Math.floor((y.led+8)/23)):Y(Math.floor((this.rev-5500)/214),0,14),press:At,rate:Zt,extension:Ke,world:k.elements,view:$.elements,inv:Rt.elements,parts:Dn.map(Qe=>Qe.elements),fp:t,drive:[Le.x*.5+.5,Le.y*.5+.5,this.steer,M],yaw:this.yaw};if(chase)RallyStage.chaseFrame(It,this,e,feedback);if(cinema)RallyStage.cinematicFrame(It,this,e);It.propRun=this._propRun||this.replayTimeline?.propRun;return Object.assign(It,cs(It,this.c,this.d,this.yaw,this.lat))}};/* PLAYER_RUN_TAPE */
 /* Player-run recorder. Raw physics state, not the canned attract film.
  * Nothing in playback calls tick/recover/change or writes the live Sn object.
  * The compact chunked tape has a 48 MiB ceiling (roughly 30+ minutes at 120Hz).
@@ -9354,7 +9415,7 @@ function roadMotors(car,now){
  const speed=Math.max(car.burnSpeed||0,Math.hypot(car.vel,car.side));
  if(car.airborne||speed<.3)return [0,0];
  const road=RallyStage.surface(car.c.stage,car.d);
- const rough=Y(.12+.78*road.rough+.85*car.off,0,1);
+ const local=RallyStage.roadFeelProfile(car,speed,road),rough=local.texture;
  const rolling=Y(speed/4,0,1)*(.58+.42*Y(speed/32,0,1));
  // Texture stays fixed to distance, including while backing up.
  const grain=.55+.26*Math.sin(2.13*car.d)+.19*Math.sin(5.71*car.d);
@@ -9364,10 +9425,12 @@ function roadMotors(car,now){
  const scrub=Y((lateral-.025)*2.6+Math.abs(car.slip*car.vel)/(16*Math.max(.4,road.grip))*.28,0,1);
  const frontContact=car.skid?.frontContact??car.vel,frontWheel=car.skid?.frontWheel??frontContact;
  const frontLock=car.skid&&Math.abs(frontContact)>.3?Y(1-Math.abs(frontWheel)/Math.abs(frontContact),0,1):0;
- const lock=Y(car.burnSpeed?car.burnSpeed/16:Math.max(car.rearLock||0,.8*frontLock),0,1);
- const abs=Y((car.skid?.absDuty||0)*4,0,1)*(.52+.48*Math.sin(now*.063));
- const fine=.112+rough*(.09+.28*grain)+.32*scrub+.21*lock+.24*abs;
- const heavy=.065+rough*.105*grain+.43*stroke+.24*car.brake+.22*scrub+.14*lock+.15*abs;
+ // The assisted brake deliberately operates near 18% rolling slip. It is not
+ // a locked tyre. Reserve high-energy chatter for real lock, not ABS duty alone.
+ const lock=car.burnSpeed?Y(car.burnSpeed/16,0,1):Y((Math.max(car.rearLock||0,.8*frontLock)-.20)/.80,0,1);
+ const abs=Y((car.skid?.absDuty||0)*4,0,1)*Y((frontLock-.15)/.45,0,1)*(.52+.48*Math.sin(now*.063));
+ const fine=.010+rough*(.15+.36*grain)+.15*local.bump+.12*local.joint+.32*scrub+.21*lock+.24*abs;
+ const heavy=.006+rough*(.085+.18*grain)+.43*stroke+.43*local.bump+.24*local.joint+(.032+.208*rough)*car.brake+.22*scrub+.14*lock+.15*abs;
  return [rolling*fine,rolling*heavy];
 }
 function updateRoad(now){
@@ -9385,7 +9448,14 @@ function updateRoad(now){
    if(motor.playEffect)motor.playEffect("dual-rumble",{startDelay:0,duration:105,weakMagnitude:weak,strongMagnitude:strong})?.catch?.(()=>{});
    else motor.pulse(Math.max(weak,strong),105)?.catch?.(()=>{});
   }else{
-   // Phone vibration has no amplitude API: vary pulse length at a bounded cadence.
+   // Phones have no motor-amplitude API. Repeated minimum-length pulses still
+   // buzz strongly on smooth asphalt. Keep sampling quietly so a bump, shift,
+   // lock or landing can wake the motor immediately, including in Low mode.
+   const signal=Math.max(fine,heavy,hit);
+   if(signal<.073&&!hit){
+    if(buzzing&&buzzTarget==="phone")navigator.vibrate(0);
+    buzzing=false;buzzTarget=null;nextBuzz=now+28;return;
+   }
    nextBuzz=now+140;buzzing=true;buzzTarget="phone";
    const accepted=navigator.vibrate(Math.round(12+66*Math.max(weak,strong)));
    if(accepted===false){buzzing=false;buzzTarget=null;nextBuzz=now+1000}
@@ -9881,28 +9951,103 @@ function garageUI(){
 
 function stageUI(){
  const current=RallyStage.active(),catalog=RallyStage.all,menu=V("stage-tour"),list=V("stage-list"),choose=V("stage-confirm");
- let picked=current,wasPaused=false,returnTo=null;
- const stageNumber=it=>"SS "+String(catalog.indexOf(it)+1).padStart(2,"0"),dist=it=>(it.length/1000).toFixed(2)+" km";
+ let picked=current,wasPaused=false,returnTo=null,listed=false;
+ // First two values are fingerprints of this stage's real V43 renderer capture,
+ // never concept art. Fir/Fin/Por/Ita/Alp/Swe/Deu/Wal use start stations
+ // 250/440/1580/750/266/875/295/720 m in trace_stage.cjs. Replay capture times
+ // are 14.2/6.5/14.2/6.5/chase/14.2/2.3/6.5 s. The final two values give the
+ // actual full-stage vertical range (metres) and 65 equally spaced z samples
+ // from the physical driving road, normalized to 0–35. No pack fetch for browsing.
+ const artwork={
+  "fir-pass":["d6be30879d49","3ba420520108",10,"clsjcbdffeddgkjhfeehjjjmrqmhdcgnvzytmiea659eijie82015afjmnmhb8aej"],
+  "ouninpohja":["c3e8f5c83ba9","24644df76801",22,"036aemjjkkkijd988a668bliknqtxsqnljkd99bdgjmpwwsqnlihhb876654579cf"],
+  "fafe":["c0e0a984802a","0774140eb190",43,"dgikllmnopomkjhgec9865421001368bdgikmpstuwxyzzzzywtqonmlkihgjfeed"],
+  "monte-lerno":["84a5e5fd6b3e","e6bb5b3a63c1",46,"47adgiknomkjhfdcbcdfimqtwxywvtqnljhfdc9766789bdeeb741001344579bei"],
+  "turini-entrevaux":["a0da510e0301","51ab73fe7f9c",159,"011233445566778899abbcddefghhiijjkklmmnopqqrrssstttuuvvvvwwxxxyyz"],
+  "vargasen":["b5a2c09c43a5","ab0fd334ec57",23,"0358bdfgjmpoligda74346789bdgnjkkkjheccdb99begijlortxzxvvtronmkhfd"],
+  "panzerplatte":["00c0b4e0bc8e","777ea2a7a126",14,"16bgjlmptvsnifdb95200269diouxxvtrpnkjklmptwxzzxsle96688888abbbcfk"],
+  "sweet-lamb":["2553b725d738","3cf5388a3afe",44,"suvwxyyzzyywvuqmjgeca8953222210001235679bdeghijlnqtwxyzzzyxvusqol"]
+ };
+ const seq=it=>String(catalog.indexOf(it)+1).padStart(2,"0"),stageNumber=it=>"SS "+seq(it),dist=it=>(it.length/1000).toFixed(2)+" km";
+ const photo=(it,size)=>artwork[it.id]?"assets/stage-tour/roadbook/"+it.id+"-"+size+"-"+artwork[it.id][size==="scene"?0:1]+".webp":"";
  const urlFor=it=>{const u=new URL(location.href);if(it.id==="fir-pass")u.searchParams.delete("stage");else u.searchParams.set("stage",it.id);return u.href};
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- function map(it,large){let ends=it.path.split(" "),first=ends[0].split(","),last=ends[ends.length-1].split(",");
-  return '<svg viewBox="0 0 120 58" '+(large?'role="img" aria-label="Schematic of the playable route"':'aria-hidden="true"')+'><polyline points="'+it.path+'" fill="none" stroke="currentColor" stroke-width="'+(large?'1.8':'2.1')+'" stroke-linecap="round" stroke-linejoin="round"/><circle fill="#131719" stroke="#efc95f" stroke-width="1.1" cx="'+first[0]+'" cy="'+first[1]+'" r="2.4"/><circle fill="#efc95f" stroke="none" cx="'+last[0]+'" cy="'+last[1]+'" r="2.2"/></svg>'}
- function select(it){picked=it;for(let b of list.querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.id===it.id));
-  V("stage-map").innerHTML=map(it,true);V("stage-ranking").textContent=stageNumber(it)+"   /   "+dist(it);V("stage-region").textContent=it.event;V("stage-title").textContent=it.name;V("stage-summary").textContent=it.summary;V("stage-surface").textContent=it.surface+"  ·  "+it.condition;
+ function routeTrace(it){
+  const p=it.path.trim().split(/\s+/).map(v=>v.split(",").map(Number)).filter(a=>a.length===2&&a.every(Number.isFinite));
+  if(p.length<2)return "";
+  // Orient start → finish horizontally but preserve the handedness, real bends
+  // and aspect ratio. The old fixed 120 × 58 north-up box wasted ~90% of the map.
+  const first=p[0],end=p[p.length-1],dx=end[0]-first[0],dy=end[1]-first[1],mag=Math.hypot(dx,dy)||1,c=dx/mag,s=dy/mag;
+  const local=p.map(([x,y])=>[(x-first[0])*c+(y-first[1])*s,-(x-first[0])*s+(y-first[1])*c]);
+  const xx=local.map(pt=>pt[0]),yy=local.map(pt=>pt[1]),a=Math.min(...xx),b=Math.max(...xx),t=Math.min(...yy),u=Math.max(...yy);
+  // Viewbox itself follows the route's true aspect; preserveAspectRatio avoids
+  // distorted schematics at every breakpoint. Map panel has a restrained grid.
+  const w=320,h=76,z=Math.min((w-24)/Math.max(.01,b-a),(h-17)/Math.max(.01,u-t));
+  const pts=local.map(([x,y])=>[(w/2+(x-(a+b)/2)*z).toFixed(2),(h/2+(y-(t+u)/2)*z).toFixed(2)]);
+  const q=pts[0],r=pts[pts.length-1],line=pts.map(n=>n.join(",")).join(" ");
+  return '<svg viewBox="0 0 320 76" role="img" aria-label="'+esc(it.name)+', playable route from start to finish"><polyline points="'+line+'" fill="none" stroke="#0b1014" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><polyline points="'+line+'" fill="none" stroke="#ffd148" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+q[0]+'" cy="'+q[1]+'" r="4.2" fill="#89edbb" stroke="#12171c" stroke-width="1.5"/><rect x="'+(+r[0]-4.3)+'" y="'+(+r[1]-4.3)+'" width="8.6" height="8.6" fill="#f9faf5" stroke="#12171c" stroke-width="1.4"/></svg>';
+ }
+ function elevation(it){
+  const info=artwork[it.id];if(!info)return "";
+  const z=Array.from(info[3],s=>parseInt(s,36)),p=z.map((n,i)=>(3+194*i/(z.length-1)).toFixed(1)+","+(56-49*n/35).toFixed(1)).join(" ");
+  // Profile axes deliberately differ: x = stage distance, y = local elevation.
+  return '<svg viewBox="0 0 200 61" preserveAspectRatio="none" role="img" aria-label="Elevation along '+esc(it.name)+': '+info[2]+' metres of relief"><polygon points="3,60 '+p+' 197,60" fill="#204441" stroke="none"/><polyline points="'+p+'" fill="none" stroke="#8bdec7" stroke-width="2.3" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+ }
+ function buildIndex(){
+  if(listed)return;listed=true;
+  V("stage-count").textContent=String(catalog.length).padStart(2,"0")+" stages";
+  list.innerHTML=catalog.map(it=>{
+   const country=it.id==="fir-pass"?"Original":it.country,img=photo(it,"index");
+   return '<button type="button" data-id="'+esc(it.id)+'" aria-pressed="false" tabindex="-1" aria-label="'+esc(stageNumber(it)+', '+it.name+', '+country+'. '+it.surface+', '+dist(it))+'">'+(img?'<img class="rb-thumbnail" width="150" height="92" decoding="async" alt="" src="'+img+'">':'<span class="rb-thumbnail" aria-hidden="true"></span>')+'<span class="rb-row-copy"><small>'+stageNumber(it)+' <span>·</span> '+esc(country)+'</small><b>'+esc(it.name)+'</b></span><i class="rb-row-mark" aria-hidden="true"></i></button>';
+  }).join("");
+ }
+ function select(it){
+  picked=it;
+  for(const b of list.querySelectorAll("button")){const match=b.dataset.id===it.id;b.setAttribute("aria-pressed",String(match));b.tabIndex=match?0:-1;}
+  const staged=it.id===current.id,info=artwork[it.id],hero=V("stage-hero");
+  // Sending each image URL only after an intentional preview keeps all seven
+  // other full-size images off the network. If unavailable offline all routing,
+  // route traces, profiles and actions still work without an image.
+  if(hero.dataset.stage!==it.id){hero.dataset.stage=it.id;hero.style.backgroundImage=info?'url("'+photo(it,"scene")+'"),url("'+photo(it,"index")+'")':"none";}
+  V("stage-map").innerHTML=routeTrace(it);V("stage-profile").innerHTML=elevation(it);
+  V("stage-relief").textContent=info?info[2]+" m range":"";
+  V("stage-ranking").textContent=stageNumber(it)+" / "+String(catalog.length).padStart(2,"0");
+  V("stage-status").textContent=staged?"Current stage":"Preview";V("stage-status").dataset.loaded=String(staged);
+  V("stage-region").textContent=it.event;V("stage-title").textContent=it.name;
+  V("stage-distance").textContent=dist(it);V("stage-surface").textContent=it.surface;V("stage-conditions").textContent=it.condition;V("stage-summary").textContent=it.summary;
   const pb=(()=>{try{return Number(localStorage.getItem(it.id==="fir-pass"?"firPass.v1":"firPass.tour.v1."+it.id))||0}catch{return 0}})();
-  V("stage-pb").textContent=pb?"Personal best  "+Di(pb):"No stage time yet";choose.textContent=it.id===current.id?"Return to stage":"Load stage  →";
+  V("stage-pb").textContent=pb>0?Di(pb):"Not set";choose.textContent=staged?"Return to stage":"Load stage";
  }
  function close(){menu.hidden=true;if(!wasPaused&&Se&&!T.done)rt(false);returnTo?.focus?.()}
- function open(e){returnTo=e?.currentTarget;wasPaused=Se;if(!T.done&&!Se)rt(true);menu.hidden=false;select(current);V("stage-back").focus()}
- list.innerHTML=catalog.map(it=>'<button type="button" data-id="'+it.id+'" aria-pressed="false"><span class="route-thumb">'+map(it,false)+'</span><span><small>'+stageNumber(it)+' · '+esc(it.country)+'</small><b>'+esc(it.name)+'</b><em>'+esc(it.surface)+' · '+dist(it)+'</em></span></button>').join("");
- list.onclick=e=>{const b=e.target.closest("button");if(b)select(RallyStage.find(b.dataset.id))};
- for(let name of ["stage-open","stage-pause","stage-finish"])V(name).onclick=open;
+ function open(e){
+  returnTo=e?.currentTarget;wasPaused=Se;if(!T.done&&!Se)rt(true);
+  buildIndex();menu.hidden=false;select(current);V("stage-briefing").scrollTop=0;
+  const active=Array.from(list.querySelectorAll("button")).find(b=>b.dataset.id===current.id);
+  active?.focus?.({preventScroll:true});active?.scrollIntoView?.({block:"nearest",inline:"nearest"});
+ }
+ list.onclick=e=>{const b=e.target.closest("button");if(b?.dataset.id){select(RallyStage.find(b.dataset.id));if(document.activeElement!==b)b.focus?.({preventScroll:true});}};
+ // Only actual keyboard/controller focus, not mere pointer hover, changes the
+ // preview. Clearing an old pad ring prevents two contradictory selections.
+ menu.addEventListener("focusin",e=>{
+  const b=e.target?.closest?.("button");if(!b)return;
+  if(typeof padMenu!=="undefined"&&padMenu.scope==="tour"&&padMenu.focus!==b){padMenu.focus?.removeAttribute?.("data-pad-focus");padMenu.focus=b;}
+  if(b.dataset.id&&b.dataset.id!==picked.id)select(RallyStage.find(b.dataset.id));
+ });
+ for(const name of ["stage-open","stage-pause","stage-finish"])V(name).onclick=open;
  V("stage-back").onclick=close;choose.onclick=()=>picked.id===current.id?close():location.assign(urlFor(picked));
  menu.addEventListener("keydown",e=>{
-   if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close();return}
-   if(e.key==="Tab"){let f=Array.from(menu.querySelectorAll('button:not([disabled])')),first=f[0],last=f[f.length-1];
-    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
-   e.stopPropagation()
+  if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close();return;}
+  const here=document.activeElement;
+  if(here?.dataset?.id){
+   const buttons=Array.from(list.querySelectorAll("button")),at=buttons.indexOf(here);
+   const inc=({ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1})[e.key];
+   if(inc||e.key==="Home"||e.key==="End"){
+    e.preventDefault();const n=e.key==="Home"?0:e.key==="End"?buttons.length-1:(at+inc+buttons.length)%buttons.length,b=buttons[n];
+    b.focus({preventScroll:true});if(picked.id!==b.dataset.id)select(RallyStage.find(b.dataset.id));b.scrollIntoView?.({block:"nearest",inline:"nearest"});
+   }else if(e.key==="Enter"||e.key===" "){e.preventDefault();if(!e.repeat)choose.focus();}
+  }
+  if(e.key==="Tab"){const first=V("stage-back"),last=choose;if(e.shiftKey&&here===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&here===last){e.preventDefault();first.focus();}}
+  e.stopPropagation();
  });
  if(current.id!=="fir-pass"){document.title=current.name+" • Fir Pass Rally";Ui(".brand b").textContent=current.name;Ui(".brand .mono").textContent=stageNumber(current)+"  /  "+dist(current).toUpperCase();Ui("#menu .stamp").textContent=stageNumber(current)+"  /  "+current.name;Ui("#finish .stamp").textContent=current.name+"  /  FINISH";V("road").setAttribute("aria-label",current.name+" 3D rally stage")}
 }

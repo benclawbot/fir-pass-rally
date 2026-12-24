@@ -78,24 +78,64 @@ td:last-child,#pad{color:var(--gold)}
 /* STAGE_TOUR_CSS */
 #stage-open{height:32px;padding:0 13px;border:1px solid #ffffff55;background:#101619c7;border-radius:5px;font:700 10px var(--mono);letter-spacing:.07em}
 #demo .stage-actions{display:flex;align-items:center;gap:9px}
-#stage-tour{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#070e11ee;backdrop-filter:blur(14px);overflow:auto;touch-action:pan-y}
-#stage-tour,#stage-tour *{touch-action:pan-y}
-.stage-box{width:min(860px,94vw);padding:clamp(15px,3.1vh,35px) 0;max-height:96dvh;overflow:auto}
-.stage-head,.stage-chooser{display:flex;gap:22px}.stage-head{align-items:center;justify-content:space-between;border-bottom:1px solid #acb8b840;margin-bottom:12px}
-.stage-head h1{font-size:clamp(24px,4vw,37px);margin:4px 0 10px}.stage-head small,.stage-card small{font:700 10px var(--mono);letter-spacing:.14em;color:#f2ce72;text-transform:uppercase}
-#stage-back{align-self:start;width:38px;height:38px;border:1px solid #88939365;border-radius:5px;font-size:17px}
-#stage-list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;flex:1.42;align-content:start}
-#stage-list button{padding:8px 7px;justify-content:flex-start;text-align:left;min-height:62px;border:1px solid #9caeae35;border-radius:5px;background:#131c20;gap:7px}
-#stage-list button[aria-pressed=true]{background:#252622;border-color:#e2b953}#stage-list b,#stage-list small,#stage-list em{display:block}#stage-list b{font-size:clamp(12px,1.25vw,15px);line-height:1.18}
-#stage-list small,#stage-list em,#stage-pb{font:600 9px var(--mono);color:#bdc6c5;line-height:1.4}#stage-list small{text-transform:uppercase;letter-spacing:.04em}#stage-list em{font-size:8.5px}
-.route-thumb{width:40px;flex:none;display:grid;place-items:center}.route-thumb svg,#stage-map svg{width:100%;height:auto;color:#c7d5d1}
-.stage-card{flex:1;min-width:0;padding:11px 13px;border-left:2px solid #c7ad66;background:linear-gradient(135deg,#1a252a,#171d20)}
-#stage-map{height:80px;display:grid;place-items:center;color:#dce7e1;overflow:hidden;background-image:linear-gradient(#a3bbbf12 1px,transparent 1px),linear-gradient(90deg,#a3bbbf12 1px,transparent 1px);background-size:15px 15px;margin:6px 0 8px}#stage-map svg{height:100%}
-.stage-card h2{margin:.12em 0 .3em;font-size:clamp(20px,2.4vw,29px);letter-spacing:-.035em;line-height:1}.stage-card p{margin:9px 0;font-size:12px}.stage-card b{font:600 11px var(--mono);color:#cfddd9}.stage-card button{margin-top:10px;min-height:38px;height:auto}
-.route-note{font-size:11px;color:#a5b1ae;margin:11px 0 0}
-@media(max-width:710px){.stage-chooser{gap:7px}.route-thumb{width:28px}.stage-card{padding:8px}#stage-list button{padding:5px 4px;min-height:54px;gap:4px}}
-@media(max-width:540px) and (orientation:portrait){.stage-box{width:92vw}.stage-chooser{display:block}#stage-list{margin-bottom:10px}#stage-map{float:right;width:38%;height:70px;margin-left:8px}.stage-card{min-height:140px}#stage-pb{display:inline-block;margin-right:8px}}
-@media(max-height:490px) and (orientation:landscape){.stage-box{max-height:98dvh;padding:5px 0}.stage-head small{font-size:8px}.stage-head h1{font-size:22px;margin:2px 0 6px}.stage-head{margin-bottom:6px}#stage-map{height:45px;margin:3px 0}.stage-card p{font-size:11px;margin:4px 0}.stage-card{padding:5px 8px}.stage-card button{margin-top:5px;min-height:30px}#stage-list button{min-height:41px;padding:3px 4px}.route-note{font-size:9px;margin:4px 0}}
+/* Roadbook: a photographic stage index next to one fully legible route dossier.
+   The map is rotated, never stretched. Only the index and the dossier scroll. */
+#stage-tour{--rb-yellow:#ffcf38;--rb-paper:#f9faf6;--rb-ink:#0c1013;--rb-line:#39434c;--rb-dim:#b8c4cd;position:fixed;inset:0;z-index:9;display:grid;place-items:center;color:var(--rb-paper);isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 89% 15%,#192b36 0%,transparent 46%),#0b1014}
+#stage-tour,#stage-tour *{touch-action:pan-x pan-y}
+.stage-box{display:grid;grid-template-rows:auto minmax(0,auto) auto;align-content:center;width:min(1250px,100%);min-width:0;max-height:100%;padding:max(15px,env(safe-area-inset-top)) max(clamp(16px,3.3vw,52px),env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(clamp(16px,3.3vw,52px),env(safe-area-inset-left));gap:14px}
+.rb-head,.rb-index-head,.rb-plates,.rb-loadbar,.rb-footer,.rb-charts figcaption{display:flex;align-items:center;justify-content:space-between}
+.rb-head{border-bottom:1px solid var(--rb-line);padding-bottom:10px;gap:16px}
+.rb-heading h1{margin:5px 0 0;font:850 clamp(29px,3.2vw,48px)/.98 Arial,Helvetica,sans-serif;letter-spacing:-.067em}
+.rb-heading h1>span{color:var(--rb-yellow)}
+.rb-brand,.rb-index-head,.rb-plates,.rb-caption>p,.rb-facts dt,.rb-charts figcaption,.rb-best small{font:700 12px/1.2 var(--mono);letter-spacing:.095em;text-transform:uppercase}
+.rb-brand{display:flex;align-items:center;gap:8px;color:#e0e7eb;font-size:11px}.rb-brand>span{color:#7a858d}
+.rb-brand i{width:28px;height:10px;transform:skewX(-26deg);display:inline-block;background:repeating-linear-gradient(90deg,var(--rb-yellow) 0 6px,transparent 6px 9px)}
+#stage-back{flex:none;min-height:43px;min-width:78px;border:1px solid #64717d;border-radius:3px;padding:0 13px;font-size:14px;font-weight:700;background:#12191e}
+#stage-back:hover{border-color:var(--rb-paper)}#stage-back svg,#stage-tour .rb-best svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.stage-chooser{display:grid;grid-template-columns:minmax(240px,.83fr) minmax(0,1.72fr);gap:clamp(14px,2vw,32px);min-width:0;min-height:0}
+.rb-index{display:flex;flex-direction:column;overflow:hidden;min-width:0;min-height:0}
+.rb-index-head{color:#ecf0f3;font-size:12px;padding:0 0 9px;gap:8px}.rb-index-head span+span{color:var(--rb-dim);font-size:11px;letter-spacing:.055em;font-weight:500}
+#stage-list{display:flex;flex-flow:column;gap:4px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#66747d transparent;min-height:0;padding:2px}
+#stage-list button{--rb-row:clamp(51px,6.6dvh,68px);display:grid;grid-template-columns:clamp(56px,6.7vw,82px) minmax(0,1fr) 13px;align-items:center;justify-content:initial;position:relative;flex:0 0 auto;width:100%;min-height:var(--rb-row);padding:3px 10px 3px 3px;gap:11px;color:var(--rb-paper);border:1px solid #344049;border-radius:2px;text-align:left;background:#141c22}
+#stage-list button:hover{background:#202a32;border-color:#78858e}
+#stage-list button[aria-pressed=true]{background:#292b22;border-color:var(--rb-yellow);box-shadow:inset 3px 0 var(--rb-yellow)}
+#stage-tour button:focus-visible,#stage-tour button[data-pad-focus=true]:focus{outline:2px solid white!important;outline-offset:1px;box-shadow:none}
+#stage-tour #stage-list button[data-pad-focus=true]:not(:focus){outline:none!important;box-shadow:none}
+#stage-tour #stage-list button[data-pad-focus=true]:focus,#stage-tour #stage-list button:focus-visible{outline-offset:-3px;box-shadow:none}
+.rb-thumbnail{display:block;align-self:stretch;width:100%;height:calc(var(--rb-row) - 8px);object-fit:cover;background:#28343c}
+.rb-row-copy{min-width:0;display:block}.rb-row-copy small{display:block;color:#b8c6ce;font:600 11px/1.25 var(--mono);letter-spacing:.04em;text-transform:uppercase}.rb-row-copy small span{color:#829099}
+.rb-row-copy b{display:block;font:750 clamp(15px,1.25vw,19px)/1.1 Arial,Helvetica,sans-serif;letter-spacing:-.028em;margin-top:2px}
+.rb-row-mark{opacity:0;width:7px;height:7px;border-top:2px solid var(--rb-yellow);border-right:2px solid var(--rb-yellow);transform:rotate(45deg);margin-left:2px}#stage-list button[aria-pressed=true] .rb-row-mark{opacity:1}
+.stage-card{width:auto;padding:0;display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0;border:1px solid #47515b;background:#151d23;border-radius:3px;overflow:hidden}
+.rb-scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:#626e77 transparent;overscroll-behavior:contain;min-height:0;min-width:0}
+.rb-hero{isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;position:relative;min-height:clamp(184px,30dvh,314px);padding:clamp(14px,1.7vw,24px);background-size:cover;background-repeat:no-repeat;background-position:50% 50%;background-color:#233139;overflow:hidden}
+.rb-hero:before{position:absolute;inset:0;z-index:-1;content:"";background:linear-gradient(0deg,rgba(6,10,13,.9),rgba(6,10,13,.42) 23%,transparent 58%),linear-gradient(125deg,rgba(4,9,12,.35),transparent 43%)}
+.rb-plates{gap:8px;font-size:11px}.rb-number,.rb-status{display:inline-flex;align-items:center;min-height:23px;padding:4px 8px}
+.rb-number{background:var(--rb-yellow);color:#18180d;font-weight:900;letter-spacing:.035em}
+.rb-status{color:white;background:#101619dd;letter-spacing:.055em;border:1px solid #ffffff70;font-size:10px}
+.rb-status:before{content:"";width:7px;height:7px;background:#ffcf38;margin-right:7px;transform:rotate(45deg)}.rb-status[data-loaded=true]:before{background:#86edba;border-radius:50%;transform:none}
+.rb-caption>p{margin:14px 0 4px;color:#ffdc64;font-size:clamp(11px,.95vw,14px);letter-spacing:.09em;text-shadow:0 1px 4px #000}
+.rb-caption h2{margin:0;color:white;font:850 clamp(33px,4.2vw,64px)/.98 Arial,Helvetica,sans-serif;letter-spacing:-.067em;text-shadow:0 2px 9px #000a;overflow-wrap:break-word}
+.rb-facts{margin:0;display:grid;grid-template-columns:.72fr 1.18fr 1fr;border-top:1px solid #55606a;border-bottom:1px solid #3b454d}
+.rb-facts>div{min-width:0;padding:12px clamp(10px,1.25vw,19px)}.rb-facts>div+div{border-left:1px solid #3b454d}
+.rb-facts dt,.rb-best small{color:var(--rb-dim);font-size:10px;letter-spacing:.08em}.rb-facts dd{margin:4px 0 0;font-size:clamp(15px,1.25vw,20px);font-weight:700;line-height:1.15;letter-spacing:-.035em}.rb-facts>div:first-child dd{color:var(--rb-yellow);font-variant-numeric:tabular-nums}
+.rb-charts{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(12px,1.5vw,24px);padding:13px clamp(12px,1.25vw,19px) 0}
+.rb-charts figure{margin:0;min-width:0}.rb-charts figcaption{color:var(--rb-paper);gap:5px;font-size:11px;letter-spacing:.045em;margin-bottom:5px}.rb-charts figcaption>span{display:inline-flex;align-items:center;gap:4px;color:var(--rb-dim);font:500 11px/1.2 Arial,Helvetica,sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap}
+.rb-start-dot,.rb-finish-dot{width:7px;height:7px;display:inline-block}.rb-start-dot{background:#89edbb;border-radius:50%}.rb-finish-dot{background:#f4f8fa;margin-left:4px}
+#stage-map,#stage-profile{background-color:#0e161c;background-image:linear-gradient(#b5d2de12 1px,transparent 1px),linear-gradient(90deg,#b5d2de12 1px,transparent 1px);background-size:18px 18px;min-width:0;border-bottom:1px solid #435261}
+#stage-map svg,#stage-profile svg{display:block;width:100%;height:clamp(55px,8dvh,84px)}
+#stage-summary{margin:11px clamp(12px,1.25vw,19px) 13px;font:400 clamp(14px,1.03vw,16px)/1.38 Arial,Helvetica,sans-serif;color:#e0e7eb}
+.rb-loadbar{gap:12px;padding:12px clamp(12px,1.25vw,19px);min-height:64px;border-top:1px solid #46515a;background:#1b242b}
+.rb-best{display:flex;align-items:center;gap:8px;min-width:0}.rb-best svg{color:#b3c1cb;flex:none}.rb-best small,.rb-best strong{display:block}.rb-best strong{margin-top:3px;font:700 15px/1.1 var(--mono);color:#f6f7f4;letter-spacing:-.025em}
+#stage-confirm{height:auto;min-height:44px;flex:none;padding:0 16px;background:var(--rb-yellow);color:#151710;border:1px solid #ffda61;border-radius:2px;font:800 15px/1.1 Arial,Helvetica,sans-serif;letter-spacing:-.015em;gap:13px;white-space:nowrap;text-transform:none}
+#stage-confirm:after{content:"→";font:600 20px/1 Arial,Helvetica,sans-serif}#stage-confirm:hover{background:#ffe171}
+.rb-footer{align-items:start;gap:15px}.rb-footer p{margin:0;color:#aebcc4;font:400 12px/1.35 Arial,Helvetica,sans-serif}.rb-footer .rb-keyguide{flex:none;color:#ccd6dc}.rb-pad-guide{display:none}body:has([data-pad-focus=true]) .rb-pad-guide{display:inline}body:has([data-pad-focus=true]) .rb-desktop-guide{display:none}
+@media(min-width:1500px) and (min-height:850px){.stage-box{width:min(1370px,94vw)}.stage-chooser{gap:34px}.rb-hero{min-height:320px}}
+@media(max-width:900px){.stage-box{padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right));gap:11px}.stage-chooser{grid-template-columns:minmax(205px,.82fr) minmax(0,1.7fr);gap:12px}.rb-charts{gap:9px}.rb-row-copy b{font-size:16px}#stage-list button{gap:7px;padding-right:6px}.rb-footer .rb-keyguide{display:none}.rb-facts>div{padding:9px 9px}}
+@media(max-width:620px) and (orientation:portrait){.stage-box{height:100%;max-height:100dvh;grid-template-rows:auto minmax(0,1fr) auto;padding-block:max(12px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom));gap:9px}.rb-head{padding-bottom:9px}.rb-heading h1{font-size:31px}.rb-brand{font-size:10px}.stage-chooser{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px}.rb-index-head{padding-bottom:5px}.rb-index-head span+span:before{content:"Swipe · "}.rb-index{min-height:0}.rb-index #stage-list{flex-flow:row nowrap;gap:5px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scroll-padding-inline:2px;scrollbar-width:thin}.rb-index #stage-list button{scroll-snap-align:start;grid-template-columns:45px minmax(0,1fr);width:149px;min-height:54px;padding:2px;gap:6px}.rb-index .rb-thumbnail{height:48px}.rb-index .rb-row-copy small{font-size:9px}.rb-index .rb-row-copy b{font-size:14px}.rb-index .rb-row-mark{display:none}.rb-hero{min-height:clamp(135px,25dvh,235px);padding:13px}.rb-caption h2{font-size:clamp(32px,9vw,51px)}.rb-charts{grid-template-columns:1.35fr 1fr;gap:9px;padding:11px 10px 0}.rb-charts figcaption{font-size:10px;letter-spacing:0}.rb-charts figcaption>span{font-size:10px}.rb-facts dd{font-size:15px}.rb-facts dt,.rb-best small{font-size:10px}.rb-loadbar{padding:9px 10px;min-height:60px}#stage-confirm{padding:0 13px}.rb-footer p{font-size:11px}}
+@media(max-height:620px) and (orientation:landscape){.stage-box{height:100%;max-height:100dvh;grid-template-rows:auto minmax(0,1fr) auto;padding-top:max(7px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom));gap:6px}.rb-head{padding-bottom:5px}.rb-heading{display:flex;align-items:center;gap:16px}.rb-heading h1{margin:0;font-size:27px}.rb-brand{font-size:10px}.rb-index-head{padding-bottom:4px}.rb-hero{min-height:clamp(109px,28dvh,165px);padding:8px 12px}.rb-caption>p{margin:6px 0 3px}.rb-caption h2{font-size:clamp(29px,4vw,42px)}.rb-facts>div{padding:6px 10px}.rb-facts dd{font-size:15px}.rb-facts dt{font-size:10px}.rb-charts{padding-top:8px}.rb-charts figcaption{margin-bottom:3px}#stage-map svg,#stage-profile svg{height:49px}.rb-loadbar{min-height:49px;padding:4px 12px}#stage-confirm{min-height:40px}.rb-footer p{font-size:10px}#stage-summary{margin-top:6px;margin-bottom:7px;font-size:13px}.rb-brand i{width:18px}.rb-number,.rb-status{min-height:20px}}
+@media(max-width:420px){.rb-best svg{display:none}.rb-facts dd{font-size:14px}.rb-charts{grid-template-columns:1.1fr 1fr}.rb-start-dot,.rb-finish-dot{width:5px;height:5px}.rb-charts figcaption>span{gap:2px}.rb-charts figcaption{font-size:9px}.rb-finish-dot{margin-left:2px}}
+@media(prefers-reduced-motion:reduce){#stage-tour *{scroll-behavior:auto}}
 /* END_STAGE_TOUR_CSS */
 #menu-music-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:min(90vw,360px);font-size:11px;color:#e8e8e8;text-shadow:0 1px 4px #000}
 #menu-music-line a{pointer-events:auto;color:#e8e8e8;text-decoration:underline;text-underline-offset:2px}
@@ -181,6 +221,56 @@ td:last-child,#pad{color:var(--gold)}
 .handling-settings small{font-size:11px;color:#c4cdd1}
 .handling-settings #handling-reset{min-height:38px;white-space:nowrap;padding:0 10px;border:1px solid #ffffff44;border-radius:5px;background:#101719;color:#ffd255;font:700 11px var(--mono)}
 @media(max-height:580px){.handling-settings{margin:.4rem 0;padding:5px 9px}.handling-settings input[type=range]{height:32px}.handling-settings .handling-foot small{font-size:10px}}
+/* PAUSE_LAYOUT_V44 */
+#menu{--pause-ink:#10171d;--pause-rule:#4b5965;--pause-muted:#b9c6cf;align-items:safe center;background:#090f15f2;backdrop-filter:blur(12px);overflow:auto;scrollbar-width:thin;scrollbar-color:#657582 transparent;padding:max(15px,env(safe-area-inset-top)) max(clamp(16px,3vw,56px),env(safe-area-inset-right)) max(15px,env(safe-area-inset-bottom)) max(clamp(16px,3vw,56px),env(safe-area-inset-left))}
+#menu .pause-shell{display:grid;gap:24px;width:min(1152px,100%);max-width:none;min-width:0;padding:0}
+#menu .pause-heading{border-bottom:1px solid var(--pause-rule);padding:0 0 17px}
+#menu .stamp{gap:9px;font-size:12px;line-height:1.1}
+#menu .pause-heading h1{font:800 clamp(34px,4.5vw,55px)/.98 Arial,Helvetica,sans-serif;letter-spacing:-.062em;margin:9px 0 5px}
+#menu .pause-heading h1 span{color:var(--gold)}
+#menu .pause-heading p{margin:0;color:var(--pause-muted);font-size:13px}
+#menu .pause-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.03fr);gap:clamp(24px,4vw,60px);align-items:start}
+#menu .pause-main,#menu .pause-reference{min-width:0;display:flex;flex-direction:column;gap:10px}
+#menu .pause-label{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0;font:750 15px/1.2 Arial,Helvetica,sans-serif;letter-spacing:-.02em}
+#menu .pause-label span{color:#aebdc5;font:700 10px/1.2 var(--mono);letter-spacing:.08em;white-space:nowrap}
+#menu .pause-main .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:7px;flex-wrap:initial}
+#menu .actions button{width:100%;min-width:0;min-height:45px;height:auto;padding:7px 9px;border-radius:3px;line-height:1.15;text-align:center;font-size:13px;gap:10px}
+#menu .pause-race{margin-bottom:13px}
+#menu .pause-race #resume{grid-column:span 1;justify-content:space-between;font-size:15px;padding-inline:17px}
+#menu #resume svg{margin:0;width:20px;height:20px}
+#menu .pause-setup button{font-size:12px;background:#1b252d}
+#menu .pause-setup button[aria-pressed=true]{border-color:#b49743;color:#ffe293}
+#menu .handling-settings{margin:10px 0 0;border:1px solid var(--pause-rule);border-radius:3px;padding:10px 13px 9px;min-width:0;max-width:none;background:#111a21}
+#menu .handling-settings legend{font-size:11px;letter-spacing:.06em}
+#menu .handling-settings label{display:flex;gap:8px;font-size:13px}
+#menu .handling-settings input[type=range]{height:38px;margin:1px 0 8px}
+#menu .handling-settings .handling-foot{margin-top:0}
+#menu .handling-settings small{color:var(--pause-muted);font-size:11px;line-height:1.3}
+#menu .handling-settings #handling-reset{min-height:42px;border-radius:3px}
+#menu .pause-advice{display:flex;align-items:baseline;gap:11px;color:var(--pause-muted);margin:1px 0 0;font-size:12px;line-height:1.35}
+#menu .pause-advice b{flex:none;color:#f4f6f7;font-weight:750}
+#menu .pause-reference{padding-left:clamp(12px,1.4vw,24px);border-left:1px solid var(--pause-rule)}
+#menu .pause-reference table{table-layout:fixed;margin:0;border-top:1px solid var(--pause-rule);font-size:12px;line-height:1.25}
+#menu .pause-reference table th,#menu .pause-reference table td{padding:6px 5px;border-bottom:1px solid #8092a229;text-align:left;vertical-align:middle;overflow-wrap:anywhere;font-size:12px;line-height:1.25}
+#menu .pause-reference table th{color:var(--pause-muted);font-size:10px;line-height:1.25;padding-top:9px;padding-bottom:8px}
+#menu .pause-reference table th:first-child{width:36%}
+#menu .pause-reference table th:nth-child(2){width:26%}
+#menu .pause-reference td:first-child{color:#f0f4f7;font-weight:600;padding-left:0}
+#menu .pause-reference td:nth-child(2){color:#e5edf2;font-weight:500;font-family:var(--mono)}
+#menu .pause-reference td:last-child{color:#ffe391;font-weight:600;font-family:Arial,Helvetica,sans-serif}
+#menu .pause-reference td span{color:#becbd3;font-size:11px;line-height:1.18;font-weight:500}
+#menu .pause-pad{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#menu .pause-pad p{font-size:11px;line-height:1.35;margin:1px 0 0}
+#menu .pause-pad p span{color:#f9dd8a}
+#menu #pad{text-align:right;color:#f1d27e;max-width:53%;overflow-wrap:anywhere}
+#menu button:focus-visible,#menu input[type=range]:focus-visible{outline:2px solid white;outline-offset:2px}
+#menu button[data-pad-focus=true],#menu input[type=range][data-pad-focus=true]{outline:2px solid #fff!important;outline-offset:1px;box-shadow:0 0 0 3px #f2bb387a}
+@media(max-height:800px) and (min-width:720px){#menu .pause-shell{gap:17px}#menu .pause-heading{padding-bottom:12px}#menu .pause-heading h1{font-size:clamp(33px,4vw,45px)}#menu .pause-main,#menu .pause-reference{gap:8px}#menu .pause-race{margin-bottom:8px}#menu .actions button{min-height:41px}#menu .handling-settings{margin-top:7px;padding:7px 11px}#menu .handling-settings input[type=range]{height:32px;margin-bottom:4px}#menu .pause-reference td,#menu .pause-reference th{padding-top:4px;padding-bottom:4px}}
+@media(max-width:940px) and (min-width:720px){#menu .pause-columns{gap:20px}#menu .pause-reference{padding-left:14px}#menu .pause-reference td{font-size:11px}#menu .pause-reference table th:first-child{width:34%}#menu .pause-reference table th:nth-child(2){width:27%}#menu .pause-main .actions button{font-size:12px;padding-inline:6px}#menu .pause-advice{display:block}#menu .pause-advice b{margin-right:7px}}
+@media(max-height:600px) and (min-width:720px) and (orientation:landscape){#menu{padding-block:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom));overflow:hidden;align-items:stretch}#menu .pause-shell{gap:8px;grid-template-rows:auto minmax(0,1fr);height:100%;max-height:100%}#menu .pause-heading{display:flex;align-items:center;gap:14px;padding-bottom:6px}#menu .pause-heading h1{margin:0;font-size:31px}#menu .pause-heading h1 span{display:none}#menu .pause-heading p{display:none}#menu .pause-heading .stamp{display:flex;font-size:10px;gap:8px}#menu .pause-heading .stamp:before{height:14px;width:18px}#menu .pause-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;min-height:0;align-items:stretch}#menu .pause-main,#menu .pause-reference{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#687683 transparent;gap:6px;align-self:stretch;padding:2px}#menu .pause-reference{padding-left:10px}#menu .pause-main{padding-right:5px}#menu .pause-main>* ,#menu .pause-reference>*{flex:none}#menu .pause-race{margin-bottom:3px}#menu .pause-main .actions{gap:4px}#menu .actions button{min-height:36px;padding:5px 5px;font-size:12px}#menu .pause-race #resume{font-size:13px;padding-inline:9px}#menu .pause-label{font-size:13px}#menu .pause-label span{font-size:9px}#menu .handling-settings{margin-top:5px;padding:4px 8px}#menu .handling-settings legend{font-size:10px}#menu .handling-settings label{font-size:12px}#menu .handling-settings input[type=range]{height:29px;margin:0 0 1px}#menu .handling-foot small{font-size:10px;line-height:1.2}#menu .handling-settings #handling-reset{min-height:36px;padding-inline:6px;font-size:10px}#menu .pause-advice{font-size:11px;line-height:1.25}#menu .pause-reference table td,#menu .pause-reference table th{padding:3px 3px;font-size:10px;line-height:1.2}#menu .pause-reference td span{font-size:10px}#menu .pause-pad{gap:6px}#menu .pause-pad p{font-size:10px}}
+@media(max-width:719px){#menu{align-items:start;padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))}#menu .pause-shell{gap:17px}#menu .pause-heading .stamp{display:flex}#menu .pause-heading{padding-bottom:10px}#menu .pause-heading h1{font-size:35px}#menu .pause-columns{grid-template-columns:minmax(0,1fr);gap:26px}#menu .pause-reference{border-left:0;border-top:1px solid var(--pause-rule);padding-left:0;padding-top:15px}#menu .pause-race{margin-bottom:8px}#menu .pause-main .actions button{font-size:12px}#menu .pause-advice{display:block}#menu .pause-advice b{margin-right:6px}#menu .pause-reference table td{font-size:12px}#menu .pause-reference table th{font-size:11px}#menu .handling-settings input[type=range]{height:35px;margin-bottom:3px}}
+@media(max-width:385px){#menu .actions button{font-size:12px;padding-inline:4px}#menu .pause-setup button{min-height:46px}#menu .pause-label span{font-size:9px}#menu .pause-pad-tip{display:none}#menu .pause-reference table td{font-size:11px}#menu .pause-reference td span{font-size:10px}}
+/* END_PAUSE_LAYOUT_V44 */
 </style></head>
 <body><audio id="menu-track" preload="auto" loop src="assets/nightly-build-sprint-7b55dc3ddca6999b.mp3"></audio><canvas id="road" aria-label="Fir Pass 3D rally stage"></canvas>
 <div id="boot"><section><div class="stamp">SS 01 &nbsp; / &nbsp; FOREST RALLY</div><h1>Fir Pass</h1><div id="load"><i></i></div><p id="message">Loading the stage…</p></section></div>
@@ -204,34 +294,67 @@ td:last-child,#pad{color:var(--gold)}
 </footer>
 <div id="progress" hidden><i></i></div>
 <button id="roadside" hidden>Recover car</button><div id="toast" hidden></div></main>
-<div id="menu" hidden><article>
-<div class="stamp">SS 01 &nbsp; / &nbsp; FIR PASS</div><h1>Stage paused</h1>
-<fieldset class="handling-settings"><legend>Handling</legend>
-<label for="steering-sensitivity">Steering sensitivity <output id="steering-sensitivity-value" for="steering-sensitivity">Normal</output></label>
-<input id="steering-sensitivity" type="range" min="-2" max="2" step="1" value="0" aria-valuetext="Normal" aria-describedby="handling-tip">
-<label for="handling-balance">Handling balance <output id="handling-balance-value" for="handling-balance">Balanced</output></label>
-<input id="handling-balance" type="range" min="-2" max="2" step="1" value="0" aria-valuetext="Balanced" aria-describedby="handling-tip">
-<div class="handling-foot"><small id="handling-tip">Left: slower steering / more understeer. Right: quicker / more oversteer. Joypad: ← / → adjust, ↑ / ↓ move.</small><button id="handling-reset" type="button">Reset handling</button></div>
-</fieldset>
-<table><thead><tr><th>Control</th><th>Keyboard</th><th>Joypad</th></tr></thead><tbody>
-<tr><td>Steer</td><td>A / D or ← / →</td><td>Left stick</td></tr>
-<tr><td>Throttle / brake</td><td>W / S or ↑ / ↓</td><td>RT / LT · R2 / L2</td></tr>
-<tr><td>Shift down / up</td><td>Q / E</td><td>X / A · □ / ✕ (also LB / RB · L1 / R1)</td></tr>
-<tr><td>Rear handbrake</td><td>Hold Space</td><td>B / ○</td></tr>
-<tr><td>Change view</td><td>C</td><td>Y / △</td></tr>
-<tr><td>Camera look / elevation</td><td>Camera adjustment sliders</td><td>Right stick ←/→ · ↑/↓</td></tr>
-<tr><td>Camera distance / pan</td><td>Camera adjustment sliders</td><td>Click R3, move right stick; hold R3 to reset</td></tr>
-<tr><td>Auto / manual</td><td>G</td><td>Gearbox button in menu</td></tr>
-<tr><td>Reverse</td><td>Z</td><td>LT / L2 at stop (auto); shift down from 1st (manual)</td></tr>
-<tr><td>Recover car</td><td>Backspace</td><td>D-pad down</td></tr>
-<tr><td>Restart</td><td>R</td><td>View / Share</td></tr>
-<tr><td>Vibration</td><td>J / menu</td><td>Left stick click / menu</td></tr>
-<tr><td>Pause / resume</td><td>Esc</td><td>Menu</td></tr>
-<tr><td>Hide controls</td><td>H</td><td>D-pad up</td></tr>
-</tbody></table>
-<p>Auto allows shift overrides. Hold the brake alone at a stop to reverse (steering still works). After launch revving, reverse waits briefly for throttle blips. In manual, shift down from first and use the throttle. Recovery keeps your stage time. Brake assist helps modulate pedal pressure; turn it off for direct rally-style braking and wheel lock.</p><p id="pad">Press a joypad button to connect.</p>
-<div class="actions"><button class="primary" id="resume">Resume</button><button class="secondary" id="recover">Recover</button><button class="secondary" id="restart">Restart</button><button class="secondary" id="watch">Stage preview</button><button class="secondary" id="stage-pause">Stages</button><button class="secondary" id="garage-pause">Cars</button><button class="secondary" id="mode-pause">Gearbox: auto</button><button class="secondary" id="brake-assist" aria-pressed="true" title="Threshold braking assistance; off gives direct brake pressure">Brake assist: on</button><button class="secondary" id="vibration" title="Full / Low / Off road feedback; compatible controller or phone">Vibration: Full</button></div>
-</article></div>
+<div id="menu" hidden role="dialog" aria-modal="true" aria-labelledby="pause-title">
+  <article class="pause-shell">
+    <div class="pause-heading">
+      <div class="stamp">SS 01 &nbsp; / &nbsp; FIR PASS</div>
+      <h1 id="pause-title">Stage paused<span aria-hidden="true">.</span></h1>
+      <p>Take a breath. Tune the car. Return to the road.</p>
+    </div>
+    <div class="pause-columns">
+      <section class="pause-main" aria-label="Pause menu options">
+        <div class="pause-label">Race <span>01 / SESSION</span></div>
+        <div class="actions pause-race">
+          <button class="primary" id="resume">Resume <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"/></svg></button>
+          <button class="secondary" id="recover">Recover</button>
+          <button class="secondary" id="restart">Restart</button>
+          <button class="secondary" id="watch">Stage preview</button>
+          <button class="secondary" id="stage-pause">Stages</button>
+          <button class="secondary" id="garage-pause">Cars</button>
+        </div>
+        <div class="pause-label">Setup <span>02 / ASSISTS</span></div>
+        <div class="actions pause-setup">
+          <button class="secondary" id="mode-pause">Gearbox: auto</button>
+          <button class="secondary" id="brake-assist" aria-pressed="true" title="Threshold braking assistance; off gives direct brake pressure">Brake assist: on</button>
+          <button class="secondary" id="vibration" title="Full / Low / Off road feedback; compatible controller or phone">Vibration: Full</button>
+        </div>
+        <fieldset class="handling-settings"><legend>03 / Handling</legend>
+          <label for="steering-sensitivity">Steering sensitivity <output id="steering-sensitivity-value" for="steering-sensitivity">Normal</output></label>
+          <input id="steering-sensitivity" type="range" min="-2" max="2" step="1" value="0" aria-valuetext="Normal" aria-describedby="handling-tip">
+          <label for="handling-balance">Handling balance <output id="handling-balance-value" for="handling-balance">Balanced</output></label>
+          <input id="handling-balance" type="range" min="-2" max="2" step="1" value="0" aria-valuetext="Balanced" aria-describedby="handling-tip">
+          <div class="handling-foot"><small id="handling-tip">Left: slower steering / more understeer. Right: quicker / more oversteer.<span class="pause-pad-tip"> Joypad: ← / → adjust, ↑ / ↓ move.</span></small><button id="handling-reset" type="button">Reset handling</button></div>
+        </fieldset>
+        <p class="pause-advice"><b>Driver notes</b><span>Auto allows shift overrides. Hold the brake alone at a stop to reverse; after launch revving, reverse waits briefly. In manual, shift down from 1st and use throttle. Recovery keeps your time. Brake assist modulates pressure; off gives direct braking and wheel lock.</span></p>
+      </section>
+      <section class="pause-reference" aria-label="Driving commands">
+        <div class="pause-label">Command reference <span>WHILE DRIVING</span></div>
+        <table>
+          <thead><tr><th>Function</th><th>Keyboard</th><th>Joypad</th></tr></thead>
+          <tbody>
+            <tr><td>Steer</td><td>A / D or ← / →</td><td>Left stick / D-pad</td></tr>
+            <tr><td>Throttle / brake</td><td>W / S or ↑ / ↓</td><td>RT / LT · R2 / L2</td></tr>
+            <tr><td>Shift down / up</td><td>Q / E</td><td>X / A · □ / ✕<br><span>LB / RB · L1 / R1</span></td></tr>
+            <tr><td>Rear handbrake</td><td>Hold Space</td><td>B / ○</td></tr>
+            <tr><td>Change view</td><td>C</td><td>Y / △</td></tr>
+            <tr><td>Camera angle</td><td>Camera sliders</td><td>Right stick ←/→ · ↑/↓</td></tr>
+            <tr><td>Camera distance / pan</td><td>Camera sliders</td><td>R3 click, move stick<br><span>Hold R3 to reset</span></td></tr>
+            <tr><td>Auto / manual</td><td>G</td><td>Gearbox menu</td></tr>
+            <tr><td>Reverse</td><td>Z</td><td>LT / L2 at stop (auto)<br><span>Shift down from 1st (manual)</span></td></tr>
+            <tr><td>Recover car</td><td>Backspace</td><td>D-pad down</td></tr>
+            <tr><td>Restart</td><td>R</td><td>View / Share</td></tr>
+            <tr><td>Stage preview</td><td>V</td><td>Preview menu</td></tr>
+            <tr><td>Vibration</td><td>J / menu</td><td>L3 / menu</td></tr>
+            <tr><td>Pause</td><td>Esc / P</td><td>Menu</td></tr>
+            <tr><td>Show / hide HUD</td><td>H</td><td>D-pad up</td></tr>
+            <tr><td>Sound / Fullscreen</td><td>M / F</td><td>—</td></tr>
+          </tbody>
+        </table>
+        <div class="pause-pad"><p>Menu navigation <span>Stick / D-pad</span><br><span>A / ✕</span> select &nbsp; <span>B / ○</span> back</p><p id="pad">Press a joypad button to connect.</p></div>
+      </section>
+    </div>
+  </article>
+</div>
 <div id="finish" hidden><article><div class="stamp">FIR PASS &nbsp; / &nbsp; FINISH</div><h1 id="result"></h1><p id="best"></p><p id="finish-replay-note"></p><p class="pad-guide">Joypad: stick / D-pad to move · A / ✕ to select · B / ○ to replay</p><div class="actions"><button class="primary" id="again">Drive again</button><button class="secondary" id="replay" disabled>Replay run</button><button class="secondary" id="stage-finish">Stages</button><button class="secondary" id="garage-finish">Cars</button></div></article></div>
 <section id="replay-panel" aria-label="Completed rally replay" hidden>
  <div class="replay-top">
@@ -262,12 +385,46 @@ td:last-child,#pad{color:var(--gold)}
 <div class="turn-controls"><span>Drag or use the right stick to rotate</span><button id="spin-car">Pause rotation</button></div></div>
 <div id="cars"></div>
 <footer><div><span id="car-note"></span><br><a href="assets/car-credits.txt" target="_blank" rel="noopener">Model credits &amp; licences</a></div><button id="accept-car">Drive this car</button></footer>
-</dialog><!-- STAGE_TOUR --><div id="stage-tour" role="dialog" aria-modal="true" aria-labelledby="stage-chooser-title" hidden>
-<section class="stage-box">
-<div class="stage-head"><div><small>FIR PASS RALLY  /  ROUTE BOOK</small><h1 id="stage-chooser-title">Select a stage</h1></div><button id="stage-back" aria-label="Close stage selection">✕</button></div>
-<div class="stage-chooser"><div id="stage-list" aria-label="Available stages"></div>
-<div class="stage-card"><small id="stage-ranking"></small><div id="stage-map"></div><small id="stage-region"></small><h2 id="stage-title"></h2><b id="stage-surface"></b><p id="stage-summary"></p><div id="stage-pb"></div><button id="stage-confirm" class="primary">Load stage</button></div></div>
-<p class="pad-guide">Joypad: left stick / D-pad to move · A / ✕ to select · B / ○ to go back</p><p class="route-note">The seven World Tour routes are compact, original interpretations, not full-length replicas. Loading another stage restarts the run.</p>
-</section></div>
-<!-- END_STAGE_TOUR --><script src="rally-c386468ee3565643.js"></script>
+</dialog><!-- STAGE_TOUR -->
+<div id="stage-tour" role="dialog" aria-modal="true" aria-labelledby="stage-chooser-title" hidden>
+  <section class="stage-box">
+    <div class="rb-head">
+      <div class="rb-heading"><span class="rb-brand"><i aria-hidden="true"></i>FIR PASS RALLY <span>/</span> WORLD TOUR</span><h1 id="stage-chooser-title">Select a stage<span aria-hidden="true">.</span></h1></div>
+      <button type="button" id="stage-back" aria-label="Back to the game"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m13 6-6 6 6 6M7 12h12"/></svg>Back</button>
+    </div>
+    <div class="stage-chooser">
+      <div class="rb-index">
+        <div class="rb-index-head"><span>Stage index</span><span id="stage-count">08 stages</span></div>
+        <div id="stage-list" role="group" aria-label="Available stages"></div>
+      </div>
+      <article class="stage-card" aria-labelledby="stage-title">
+        <div class="rb-scroll" id="stage-briefing">
+          <div id="stage-hero" class="rb-hero">
+            <div class="rb-plates"><span id="stage-ranking" class="rb-number"></span><span id="stage-status" class="rb-status"></span></div>
+            <div class="rb-caption"><p id="stage-region"></p><h2 id="stage-title"></h2></div>
+          </div>
+          <dl class="rb-facts">
+            <div><dt>Distance</dt><dd id="stage-distance"></dd></div>
+            <div><dt>Surface</dt><dd id="stage-surface"></dd></div>
+            <div><dt>Conditions</dt><dd id="stage-conditions"></dd></div>
+          </dl>
+          <div class="rb-charts">
+            <figure class="rb-trace"><figcaption><b>Route trace</b><span><i class="rb-start-dot"></i>Start <i class="rb-finish-dot"></i>Finish</span></figcaption><div id="stage-map"></div></figure>
+            <figure class="rb-elevation"><figcaption><b>Elevation</b><span id="stage-relief"></span></figcaption><div id="stage-profile"></div></figure>
+          </div>
+          <p id="stage-summary"></p>
+        </div>
+        <div class="rb-loadbar">
+          <div class="rb-best"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="14" r="7.3"/><path d="M12 14l3-3M9 3h6m-3 0v3m5 1 1.8-1.8"/></svg><div><small>Personal best</small><strong id="stage-pb"></strong></div></div>
+          <button type="button" id="stage-confirm" class="primary">Load stage</button>
+        </div>
+      </article>
+    </div>
+    <div class="rb-footer">
+      <p class="route-note">World Tour routes are original interpretations. Loading a different stage restarts the run.</p>
+      <p class="rb-keyguide"><span class="rb-desktop-guide">Arrows: browse · Enter: select · Esc: back</span><span class="rb-pad-guide">D-pad: browse · A / ✕: select · B / ○: back</span></p>
+    </div>
+  </section>
+</div>
+<!-- END_STAGE_TOUR --><script src="rally-059da59e14b27ff9.js"></script>
 </body></html>

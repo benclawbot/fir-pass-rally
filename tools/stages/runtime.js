@@ -55,6 +55,46 @@ var RallyStage=(()=>{
   const variant={por:.95,alp:.39,ger:.96,wal:.47,swe:.42}[stage.typ]||stage.grip;
   return {grip:stage.grip+(variant-stage.grip)*mix,rough:({fin:.65,por:.65,sar:1,swe:.24,ger:.20,wal:.66,alp:.16}[stage.typ]||0)*(1-.36*mix)}
  }
+ // Geometry and authored surface blends, not speed or grip alone, determine road texture.
+ // This is purely a read of the road. No extra force, random bump or change to traction.
+ function roadFeelProfile(car,speed,mat){
+  const c=car.c,d=car.d,stage=c.stage,k=stage?.typ||"fir",surfaceMat=mat||surface(stage,d);
+  const sat=x=>Math.max(0,Math.min(1,x)),ground=car.airborne?0:1;
+  // Presence of a paved surface is independent from its grip (wet tarmac and ice can both be smooth).
+  const paved=.025,loose=.14+.85*surfaceMat.rough,shoulder=sat(car.off||0);
+  let texture=paved,concrete=0;
+  if(k==="por"){
+   const gravel=sat((.95-surfaceMat.grip)/(.95-.73));
+   texture=paved+(.70-paved)*gravel;
+  }else if(k==="ger"){
+   concrete=sat((.96-surfaceMat.grip)/(.96-.84));
+   texture=paved+.095*concrete;
+  }else if(k==="swe"){
+   texture=.11+.27*sat((surfaceMat.grip-.42)/(.57-.42));
+  }else if(k!=="fir"&&k!=="alp")texture=loose;
+  texture=sat(texture+(1-texture)*shoulder);
+  const moving=sat(Math.abs(speed)/16)*ground,rows=c.road;
+  let relief=0;
+  if(moving&&rows?.length>14){
+   const s=d+50,i=Math.floor(s),f=s-i;
+   if(i>=6&&i+7<rows.length){
+    const z=n=>rows[i+n][2]+(rows[i+n+1][2]-rows[i+n][2])*f;
+    // Difference of chord errors at 3/6 m: regular grades AND broad constant
+    // curvature cancel. Retains signed local heaves/depressions (in metres).
+    relief=(6*z(0)-4*(z(-3)+z(3))+z(-6)+z(6))*.125;
+   }
+  }
+  const bump=ground*sat(Math.max(0,Math.abs(relief)-.0065)/.021*Math.min(1.42,Math.abs(speed)/22));
+  let joint=0;
+  if(concrete&&moving){
+   // Match the renderer's transverse concrete seams exactly: p.y is chainage.
+   // Each axle crosses separately; the road shoulder and blacktop link have no joints.
+   const contact=x=>{const p=x+8,dis=Math.abs(p-5.8*Math.round(p/5.8));return Math.max(0,1-dis/.46)**2;};
+   joint=concrete*(1-shoulder)*moving*Math.max(.88*contact(d+1.24),contact(d-1.24));
+  }
+  return {texture,bump,joint,visual:ground*Math.min(1,.085+.915*texture+.65*bump),
+   lift:moving*(Math.sign(relief)*.008*bump+.0035*joint)};
+ }
  // Vertical speed is integrated in world space; only sufficient speed over convex relief can lift the car.
  // Recovery/reset wipes every extra degree of freedom; an ordinary slow crest stays grounded.
  function suspension(car,dt){
@@ -419,5 +459,5 @@ function coverage(d,near,far){
  // Assembled from the authoring modules by install_stage_tour.py.
  __ENVIRONMENT__
  const dryRain={beads:[],empty:new Float32Array(0),advance(){return this.empty}};
- return {all,find,active,parse,fetchPack,surface,suspension,inSight,prepareBackdrop,landscapePages,landscapePlanes,preloadFrusta,plantVisible,insideLandscape,prepareLandscape,drawLandscape,plantPages,compactTreeMeshes,treeModels,coverage,shade,maps,makeSun,groundCover,dryRain,files,sedan,chaseFrame,cinematicFrame,chaseDefaults,normalizeChase,adjustChase,makeVehicle,chaseLens}
+ return {all,find,active,parse,fetchPack,surface,roadFeelProfile,suspension,inSight,prepareBackdrop,landscapePages,landscapePlanes,preloadFrusta,plantVisible,insideLandscape,prepareLandscape,drawLandscape,plantPages,compactTreeMeshes,treeModels,coverage,shade,maps,makeSun,groundCover,dryRain,files,sedan,chaseFrame,cinematicFrame,chaseDefaults,normalizeChase,adjustChase,makeVehicle,chaseLens}
 })();

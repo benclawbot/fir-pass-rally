@@ -26,7 +26,7 @@ function adjustChase(value,x,y,dt,mode){
  else {a.yaw+=x*.60*dt;a.pitch-=y*.31*dt}
  return normalizeChase(a);
 }
-function chaseFrame(frame,car,aspect){
+function chaseFrame(frame,car,aspect,profile=roadFeelProfile(car,Math.hypot(car.vel,car.side))){
  const [cx,cy,cz,h,bank,width]=ie(car.c,car.d),speed=Math.hypot(car.vel,car.side),yaw=car.yaw;
  const air=car.air||0,kick=(car.landingShake||0)*Math.sin(47*car.t),stage=car.c.stage;
  const px=cx+Math.cos(h)*car.lat,py=cy-Math.sin(h)*car.lat;
@@ -68,7 +68,7 @@ function chaseFrame(frame,car,aspect){
  const arm=wide*(.86+driftRoom),back=ie(car.c,car.d-arm);
  const follow=clamp(.89*car.lat-arm*Math.sin(roadYaw),-Math.max(1.8,back[5]-.52),Math.max(1.8,back[5]-.52));
  const nearGround=back[2]+follow*back[4],targetZ=terrain+air*.69;
- const bounce=.011*kick+.066*car.crash*Math.sin(53*car.t)+.002*Math.sin(car.d*2);
+ const bounce=.011*kick+.066*car.crash*Math.sin(53*car.t)+.002*profile.visual*Math.sin(car.d*2)+.41*profile.lift;
  const camZ=Math.max(nearGround+2.58,.64*nearGround+.36*(terrain-arm*Math.sin(grade))+2.86+.34*air)+bounce;
  const eye=new C(back[0]+follow*Math.cos(back[3]),back[1]-follow*Math.sin(back[3]),camZ);
  const aim=h+clamp(curve*.782+yaw*.458+drift*.36,-.452,.452);

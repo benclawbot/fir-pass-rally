@@ -78,7 +78,17 @@ for(const id of ids){
    const original=g.frame(aspects[0],mode),oldEye=original.local.slice(0,3);
    const eyeRows=[];
    for(const aspect of aspects){
-    g.interiorSettings=undefined;const baseline=g.frame(aspect,mode),oldFrame=prior.frame(aspect,mode);same(baseline.cam,oldFrame.cam);same(baseline.world,oldFrame.world);same(baseline.view,oldFrame.view);
+    g.interiorSettings=undefined;const baseline=g.frame(aspect,mode),oldFrame=prior.frame(aspect,mode);
+    // V44 intentionally changed the road motion, not the camera optics. Compare
+    // the old/new neutral cameras under identical legacy road motion; leave the
+    // REAL V44 frame in 'baseline' for ALL geometry, lens, extremes and clearance checks below.
+    const roadFeel=q.RallyStage.roadFeelProfile;
+    let sameMotion=baseline;
+    if(roadFeel&&pose.vel){
+     try{q.RallyStage.roadFeelProfile=()=>({visual:1,lift:0});sameMotion=g.frame(aspect,mode);}
+     finally{q.RallyStage.roadFeelProfile=roadFeel;}
+    }
+    same(sameMotion.cam,oldFrame.cam);same(sameMotion.world,oldFrame.world);same(sameMotion.view,oldFrame.view);
     g.interiorSettings={[view]:base};const neutral=g.frame(aspect,mode);
     same(neutral.view,baseline.view);same(neutral.world,baseline.world);same(neutral.parts,baseline.parts);
     for(const tune of extremes){

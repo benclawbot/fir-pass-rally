@@ -1,7 +1,40 @@
 <div id="stage-tour" role="dialog" aria-modal="true" aria-labelledby="stage-chooser-title" hidden>
-<section class="stage-box">
-<div class="stage-head"><div><small>FIR PASS RALLY  /  ROUTE BOOK</small><h1 id="stage-chooser-title">Select a stage</h1></div><button id="stage-back" aria-label="Close stage selection">✕</button></div>
-<div class="stage-chooser"><div id="stage-list" aria-label="Available stages"></div>
-<div class="stage-card"><small id="stage-ranking"></small><div id="stage-map"></div><small id="stage-region"></small><h2 id="stage-title"></h2><b id="stage-surface"></b><p id="stage-summary"></p><div id="stage-pb"></div><button id="stage-confirm" class="primary">Load stage</button></div></div>
-<p class="pad-guide">Joypad: left stick / D-pad to move · A / ✕ to select · B / ○ to go back</p><p class="route-note">The seven World Tour routes are compact, original interpretations, not full-length replicas. Loading another stage restarts the run.</p>
-</section></div>
+  <section class="stage-box">
+    <div class="rb-head">
+      <div class="rb-heading"><span class="rb-brand"><i aria-hidden="true"></i>FIR PASS RALLY <span>/</span> WORLD TOUR</span><h1 id="stage-chooser-title">Select a stage<span aria-hidden="true">.</span></h1></div>
+      <button type="button" id="stage-back" aria-label="Back to the game"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m13 6-6 6 6 6M7 12h12"/></svg>Back</button>
+    </div>
+    <div class="stage-chooser">
+      <div class="rb-index">
+        <div class="rb-index-head"><span>Stage index</span><span id="stage-count">08 stages</span></div>
+        <div id="stage-list" role="group" aria-label="Available stages"></div>
+      </div>
+      <article class="stage-card" aria-labelledby="stage-title">
+        <div class="rb-scroll" id="stage-briefing">
+          <div id="stage-hero" class="rb-hero">
+            <div class="rb-plates"><span id="stage-ranking" class="rb-number"></span><span id="stage-status" class="rb-status"></span></div>
+            <div class="rb-caption"><p id="stage-region"></p><h2 id="stage-title"></h2></div>
+          </div>
+          <dl class="rb-facts">
+            <div><dt>Distance</dt><dd id="stage-distance"></dd></div>
+            <div><dt>Surface</dt><dd id="stage-surface"></dd></div>
+            <div><dt>Conditions</dt><dd id="stage-conditions"></dd></div>
+          </dl>
+          <div class="rb-charts">
+            <figure class="rb-trace"><figcaption><b>Route trace</b><span><i class="rb-start-dot"></i>Start <i class="rb-finish-dot"></i>Finish</span></figcaption><div id="stage-map"></div></figure>
+            <figure class="rb-elevation"><figcaption><b>Elevation</b><span id="stage-relief"></span></figcaption><div id="stage-profile"></div></figure>
+          </div>
+          <p id="stage-summary"></p>
+        </div>
+        <div class="rb-loadbar">
+          <div class="rb-best"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="14" r="7.3"/><path d="M12 14l3-3M9 3h6m-3 0v3m5 1 1.8-1.8"/></svg><div><small>Personal best</small><strong id="stage-pb"></strong></div></div>
+          <button type="button" id="stage-confirm" class="primary">Load stage</button>
+        </div>
+      </article>
+    </div>
+    <div class="rb-footer">
+      <p class="route-note">World Tour routes are original interpretations. Loading a different stage restarts the run.</p>
+      <p class="rb-keyguide"><span class="rb-desktop-guide">Arrows: browse · Enter: select · Esc: back</span><span class="rb-pad-guide">D-pad: browse · A / ✕: select · B / ○: back</span></p>
+    </div>
+  </section>
+</div>

@@ -4,7 +4,7 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V43 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V44 · Desktop and mobile
 
 Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to the driver or behind-driver cockpit view fitted to the selected car.
 
@@ -27,6 +27,12 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V44 · Rally braking, road feedback and route book
+
+- Proportionate threshold service-brake assistance retains rolling front wheels under a full pedal; shorter stops and more steering authority. Direct pressure and rear-only hydraulic lever remain. [Measured braking and real-stage challenge](docs/v44-qa/braking.md).
+- Lower road-induced cockpit and controller/phone vibration on smooth tarmac. Real crests, bumps, slab joints, gravel, snow, impacts and genuine skids remain distinct. [Surface feedback measurements](docs/asphalt-feedback-v44.md).
+- Photographic route book with actual gameplay thumbnails, true stage-shape maps and elevation, conditions and personal best. Pause controls and handling fit to the left, keyboard/controller guide to the right in a responsive layout. [Menu screenshots and verification](docs/v44-qa/menus.md).
 
 ### V43 · HDR photographic light
 
