@@ -4,13 +4,13 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V51 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V52 · Desktop and mobile
 
 Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to the driver or behind-driver cockpit view fitted to the selected car.
 
 ## Choose your car
 
-![Current race meshes in the updated rotating garage](docs/v51-qa/garage-fleet.jpg)
+![Current race meshes in the updated rotating garage](docs/v52-qa/garage-fleet.jpg)
 
 Open **Cars** from the stage preview, pause menu or finish screen. Drag the 3D model, use the right stick or turn on automatic rotation. Changing cars restarts the stage in chase view. The browser remembers your pick.
 
@@ -27,6 +27,17 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V52 · Authentic detail and stage-dependent vehicle weathering
+
+- Richer original 22B dashboard and steering-wheel molded grain with subtle handling wear; retained source gauge faces, live needles, driver animation and original geometry.
+- Fitted fictional **FP 22B STI** rear registration, actual source tail-light reflector textures and filtered optical fluting with analogue brake response.
+- Fleet-wide tire-driven contamination: dust, wet spray, mud and snow accumulate independently around front/rear wheel paths, side sills and rear wake; remain while stopped, follow the car in replay, and stay light on upper bodywork.
+- Physically restrained dielectric base paint and clearcoat; bright stage probes no longer overwhelm the coloured paint, while clearcoat highlights and metallic/glass materials remain distinct.
+
+![Actual matched Sardinia render comparison](docs/v52-qa/clearcoat-comparison.jpg)
+
+[Material, rear detail and weathering validation](docs/v52-qa/details.md).
 
 ### V51 · Subaru Impreza 22B STi (1998)
 

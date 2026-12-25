@@ -131,7 +131,7 @@ function chaseFrame(frame,car,aspect,profile=roadFeelProfile(car,Math.hypot(car.
     off:car.off,velocity:car.vel,grounded:!car.airborne,ground:terrain,rough:surface(stage,car.d).rough,
     ford:stage?.typ==="wal"&&car.d>=831&&car.d<=847,spin:car.rearSpin,
     burnSpeed:car.burnSpeed,rearWheelSpeed:car.burnSpeed||car.skid?.wheel||car.vel*(1-car.rearLock),frontWheelSpeed:car.skid?.frontWheel??car.vel,
-    throttle:car.gas||0,grip:surface(stage,car.d).grip};
+    throttle:car.gas||0,grip:surface(stage,car.d).grip,soilState:rallyDirtRead(car)};
 }
 // Replay-only cameras. Every pose is a function of the recorded stage clock;
 // scrubbing/reversing the replay reproduces the same lens and camera position.
@@ -594,6 +594,7 @@ function makeVehicle(gl,mesh,stage,small,bind,compile){
   gl.uniformMatrix4fv(u.vSun,false,sceneSun);
   gl.uniform4fv(u.eye,x.eye);gl.uniform4fv(u.info,x.info);
   gl.uniform4f(u.state,v.brake,x.gear<0?1:0,x.ambient,Math.min(1,Math.max(0,x.s*.002)));
+  gl.uniform4fv(u.soilState,v.soilState||[0,0,0,0]);
   gl.drawElements(gl.TRIANGLES,buffers.solid,gl.UNSIGNED_INT,0);
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   gl.depthMask(false);

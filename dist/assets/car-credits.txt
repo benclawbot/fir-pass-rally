@@ -7,7 +7,9 @@ CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)
 Converted from supplied GLB; exact source geometry and adapted textures,
 neutral wheel binds, authentic right-hand-drive dash, door trim, steering
 wheel and animated gauges. Derived geometry, textures and previews remain
-noncommercial and share-alike. Existing race driver and physics retained.
+noncommercial and share-alike. Existing race driver and physics retained. V52 adds original fictional
+competition plate, physical material grain and lens optics; all adapted
+source vehicle assets retain CC BY-NC-SA 4.0.
 
 Subaru Impreza WRX STI (2008) — archived V50 exterior (superseded)
 lubomircenovsky (Blend Swap)

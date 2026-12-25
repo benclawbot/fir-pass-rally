@@ -1,0 +1,68 @@
+{
+  "previous": {
+    "file": "subaru22b-c0345e61e7ecbf4f.bin.gz",
+    "vertices": 65496,
+    "triangles": 74534,
+    "bytes": 1213962,
+    "sha256": "c0345e61e7ecbf4fb560ff01f464f5f2f626c10264db427cc99fa92a2267a2ed",
+    "paint": "subaru22b-paint-0b433aa3d5c9898a.webp",
+    "paintSha": "0b433aa3d5c9898a44550632f40ddea9f6ed050e561b283a36e655d509e124aa",
+    "track": 0.785,
+    "half": 1.275,
+    "radius": 0.339,
+    "sourceCabin": {
+      "file": "cabin-variant-works22b-22a72c4942deff44.bin.gz",
+      "sha256": "22a72c4942deff4444b045d3d23ad8cbc98dbb5ebb069e18c69c56104ca1925e",
+      "vertices": 22835,
+      "triangles": 29490,
+      "bytes": 575118
+    }
+  },
+  "model": {
+    "file": "subaru22b-v52-94a04b6fb4185972.bin.gz",
+    "vertices": 65520,
+    "triangles": 74546,
+    "bytes": 1214294,
+    "sha256": "94a04b6fb418597276723c8ba0081d6c9112d63fbef11eba6930b2c464e28e89",
+    "paint": "subaru22b-v52-paint-3ed993d370b199e3.webp",
+    "paintSha": "3ed993d370b199e30a48e4a44df81efdb0dc1a289cf46cd94196230cc601d2c1",
+    "track": 0.785,
+    "half": 1.275,
+    "radius": 0.339,
+    "sourceCabin": {
+      "file": "cabin-variant-works22b-22a72c4942deff44.bin.gz",
+      "sha256": "22a72c4942deff4444b045d3d23ad8cbc98dbb5ebb069e18c69c56104ca1925e",
+      "vertices": 22835,
+      "triangles": 29490,
+      "bytes": 575118
+    }
+  },
+  "originalRearLightVertices": 770,
+  "newPlateVertices": 24,
+  "newPlateTriangles": 12,
+  "plateTile": [
+    48,
+    2100,
+    1024,
+    232
+  ],
+  "grainTile": [
+    1200,
+    2100,
+    512,
+    512
+  ],
+  "plateText": "FP 22B STI",
+  "plateBounds": [
+    [
+      -0.25,
+      -2.205,
+      0.366
+    ],
+    [
+      0.25,
+      -2.17,
+      0.483
+    ]
+  ]
+}

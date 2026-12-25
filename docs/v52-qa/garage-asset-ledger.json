@@ -1,0 +1,26 @@
+{
+  "i20": {
+    "mesh": "2db412106d90cea80da7174664e644fd3a36da9ba035cc4e252934531e109a69",
+    "paint": "ef8f552b8bebd04289f44a35a556b7ac9dac825f7ff637fe657a499fa4f2c8a3",
+    "thumb": "i20-view-840c7c37ea2072f7.webp",
+    "thumbSha": "840c7c37ea2072f72b06801da2ee3ba1677da1092650d8c41584b11d045cafe3"
+  },
+  "a3": {
+    "mesh": "158bed89f3da9e6de87a155ad91ec376d8b96a1e7c10dcce81c1a55cf1268754",
+    "paint": "3d24ad26ea71610505a1da6ee8c66fe62d9e9ce3fea5d68501c057cee0f1ed3a",
+    "thumb": "a3-view-8995f0df08b25911.webp",
+    "thumbSha": "8995f0df08b25911dc564ea6bfe700496ee2c731226224e16b9e226ac5fb8f38"
+  },
+  "gr": {
+    "mesh": "9d1c7f9d772a9137ce49edcdeb8e36fe3fd4358a6a1fa2503af71d2e3bfb1326",
+    "paint": "9f253aedfc157329059592324d0fcd228ebe9e68a5709bafb15001e0e475f435",
+    "thumb": "gr-view-83e9b37801d0eb62.webp",
+    "thumbSha": "83e9b37801d0eb62235299071513956ecaa6ea99440dddc84b4cf1b57819202d"
+  },
+  "works": {
+    "mesh": "94a04b6fb418597276723c8ba0081d6c9112d63fbef11eba6930b2c464e28e89",
+    "paint": "3ed993d370b199e30a48e4a44df81efdb0dc1a289cf46cd94196230cc601d2c1",
+    "thumb": "subaru22b-v52-view-2ac469897c1d9d51.webp",
+    "thumbSha": "2ac469897c1d9d51aaf0caf7c54b1c11f37d7cbc8b084668b50aad6302ca8705"
+  }
+}

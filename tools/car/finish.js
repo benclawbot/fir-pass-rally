@@ -77,7 +77,7 @@ uniform sampler2D probe,oldProbe;
 uniform vec4 probeBlend,previousOrigin,currentOrigin;
 centroid in vec3 P,N,C,rest;
 flat in int part;
-uniform vec4 eye,info,state;
+uniform vec4 eye,info,state,soilState;
 uniform sampler2D grit;
 out vec4 pixel;
 ${sceneryLight(k)}
@@ -160,25 +160,51 @@ void main(){
  float sunShadow=shelter(P,n),selfShadow=carOcclusion(P+n*.008,.0026);
  float shade=sunShadow*selfShadow;
  float sky=smoothstep(-.32,.32,R.z);
- vec4 sampledPaint=part==17?texture(livery,paintUV):vec4(C,1.);
+ vec4 sampledPaint=(part==17${id==="works"?"||part==9||part==19||part==20":""})?texture(livery,paintUV):vec4(C,1.);
  if(part==17&&sampledPaint.a<.48)discard;
  vec3 tint=sampledPaint.rgb;
+ ${id==="works"?`bool tailOptic=rest.y<-1.75&&abs(rest.x)>.34&&rest.z>.64&&rest.z<.94&&(part==9||part==19||part==2);
+ vec2 chrom=rest.xz*vec2(83.,112.);
+ vec2 footprint=max(fwidth(chrom),vec2(.0001));
+ float resolved=1.-smoothstep(.42,1.15,max(footprint.x,footprint.y));
+ vec2 cell=fract(chrom);
+ float ribs=.5+.5*cos(chrom.x*6.2831853);
+ float facets=1.-smoothstep(.19,.48,length((cell-.5)*vec2(.92,1.15)));
+ float seam=smoothstep(.40,.49,max(abs(cell.x-.5),abs(cell.y-.5)));
+ float prism=mix(.65,.33+.42*ribs+.44*facets-.19*seam,resolved);
+ if(tailOptic&&part!=2)tint*=.61+.66*prism;
+ if(part==9)tint=max(tint,vec3(.175,.008,.004));`:""}
+
  vec2 st=vec2(rest.x+rest.y*.884,rest.z+rest.y*.37);
  vec3 cloud=texture(grit,st*.97).rgb;
  vec3 fine=texture(grit,st*4.1+cloud.rb*.078).rgb;
  float spots=.48*cloud.g+.19*fine.b+.33*fine.g;
- float apron=1.-smoothstep(.12,.91,rest.z);
- float grime=smoothstep(.49,.61,spots+(.36-rest.z)*.30+state.w*.038);
- float mud=clamp(apron*(.06+.125*state.w)+grime*.74,0.,.92);
- ${wet?`mud*=.74;`:snow?`mud*=.80;`:k==="ger"?`mud*=.42;`:""}
+ // Each tyre throws a fan behind and above its own contact patch.
+ // Project the two axle plumes onto the sills/arches and rear pressure wake;
+ // only a trace of fine dust reaches upper panels. Rest coordinates make
+ // the deposits follow the actual vehicle, not the screen or camera.
+ float sideWall=smoothstep(.43,.77,abs(rest.x)),low=1.-smoothstep(.36,.98,rest.z);
+ float fArc=exp(-pow((rest.y-(${(sedan.half??1.275).toFixed(4)}-.43))/.62,2.));
+ float rArc=exp(-pow((rest.y+(${(sedan.half??1.275).toFixed(4)}+.20))/.66,2.));
+ float sill=sideWall*exp(-pow((rest.z-.28)/.23,2.))*smoothstep(-.12,.50,${(sedan.half??1.275).toFixed(4)}-rest.y);
+ float wake=smoothstep(.96,1.78,-rest.y)*(1.-smoothstep(.59,1.21,rest.z));
+ float density=sideWall*low*(soilState.x*fArc*.58+soilState.y*rArc*.77)+sill*(.17*soilState.x+.18*soilState.y)
+      +wake*soilState.z*.64;
+ float driftTrace=sideWall*exp(-pow((rest.z-.52-.09*sin(rest.y*3.))/.23,2.))*(fArc*.09*soilState.x+rArc*.19*soilState.y);
+ density+=driftTrace+.021*soilState.z*(1.-smoothstep(1.03,1.46,rest.z));
+ float flecks=smoothstep(.51,.70,spots+density*.32);
+ float mud=clamp(.018*low+density*(.18+.82*flecks),0.,${snow?".53":wet?".44":".43"});
+ ${k==="ger"?"mud*=.73;":""}
+ ${id==="works"?"if(part==20)mud*=.38;":""}
  bool paint=part==17||part==0||part==12||part==13;
  bool metal=part==3||part==14;
- bool lens=(part>=8&&part<=11)||part==15||part==16;
+ bool lens=(part>=8&&part<=11)||part==15||part==16${id==="works"?"||part==19":""};
  bool glass=part==2;
  bool rubber=part==4||part==5;
  if(part==6||part==7){mud=0.;tint*=.55;}
  if(rubber)mud=.65*mud+.14;
  if(metal||lens||glass)mud*=.35;
+ ${id==="works"?"if(part==20)mud*=.55;":""}
  // Texture-varying roughness preserves matte carbon, tyre and decal detail.
  float tone=max(tint.r,max(tint.g,tint.b));
  // Very dark regions in the GLB authoring atlas include uncoated carbon
@@ -187,11 +213,11 @@ void main(){
  // Saturated dark blue paint is not unpainted black carbon. Keep genuinely
  // neutral dark livery regions low-gloss.
  float gloss=part==17?max(smoothstep(.07,.32,tone),smoothstep(.045,.22,chroma)):1.;
- float paintGloss=mix(.62,.19,gloss);
+ float paintGloss=mix(.68,.33,gloss);
  float rough=paint?paintGloss:metal?.29:lens?.21:glass?.16:rubber?.88:part==1?.62:.73;
- rough=clamp(rough+mud*.37+(fine.r-.5)*.055,.15,.98);
+ rough=clamp(rough+mud*.53+(fine.r-.5)*.055,.15,.98);
  float metalness=metal?.84:part==18?.16:0.;
- vec3 dirt=${vec(splatter)}*(.64+.74*fine.r);
+ vec3 dirt=mix(${vec(splatter)},vec3(.76,.82,.87),soilState.w)*(.78+.42*fine.r);
  vec3 albedo=linearColour(mix(tint,dirt,mud));
  float localAO=clamp(.13+.99*irradiance,.17,1.);
  // Real vertex occlusion and wheel-arch height, not a screen-space vignette.
@@ -214,14 +240,17 @@ void main(){
  vec3 key=keyLight*nL*shade;
  vec3 f0=mix(vec3(.040),albedo,metalness);
  vec3 F=fresnel(f0,nV);
+ // Dielectric body paint is not metal. Its buried color layer keeps the
+ // diffuse pigment; the top clearcoat owns most grazing reflectance.
+ if(paint)F=min(F,vec3(.25));
  vec3 diffuse=albedo*(1.-metalness)*(1.-F)*(fill+key*1.20)*ao;
- vec3 envSpec=env*F*(.60+.40*ao)*(1.-.64*rough);
+ vec3 envSpec=env*F*(.60+.40*ao)*(1.-.64*rough)*(paint?.58:1.);
  vec3 spec=directBRDF(f0,filteredLobe(rough,n),nV,nL,nH,vH)*key*1.18;
  // Vehicle paint has a thin clear coat over the actual livery; a gentle
  // orange-peel modulation breaks perfect toy-like plastic highlights.
- float clear=paint?(1.-mud*.87)*mix(.12,1.,gloss):0.;
- float clearRough=filteredLobe(clamp(${wet?".090":".105"}+.28*mud+.26*(1.-gloss)+(fine.b-.5)*.020,.075,.48),n);
- vec3 Fcoat=fresnel(vec3(.049),nV)*clear;
+ float clear=paint?pow(1.-mud,2.35)*mix(.14,.79,gloss):0.;
+ float clearRough=filteredLobe(clamp(${wet?".147":".183"}+.48*mud+.24*(1.-gloss)+(fine.b-.5)*.030,.125,.68),n);
+ vec3 Fcoat=min(fresnel(vec3(.036),nV)*clear,vec3(.40));
  vec3 coated=vec3(0.);
  if(paint){
    // The base layer and smooth clearcoat need different filter footprints.
@@ -229,16 +258,21 @@ void main(){
    // for the coat. Restore the compressed bright-sky range, without adding
    // a fixed color or a screen-space highlight to the livery.
    vec3 coatEnv=linearColour(localIBL(R,clearRough*.64,reflectionMip));
-   float bright=max(coatEnv.r,max(coatEnv.g,coatEnv.b));
+   // HDR probes already contain real radiance. Never amplify a bright
+   // gravel/sky probe into a second light source on the dielectric panel.
+   // Bound broad reflection energy relative to the resolved pigment light;
+   // leave direct specular sun glints as a separate, localized lobe.
    #ifdef RALLY_HDR
-   // The float probe already contains unclipped sky/sun radiance.
-   float radiance=1.55+1.45*smoothstep(.08,.62,bright);
+   float radiance=.91;
    #else
-   float radiance=1.45+2.65*smoothstep(.08,.62,bright);
+   float radiance=1.08;
    #endif
    coated=coatEnv*Fcoat*(.73+.27*ao)*radiance;
+   float reflected=dot(coated,vec3(.2126,.7152,.0722));
+   float budget=max(.080,dot(diffuse,vec3(.2126,.7152,.0722))*.98)*(.86+.64*pow(1.-nV,3.));
+   coated*=min(1.,budget/max(.0001,reflected));
  }
- vec3 coatSun=directBRDF(vec3(.049),clearRough,nV,nL,nH,vH)*key*clear*1.08;
+ vec3 coatSun=directBRDF(vec3(.036),clearRough,nV,nL,nH,vH)*key*clear*.65;
  vec3 col=(diffuse+envSpec*(1.-.43*clear)+spec*(1.-.28*clear))*(1.-Fcoat)+coated+coatSun;
  if(part==14)col+=env*.08*(.4+.6*ao);
  float alpha=0.;
@@ -254,7 +288,8 @@ void main(){
    ${id==="works"?`// The stock STI's transparent lens shell must reveal its real lamp
    // reflector and emitter; keep the cabin windows laminated/tinted.
    float lampCover=smoothstep(1.47,1.73,abs(rest.y))*(1.-smoothstep(.99,1.06,rest.z));
-   alpha=mix(alpha,.24,lampCover);`:""}
+   alpha=mix(alpha,.24,lampCover);
+   if(tailOptic){col=col*(.50+.55*prism)+env*.075*prism;alpha=mix(alpha,.11+.12*prism,lampCover);}`:""}
  }
  // Analogue pedal pressure controls only real stop emitters. Keep the
  // existing red running lights, lens reflections, and unbraked livery.
@@ -274,13 +309,14 @@ void main(){
  if(lens){
    float brake=part==9?1.:part==8?.31:0.;
    float activeLight=${night?".48":wet?".25":".05"};
-   col+=vec3(.88,.027,.009)*brake*activeLight;
+   col+=vec3(.88,.027,.009)*brake*activeLight${id==="works"?"*(tailOptic?(.29+.82*prism):.82)":""};
    float stopCell=part==9?1.:part==8?.44*smoothstep(.49,.57,rest.z):0.;
-   col+=vec3(2.85,.062,.019)*stopCell*stop${id==="works"?"*1.45":""};
+   col+=vec3(2.85,.062,.019)*stopCell*stop${id==="works"?"*(tailOptic?(.14+.48*prism):.60)":""};
    if(part==10)col+=state.y*vec3(.80,.84,.90);
    if(part==16)col+=vec3(${night?"1.5":wet?".27":".016"});
    float fluting=smoothstep(.55,.93,sin(rest.x*470.))*(1.-smoothstep(.0015,.008,fwidth(rest.x)));
    col+=fluting*.052*env;
+   ${id==="works"?"if(tailOptic&&part>1)col=col*(.75+.36*prism)+env*.09*prism*resolved;":""}
  }else if(part==13)col+=albedo*${night?".23":".045"};
  // No camera-facing blue or amber night rim. A rim must come from a real
  // reflecting sky/tree/road, an actual lamp, or the resolved stage key.

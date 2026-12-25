@@ -1,7 +1,7 @@
 /* V37 shader-only verification; real renderer captures are separate. */
 'use strict';
 const fs=require('fs'),assert=require('node:assert/strict');
-const old=fs.readFileSync('dist/rally-51e79347d1ba7ef3.js','utf8'),s=fs.readFileSync('dist/rally.js','utf8');
+const old=fs.readFileSync('dist/rally-51e79347d1ba7ef3.js','utf8'),s=fs.readFileSync('dist/rally-579311c24dc5bbd4.js','utf8');
 const begin='var Os=`#version 300 es',end='`;var cabinCaptureFS=';
 function cut(x){const a=x.indexOf(begin),b=x.indexOf(end,a);assert(a>0&&b>a);return {outside:x.slice(0,a)+x.slice(b),cabin:x.slice(a,b)};}
 const v=cut(s),baseline=cut(old);

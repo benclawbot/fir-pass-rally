@@ -5260,13 +5260,13 @@ void main(){
 
 // +Y forward, +Z up. Render poses never feed values back into the tyre model.
 const works={
-  "file": "subaru22b-c0345e61e7ecbf4f.bin.gz",
-  "vertices": 65496,
-  "triangles": 74534,
-  "bytes": 1213962,
-  "sha256": "c0345e61e7ecbf4fb560ff01f464f5f2f626c10264db427cc99fa92a2267a2ed",
-  "paint": "subaru22b-paint-0b433aa3d5c9898a.webp",
-  "paintSha": "0b433aa3d5c9898a44550632f40ddea9f6ed050e561b283a36e655d509e124aa",
+  "file": "subaru22b-v52-94a04b6fb4185972.bin.gz",
+  "vertices": 65520,
+  "triangles": 74546,
+  "bytes": 1214294,
+  "sha256": "94a04b6fb418597276723c8ba0081d6c9112d63fbef11eba6930b2c464e28e89",
+  "paint": "subaru22b-v52-paint-3ed993d370b199e3.webp",
+  "paintSha": "3ed993d370b199e30a48e4a44df81efdb0dc1a289cf46cd94196230cc601d2c1",
   "track": 0.785,
   "half": 1.275,
   "radius": 0.339
@@ -5415,7 +5415,7 @@ function chaseFrame(frame,car,aspect,profile=roadFeelProfile(car,Math.hypot(car.
     sprayDepth:stage?.typ==="wal"&&car.d>=831&&car.d<=847?.035+.16*Math.sin(Math.PI*(car.d-831)/16):undefined,
     sprayGround:car.c.heightAt,
     burnSpeed:car.burnSpeed,rearWheelSpeed:car.burnSpeed||car.skid?.wheel||car.vel*(1-car.rearLock),frontWheelSpeed:car.skid?.frontWheel??car.vel,
-    throttle:car.gas||0,grip:surface(stage,car.d).grip};
+    throttle:car.gas||0,grip:surface(stage,car.d).grip,soilState:rallyDirtRead(car)};
 }
 // Replay-only cameras. Every pose is a function of the recorded stage clock;
 // scrubbing/reversing the replay reproduces the same lens and camera position.
@@ -5881,6 +5881,7 @@ function makeVehicle(gl,mesh,stage,small,bind,compile){
   gl.uniformMatrix4fv(u.vSun,false,sceneSun);
   gl.uniform4fv(u.eye,x.eye);gl.uniform4fv(u.info,x.info);
   gl.uniform4f(u.state,v.brake,x.gear<0?1:0,x.ambient,Math.min(1,Math.max(0,x.s*.002)));
+  gl.uniform4fv(u.soilState,v.soilState||[0,0,0,0]);
   gl.drawElements(gl.TRIANGLES,buffers.solid,gl.UNSIGNED_INT,0);
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   gl.depthMask(false);
@@ -5979,7 +5980,7 @@ uniform sampler2D probe,oldProbe;
 uniform vec4 probeBlend,previousOrigin,currentOrigin;
 centroid in vec3 P,N,C,rest;
 flat in int part;
-uniform vec4 eye,info,state;
+uniform vec4 eye,info,state,soilState;
 uniform sampler2D grit;
 out vec4 pixel;
 ${sceneryLight(k)}
@@ -6062,25 +6063,51 @@ void main(){
  float sunShadow=shelter(P,n),selfShadow=carOcclusion(P+n*.008,.0026);
  float shade=sunShadow*selfShadow;
  float sky=smoothstep(-.32,.32,R.z);
- vec4 sampledPaint=part==17?texture(livery,paintUV):vec4(C,1.);
+ vec4 sampledPaint=(part==17${id==="works"?"||part==9||part==19||part==20":""})?texture(livery,paintUV):vec4(C,1.);
  if(part==17&&sampledPaint.a<.48)discard;
  vec3 tint=sampledPaint.rgb;
+ ${id==="works"?`bool tailOptic=rest.y<-1.75&&abs(rest.x)>.34&&rest.z>.64&&rest.z<.94&&(part==9||part==19||part==2);
+ vec2 chrom=rest.xz*vec2(83.,112.);
+ vec2 footprint=max(fwidth(chrom),vec2(.0001));
+ float resolved=1.-smoothstep(.42,1.15,max(footprint.x,footprint.y));
+ vec2 cell=fract(chrom);
+ float ribs=.5+.5*cos(chrom.x*6.2831853);
+ float facets=1.-smoothstep(.19,.48,length((cell-.5)*vec2(.92,1.15)));
+ float seam=smoothstep(.40,.49,max(abs(cell.x-.5),abs(cell.y-.5)));
+ float prism=mix(.65,.33+.42*ribs+.44*facets-.19*seam,resolved);
+ if(tailOptic&&part!=2)tint*=.61+.66*prism;
+ if(part==9)tint=max(tint,vec3(.175,.008,.004));`:""}
+
  vec2 st=vec2(rest.x+rest.y*.884,rest.z+rest.y*.37);
  vec3 cloud=texture(grit,st*.97).rgb;
  vec3 fine=texture(grit,st*4.1+cloud.rb*.078).rgb;
  float spots=.48*cloud.g+.19*fine.b+.33*fine.g;
- float apron=1.-smoothstep(.12,.91,rest.z);
- float grime=smoothstep(.49,.61,spots+(.36-rest.z)*.30+state.w*.038);
- float mud=clamp(apron*(.06+.125*state.w)+grime*.74,0.,.92);
- ${wet?`mud*=.74;`:snow?`mud*=.80;`:k==="ger"?`mud*=.42;`:""}
+ // Each tyre throws a fan behind and above its own contact patch.
+ // Project the two axle plumes onto the sills/arches and rear pressure wake;
+ // only a trace of fine dust reaches upper panels. Rest coordinates make
+ // the deposits follow the actual vehicle, not the screen or camera.
+ float sideWall=smoothstep(.43,.77,abs(rest.x)),low=1.-smoothstep(.36,.98,rest.z);
+ float fArc=exp(-pow((rest.y-(${(sedan.half??1.275).toFixed(4)}-.43))/.62,2.));
+ float rArc=exp(-pow((rest.y+(${(sedan.half??1.275).toFixed(4)}+.20))/.66,2.));
+ float sill=sideWall*exp(-pow((rest.z-.28)/.23,2.))*smoothstep(-.12,.50,${(sedan.half??1.275).toFixed(4)}-rest.y);
+ float wake=smoothstep(.96,1.78,-rest.y)*(1.-smoothstep(.59,1.21,rest.z));
+ float density=sideWall*low*(soilState.x*fArc*.58+soilState.y*rArc*.77)+sill*(.17*soilState.x+.18*soilState.y)
+      +wake*soilState.z*.64;
+ float driftTrace=sideWall*exp(-pow((rest.z-.52-.09*sin(rest.y*3.))/.23,2.))*(fArc*.09*soilState.x+rArc*.19*soilState.y);
+ density+=driftTrace+.021*soilState.z*(1.-smoothstep(1.03,1.46,rest.z));
+ float flecks=smoothstep(.51,.70,spots+density*.32);
+ float mud=clamp(.018*low+density*(.18+.82*flecks),0.,${snow?".53":wet?".44":".43"});
+ ${k==="ger"?"mud*=.73;":""}
+ ${id==="works"?"if(part==20)mud*=.38;":""}
  bool paint=part==17||part==0||part==12||part==13;
  bool metal=part==3||part==14;
- bool lens=(part>=8&&part<=11)||part==15||part==16;
+ bool lens=(part>=8&&part<=11)||part==15||part==16${id==="works"?"||part==19":""};
  bool glass=part==2;
  bool rubber=part==4||part==5;
  if(part==6||part==7){mud=0.;tint*=.55;}
  if(rubber)mud=.65*mud+.14;
  if(metal||lens||glass)mud*=.35;
+ ${id==="works"?"if(part==20)mud*=.55;":""}
  // Texture-varying roughness preserves matte carbon, tyre and decal detail.
  float tone=max(tint.r,max(tint.g,tint.b));
  // Very dark regions in the GLB authoring atlas include uncoated carbon
@@ -6089,11 +6116,11 @@ void main(){
  // Saturated dark blue paint is not unpainted black carbon. Keep genuinely
  // neutral dark livery regions low-gloss.
  float gloss=part==17?max(smoothstep(.07,.32,tone),smoothstep(.045,.22,chroma)):1.;
- float paintGloss=mix(.62,.19,gloss);
+ float paintGloss=mix(.68,.33,gloss);
  float rough=paint?paintGloss:metal?.29:lens?.21:glass?.16:rubber?.88:part==1?.62:.73;
- rough=clamp(rough+mud*.37+(fine.r-.5)*.055,.15,.98);
+ rough=clamp(rough+mud*.53+(fine.r-.5)*.055,.15,.98);
  float metalness=metal?.84:part==18?.16:0.;
- vec3 dirt=${vec(splatter)}*(.64+.74*fine.r);
+ vec3 dirt=mix(${vec(splatter)},vec3(.76,.82,.87),soilState.w)*(.78+.42*fine.r);
  vec3 albedo=linearColour(mix(tint,dirt,mud));
  float localAO=clamp(.13+.99*irradiance,.17,1.);
  // Real vertex occlusion and wheel-arch height, not a screen-space vignette.
@@ -6116,14 +6143,17 @@ void main(){
  vec3 key=keyLight*nL*shade;
  vec3 f0=mix(vec3(.040),albedo,metalness);
  vec3 F=fresnel(f0,nV);
+ // Dielectric body paint is not metal. Its buried color layer keeps the
+ // diffuse pigment; the top clearcoat owns most grazing reflectance.
+ if(paint)F=min(F,vec3(.25));
  vec3 diffuse=albedo*(1.-metalness)*(1.-F)*(fill+key*1.20)*ao;
- vec3 envSpec=env*F*(.60+.40*ao)*(1.-.64*rough);
+ vec3 envSpec=env*F*(.60+.40*ao)*(1.-.64*rough)*(paint?.58:1.);
  vec3 spec=directBRDF(f0,filteredLobe(rough,n),nV,nL,nH,vH)*key*1.18;
  // Vehicle paint has a thin clear coat over the actual livery; a gentle
  // orange-peel modulation breaks perfect toy-like plastic highlights.
- float clear=paint?(1.-mud*.87)*mix(.12,1.,gloss):0.;
- float clearRough=filteredLobe(clamp(${wet?".090":".105"}+.28*mud+.26*(1.-gloss)+(fine.b-.5)*.020,.075,.48),n);
- vec3 Fcoat=fresnel(vec3(.049),nV)*clear;
+ float clear=paint?pow(1.-mud,2.35)*mix(.14,.79,gloss):0.;
+ float clearRough=filteredLobe(clamp(${wet?".147":".183"}+.48*mud+.24*(1.-gloss)+(fine.b-.5)*.030,.125,.68),n);
+ vec3 Fcoat=min(fresnel(vec3(.036),nV)*clear,vec3(.40));
  vec3 coated=vec3(0.);
  if(paint){
    // The base layer and smooth clearcoat need different filter footprints.
@@ -6131,16 +6161,21 @@ void main(){
    // for the coat. Restore the compressed bright-sky range, without adding
    // a fixed color or a screen-space highlight to the livery.
    vec3 coatEnv=linearColour(localIBL(R,clearRough*.64,reflectionMip));
-   float bright=max(coatEnv.r,max(coatEnv.g,coatEnv.b));
+   // HDR probes already contain real radiance. Never amplify a bright
+   // gravel/sky probe into a second light source on the dielectric panel.
+   // Bound broad reflection energy relative to the resolved pigment light;
+   // leave direct specular sun glints as a separate, localized lobe.
    #ifdef RALLY_HDR
-   // The float probe already contains unclipped sky/sun radiance.
-   float radiance=1.55+1.45*smoothstep(.08,.62,bright);
+   float radiance=.91;
    #else
-   float radiance=1.45+2.65*smoothstep(.08,.62,bright);
+   float radiance=1.08;
    #endif
    coated=coatEnv*Fcoat*(.73+.27*ao)*radiance;
+   float reflected=dot(coated,vec3(.2126,.7152,.0722));
+   float budget=max(.080,dot(diffuse,vec3(.2126,.7152,.0722))*.98)*(.86+.64*pow(1.-nV,3.));
+   coated*=min(1.,budget/max(.0001,reflected));
  }
- vec3 coatSun=directBRDF(vec3(.049),clearRough,nV,nL,nH,vH)*key*clear*1.08;
+ vec3 coatSun=directBRDF(vec3(.036),clearRough,nV,nL,nH,vH)*key*clear*.65;
  vec3 col=(diffuse+envSpec*(1.-.43*clear)+spec*(1.-.28*clear))*(1.-Fcoat)+coated+coatSun;
  if(part==14)col+=env*.08*(.4+.6*ao);
  float alpha=0.;
@@ -6156,7 +6191,8 @@ void main(){
    ${id==="works"?`// The stock STI's transparent lens shell must reveal its real lamp
    // reflector and emitter; keep the cabin windows laminated/tinted.
    float lampCover=smoothstep(1.47,1.73,abs(rest.y))*(1.-smoothstep(.99,1.06,rest.z));
-   alpha=mix(alpha,.24,lampCover);`:""}
+   alpha=mix(alpha,.24,lampCover);
+   if(tailOptic){col=col*(.50+.55*prism)+env*.075*prism;alpha=mix(alpha,.11+.12*prism,lampCover);}`:""}
  }
  // Analogue pedal pressure controls only real stop emitters. Keep the
  // existing red running lights, lens reflections, and unbraked livery.
@@ -6176,13 +6212,14 @@ void main(){
  if(lens){
    float brake=part==9?1.:part==8?.31:0.;
    float activeLight=${night?".48":wet?".25":".05"};
-   col+=vec3(.88,.027,.009)*brake*activeLight;
+   col+=vec3(.88,.027,.009)*brake*activeLight${id==="works"?"*(tailOptic?(.29+.82*prism):.82)":""};
    float stopCell=part==9?1.:part==8?.44*smoothstep(.49,.57,rest.z):0.;
-   col+=vec3(2.85,.062,.019)*stopCell*stop${id==="works"?"*1.45":""};
+   col+=vec3(2.85,.062,.019)*stopCell*stop${id==="works"?"*(tailOptic?(.14+.48*prism):.60)":""};
    if(part==10)col+=state.y*vec3(.80,.84,.90);
    if(part==16)col+=vec3(${night?"1.5":wet?".27":".016"});
    float fluting=smoothstep(.55,.93,sin(rest.x*470.))*(1.-smoothstep(.0015,.008,fwidth(rest.x)));
    col+=fluting*.052*env;
+   ${id==="works"?"if(tailOptic&&part>1)col=col*(.75+.36*prism)+env*.09*prism*resolved;":""}
  }else if(part==13)col+=albedo*${night?".23":".045"};
  // No camera-facing blue or amber night rim. A rim must come from a real
  // reflecting sky/tree/road, an actual lamp, or the resolved stage key.
@@ -6923,7 +6960,7 @@ const RallyBarriers=(()=>{
  }
  return {prepare,begin,reset,resolve,finishTerrain,propRenderer,dimensions};
 })();
-/* END_WORLD_BARRIER_CONTACTS */function ie(r,e){let t=Y(e+50,0,r.road.length-1.001),n=Math.floor(t);return r.road[n].map((i,s)=>ne(i,r.road[n+1][s],t-n))}function yi(){return{t:0,d:0,lat:0,yaw:0,slip:0,vel:0,side:0,steer:0,rackTrim:0,roadWheelAngle:null,rearLock:0,handPressure:0,skid:null,brake:0,frontSpin:0,rearSpin:0,burnSpeed:0,limiting:false,landingCount:0,landingShake:0,bumpV:0,lastGroundY:null,airPitch:0,airPitchV:0,lastLandingTime:0,roll:0,pitch:0,gear:1,shift:0,dir:0,rev:1150,gas:0,hits:0,crash:0,deny:0,clock:0,reverse:0,reverseByBrake:false,launchHold:false,launchBrakeOnly:0,override:0,off:0,heave:0,grade:0,crossfall:0,rough:0,cooldown:0,recoveries:0,rested:0}}function rs(r){let e=new Map;for(let[t,n,i=.16]of r.solid||[]){let[s,a,o,l]=ie(r,t),c={x:s+Ne(l)*n,y:a-Ae(l)*n,r:i},h=Math.floor(t/6);for(let u=h-1;u<=h+1;u++)e.has(u)||e.set(u,[]),e.get(u).push(c)}return e}function as(r,e=!1){if(this.shift>0||this.done||!r)return!1;let t=this.gear+Math.sign(r);return t||(t+=Math.sign(r)),t>6||t<-1||(t===-1||this.gear===-1)&&_e(this.vel)>.58||rallyRawRPM(this.vel,t)>8900?(this.deny=.35,!1):((t===-1||this.gear===-1)&&(this.vel=0),this.gear=t,this.shift=.164,this.dir=r,this.deny=0,this.override=e?1.6:0,this.reverse=0,this.reverseByBrake=false,this.launchHold=false,this.launchBrakeOnly=0,!0)}function os(){if(this.demo||this.done)return!1;this.airWorld=null;this.airV=0;this.air=0;this.bump=0;this.airborne=false;this.airTrim=0;this.lastLanding=0;let{t:r,d:e,clock:t,hits:n,running:i,recoveries:s}=this;return Object.assign(this,yi(),{t:r,d:e,clock:t,hits:n,running:i,recoveries:s+1}),!0}function al(r,e){e>1.5&&r.cooldown<=0&&(r.hits++,r.cooldown=.26,r.crash=Y(.068*e,.18,1))}function ol(r,e,t){if(r.c.roadside)return RallyBarriers.resolve(r,e,t);let[n,i,s,a,o,l]=t,c=r.cells.get(Math.floor(r.d/6))||[],h=Ae(a),u=Ne(a),f=Ae(r.yaw),d=Ne(r.yaw),p=f*r.vel+d*r.side,g=d*r.vel-f*r.side,m=r.d;function _(b,S,M,I){let w=I*(d*b-f*S),D=p*b+g*S+r.slip*w;if(r.lat+=M*b,r.d+=M*S,D>=0)return;al(r,-D);let U=-D*1.07/(1+w*w*.47);p+=U*b,g+=U*S,r.slip=Y(r.slip+U*w*.47,-2.6,2.6)}if(_e(r.lat)>l-.85)for(let b of c){let S=b.x-n,M=b.y-i,I=r.lat-(u*S-h*M),w=r.d-m-(h*S+u*M);if(_e(I)>3.1||_e(w)>3.1)continue;let D=Y(-(I*f+w*d),-1.152,1.194);I+=D*f,w+=D*d;let U=ss(I,w);U<.835+b.r&&_(I/ge(1e-5,U),w/ge(1e-5,U),.835+b.r-U,D)}let y=l+10.65;_e(r.lat)>y&&_(-vi(r.lat),0,_e(r.lat)-y,0),r.d<-24&&_(0,1,-24-r.d,0),r.vel=f*p+d*g,r.side=d*p-f*g}function ll(r,e,t){let n=vi(e),i=ge(0,_e(e)-t);return-.114*kt(i*2,1)+kt(1,i/3)*(.24*Ae(r*.23+2*n+e*.31)+.2*Ae(1.3*e+r*.58)+.09*Ne(r*1.2+e*4))+i*(.119+.142*Ae(r*.04+n*1.4)+.09*Ne(r*.078)+.064*Ae(e*.7))}function yn(r,e,t){let n=r.d+e,i=r.lat+t,[s,a,o,l,c,h]=ie(r.c,n);if(r.c.heightAt&&Math.abs(r.lat)>h-1.25){
+/* END_WORLD_BARRIER_CONTACTS */function ie(r,e){let t=Y(e+50,0,r.road.length-1.001),n=Math.floor(t);return r.road[n].map((i,s)=>ne(i,r.road[n+1][s],t-n))}function yi(){return{t:0,d:0,lat:0,yaw:0,slip:0,vel:0,side:0,steer:0,rackTrim:0,dirtFront:0,dirtRear:0,dirtWake:0,roadWheelAngle:null,rearLock:0,handPressure:0,skid:null,brake:0,frontSpin:0,rearSpin:0,burnSpeed:0,limiting:false,landingCount:0,landingShake:0,bumpV:0,lastGroundY:null,airPitch:0,airPitchV:0,lastLandingTime:0,roll:0,pitch:0,gear:1,shift:0,dir:0,rev:1150,gas:0,hits:0,crash:0,deny:0,clock:0,reverse:0,reverseByBrake:false,launchHold:false,launchBrakeOnly:0,override:0,off:0,heave:0,grade:0,crossfall:0,rough:0,cooldown:0,recoveries:0,rested:0}}function rs(r){let e=new Map;for(let[t,n,i=.16]of r.solid||[]){let[s,a,o,l]=ie(r,t),c={x:s+Ne(l)*n,y:a-Ae(l)*n,r:i},h=Math.floor(t/6);for(let u=h-1;u<=h+1;u++)e.has(u)||e.set(u,[]),e.get(u).push(c)}return e}function as(r,e=!1){if(this.shift>0||this.done||!r)return!1;let t=this.gear+Math.sign(r);return t||(t+=Math.sign(r)),t>6||t<-1||(t===-1||this.gear===-1)&&_e(this.vel)>.58||rallyRawRPM(this.vel,t)>8900?(this.deny=.35,!1):((t===-1||this.gear===-1)&&(this.vel=0),this.gear=t,this.shift=.164,this.dir=r,this.deny=0,this.override=e?1.6:0,this.reverse=0,this.reverseByBrake=false,this.launchHold=false,this.launchBrakeOnly=0,!0)}function os(){if(this.demo||this.done)return!1;this.airWorld=null;this.airV=0;this.air=0;this.bump=0;this.airborne=false;this.airTrim=0;this.lastLanding=0;let{t:r,d:e,clock:t,hits:n,running:i,recoveries:s}=this;return Object.assign(this,yi(),{t:r,d:e,clock:t,hits:n,running:i,recoveries:s+1}),!0}function al(r,e){e>1.5&&r.cooldown<=0&&(r.hits++,r.cooldown=.26,r.crash=Y(.068*e,.18,1))}function ol(r,e,t){if(r.c.roadside)return RallyBarriers.resolve(r,e,t);let[n,i,s,a,o,l]=t,c=r.cells.get(Math.floor(r.d/6))||[],h=Ae(a),u=Ne(a),f=Ae(r.yaw),d=Ne(r.yaw),p=f*r.vel+d*r.side,g=d*r.vel-f*r.side,m=r.d;function _(b,S,M,I){let w=I*(d*b-f*S),D=p*b+g*S+r.slip*w;if(r.lat+=M*b,r.d+=M*S,D>=0)return;al(r,-D);let U=-D*1.07/(1+w*w*.47);p+=U*b,g+=U*S,r.slip=Y(r.slip+U*w*.47,-2.6,2.6)}if(_e(r.lat)>l-.85)for(let b of c){let S=b.x-n,M=b.y-i,I=r.lat-(u*S-h*M),w=r.d-m-(h*S+u*M);if(_e(I)>3.1||_e(w)>3.1)continue;let D=Y(-(I*f+w*d),-1.152,1.194);I+=D*f,w+=D*d;let U=ss(I,w);U<.835+b.r&&_(I/ge(1e-5,U),w/ge(1e-5,U),.835+b.r-U,D)}let y=l+10.65;_e(r.lat)>y&&_(-vi(r.lat),0,_e(r.lat)-y,0),r.d<-24&&_(0,1,-24-r.d,0),r.vel=f*p+d*g,r.side=d*p-f*g}function ll(r,e,t){let n=vi(e),i=ge(0,_e(e)-t);return-.114*kt(i*2,1)+kt(1,i/3)*(.24*Ae(r*.23+2*n+e*.31)+.2*Ae(1.3*e+r*.58)+.09*Ne(r*1.2+e*4))+i*(.119+.142*Ae(r*.04+n*1.4)+.09*Ne(r*.078)+.064*Ae(e*.7))}function yn(r,e,t){let n=r.d+e,i=r.lat+t,[s,a,o,l,c,h]=ie(r.c,n);if(r.c.heightAt&&Math.abs(r.lat)>h-1.25){
  const [x,y,,angle]=ie(r.c,r.d);
  const z=r.c.heightAt(x+Math.cos(angle)*i+Math.sin(angle)*e,y-Math.sin(angle)*i+Math.cos(angle)*e);
  if(z!=null)return z;
@@ -7397,10 +7434,41 @@ function rallyPreviewStart(car){
  cl(car,1/60);RallyStage.suspension(car,1/60);
 }
 /* END_PREVIEW_AUTOPILOT */
+/* V52 — wheel-driven visual contamination, independent of traction/handling.
+ * Integrate deposition from actual rolling/slipping tyres on grounded steps;
+ * retain it while parked and store it on the replay tape. This is a bounded
+ * visual state only; it never feeds a force, grip, velocity or input. */
+function rallyDirtSource(car){
+ const k=car.c.stage?.typ||"fir",mat=RallyStage.surface(car.c.stage,car.d),sat=x=>Math.max(0,Math.min(1,x));
+ let density={fir:.38,fin:.88,por:.86,sar:1,alp:.28,swe:.88,ger:.23,wal:1}[k]??.55;
+ if(k==="por")density*=.26+.74*sat((.95-mat.grip)/.22);
+ const snow=k==="swe"?1:k==="alp"?sat((.67-mat.grip)/.28):0;
+ if(k==="alp")density+=.62*snow;
+ if(k==="wal"&&car.d>=831&&car.d<=847)density=Math.max(density,1.1);
+ return {density:Math.min(1.25,density+.32*sat(car.off||0)),snow};
+}
+function rallyDirtTick(car,dt){
+ if(!(dt>0)||car.airborne)return;
+ const m=rallyDirtSource(car),v=Math.abs(car.vel||0),lateral=Math.abs(car.side||0),clamp=x=>Math.max(0,Math.min(1,x));
+ const fw=Math.abs(car.skid?.frontWheel??car.vel??0),rw=Math.abs(car.burnSpeed||car.skid?.wheel||v*(1-(car.rearLock||0)));
+ const f=(fw+.42*Math.abs(fw-v)+.50*lateral)*m.density*dt;
+ const r=(rw+.74*Math.abs(rw-v)+.72*lateral)*m.density*dt;
+ car.dirtFront=clamp((car.dirtFront||0)+(1-(car.dirtFront||0))*f*.0025);
+ car.dirtRear=clamp((car.dirtRear||0)+(1-(car.dirtRear||0))*r*.0036);
+ car.dirtWake=clamp((car.dirtWake||0)+(1-(car.dirtWake||0))*(.20*f+.80*r)*.0020);
+}
+function rallyDirtRead(car){
+ const m=rallyDirtSource(car),travel=Math.max(0,car.d||0);
+ // Fixed-distance seed for menu previews starting part way along a stage or
+ // diagnostic direct poses. Actual wheel deposition can exceed this floor.
+ const expected=rate=>1-Math.exp(-m.density*travel*rate);
+ return [Math.max(expected(.0025),car.dirtFront||0),Math.max(expected(.0036),car.dirtRear||0),Math.max(expected(.0020),car.dirtWake||0),m.snow];
+}
 var{sin:le,cos:vs,abs:xl,sqrt:om,PI:ys,exp:Ms}=Math,wi=new C(1,0,0),Ss=new C(0,1,0),Mn=new C(0,0,1),lm=new C,it=(r,e,t)=>new O().makeTranslation(r,e,t),Re=(r,e)=>new O().makeRotationAxis(r,e),bs=(r,e,t,n)=>it(r,e,t).multiply(n).multiply(it(-r,-e,-t)),ws=(r,e)=>new C(0,r,e).normalize(),Sn=class{constructor(e){this.c=e,this.cells=rs(e),this.reset(!0)}reset(e=!1){RallyBarriers.reset(this);this.airWorld=null,this.airV=0,this.air=0,this.bump=0,this.airborne=false,this.airTrim=0,this.lastLanding=0,Object.assign(this,yi()),this.demo=e,this.done=!1,this.running=!1,e?rallyPreviewStart(this):this.tick(0,{})}change(e,t=!1){return as.call(this,e,t)}recover(){return os.call(this)}tick(e,t){if((this.demo||this.c.stage||this.airborne)&&e>1/120+1e-8){const steps=Math.ceil(e*120-1e-8);for(let k=0;k<steps&&!this.done;k++)this.tick(e/steps,t);return}if(!this.done){if(this.t+=e,this.shift=Math.max(0,this.shift-e),this.deny=Math.max(0,this.deny-e),this.crash*=Ms(-e*7),this.demo){if(this.t>=20||this.d>=this.c.length-2){this.reset(!0);return}
  if(e>0){RallyBarriers.begin(this);ls.call(this,e,rallyPreviewInput(this));if(this.done){this.reset(!0);return}}
  }else{RallyBarriers.begin(this);ls.call(this,e,t);}
  const travel=e*this.vel/.339;
+ rallyDirtTick(this,e);
  this.frontSpin=(this.frontSpin-(this.skid?e*this.skid.frontWheel/.339:travel))%6.283185307179586;
  this.rearSpin=(this.rearSpin-(this.burnSpeed?e*this.burnSpeed/.339:this.skid?e*this.skid.wheel/.339:travel*(1-this.rearLock)))%6.283185307179586;
  this.rev=ne(this.rev,Math.min(8900,this.burnSpeed?Mt(this.burnSpeed,this.gear):Mt(this.vel,this.gear)+(this.shift>0&&this.dir<0?320:0)+(this.airborne?this.gas*700:0)),1-Ms(-e*20));
@@ -7413,7 +7481,7 @@ var{sin:le,cos:vs,abs:xl,sqrt:om,PI:ys,exp:Ms}=Math,wi=new C(1,0,0),Ss=new C(0,1
  */
 const rallyReplayFields=["clock","d","lat","yaw","slip","vel","side","steer","roadWheelAngle",
  "rearLock","handPressure","brake","gas","frontSpin","rearSpin","burnSpeed","limiting","landingCount",
- "lastLanding","landingShake","bumpV","air","airTrim","airborne","bump","airPitch","airPitchV","airV",
+ "lastLanding","landingShake","dirtFront","dirtRear","dirtWake","bumpV","air","airTrim","airborne","bump","airPitch","airPitchV","airV",
  "roll","pitch","gear","shift","dir","rev","hits","crash","deny","off","heave","grade","crossfall",
  "rough","recoveries","running","done","skidWheel","skidFront","skidPresent","rackTrim"];
 const rallyReplayFlags=new Set(["limiting","airborne","running","done","skidPresent"]);
@@ -8187,12 +8255,28 @@ void main(){
  float spec=.013*up+.03*f+.042*shine;
  if(tag>=34&&tag<=39){
   vec3 texel=(tag==34||tag>=37)?texture(livery,uv).rgb:C;
-  vec2 xy=cabinMaterialUV(rest,n);vec3 finish=cabinFinish(xy);
-  float sc=cabinWearMark(xy,vec2(.18,.13),.46,.00038);
-  float pat=tag==35?(.77+.42*texture(flock,uv*.95).b):(.93+.16*finish.x+.27*finish.y);
-  c=texel*(.39+.43*up+.31*facing+.15*rim)*pat+vec3(.073,.077,.081)*(sc*.22+finish.z*.027);
-  glints=reflection(r,tag==35?3.6:2.85)*(.025+.046*narrow);
-  spec=tag==35?.005+.011*shine:.007+.035*shine;
+  // V52 molded plastic: object-space 2.2 mm irregular pebble normal,
+  // physically filtered pores and light satin handling wear. Atlas chart is
+  // independent of the original UVs so instrument lettering stays legible.
+  vec2 xy=groupID==1?rest.xz:cabinMaterialUV(rest,n);vec3 finish=cabinFinish(xy);
+  vec2 guv=xy/.18,grainCoord=(vec2(1200.5,2100.5)+fract(guv)*511.)/4096.;
+  vec4 grain=textureGrad(livery,grainCoord,dFdx(guv)*(511./4096.),dFdy(guv)*(511./4096.));
+  float blueFabric=tag==35?smoothstep(.045,.24,texel.b-texel.r):0.;
+  float textureMask=tag==34?1.-.72*smoothstep(.23,.56,max(texel.r,max(texel.g,texel.b))):1.;
+  float bumpMask=textureMask*(1.-.72*blueFabric);
+  vec3 tangent=normalize(cross(n,abs(n.z)>.91?vec3(1,0,0):vec3(0,0,1)));
+  vec3 bitangent=normalize(cross(n,tangent));
+  vec3 bent=normalize(n+(grain.r-.5)*tangent*.93*bumpMask+(grain.g-.5)*bitangent*.93*bumpMask);
+  float bu=sat(.54+.44*bent.z+.21*bent.y),bf=sat(dot(bent,normalize(vec3(.31,.54,.85))));
+  float br=sat(dot(bent,normalize(vec3(-.75,.17,.65))));
+  float sc=cabinWearMark(xy,vec2(.15,.11),.43,.00044);
+  float pat=(.92+(grain.b-.48)*.68*textureMask+.41*finish.x+.61*finish.y);
+  pat=mix(pat,.76+.48*texture(flock,uv*.95).b,blueFabric);
+  texel=max(texel,vec3(.058)*textureMask);
+  c=texel*(.40+.44*bu+.32*bf+.15*br)*pat+vec3(.086,.090,.096)*(sc*.34+finish.z*.068)*textureMask;
+  vec3 rr=reflect(-view,bent);float bumpShine=lights(rr,.26);
+  glints=reflection(rr,mix(2.20,3.80,grain.a))*(.037+.085*narrow*(1.-.30*blueFabric));
+  spec=(.009+.055*bumpShine*(1.-.50*grain.a))*(1.-.70*blueFabric);
   if(tag==37){c=reflection(r,1.35)*.63+vec3(.025,.027,.030);glints=vec3(0.);spec=.006;ao=1.;}
   if(tag>=38){c=max(c,vec3(.52,.12,.08));glints=vec3(0.);spec=0.;ao=1.;}
  }else if(tag>=20&&tag<34){
@@ -10161,7 +10245,7 @@ let garageAxis=0;
 /* GARAGE_STUDIO */
 // The same current fleet descriptors, packs and atlas bytes that drive races.
 // Thumbnails are generated by this renderer; see tools/trace_garage.cjs.
-const garageIdentity={"i20":{"mesh":"2db412106d90cea80da7174664e644fd3a36da9ba035cc4e252934531e109a69","paint":"ef8f552b8bebd04289f44a35a556b7ac9dac825f7ff637fe657a499fa4f2c8a3","thumb":"i20-view-840c7c37ea2072f7.webp","thumbSha":"840c7c37ea2072f72b06801da2ee3ba1677da1092650d8c41584b11d045cafe3"},"a3":{"mesh":"158bed89f3da9e6de87a155ad91ec376d8b96a1e7c10dcce81c1a55cf1268754","paint":"3d24ad26ea71610505a1da6ee8c66fe62d9e9ce3fea5d68501c057cee0f1ed3a","thumb":"a3-view-8995f0df08b25911.webp","thumbSha":"8995f0df08b25911dc564ea6bfe700496ee2c731226224e16b9e226ac5fb8f38"},"gr":{"mesh":"9d1c7f9d772a9137ce49edcdeb8e36fe3fd4358a6a1fa2503af71d2e3bfb1326","paint":"9f253aedfc157329059592324d0fcd228ebe9e68a5709bafb15001e0e475f435","thumb":"gr-view-83e9b37801d0eb62.webp","thumbSha":"83e9b37801d0eb62235299071513956ecaa6ea99440dddc84b4cf1b57819202d"},"works":{"mesh":"c0345e61e7ecbf4fb560ff01f464f5f2f626c10264db427cc99fa92a2267a2ed","paint":"0b433aa3d5c9898a44550632f40ddea9f6ed050e561b283a36e655d509e124aa","thumb":"subaru22b-view-9cf4afa5d2e2d991.webp","thumbSha":"9cf4afa5d2e2d991a4c3922a414574f2f21947946a20f2edc7a861f22c7433dd"}};
+const garageIdentity={"i20":{"mesh":"2db412106d90cea80da7174664e644fd3a36da9ba035cc4e252934531e109a69","paint":"ef8f552b8bebd04289f44a35a556b7ac9dac825f7ff637fe657a499fa4f2c8a3","thumb":"i20-view-840c7c37ea2072f7.webp","thumbSha":"840c7c37ea2072f72b06801da2ee3ba1677da1092650d8c41584b11d045cafe3"},"a3":{"mesh":"158bed89f3da9e6de87a155ad91ec376d8b96a1e7c10dcce81c1a55cf1268754","paint":"3d24ad26ea71610505a1da6ee8c66fe62d9e9ce3fea5d68501c057cee0f1ed3a","thumb":"a3-view-8995f0df08b25911.webp","thumbSha":"8995f0df08b25911dc564ea6bfe700496ee2c731226224e16b9e226ac5fb8f38"},"gr":{"mesh":"9d1c7f9d772a9137ce49edcdeb8e36fe3fd4358a6a1fa2503af71d2e3bfb1326","paint":"9f253aedfc157329059592324d0fcd228ebe9e68a5709bafb15001e0e475f435","thumb":"gr-view-83e9b37801d0eb62.webp","thumbSha":"83e9b37801d0eb62235299071513956ecaa6ea99440dddc84b4cf1b57819202d"},"works":{"mesh":"94a04b6fb418597276723c8ba0081d6c9112d63fbef11eba6930b2c464e28e89","paint":"3ed993d370b199e30a48e4a44df81efdb0dc1a289cf46cd94196230cc601d2c1","thumb":"subaru22b-v52-view-2ac469897c1d9d51.webp","thumbSha":"2ac469897c1d9d51aaf0caf7c54b1c11f37d7cbc8b084668b50aad6302ca8705"}};
 const studioProj=`
 uniform vec4 view;
 vec3 cameraAxis(){return normalize(vec3(view.xy,.31));}
@@ -10246,12 +10330,17 @@ void main(){
  vec3 V=normalize(cameraEye()-P),n=normalize(N);if(dot(n,V)<0.)n=-n;
  float nV=max(.04,dot(n,V)),nL=max(0.,dot(n,studioKey()));vec3 H=normalize(V+studioKey()),R=reflect(-V,n);
  float nH=max(dot(n,H),0.),vH=max(.025,dot(V,H));
- vec4 sampledPaint=part==17&&hasPaint!=0?texture(paint,st):vec4(C,1.);
+ vec4 sampledPaint=(part==17||(hasPaint==2&&(part==9||part==19||part==20)))&&hasPaint!=0?texture(paint,st):vec4(C,1.);
  if(part==17&&sampledPaint.a<.48)discard;
  vec3 tint=sampledPaint.rgb;
+ bool tailOptic=hasPaint==2&&P.y<-1.75&&abs(P.x)>.34&&P.z>.64&&P.z<.94&&(part==9||part==19||part==2);
+ vec2 ch=P.xz*vec2(83.,112.),cf=fract(ch);float fp=max(fwidth(ch.x),fwidth(ch.y));
+ float resolve=1.-smoothstep(.42,1.15,fp);
+ float prism=mix(.65,.33+.42*(.5+.5*cos(ch.x*6.2831853))+.44*(1.-smoothstep(.19,.48,length((cf-.5)*vec2(.92,1.15))))-.19*smoothstep(.40,.49,max(abs(cf.x-.5),abs(cf.y-.5))),resolve);
+ if(tailOptic&&part!=2)tint*=.61+.66*prism;
  bool paintLike=part==0||part==12||part==13||part==17;
  bool metal=part==3||part==14||part==5;
- bool glass=part==2,rubber=part==4,lens=part>=8&&part<=11||part==15||part==16||part==18;
+ bool glass=part==2,rubber=part==4,lens=part>=8&&part<=11||part==15||part==16||part==18||(hasPaint==2&&part==19);
  float tone=max(tint.r,max(tint.g,tint.b));
  float gloss=part==17?smoothstep(.055,.33,tone):1.;
  float rough=paintLike?mix(.64,.255,gloss):metal?(part==5?.37:.24):glass?.15:rubber?.89:lens?.23:part==1?.59:.76;
@@ -10274,13 +10363,14 @@ void main(){
   vec3 fg=fresnel(vec3(.041),nV);
   col=studioIBL(R,.13)*(.15+.80*fg)+linearColour(tint)*.19;
   float alpha=(hasPaint==2?.65:hasPaint!=0?.75:.62)+.18*pow(1.-nV,2.5)+.045*smoothstep(-.2,.6,R.z);
-  if(hasPaint==2){float lampCover=smoothstep(1.47,1.73,abs(P.y))*(1.-smoothstep(.99,1.06,P.z));alpha=mix(alpha,.24,lampCover);}
+  if(hasPaint==2){float lampCover=smoothstep(1.47,1.73,abs(P.y))*(1.-smoothstep(.99,1.06,P.z));alpha=mix(alpha,.24,lampCover);if(tailOptic){alpha=mix(alpha,.11+.12*prism,lampCover);col*=.50+.55*prism;}}
   pixel=vec4(displayColour(col),alpha);return;
  }
  // Preserve tyre tread, carbon slots and black wheel spokes in the neutral fill.
  col+=vec3(.0045)*(1.-smoothstep(.10,.46,tone))*loc*(.64+.36*max(n.z,0.));
  if(rubber)col=col*.90+vec3(.0058)*loc;
  if(part==6||part==7)col*=.68;
+ if(tailOptic&&part!=2)col=col*(.75+.36*prism)+refl*.06*prism*resolve;
  pixel=vec4(displayColour(col),1.);
 }`;
 const studioDepthVS=`#version 300 es
@@ -10492,19 +10582,19 @@ function garageUI(){
 function stageUI(){
  const current=RallyStage.active(),catalog=RallyStage.all,menu=V("stage-tour"),list=V("stage-list"),choose=V("stage-confirm");
  let picked=current,wasPaused=false,returnTo=null,listed=false;
- // First two values are fingerprints of the actual V51 Subaru 22B chase renders.
+ // First two values are fingerprints of the actual V52 Subaru 22B chase renders.
  // The final two values give the
  // actual full-stage vertical range (metres) and 65 equally spaced z samples
  // from the physical driving road, normalized to 0–35. No pack fetch for browsing.
  const artwork={
-  "fir-pass":["f5ff0988883f","ba87c74cb42a",10,"clsjcbdffeddgkjhfeehjjjmrqmhdcgnvzytmiea659eijie82015afjmnmhb8aej"],
-  "ouninpohja":["522700e32527","eb9fae0db7cd",22,"036aemjjkkkijd988a668bliknqtxsqnljkd99bdgjmpwwsqnlihhb876654579cf"],
-  "fafe":["8d840bb91997","aefb5d740c63",43,"dgikllmnopomkjhgec9865421001368bdgikmpstuwxyzzzzywtqonmlkihgjfeed"],
-  "monte-lerno":["6847b8c962aa","e90104178987",46,"47adgiknomkjhfdcbcdfimqtwxywvtqnljhfdc9766789bdeeb741001344579bei"],
-  "turini-entrevaux":["2cc876ab4a38","3c0763371974",159,"011233445566778899abbcddefghhiijjkklmmnopqqrrssstttuuvvvvwwxxxyyz"],
-  "vargasen":["5bdfb694b5c7","2c78ac666f41",23,"0358bdfgjmpoligda74346789bdgnjkkkjheccdb99begijlortxzxvvtronmkhfd"],
-  "panzerplatte":["f0ad2dfa4445","89024a5a39b7",14,"16bgjlmptvsnifdb95200269diouxxvtrpnkjklmptwxzzxsle96688888abbbcfk"],
-  "sweet-lamb":["57c566e08800","d55223d314ed",44,"suvwxyyzzyywvuqmjgeca8953222210001235679bdeghijlnqtwxyzzzyxvusqol"]
+  "fir-pass":["64c582d86371","8aabc8c4856b",10,"clsjcbdffeddgkjhfeehjjjmrqmhdcgnvzytmiea659eijie82015afjmnmhb8aej"],
+  "ouninpohja":["80f81a8f7177","959a196b3794",22,"036aemjjkkkijd988a668bliknqtxsqnljkd99bdgjmpwwsqnlihhb876654579cf"],
+  "fafe":["7f07cacef2d3","987e82bfa130",43,"dgikllmnopomkjhgec9865421001368bdgikmpstuwxyzzzzywtqonmlkihgjfeed"],
+  "monte-lerno":["03a012d433d0","1cae565dfe37",46,"47adgiknomkjhfdcbcdfimqtwxywvtqnljhfdc9766789bdeeb741001344579bei"],
+  "turini-entrevaux":["6debf5c0662e","401eaa6c37e3",159,"011233445566778899abbcddefghhiijjkklmmnopqqrrssstttuuvvvvwwxxxyyz"],
+  "vargasen":["dab766e9c0b5","d92ccf67b699",23,"0358bdfgjmpoligda74346789bdgnjkkkjheccdb99begijlortxzxvvtronmkhfd"],
+  "panzerplatte":["6d6343d367df","6f4a97640f6f",14,"16bgjlmptvsnifdb95200269diouxxvtrpnkjklmptwxzzxsle96688888abbbcfk"],
+  "sweet-lamb":["53da80e8b88f","1607e9424c42",44,"suvwxyyzzyywvuqmjgeca8953222210001235679bdeghijlnqtwxyzzzyxvusqol"]
  };
  const seq=it=>String(catalog.indexOf(it)+1).padStart(2,"0"),stageNumber=it=>"SS "+seq(it),dist=it=>(it.length/1000).toFixed(2)+" km";
  const photo=(it,size)=>artwork[it.id]?"assets/stage-tour/roadbook/"+it.id+"-"+size+"-"+artwork[it.id][size==="scene"?0:1]+".webp":"";
