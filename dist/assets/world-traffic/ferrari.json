@@ -12,15 +12,21 @@
   "height": 1.229,
   "sourceSha256": "e00a9c93db2ccd116b433ad0057ad596ecabb92ee99ee9f5139534bc727b8384",
   "npc": {
-    "file": "world-traffic/ferrari-npc-atlas-72ce7fec28a0.bin.gz",
-    "sha256": "72ce7fec28a0d2b4c6c7b0b5434bf5e541c6a526931b933210e33d9ae002e2d6",
-    "vertices": 27061,
-    "triangles": 47982
+    "file": "world-traffic/ferrari-npc-body-budget-a9b642a188ce.bin.gz",
+    "sha256": "a9b642a188ce3382aafdd8ecd05d764664cae4ec9faa410f5717eb71d0031f0a",
+    "vertices": 29006,
+    "triangles": 47806
   },
   "npcFar": {
     "file": "world-traffic/ferrari-npcFar-materials-8d83df124a49.bin.gz",
     "sha256": "8d83df124a4907bc420893de77587f7c19d67290d5af0fc147aa394df3efb40c",
     "vertices": 4714,
     "triangles": 7487
+  },
+  "npcClose": {
+    "file": "world-traffic/ferrari-npc-balanced-close-49ae65939195.bin.gz",
+    "sha256": "49ae659391956df2cb6c39a205f1dda98debb37f514ecdf2a67b2da771ea653e",
+    "vertices": 47239,
+    "triangles": 84208
   }
 }

@@ -53,8 +53,8 @@ globalThis.RallyWorldOptics=(()=>{
  float worldFilm=worldRain*mix(.46,1.,smoothstep(-.16,.74,n.z))*(1.-smoothstep(.14,.54,mud));
  float worldPowder=clamp(soilState.w*max(mud-.05,.0)*1.85,0.,.62);
  float rough=paint?`);
-   s=rep(s,'float metalness=metal?',`if(paint||glass)rough=mix(rough,max(.16,rough*.78),worldFilm);
- float metalness=metal?`);
+   s=rep(s,'float metalness=wheelAlloy?',`if(paint||glass)rough=mix(rough,max(.16,rough*.78),worldFilm);
+ float metalness=wheelAlloy?`);
    s=rep(s,'float clearRough=filteredLobe(',`clear=clamp(clear*(1.+.085*worldFilm-.24*worldPowder),0.,.87);
  float clearRough=filteredLobe(`);
    s=rep(s,'vec3 Fcoat=min(fresnel(',`clearRough=clamp(mix(clearRough,max(.115,clearRough*.74),worldFilm)+.075*worldPowder,.105,.75);

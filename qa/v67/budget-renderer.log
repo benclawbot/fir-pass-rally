@@ -1,0 +1,147 @@
+[
+  {
+    "d": 14,
+    "focus": null,
+    "triangles": [
+      47806,
+      47806
+    ],
+    "total": [
+      95612,
+      58012
+    ],
+    "base": [
+      95612,
+      58012
+    ]
+  },
+  {
+    "d": 12.1,
+    "focus": null,
+    "triangles": [
+      47806,
+      47806
+    ],
+    "total": [
+      95612,
+      58012
+    ],
+    "base": [
+      95612,
+      58012
+    ]
+  },
+  {
+    "d": 11.9,
+    "focus": 1,
+    "triangles": [
+      84208,
+      7487
+    ],
+    "total": [
+      91695,
+      51953
+    ],
+    "base": [
+      95612,
+      58012
+    ]
+  },
+  {
+    "d": 11.8,
+    "focus": 1,
+    "triangles": [
+      84208,
+      7487
+    ],
+    "total": [
+      91695,
+      51953
+    ],
+    "base": [
+      95612,
+      58012
+    ]
+  },
+  {
+    "d": 10,
+    "focus": 1,
+    "triangles": [
+      84208,
+      7487
+    ],
+    "total": [
+      91695,
+      51953
+    ],
+    "base": [
+      95612,
+      58012
+    ]
+  },
+  {
+    "d": 14,
+    "focus": 1,
+    "triangles": [
+      84208,
+      7487
+    ],
+    "total": [
+      91695,
+      51953
+    ],
+    "base": [
+      95612,
+      58012
+    ]
+  },
+  {
+    "d": 15.9,
+    "focus": 1,
+    "triangles": [
+      84208,
+      7487
+    ],
+    "total": [
+      91695,
+      51953
+    ],
+    "base": [
+      95612,
+      58012
+    ]
+  },
+  {
+    "d": 16.1,
+    "focus": null,
+    "triangles": [
+      47806,
+      47806
+    ],
+    "total": [
+      95612,
+      58012
+    ],
+    "base": [
+      95612,
+      58012
+    ]
+  },
+  {
+    "d": 16.2,
+    "focus": null,
+    "triangles": [
+      47806,
+      47806
+    ],
+    "total": [
+      95612,
+      58012
+    ],
+    "base": [
+      95612,
+      58012
+    ]
+  }
+]
+PASS actual production renderer budget selection, decoded asset hashes, draw-count agreement, hysteresis and mobile fallback.

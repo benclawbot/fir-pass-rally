@@ -8,7 +8,7 @@ globalThis.RallyWorldTraffic=(()=>{
  const byType={bmw:{length:4.67,width:1.88,speed:22},ferrari:{length:4.70,width:1.98,speed:24}};
  const palettes={
   bmw:[[.20,.40,.69],[.69,.72,.75],[.82,.82,.79],[.12,.14,.17],[.52,.12,.15],[.15,.32,.23],[.30,.37,.44]],
-  ferrari:[[.78,.035,.04],[.88,.65,.08],[.56,.58,.61],[.86,.85,.80],[.13,.15,.19],[.63,.10,.13],[.18,.30,.53]]
+  ferrari:[[.826686593,0,.091636901],[.88,.65,.08],[.56,.58,.61],[.86,.85,.80],[.13,.15,.19],[.826686593,0,.091636901],[.18,.30,.53]]
  };
  function paintFor(kind,id){const colors=palettes[kind];return colors?colors[(Math.imul(id+1,2654435761)>>>0)%colors.length]:null;}
  function locate(e,s,dir=1){

@@ -4,9 +4,17 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play V66](https://fir-pass-rally.benclawbot.chatgpt.site/?v=66)** · Desktop and mobile
+**[Play V67](https://fir-pass-rally.benclawbot.chatgpt.site/?v=67)** · Desktop and mobile
 
 Explore a 576 km² open world based on the supplied map's traced road network, or race eight timed WRC-inspired stages from Welsh mud to Swedish snow. Formerly Fir Pass Rally; the original public URL remains valid.
+
+## V67: Source-faithful cars and Open World car selection
+
+Corrected traffic seams at large world coordinates and aligned wheels to the actual road. The Ferrari retains original styling and uses a budgeted 84k close-up mesh on desktop and the corrected lightweight mesh on mobile; the BMW source livery and body geometry are preserved. All four rally cars have corrected wheel optics. Choose any of the six cars directly on the Open World map before driving.
+
+![Native Ferrari moving-camera detail transition](docs/world/v67/moving-LOD-proof.jpg)
+
+[BMW source comparison](docs/world/v67/bmw-source-comparison.jpg) · [Ferrari source comparison](docs/world/v67/ferrari-source-comparison.jpg) · [Rally wheel optics](docs/world/v67/rally-wheel-comparison.jpg) · [V67 validation](docs/world/v67/release-audit.md)
 
 ## V66: Photographic landscapes, restored traffic and exact visibility
 

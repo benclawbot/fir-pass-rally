@@ -4337,8 +4337,14 @@ const RallyWorld=(()=>{
 
 const WorldMenu=(()=>{
  let cursor=null,wasPaused=false,opened=false,canvas,lastRegion="",lastWeather="",lastPad=0,terrainImage=null,zoom=1,zoomCenter={u:.5,v:.5};
+ const worldCarIds=["works","i20","gr","a3","bmw","ferrari"];
+ function getWorldCar(){const v=V("world-map-car").value;return worldCarIds.includes(v)?v:"works";}
+ function rememberedWorldCar(){if(T.c.world&&worldCarIds.includes(RallyStage.sedan.id))return RallyStage.sedan.id;
+   try{const id=localStorage.getItem("firPass.worldCar");if(worldCarIds.includes(id))return id;}catch{}
+   return worldCarIds.includes(RallyStage.sedan.id)?RallyStage.sedan.id:"works";}
+ function cycleWorldCar(dir){const el=V("world-map-car"),i=worldCarIds.indexOf(getWorldCar());el.value=worldCarIds[(i+dir+worldCarIds.length)%worldCarIds.length];}
  function home(){const u=new URL(location.href);for(const k of ["mode","stage","x","z","start"])u.searchParams.delete(k);location.assign(u.href)}
- function spawn(pos){const u=new URL(location.href);u.searchParams.delete("stage");u.searchParams.set("mode","world");u.searchParams.set("x",pos.x.toFixed(3));u.searchParams.set("z",pos.z.toFixed(3));u.searchParams.set("start","1");rallyFullscreen();location.assign(u.href);}
+ function spawn(pos){const u=new URL(location.href);u.searchParams.delete("stage");u.searchParams.set("mode","world");u.searchParams.set("x",pos.x.toFixed(3));u.searchParams.set("z",pos.z.toFixed(3));u.searchParams.set("start","1");const id=getWorldCar();u.searchParams.set("car",id);if(id==="bmw"||id==="ferrari")u.searchParams.set("view","chase");try{localStorage.setItem("firPass.worldCar",id);localStorage.setItem("firPass.car",id)}catch{}rallyFullscreen();location.assign(u.href);}
  function viewport(){const h=.5/zoom,u=Math.max(h,Math.min(1-h,zoomCenter.u)),v=Math.max(h,Math.min(1-h,zoomCenter.v));return {u:u-h,v:v-h,size:1/zoom};}
  function fromScreen(u,v){const b=viewport();return RallyWorld.get().spawnFromMap(b.u+u*b.size,b.v+v*b.size);}
  function changeZoom(dir,anchor){const w=RallyWorld.get();zoomCenter=anchor||w.worldToMap(cursor.x,cursor.z);zoom=Math.max(1,Math.min(4,zoom*(dir>0?2:.5)));draw();}
@@ -4346,11 +4352,11 @@ const WorldMenu=(()=>{
   if(T.c.world&&T.c.weather?.extreme?.active){const ctx=canvas.getContext("2d"),e=T.c.weather.extreme;const mark=(x,z,label)=>{const p=w.worldToMap(x,z),a=p.u*canvas.width,b=p.v*canvas.height;if(p.u<0||p.u>1||p.v<0||p.v>1)return;ctx.save();ctx.fillStyle="#ffc95c";ctx.strokeStyle="#131710";ctx.lineWidth=3;ctx.beginPath();ctx.arc(a,b,10,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.textAlign="center";ctx.font="700 15px Arial";ctx.strokeText(label,a,b-16);ctx.fillText(label,a,b-16);ctx.restore();};if(e.tornado.active)mark(e.tornado.x,e.tornado.z,"TORNADO");if(e.sandstorm.active){const t=e.sandstorm;mark((t.x-t.z*(t.ny||.17255))/(t.nx||.985),t.z,"SANDSTORM");}}
   if(zoom>1){const r=viewport(),ctx=canvas.getContext("2d"),ww=canvas.width,hh=canvas.height;ctx.drawImage(canvas,r.u*ww,r.v*hh,r.size*ww,r.size*hh,0,0,ww,hh);}
   V("world-map-zoom-level").textContent=zoom+"×";V("world-map-zoom-in").disabled=zoom>=4;V("world-map-zoom-out").disabled=zoom<=1;const s=w.sample(cursor.x,cursor.z);V("world-map-location").textContent=s.region+" · "+s.surface.toUpperCase()+" · "+Math.round(s.height)+" m";}
- function open(){if(opened)return;wasPaused=Se;if(!Se&&!T.done)rt(true);opened=true;zoom=1;zoomCenter={u:.5,v:.5};V("world-map-panel").hidden=false;canvas=V("world-map-canvas");canvas.width=1280;canvas.height=720;const w=RallyWorld.get(),center=w.nearestRoad(0,0,w.width/3)||w.nodes[0];cursor=T.c.world?{x:T.c.pose.x,z:T.c.pose.y}:{x:center.x,z:center.z};V("world-map-stats").textContent=(w.width*w.depth/1e6)+" km²  /  "+w.edges.length+" roads  /  "+w.regions.length+" regions";canvas.focus?.();draw();}
+ function open(){if(opened)return;wasPaused=Se;if(!Se&&!T.done)rt(true);opened=true;zoom=1;zoomCenter={u:.5,v:.5};V("world-map-panel").hidden=false;V("world-map-car").value=rememberedWorldCar();canvas=V("world-map-canvas");canvas.width=1280;canvas.height=720;const w=RallyWorld.get(),center=w.nearestRoad(0,0,w.width/3)||w.nodes[0];cursor=T.c.world?{x:T.c.pose.x,z:T.c.pose.y}:{x:center.x,z:center.z};V("world-map-stats").textContent=(w.width*w.depth/1e6)+" km²  /  "+w.edges.length+" roads  /  "+w.regions.length+" regions";canvas.focus?.();draw();}
  function close(){if(!opened)return;opened=false;V("world-map-panel").hidden=true;if(!wasPaused&&!T.done)rt(false);V(T.c.world?"world-pause":"drive").focus?.();}
  function move(dx,dy){const w=RallyWorld.get(),step=w.width/100;cursor.x=Math.max(w.bounds.minX,Math.min(w.bounds.maxX,cursor.x+dx*step));cursor.z=Math.max(w.bounds.minZ,Math.min(w.bounds.maxZ,cursor.z+dy*step));if(zoom>1)zoomCenter=w.worldToMap(cursor.x,cursor.z);draw();}
- function key(e){if(!opened)return false;if(e.code==="Tab"){const c=[V("world-map-back"),V("world-map-zoom-out"),V("world-map-zoom-in"),canvas,V("world-map-spawn")].filter(b=>!b.disabled),i=c.indexOf(document.activeElement);c[(i+(e.shiftKey?-1:1)+c.length)%c.length]?.focus?.();e.preventDefault();return true;}const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.code||e.key];if(d){e.preventDefault();move(...d)}else if(e.code==="Escape"||e.key==="Escape"){e.preventDefault();close()}else if(e.code==="Enter"||e.code==="Space"){if(e.target?.id==="world-map-back")close();else if(e.target?.id?.startsWith("world-map-zoom"))e.target.click();else spawn(cursor);e.preventDefault()}return true;}
- function pad(o,pressed,edges){if(edges[0]){spawn(cursor);return}if(edges[1]||edges[9]){close();return}const now=performance.now();if(now-lastPad<105)return;const x=(+!!pressed[15]-+!!pressed[14])||(Math.abs(o.axes[0]||0)>.38?Math.sign(o.axes[0]):0),y=(+!!pressed[13]-+!!pressed[12])||(Math.abs(o.axes[1]||0)>.38?Math.sign(o.axes[1]):0);if(x||y){lastPad=now;move(x,y);}}
+ function key(e){if(!opened)return false;if(e.code==="Tab"){const c=[V("world-map-back"),V("world-map-zoom-out"),V("world-map-zoom-in"),V("world-map-car"),canvas,V("world-map-spawn")].filter(b=>!b.disabled),i=c.indexOf(document.activeElement);c[(i+(e.shiftKey?-1:1)+c.length)%c.length]?.focus?.();e.preventDefault();return true;}if(e.target?.id==="world-map-car"&&e.code!=="Escape"&&e.key!=="Escape")return true;const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.code||e.key];if(d){e.preventDefault();move(...d)}else if(e.code==="Escape"||e.key==="Escape"){e.preventDefault();close()}else if(e.code==="Enter"||e.code==="Space"){if(e.target?.id==="world-map-back")close();else if(e.target?.id?.startsWith("world-map-zoom"))e.target.click();else spawn(cursor);e.preventDefault()}return true;}
+ function pad(o,pressed,edges){if(edges[4]){cycleWorldCar(-1);return}if(edges[5]){cycleWorldCar(1);return}if(edges[0]){spawn(cursor);return}if(edges[1]||edges[9]){close();return}const now=performance.now();if(now-lastPad<105)return;const x=(+!!pressed[15]-+!!pressed[14])||(Math.abs(o.axes[0]||0)>.38?Math.sign(o.axes[0]):0),y=(+!!pressed[13]-+!!pressed[12])||(Math.abs(o.axes[1]||0)>.38?Math.sign(o.axes[1]):0);if(x||y){lastPad=now;move(x,y);}}
  function install(){if(typeof Image!=="undefined"&&globalThis.WorldGeography.loadMapTerrain)globalThis.WorldGeography.loadMapTerrain().then(im=>{terrainImage=im;if(opened)draw()}).catch(()=>{});V("drive").onclick=open;V("world-pause").onclick=open;V("world-map-back").onclick=close;const el=V("world-map-canvas");el.addEventListener("click",e=>{if(!opened)return;const b=el.getBoundingClientRect();spawn(fromScreen((e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height))});el.addEventListener("wheel",e=>{if(!opened)return;e.preventDefault();const b=el.getBoundingClientRect(),r=viewport();changeZoom(e.deltaY<0?1:-1,{u:r.u+(e.clientX-b.left)/b.width*r.size,v:r.v+(e.clientY-b.top)/b.height*r.size})},{passive:false});V("world-map-zoom-in").onclick=()=>changeZoom(1);V("world-map-zoom-out").onclick=()=>changeZoom(-1);V("world-map-spawn").onclick=()=>spawn(cursor);if(T.c.world){document.title="Open World • Rally World";Ui(".brand b").textContent="Rally World";V("pause-title").textContent="Free drive paused";V("watch").textContent="Main menu";V("restart").textContent="Restart here";V("world-time").hidden=false;hud(T);}}
  function distance(car){return (car.worldDistance/1000).toFixed(2)+" km  •  "+(car.c.sample?.surface||"").toUpperCase();}
  function hud(car){const w=car.c.weather;if(w){const label=w.timeLabel+" · "+w.label;if(label!==lastWeather){lastWeather=label;V("world-time").textContent=label;}}const r=car.c.sample?.region||"Open World";if(r!==lastRegion){lastRegion=r;Ui(".brand .mono").textContent="OPEN WORLD  /  "+r.toUpperCase();Ui("#menu .stamp").textContent="OPEN WORLD  /  "+r.toUpperCase()}}
@@ -4367,8 +4373,8 @@ globalThis.RallyWorldTraffic=(()=>{
  // realistic manufacturers' hues without adding model packs or draw calls.
  const byType={bmw:{length:4.67,width:1.88,speed:22},ferrari:{length:4.70,width:1.98,speed:24}};
  const palettes={
-  bmw:[[.20,.40,.69],[.69,.72,.75],[.82,.82,.79],[.12,.14,.17],[.52,.12,.15],[.15,.32,.23],[.30,.37,.44]],
-  ferrari:[[.78,.035,.04],[.88,.65,.08],[.56,.58,.61],[.86,.85,.80],[.13,.15,.19],[.63,.10,.13],[.18,.30,.53]]
+  bmw:[[.20,.40,.69],[.69,.72,.75],[.86,.86,.86],[.12,.14,.17],[.52,.12,.15],[.15,.32,.23],[.30,.37,.44]],
+  ferrari:[[.826686593,0,.091636901],[.88,.65,.08],[.56,.58,.61],[.86,.85,.80],[.13,.15,.19],[.826686593,0,.091636901],[.18,.30,.53]]
  };
  function paintFor(kind,id){const colors=palettes[kind];return colors?colors[(Math.imul(id+1,2654435761)>>>0)%colors.length]:null;}
  function locate(e,s,dir=1){
@@ -4481,18 +4487,18 @@ globalThis.RallyWorldTrafficRender=(()=>{
  precision highp float;
  layout(location=0) in vec3 p;layout(location=1) in vec4 n;layout(location=2) in vec4 col;layout(location=3) in vec2 tc;
  uniform mat4 vp;uniform vec4 pose;uniform vec4 hubs;uniform vec3 motion;
- out vec3 P,N,C,rest;flat out int part;out float ao;out vec2 detailUV;
+ out vec3 P,N,C,rest;flat out int materialCode;out float ao;out vec2 detailUV;
  vec3 rotZ(vec3 v,float a){float c=cos(a),s=sin(a);return vec3(c*v.x-s*v.y,s*v.x+c*v.y,v.z);}
- void main(){int code=int(col.a*255.+.5),joint=code/32;part=code%32;vec3 v=p,nn=n.xyz;
+ void main(){int code=int(col.a*255.+.5),joint=code/32;materialCode=code;vec3 v=p,nn=n.xyz;
  if(joint>0){vec3 pivot=vec3((joint%2==1?-1.:1.)*hubs.x,(joint<3?-1.:1.)*hubs.y,hubs.z);v-=pivot;
  float c=cos(motion.x),s=sin(motion.x);v.yz=mat2(c,s,-s,c)*v.yz;nn.yz=mat2(c,s,-s,c)*nn.yz;
  if(joint>2){v=rotZ(v,motion.y);nn=rotZ(nn,motion.y);}v+=pivot;}
  rest=p;float cp=cos(motion.z),sp=sin(motion.z);v.yz=mat2(cp,sp,-sp,cp)*v.yz;nn.yz=mat2(cp,sp,-sp,cp)*nn.yz;
- P=rotZ(v,-pose.w)+pose.xyz;N=rotZ(nn,-pose.w);C=col.rgb;ao=n.w;detailUV=tc;gl_Position=vp*vec4(P,1.);}
+ P=rotZ(v,-pose.w);N=rotZ(nn,-pose.w);C=col.rgb;ao=n.w;detailUV=tc;gl_Position=vp*vec4(P,1.);}
  `;
  const fs=`#version 300 es
  precision highp float;
- in vec3 P,N,C,rest;flat in int part;in float ao;in vec2 detailUV;uniform sampler2D npcAtlas;uniform int npcAtlasNear;uniform vec3 eye,sun,ambient,key,air,paintTint;uniform vec4 weather;
+ in vec3 P,N,C,rest;flat in int materialCode;in float ao;uniform vec4 hubs,pose;in vec2 detailUV;uniform sampler2D npcAtlas;uniform int npcAtlasNear;uniform vec3 eye,sun,ambient,key,air,paintTint;uniform vec4 weather;
  // Reuse the stage's actual triple-buffered six-face sky/terrain/trees; no new capture.
  uniform sampler2D npcLive,npcPrevious;
  uniform highp sampler2DShadow npcSun;uniform mat4 npcSunVP;
@@ -4517,12 +4523,12 @@ globalThis.RallyWorldTrafficRender=(()=>{
   if(npcProbe.z<.5)scene=pow(max(scene,vec3(0.)),vec3(2.2));
   // The capture is centered on the player, not on the NPC. Near lane mates
   // share the treeline; fade to broad low-frequency environment for far traffic.
-  float validity=1.-smoothstep(24.,95.,length(P-npcProbeOrigin));
+  float validity=1.-smoothstep(24.,95.,length((pose.xyz-npcProbeOrigin)+P));
   return mix(fallback,scene,validity);
  }
  float directVisible(vec3 n){
   if(npcProbe.x<1.)return 1.;
-  vec3 q=(npcSunVP*vec4(P+n*.048,1.)).xyz*.5+.5;
+  vec3 q=(npcSunVP*vec4(pose.xyz+P+n*.048,1.)).xyz*.5+.5;
   float edge=max(max(abs(q.x-.5),abs(q.y-.5)),abs(q.z-.5));
   if(edge>.487)return 1.;
   float nd=abs(dot(n,sun));
@@ -4541,7 +4547,7 @@ globalThis.RallyWorldTrafficRender=(()=>{
   return D*F*.25/(max(.06,nv*(1.-k)+k)*max(.06,nl*(1.-k)+k));
  }
 
- void main(){vec3 v=normalize(eye-P),n=dot(N,N)>1e-14?normalize(N):v;if(dot(n,v)<0.)n=-n;
+ void main(){int part=materialCode%32,joint=materialCode/32;bool ferrari=hubs.w>.5;vec3 v=normalize((eye-pose.xyz)-P),n=dot(N,N)>1e-14?normalize(N):v;if(dot(n,v)<0.)n=-n;
  vec3 hs=sun+v,h=dot(hs,hs)>1e-12?normalize(hs):n;
  float ndl=clamp(dot(sun,n),0.,1.),ndv=clamp(dot(n,v),0.,1.),spec=clamp(dot(n,h),0.,1.);
  vec3 pigment=C;
@@ -4549,14 +4555,17 @@ globalThis.RallyWorldTrafficRender=(()=>{
  // lamps, trim, windows, wheels and fixed surface detail.
  if(part==0&&dot(paintTint,vec3(1.))>.001){
    float lightness=clamp(dot(C,vec3(.213,.715,.072))/.40,.92,1.13);
-   pigment=clamp(paintTint*lightness,vec3(.015),vec3(.95));
+   pigment=ferrari?clamp(paintTint,vec3(0.),vec3(.95)):clamp(paintTint*lightness,vec3(.015),vec3(.95));
  }
  // Uniform near flag is zero for the entire far draw. No atlas lookup
  // on far or untextured faces. Source atlas stores premultiplied decals
  // and opaque lamp RGB + authentic source emitter coverage.
+ // Legacy Blender 2.70 chrommat base reflectance .13860554 linear.
+ // Its exact sRGB encoding is .408007, not generic shiny silver .6.
+ if(ferrari&&part==3&&joint>0)pigment=vec3(.408007);
  bool hasDetail=npcAtlasNear!=0&&detailUV.x>.0001;vec4 detail=vec4(0.);
  if(npcAtlasNear!=0){vec2 ux=dFdx(detailUV),uy=dFdy(detailUV);if(hasDetail){detail=textureGrad(npcAtlas,detailUV,ux,uy);pigment=part==11?detail.rgb:pigment*(1.-detail.a)+detail.rgb;}}
- bool painted=part==0,glass=part==2,metal=part==3||part==10,blackCoat=part==6,optic=part==8||part==9||part==11||part==13;
+ bool painted=part==0,glass=part==2,blackAlloy=part==14,metal=part==3||part==10||blackAlloy,blackCoat=part==6,optic=part==8||part==9||part==11||part==13;
  // Original source optical cover: single-draw engine cannot correctly
  // composite clear refractive plastic. Reveal authored lamp assembly
  // head-on; retain thin grazing cover reflections and silhouette.
@@ -4566,16 +4575,24 @@ globalThis.RallyWorldTrafficRender=(()=>{
  float grit=npcFinish.y*low*wake*(painted?.68:glass?.19:.30);
  float wet=npcFinish.x*(1.-grit)*(.49+.51*smoothstep(-.3,.7,n.z));
  vec3 soil=mix(vec3(.31,.255,.181),vec3(.68,.74,.78),npcFinish.z);
- vec3 color=pow(max(mix(pigment,soil,grit),vec3(.005)),vec3(2.2));
+ vec3 srgb=clamp(mix(pigment,soil,grit),0.,1.);
+ vec3 color=ferrari?mix(srgb/12.92,pow((srgb+.055)/1.055,vec3(2.4)),step(vec3(.04045),srgb)):pow(max(srgb,vec3(.005)),vec3(2.2));
  vec3 dir=reflect(-v,n);float sky=smoothstep(-.22,.35,dir.z),g=pow(1.-ndv,5.);
  vec3 fallback=mix(ambient*.14,pow(air,vec3(2.2))*.88,sky);
- float rough=(painted||blackCoat)?mix(.175,.125,wet)+grit*.62:glass?.14:metal?(part==10?.18:.24):optic?.20:part==4?.84:.68; if(hasDetail&&part==11)rough=.16;
+ float rough=(painted||blackCoat)?mix(.175,.125,wet)+grit*.62:glass?.14:metal?(blackAlloy?.2236:part==10?.18:.24):optic?.20:part==4?.84:.68; if(hasDetail&&part==11)rough=.16;
+ // Original gloss_mir=1 translates to restrained, derivative-filtered
+ // glossy dielectric coat rather than converting the red to chrome.
+ if(ferrari&&painted)rough=mix(.145,.125,wet)+grit*.62;
+ if(ferrari&&metal&&joint>0)rough=.19;
  float spread=min(.09,.16*(dot(dFdx(n),dFdx(n))+dot(dFdy(n),dFdy(n))));
  rough=clamp(sqrt(rough*rough+spread),.12,.91);
  vec3 env=(painted||glass||metal||blackCoat||optic)?environment(dir,rough,fallback):fallback;
  float vis=directVisible(n);vec3 sunKey=key*vis*ndl;
  vec3 fill=ambient*(.42+.45*(.5+.5*n.z))*(.82+.18*vis);
- float F=(painted||blackCoat)?min(.47,.041+.959*g):glass?min(.86,.042+.958*g):metal?(.38+.42*g):optic?min(.73,.052+.948*g):.018+.035*g;
+ float F=(painted||blackCoat)?min(.47,.041+.959*g):glass?min(.86,.042+.958*g):metal?(blackAlloy?(.045+.35*g):(.38+.42*g)):optic?min(.73,.052+.948*g):.018+.035*g;
+ float sourceG=pow(1.-ndv,2.24);
+ if(ferrari&&painted)F=min(.43,.042+.25233644*sourceG);
+ if(ferrari&&metal&&joint>0)F=min(.55,.13860554+.48*g);
  float mask=painted?1.-grit*.88:1.;F*=mask;
  float ground=mix(.73,1.,smoothstep(.045,.49,rest.z));
  vec3 base=color*(fill+sunKey*.98)*(1.-F)*ao*ground*(1.-(painted?.055:0.)*wet);
@@ -4587,25 +4604,66 @@ globalThis.RallyWorldTrafficRender=(()=>{
   float yl=dot(env*F,vec3(.213,.715,.072)),budget=max(.080,dot(base,vec3(.213,.715,.072))*.98)*(.93+.92*g);
   coat-=env*F*max(0.,1.-budget/max(.0002,yl))*(.73+.27*ao);
  }
- if(glass){base=vec3(.0032)+env*(.14+.12*g);coat*=.74;}
+ if(glass){
+  if(ferrari){
+   // Source glassmat alpha=1, diffuse .00560434, ray_mirror .0560748.
+   // Keep opaque neutral glass, no fictional see-through interior.
+   base=vec3(.00560434)*(fill+sunKey*.14);
+   coat=env*(.0560748+.18*pow(1.-ndv,2.19))*(.72+.28*ao)+min(dielectric,1.75)*sunKey*.42;
+  }else{base=vec3(.0032)+env*(.14+.12*g);coat*=.74;}
+ }
+ // The original inner wheel barrel is physically recessed behind spokes.
+ // Source-position AO prevents generic bright metal filling dark cavities.
+ if(ferrari&&part==3&&joint>0){float face=smoothstep(-.04,.09,abs(rest.x)-hubs.x);float cavity=mix(.22,.92,face)*mix(.74,1.,ao);base*=.44*cavity;coat*=.64*cavity;}
+ if(ferrari&&part==5&&hasDetail)base+=color*.60*ao; // original grid panels emit=.6
  if(part==11){
   if(hasDetail){
    // Actual source shell's projected internal lamp pigments, no fake
    // screen-space headlight marks or another transparent geometry pass.
    base=color*(.74*fill+.88*sunKey)*(.84+.16*ao)*(1.-F);
    vec3 emit=rest.y>0.?vec3(.79,.83,.89)*(.23+weather.x*.88):vec3(.64,.011,.008)*(.16+.52*weather.x+1.54*weather.w);
+   if(ferrari&&rest.y>0.)emit=vec3(.8676108)*(.375+.60*weather.x);
    base+=clamp((detail.a-128./255.)*(255./127.),0.,1.)*emit;coat*=.58;
   }else{base=env*.04;coat*=.7;}
  }
  if(part==9)base+=vec3(.50,.012,.005)*(weather.w>.5?2.1:.20+weather.x*.62);
- if(part==8)base+=vec3(.78,.82,.86)*(.085+weather.x*.79);
- vec3 rgb=base+coat;float fog=1.-exp(-(0.0004+.009*weather.y)*length(P-eye));rgb=mix(rgb,pow(air,vec3(2.2)),fog);
+ if(part==8)base+=ferrari?vec3(.8676108)*(.30+weather.x*.61):vec3(.78,.82,.86)*(.085+weather.x*.79);
+ vec3 rgb=base+coat;float fog=1.-exp(-(0.0004+.009*weather.y)*length(P+(pose.xyz-eye)));rgb=mix(rgb,pow(air,vec3(2.2)),fog);
  ${'HDR_REPLACE'}outColor=vec4(rgb,0.);}
  `;
+function planCloseBudget(cars,previous=null,opts={}){
+ const enter=opts.enter??10,exit=opts.exit??14,donorEnter=opts.donorEnter??45,donorExit=opts.donorExit??39,hold=opts.hold??.55,now=opts.now??0;
+ const items=cars.map(c=>({...c,current:c.base}));
+ const total=(arr)=>arr.reduce((s,c)=>[s[0]+c.current.tri,s[1]+c.current.vert],[0,0]);
+ const base=total(items),oldSeen=new Set(previous?.shown||[]),oldDonors=new Set(previous?.donors||[]);
+ const finish=(focus=null,donors=[])=>({focus,donors,shown:items.map(c=>c.id),switched:(focus!==previous?.focus)?now:(previous?.switched??now),items:items.map(c=>({id:c.id,model:c.current.name,tri:c.current.tri,vert:c.current.vert})),base,total:total(items)});
+ if(opts.small||opts.disabled||!items.length)return finish();
+ const eligible=items.filter(c=>c.close&&c.base.name==='near'&&c.distance<=(c.id===previous?.focus?exit:enter));
+ eligible.sort((a,b)=>(a.id===previous?.focus?-1:b.id===previous?.focus?1:a.distance-b.distance));
+ let focus=eligible[0];if(!focus)return finish();
+ // No visible parked-car upgrade: do not replace stable model in the
+ // middle of a stationary camera inspection. First appearance or motion.
+ if(focus.id!==previous?.focus&&oldSeen.has(focus.id)&&(!focus.moving||now-(previous?.switched??-1e9)<hold))return finish();
+ const donors=items.filter(c=>c.id!==focus.id&&c.base.name==='near'&&c.far&&c.distance>=(oldDonors.has(c.id)?donorExit:donorEnter));
+ donors.sort((a,b)=>(oldDonors.has(a.id)&&!oldDonors.has(b.id)?-1:!oldDonors.has(a.id)&&oldDonors.has(b.id)?1:b.distance-a.distance));
+ const delta=[focus.close.tri-focus.base.tri,focus.close.vert-focus.base.vert];let saved=[0,0],chosen=[];
+ for(const c of donors){if(c.base.tri<c.far.tri||c.base.vert<c.far.vert)continue;
+  // Donor already demoted is stable, otherwise never downgrade a
+  // stationary visible donor; require actual camera/car movement.
+  if(!oldDonors.has(c.id)&&oldSeen.has(c.id)&&!c.moving)continue;
+  chosen.push(c);saved[0]+=c.base.tri-c.far.tri;saved[1]+=c.base.vert-c.far.vert;
+  if(saved[0]>=delta[0]&&saved[1]>=delta[1])break;
+ }
+ if(saved[0]<delta[0]||saved[1]<delta[1])return finish();
+ focus.current=focus.close;for(const c of chosen)c.current=c.far;
+ const result=finish(focus.id,chosen.map(c=>c.id));if(result.total[0]>base[0]||result.total[1]>base[1])throw Error('strict same-frame budget exceeded');
+ return result;
+}
+
  async function load(){const ids=Object.keys(RallyWorldTraffic.byType);const data=Object.fromEntries(await Promise.all(ids.map(async id=>{
    const res=await fetch('assets/world-traffic/'+id+'.json');if(!res.ok)throw Error('traffic manifest '+id);const meta=await res.json();
    async function pack(m){const packed=await fetch('assets/'+m.file);if(!packed.ok)throw Error('traffic model '+id);const raw=await packed.arrayBuffer();if(globalThis.crypto?.subtle){const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw)),v=>v.toString(16).padStart(2,'0')).join('');if(digest!==m.sha256)throw Error('traffic asset integrity '+id);}const blob=new Blob([raw]);return await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();}
-   const [bytes,far]=await Promise.all([pack(meta.npc||meta),meta.npcFar?pack(meta.npcFar):null]);return [id,{meta,bytes,far}];
+   const [bytes,far,close]=await Promise.all([pack(meta.npc||meta),meta.npcFar?pack(meta.npcFar):null,meta.npcClose?pack(meta.npcClose):null]);return [id,{meta,bytes,far,close}];
   })));
   const ar=await fetch('assets/world-traffic/npc-optics-atlas-710ecc26b373.png');if(!ar.ok)throw Error('traffic optics atlas');
   const ab=await ar.arrayBuffer();
@@ -4635,12 +4693,12 @@ globalThis.RallyWorldTrafficRender=(()=>{
    const vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(bytes,24,nv*stride),gl.STATIC_DRAW);
    for(const [i,size,type,offset] of [[0,3,gl.FLOAT,0],[1,4,gl.SHORT,12],[2,4,gl.UNSIGNED_BYTE,20]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,type,i!==0,stride,offset);}
    if(stride===28){gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,2,gl.SHORT,true,stride,24);}
-   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(bytes,24+nv*stride,n),gl.STATIC_DRAW);return {vao,count:n,meta,textured:stride===28};
+   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(bytes,24+nv*stride,n),gl.STATIC_DRAW);return {vao,count:n,vertices:nv,meta,textured:stride===28};
   }
-  for(const [id,{meta,bytes,far}] of Object.entries(data)){
+  for(const [id,{meta,bytes,far,close}] of Object.entries(data)){
    // Previous trace fixtures supply only the close mesh; production always
    // supplies both verified LODs whenever the manifest names a far file.
-   models.set(id,{near:upload(id,bytes,meta,meta.npc||meta),far:far?upload(id,far,meta,meta.npcFar):null});
+   models.set(id,{near:upload(id,bytes,meta,meta.npc||meta),far:far?upload(id,far,meta,meta.npcFar):null,close:close&&!opts.small?upload(id,close,meta,meta.npcClose):null});
   }
   gl.bindVertexArray(null);
   // One inexpensive soft ground contact per visible car, aligned to road
@@ -4656,31 +4714,49 @@ globalThis.RallyWorldTrafficRender=(()=>{
   for(const [kind,source] of [[gl.VERTEX_SHADER,shadowVS],[gl.FRAGMENT_SHADER,shadowFS]]){const shader=gl.createShader(kind);gl.shaderSource(shader,source);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));gl.attachShader(sp,shader);gl.deleteShader(shader);}
   gl.linkProgram(sp);if(!gl.getProgramParameter(sp,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(sp));
   const su={vp:gl.getUniformLocation(sp,'vp'),pose:gl.getUniformLocation(sp,'pose'),extent:gl.getUniformLocation(sp,'extent')};
-  let capture=null;
+  let capture=null;const localVP=new Float32Array(16);let budget=null,prevPos=new Map(),prevEye=null,elapsed=0;
   function setProbe(live,previous,blend,pixels,origin,shadow,shadowVP){capture={live,previous,blend,pixels,origin,shadow,shadowVP};}
   function draw(frame,vp,pass){
    if(pass!==0)return;
    const eye=frame.eye||[0,0,0],w=frame.weather||frame.worldWeather||null,cars=traffic.visible(eye[0],eye[1],opts.small?180:280,opts.small?6:12);
-   if(!cars.length)return;
+   if(!cars.length){budget=null;prevPos.clear();prevEye=null;return;}
+   // Same-frame triangle AND vertex cap. Stable hysteresis, one focus,
+   // and never replace a stationary inspected model on entry.
+   const delta=prevEye?Math.hypot(eye[0]-prevEye[0],eye[1]-prevEye[1]):Infinity;
+   const now=frame.t??frame.time??(elapsed+=1/60),limit=opts.small?55:68;
+   const specs=cars.map(c=>{const p=models.get(c.kind),d=Math.hypot(c.x-eye[0],c.z-eye[1]),last=prevPos.get(c.id);
+    const model=(name)=>p?.[name]?{name,tri:p[name].count/3,vert:p[name].vertices}:null;
+    return {id:c.id,distance:d,base:p?.far&&d>limit?model('far'):model('near'),far:model('far'),close:model('close'),
+       moving:delta>.04||!last||Math.hypot(c.x-last[0],c.z-last[1])>.04};}).filter(c=>c.base);
+   budget=planCloseBudget(specs,budget,{small:opts.small,now,enter:12,exit:16});
+   const selected=new Map(budget.items.map(c=>[c.id,c.model]));
+   prevPos=new Map(cars.map(c=>[c.id,[c.x,c.z]]));prevEye=eye.slice(0,2);
+   // Use the actual visible paved road support, not the underlying
+   // landscape. Sample once per car and reuse for model/contact shadow.
+   const grounds=cars.map(c=>typeof globalThis.WorldRender?.driveHeight==='function'?globalThis.WorldRender.driveHeight(world,c.x,c.z)+.020:world.terrainHeight(c.x,c.z)+.035);
    gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
    gl.useProgram(sp);gl.bindVertexArray(null);gl.enable(gl.BLEND);gl.blendFunc(gl.ZERO,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.uniformMatrix4fv(su.vp,false,vp);
-   for(const c of cars){gl.uniform4f(su.pose,c.x,c.z,world.terrainHeight(c.x,c.z),c.heading);gl.uniform4f(su.extent,c.width*.88,c.length*.64,Math.tan(c.pitch),w?(.50+.50*w.daylight):1);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
-   gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(program);gl.depthMask(true);gl.disable(gl.BLEND);gl.uniformMatrix4fv(u.vp,false,vp);
+   for(let i=0;i<cars.length;i++){const c=cars[i];gl.uniform4f(su.pose,c.x,c.z,grounds[i]-.055,c.heading);gl.uniform4f(su.extent,c.width*.88,c.length*.64,Math.tan(c.pitch),w?(.50+.50*w.daylight):1);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
+   gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(program);gl.depthMask(true);gl.disable(gl.BLEND);
    gl.uniform3fv(u.eye,eye.slice(0,3));gl.uniform3fv(u.sun,w?.lightDir||[-.5,.45,.74]);gl.uniform3fv(u.ambient,w?.ambient||[.43,.49,.55]);gl.uniform3fv(u.key,w?.key||[1.04,.96,.86]);gl.uniform3fv(u.air,w?.air||[.59,.68,.77]);
    if(capture){gl.uniform1i(u.npcLive,capture.live);gl.uniform1i(u.npcPrevious,capture.previous);gl.uniform1i(u.npcSun,capture.shadow);gl.uniform3fv(u.npcProbeOrigin,capture.origin);gl.uniformMatrix4fv(u.npcSunVP,false,capture.shadowVP);}
    else {gl.uniform1i(u.npcSun,opts.shadowUnit);gl.uniform1i(u.npcLive,opts.probeUnit);gl.uniform1i(u.npcPrevious,opts.probeUnit);}
    gl.uniform4f(u.npcProbe,capture?.pixels||0,capture?.blend||0,opts.hdr?1:0,Math.min(1,w?.cover||0));gl.uniform1i(u.npcAtlas,withAtlas?opts.atlasUnit:opts.probeUnit);
-   for(const c of cars){
+   for(let i=0;i<cars.length;i++){const c=cars[i];
     const surface=c.edge.surface,loose=surface==='sand'?.37:surface==='gravel'||surface==='dirt'?.25:surface==='snow'?.23:.035;
     const cover=Math.max(w?.snowCover||0,surface==='snow'?.75:0);
     gl.uniform4f(u.npcFinish,Math.min(1,Math.max(w?.wetness||0,(w?.rain||0)*.85)),Math.min(.48,loose*(.73+.27*Math.min(1,c.speed/15))+.2*(w?.extreme?.sandstorm?.local||0)),cover,w?.daylight??1);
-    const pair=models.get(c.kind);if(!pair)continue;const d2=(c.x-eye[0])**2+(c.z-eye[1])**2,limit=opts.small?55:68;const m=pair.far&&d2>limit*limit?pair.far:pair.near;gl.uniform1i(u.npcAtlasNear,withAtlas&&m.textured?1:0);
-    gl.uniform4f(u.pose,c.x,c.z,world.terrainHeight(c.x,c.z)+.035,c.heading);gl.uniform4f(u.hubs,m.meta.track,m.meta.half,m.meta.radius,0);gl.uniform3f(u.motion,c.roll%(2*Math.PI),-c.turn,c.pitch);
+    const pair=models.get(c.kind);if(!pair)continue;const m=pair[selected.get(c.id)]||pair.near;gl.uniform1i(u.npcAtlasNear,withAtlas&&m.textured?1:0);
+    const ground=grounds[i]+.003;
+    // Matrix columns stay unchanged; translate once per object in double
+    // JS arithmetic, then upload float32 local clip matrix.
+    localVP.set(vp);for(let k=0;k<4;k++)localVP[12+k]=vp[12+k]+vp[k]*c.x+vp[4+k]*c.z+vp[8+k]*ground;
+    gl.uniformMatrix4fv(u.vp,false,localVP);gl.uniform4f(u.pose,c.x,c.z,ground,c.heading);gl.uniform4f(u.hubs,m.meta.track,m.meta.half,m.meta.radius,c.kind==="ferrari"?1:0);gl.uniform3f(u.motion,c.roll%(2*Math.PI),-c.turn,c.pitch);
     gl.uniform3fv(u.paintTint,c.tint||RallyWorldTraffic.paintFor(c.kind,c.id));gl.uniform4f(u.weather,w?.lamps||0,w?.fog||0,w?.rain||0,c.brake?1:0);gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0);
    }
    gl.bindVertexArray(null);
   }
-  return {draw,traffic,setProbe};
+  return {draw,traffic,setProbe,budget:()=>budget};
  }
  return {load,create};
 })();
@@ -6847,20 +6923,20 @@ void main(){
 
 // +Y forward, +Z up. Render poses never feed values back into the tyre model.
 const works={
-  "file": "subaru22b-ao-v66-a82085eebdab40df.bin.gz",
+  "file": "works-wheel-roles-11621cdce8bed3bb.bin.gz",
   "vertices": 65520,
   "triangles": 74546,
   "bytes": 1323253,
-  "sha256": "a82085eebdab40dfda99461176a3eec3b3e75b37e08db0952bea0bc0b5e5bd64",
+  "sha256": "11621cdce8bed3bb5522f788369986ee0fd2618645ae9d2a89a3c8892a8aebc2",
   "paint": "subaru22b-v52-paint-3ed993d370b199e3.webp",
   "paintSha": "3ed993d370b199e30a48e4a44df81efdb0dc1a289cf46cd94196230cc601d2c1",
   "track": 0.785,
   "half": 1.275,
   "radius": 0.339
 };
-const fleet={works,...{"i20": {"file": "i20-2db412106d90.bin.gz", "vertices": 36672, "triangles": 37647, "sha256": "2db412106d90cea80da7174664e644fd3a36da9ba035cc4e252934531e109a69", "paint": "i20-paint.webp", "track": 0.758, "half": 1.2525, "radius": 0.327}, "a3": {"file": "a3-158bed89f3da.bin.gz", "vertices": 173225, "triangles": 225142, "sha256": "158bed89f3da9e6de87a155ad91ec376d8b96a1e7c10dcce81c1a55cf1268754", "paint": "a3-paint.webp", "track": 0.848, "half": 1.3245, "radius": 0.321}, "gr": {"file": "gr-9d1c7f9d772a.bin.gz", "vertices": 124543, "triangles": 146734, "sha256": "9d1c7f9d772a9137ce49edcdeb8e36fe3fd4358a6a1fa2503af71d2e3bfb1326", "paint": "gr-paint.webp", "track": 0.795, "half": 1.2725, "radius": 0.343}}};
+const fleet={works,...{"i20": {"file": "i20-wheel-roles-a7b51481986b500d.bin.gz", "vertices": 36672, "triangles": 37647, "sha256": "a7b51481986b500dcd632f30f5d8ec47df94cdced8a3db94be75d495ceefd45d", "paint": "i20-paint.webp", "track": 0.758, "half": 1.2525, "radius": 0.327}, "a3": {"file": "a3-wheel-roles-264d62db8917824e.bin.gz", "vertices": 173225, "triangles": 225142, "sha256": "264d62db8917824e33ee4fe088727ad5fff81e14bd8aedea465276b896f10124", "paint": "a3-paint.webp", "track": 0.848, "half": 1.3245, "radius": 0.321}, "gr": {"file": "gr-wheel-roles-95b898407b889955.bin.gz", "vertices": 124543, "triangles": 146734, "sha256": "95b898407b889955b0164552a1ed29c61dac9f0f4ac52e9b44f5ff20f9d7aad0", "paint": "gr-paint.webp", "track": 0.795, "half": 1.2725, "radius": 0.343}}};
 // WORKS_A3_GEAR_PACE_V35: shared Audi forward power only.
-const streetFleet={"bmw":{"id":"bmw","file":"world-traffic/bmw-ao-v66-1e44d42300c12bf4.bin.gz","sha256":"1e44d42300c12bf46789e13b7282b583d123f596638146f91b28cb29d3919573","vertices":276814,"triangles":334322,"track":0.7228347826086956,"half":1.4314565217391304,"radius":0.3005043478260869,"length":4.67,"width":1.88,"height":1.39,"sourceSha256":"39f73ddb23b720c0391cd61b3542a64083c2f27f784c5377ee32b8ffab184859","npc":{"file":"world-traffic/bmw-npc-189c17f11821.bin.gz","sha256":"189c17f11821157454140ce575596a88c0371200f3d562af72d483d681609d4e","vertices":12971,"triangles":26229}},"ferrari":{"id":"ferrari","file":"world-traffic/ferrari-ao-v66-72a1c2bc0a5a28b0.bin.gz","sha256":"72a1c2bc0a5a28b02a085fbad4c00c533f29dc107403800221281a8eb381cad8","vertices":147280,"triangles":181740,"track":0.934390364965353,"half":1.3035061976266098,"radius":0.36194443934098103,"length":4.7,"width":2.379,"height":1.229,"sourceSha256":"e00a9c93db2ccd116b433ad0057ad596ecabb92ee99ee9f5139534bc727b8384","npc":{"file":"world-traffic/ferrari-npc-5def7de8e960.bin.gz","sha256":"5def7de8e9604629008747dad88893fac4b4f47d73db746b83b190e2ebb90ebd","vertices":11897,"triangles":20029}}};if(RallyWorld.enabled())Object.assign(fleet,streetFleet);
+const streetFleet={"bmw":{"id":"bmw","file":"world-traffic/bmw-source-player-54c5e48cab00.bin.gz","sha256":"54c5e48cab00119991190419fa2e85d151f49a38c7c22b26b3f283325cc75b47","vertices":281536,"triangles":334322,"track":0.7228347826086956,"half":1.4314565217391304,"radius":0.3005043478260869,"length":4.67,"width":1.88,"height":1.39,"sourceSha256":"39f73ddb23b720c0391cd61b3542a64083c2f27f784c5377ee32b8ffab184859","npc":{"file":"world-traffic/bmw-npc-source-normals-455f30c1f421.bin.gz","sha256":"455f30c1f421971ba6e56fe2c10e110ee82920fd2dee8ff042f6794f12c9c41b","vertices":25788,"triangles":48785},"npcFar":{"file":"world-traffic/bmw-npcFar-source-normals-29b13cdc62d6.bin.gz","sha256":"29b13cdc62d62c7a6c6f6d5868a819886f119a35819d5a9c890689e4d8eee07f","vertices":8425,"triangles":18957},"paint":"world-traffic/bmw-source-livery-a08dead1f4a2.png"},"ferrari":{"id":"ferrari","file":"world-traffic/ferrari-ao-v66-72a1c2bc0a5a28b0.bin.gz","sha256":"72a1c2bc0a5a28b02a085fbad4c00c533f29dc107403800221281a8eb381cad8","vertices":147280,"triangles":181740,"track":0.934390364965353,"half":1.3035061976266098,"radius":0.36194443934098103,"length":4.7,"width":2.379,"height":1.229,"sourceSha256":"e00a9c93db2ccd116b433ad0057ad596ecabb92ee99ee9f5139534bc727b8384","npc":{"file":"world-traffic/ferrari-npc-5def7de8e960.bin.gz","sha256":"5def7de8e9604629008747dad88893fac4b4f47d73db746b83b190e2ebb90ebd","vertices":11897,"triangles":20029}}};if(RallyWorld.enabled())Object.assign(fleet,streetFleet);
 const audiSprintPower=1.024;
 const profiles={
  works:[audiSprintPower,1,1,1],i20:[.956,1.055,1,.94],gr:[1.075,1.02,1.032,.98],a3:[audiSprintPower,.945,1.012,1.095],bmw:[1.10,.97,1.07,1.10],ferrari:[1.26,1.02,1.09,1.02]
@@ -7663,7 +7739,7 @@ void main(){
  float sunShadow=shelter(P,n),selfShadow=carOcclusion(P+n*.008,.0026);
  float shade=sunShadow*selfShadow;
  float sky=smoothstep(-.32,.32,R.z);
- vec4 sampledPaint=(part==17${id==="works"?"||part==9||part==19||part==20":""})?texture(livery,paintUV):vec4(C,1.);
+ vec4 sampledPaint=(part==17${id==="works"?"||part==9||part==19||part==20||part==21":id==="bmw"?"||(part==14&&paintUV.x>.0001)":""})?texture(livery,paintUV):vec4(C,1.);
  if(part==17&&sampledPaint.a<.48)discard;
  vec3 tint=sampledPaint.rgb;
  ${id==="works"?`float blueBody=(part==17&&paintUV.x>.00390625&&paintUV.x<.25390625&&paintUV.y>.00390625&&paintUV.y<.25390625)?smoothstep(.07,.18,tint.b-tint.r)*smoothstep(.035,.13,tint.b-tint.g):0.;
@@ -7709,7 +7785,8 @@ void main(){
  ${k==="ger"?"mud*=.73;":""}
  ${id==="works"?"if(part==20)mud*=.38;":""}
  bool paint=part==17||part==0||part==12||part==13;
- bool metal=part==3||part==14;
+ bool wheelAlloy=${['works','a3','gr','i20'].includes(id)?"part==21":"false"},wheelRotor=${['works','a3','gr','i20'].includes(id)?"part==22":"false"};
+ bool metal=part==3||part==14||wheelAlloy||wheelRotor;
  bool lens=(part>=8&&part<=11)||part==15||part==16${id==="works"?"||part==19":""};
  bool glass=part==2;
  bool rubber=part==4||part==5;
@@ -7752,10 +7829,11 @@ void main(){
  // neutral dark livery regions low-gloss.
  float gloss=part==17?max(smoothstep(.07,.32,tone),smoothstep(.045,.22,chroma)):1.;
  float paintGloss=mix(mix(.68,.33,gloss),0.320,blueBody*gloss);
- float rough=paint?paintGloss:metal?.29:lens?.21:glass?.16:rubber?.88:part==1?.62:.73;
+ float rough=paint?paintGloss:wheelAlloy?${id==="works"?".291":".34"}:wheelRotor?.42:metal?.29:lens?.21:glass?.16:rubber?.88:part==1?.62:.73;
+ ${id==="bmw"?"if(paint)rough=part==12?.19:.25;if(part==14)rough=.2236;":""}
  ${rain?`rough=paint?mix(rough,.35,mud*.7):glass?.20:rough;`:""}
  rough=clamp(rough+mud*.53+(fine.r-.5)*.055,.15,.98);
- float metalness=metal?.84:part==18?.16:0.;
+ float metalness=wheelAlloy?${id==="works"?".645":"0."}:wheelRotor?.80:metal?.84:part==18?.16:0.;
  vec3 dirt=mix(${vec(splatter)},vec3(.76,.82,.87),soilState.w)*(.78+.42*fine.r);
  vec3 albedo=linearColour(mix(tint,dirt,mud));
  float localAO=clamp(.13+.99*irradiance,.17,1.);
@@ -7833,7 +7911,7 @@ void main(){
  spec/=1.+blueBody*max(0.,peakBase-1.05)*.28;`:""}
  ${rain?`coatSun=directBRDF(vec3(.036),max(.24,clearRough),nV,nL,nH,vH)*key*clear*.37;`:""}
  vec3 col=(diffuse+envSpec*(1.-.43*clear)+spec*(1.-.28*clear))*(1.-Fcoat)+coated+coatSun;
- if(part==14)col+=env*.08*(.4+.6*ao);
+ if(part==14)col+=env*${id==="bmw"?".012":".08"}*(.4+.6*ao);
  float alpha=0.;
  if(glass){
    // Tinted transparency, grazing reflectance and front/rear scene detail,
@@ -13612,8 +13690,8 @@ globalThis.RallyWorldOptics=(()=>{
  float worldFilm=worldRain*mix(.46,1.,smoothstep(-.16,.74,n.z))*(1.-smoothstep(.14,.54,mud));
  float worldPowder=clamp(soilState.w*max(mud-.05,.0)*1.85,0.,.62);
  float rough=paint?`);
-   s=rep(s,'float metalness=metal?',`if(paint||glass)rough=mix(rough,max(.16,rough*.78),worldFilm);
- float metalness=metal?`);
+   s=rep(s,'float metalness=wheelAlloy?',`if(paint||glass)rough=mix(rough,max(.16,rough*.78),worldFilm);
+ float metalness=wheelAlloy?`);
    s=rep(s,'float clearRough=filteredLobe(',`clear=clamp(clear*(1.+.085*worldFilm-.24*worldPowder),0.,.87);
  float clearRough=filteredLobe(`);
    s=rep(s,'vec3 Fcoat=min(fresnel(',`clearRough=clamp(mix(clearRough,max(.115,clearRough*.74),worldFilm)+.075*worldPowder,.105,.75);
@@ -15096,7 +15174,7 @@ let garageAxis=0;
 /* GARAGE_STUDIO */
 // The same current fleet descriptors, packs and atlas bytes that drive races.
 // Thumbnails are generated by this renderer; see tools/trace_garage.cjs.
-const garageIdentity={"i20":{"mesh":"2db412106d90cea80da7174664e644fd3a36da9ba035cc4e252934531e109a69","paint":"ef8f552b8bebd04289f44a35a556b7ac9dac825f7ff637fe657a499fa4f2c8a3","thumb":"i20-view-840c7c37ea2072f7.webp","thumbSha":"840c7c37ea2072f72b06801da2ee3ba1677da1092650d8c41584b11d045cafe3"},"a3":{"mesh":"158bed89f3da9e6de87a155ad91ec376d8b96a1e7c10dcce81c1a55cf1268754","paint":"3d24ad26ea71610505a1da6ee8c66fe62d9e9ce3fea5d68501c057cee0f1ed3a","thumb":"a3-view-8995f0df08b25911.webp","thumbSha":"8995f0df08b25911dc564ea6bfe700496ee2c731226224e16b9e226ac5fb8f38"},"gr":{"mesh":"9d1c7f9d772a9137ce49edcdeb8e36fe3fd4358a6a1fa2503af71d2e3bfb1326","paint":"9f253aedfc157329059592324d0fcd228ebe9e68a5709bafb15001e0e475f435","thumb":"gr-view-83e9b37801d0eb62.webp","thumbSha":"83e9b37801d0eb62235299071513956ecaa6ea99440dddc84b4cf1b57819202d"},"works":{"mesh":"a82085eebdab40dfda99461176a3eec3b3e75b37e08db0952bea0bc0b5e5bd64","paint":"3ed993d370b199e30a48e4a44df81efdb0dc1a289cf46cd94196230cc601d2c1","thumb":"subaru22b-ao-v66-view-e4f30a1f417c0eb4.webp","thumbSha":"e4f30a1f417c0eb4f2acaedcd7b1a82604572023078b3d3f271e63716a58a6be"}};
+const garageIdentity={"i20":{"mesh":"a7b51481986b500dcd632f30f5d8ec47df94cdced8a3db94be75d495ceefd45d","paint":"ef8f552b8bebd04289f44a35a556b7ac9dac825f7ff637fe657a499fa4f2c8a3","thumb":"i20-view-b87f529044113159.webp","thumbSha":"b87f5290441131597a8bb5cf85982182196c5c815187d501a5ecccb3fbc80ef5"},"a3":{"mesh":"264d62db8917824e33ee4fe088727ad5fff81e14bd8aedea465276b896f10124","paint":"3d24ad26ea71610505a1da6ee8c66fe62d9e9ce3fea5d68501c057cee0f1ed3a","thumb":"a3-view-e77152d74f267883.webp","thumbSha":"e77152d74f2678838f68e63abd0ca4114d64c483b7a0a34cd39ed6dcb8d17d77"},"gr":{"mesh":"95b898407b889955b0164552a1ed29c61dac9f0f4ac52e9b44f5ff20f9d7aad0","paint":"9f253aedfc157329059592324d0fcd228ebe9e68a5709bafb15001e0e475f435","thumb":"gr-view-249339c5afb7ca66.webp","thumbSha":"249339c5afb7ca6624da15bf341fa1e26bb2480d15a320ac0b366d223dcb9ca9"},"works":{"mesh":"11621cdce8bed3bb5522f788369986ee0fd2618645ae9d2a89a3c8892a8aebc2","paint":"3ed993d370b199e30a48e4a44df81efdb0dc1a289cf46cd94196230cc601d2c1","thumb":"works-view-2ea55ac5620c6c4c.webp","thumbSha":"2ea55ac5620c6c4cc0df5a5378f0227be838501a0360f1760031cb80d984754f"}};
 const studioProj=`
 uniform vec4 view;
 vec3 cameraAxis(){return normalize(vec3(view.xy,.31));}
@@ -15181,7 +15259,7 @@ void main(){
  vec3 V=normalize(cameraEye()-P),n=normalize(N);if(dot(n,V)<0.)n=-n;
  float nV=max(.04,dot(n,V)),nL=max(0.,dot(n,studioKey()));vec3 H=normalize(V+studioKey()),R=reflect(-V,n);
  float nH=max(dot(n,H),0.),vH=max(.025,dot(V,H));
- vec4 sampledPaint=(part==17||(hasPaint==2&&(part==9||part==19||part==20)))&&hasPaint!=0?texture(paint,st):vec4(C,1.);
+ vec4 sampledPaint=(part==17||(hasPaint==2&&(part==9||part==19||part==20||part==21)))&&hasPaint!=0?texture(paint,st):vec4(C,1.);
  if(part==17&&sampledPaint.a<.48)discard;
  vec3 tint=sampledPaint.rgb;
  float blueBody=(hasPaint==2&&part==17&&st.x>.00390625&&st.x<.25390625&&st.y>.00390625&&st.y<.25390625)?smoothstep(.07,.18,tint.b-tint.r)*smoothstep(.035,.13,tint.b-tint.g):0.;
@@ -15192,12 +15270,13 @@ void main(){
  float prism=mix(.65,.33+.42*(.5+.5*cos(ch.x*6.2831853))+.44*(1.-smoothstep(.19,.48,length((cf-.5)*vec2(.92,1.15))))-.19*smoothstep(.40,.49,max(abs(cf.x-.5),abs(cf.y-.5))),resolve);
  if(tailOptic&&part!=2)tint*=.61+.66*prism;
  bool paintLike=part==0||part==12||part==13||part==17;
- bool metal=part==3||part==14||part==5;
+ bool wheelAlloy=part==21,wheelRotor=part==22;
+ bool metal=part==3||part==14||part==5||wheelAlloy||wheelRotor;
  bool glass=part==2,rubber=part==4,lens=part>=8&&part<=11||part==15||part==16||part==18||(hasPaint==2&&part==19);
  float tone=max(tint.r,max(tint.g,tint.b));
  float gloss=part==17?smoothstep(.055,.33,tone):1.;
- float rough=paintLike?mix(mix(.64,.255,gloss),0.320,blueBody*gloss):metal?(part==5?.37:.24):glass?.15:rubber?.89:lens?.23:part==1?.59:.76;
- float metalness=metal?(part==5?.22:.82):part==18?.16:0.;
+ float rough=paintLike?mix(mix(.64,.255,gloss),0.320,blueBody*gloss):wheelAlloy?(hasPaint==2?.291:.34):wheelRotor?.42:metal?(part==5?.37:.24):glass?.15:rubber?.89:lens?.23:part==1?.59:.76;
+ float metalness=wheelAlloy?(hasPaint==2?.645:0.):wheelRotor?.80:metal?(part==5?.22:.82):part==18?.16:0.;
  vec3 albedo=linearColour(tint),f0=mix(vec3(.04),albedo,metalness);
  float loc=clamp(.20+.93*ao,.24,1.),ground=.76+.24*smoothstep(.015,.49,P.z);
  float occlusion=loc*ground,vis=studioVisibility(P+n*.014,.0022);
@@ -15428,7 +15507,7 @@ function garageUI(){
   if(active===picked){menu.close();return}
   const url=new URL(location.href);
   url.searchParams.set("car",picked);url.searchParams.set("view","chase");if(T.c.world){url.searchParams.set("x",T.c.pose.x.toFixed(3));url.searchParams.set("z",T.c.pose.y.toFixed(3));}
-  try{localStorage.setItem("firPass.car",picked)}catch{}
+  try{localStorage.setItem("firPass.car",picked);if(T.c.world)localStorage.setItem("firPass.worldCar",picked)}catch{}
   location.assign(url.href);
  };
 }

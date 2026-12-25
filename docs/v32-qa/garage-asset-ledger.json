@@ -1,26 +1,26 @@
 {
   "i20": {
-    "mesh": "2db412106d90cea80da7174664e644fd3a36da9ba035cc4e252934531e109a69",
+    "mesh": "a7b51481986b500dcd632f30f5d8ec47df94cdced8a3db94be75d495ceefd45d",
     "paint": "ef8f552b8bebd04289f44a35a556b7ac9dac825f7ff637fe657a499fa4f2c8a3",
-    "thumb": "i20-view-840c7c37ea2072f7.webp",
-    "thumbSha": "840c7c37ea2072f72b06801da2ee3ba1677da1092650d8c41584b11d045cafe3"
+    "thumb": "i20-view-b87f529044113159.webp",
+    "thumbSha": "b87f5290441131597a8bb5cf85982182196c5c815187d501a5ecccb3fbc80ef5"
   },
   "a3": {
-    "mesh": "158bed89f3da9e6de87a155ad91ec376d8b96a1e7c10dcce81c1a55cf1268754",
+    "mesh": "264d62db8917824e33ee4fe088727ad5fff81e14bd8aedea465276b896f10124",
     "paint": "3d24ad26ea71610505a1da6ee8c66fe62d9e9ce3fea5d68501c057cee0f1ed3a",
-    "thumb": "a3-view-8995f0df08b25911.webp",
-    "thumbSha": "8995f0df08b25911dc564ea6bfe700496ee2c731226224e16b9e226ac5fb8f38"
+    "thumb": "a3-view-e77152d74f267883.webp",
+    "thumbSha": "e77152d74f2678838f68e63abd0ca4114d64c483b7a0a34cd39ed6dcb8d17d77"
   },
   "gr": {
-    "mesh": "9d1c7f9d772a9137ce49edcdeb8e36fe3fd4358a6a1fa2503af71d2e3bfb1326",
+    "mesh": "95b898407b889955b0164552a1ed29c61dac9f0f4ac52e9b44f5ff20f9d7aad0",
     "paint": "9f253aedfc157329059592324d0fcd228ebe9e68a5709bafb15001e0e475f435",
-    "thumb": "gr-view-83e9b37801d0eb62.webp",
-    "thumbSha": "83e9b37801d0eb62235299071513956ecaa6ea99440dddc84b4cf1b57819202d"
+    "thumb": "gr-view-249339c5afb7ca66.webp",
+    "thumbSha": "249339c5afb7ca6624da15bf341fa1e26bb2480d15a320ac0b366d223dcb9ca9"
   },
   "works": {
-    "mesh": "9ba4924b0e0e37bc501ab112e8e27eec27bf4eb33ace7b275238463894bd3d44",
-    "paint": null,
-    "thumb": "works-view-b77e432fecadb40c.webp",
-    "thumbSha": "b77e432fecadb40c89e32e9499c0a22f565861fe3ad84cc26de50eb2129d2753"
+    "mesh": "11621cdce8bed3bb5522f788369986ee0fd2618645ae9d2a89a3c8892a8aebc2",
+    "paint": "3ed993d370b199e30a48e4a44df81efdb0dc1a289cf46cd94196230cc601d2c1",
+    "thumb": "works-view-2ea55ac5620c6c4c.webp",
+    "thumbSha": "2ea55ac5620c6c4cc0df5a5378f0227be838501a0360f1760031cb80d984754f"
   }
 }

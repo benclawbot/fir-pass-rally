@@ -1,0 +1,702 @@
+{
+  "works": {
+    "baseFile": "subaru22b-ao-v66-a82085eebdab40df.bin.gz",
+    "baseSha": "a82085eebdab40dfda99461176a3eec3b3e75b37e08db0952bea0bc0b5e5bd64",
+    "newFile": "works-wheel-roles-11621cdce8bed3bb.bin.gz",
+    "newSha": "11621cdce8bed3bb5522f788369986ee0fd2618645ae9d2a89a3c8892a8aebc2",
+    "bytes": 1323253,
+    "vertices": 65520,
+    "triangles": 74546,
+    "retaggedVertices": 10812,
+    "rimTriangles": 10208,
+    "rotorTriangles": 0,
+    "roles": [
+      {
+        "role": "source wheel alloy",
+        "joint": 1,
+        "triangles": 2552,
+        "sourceNode": 120,
+        "sourceMaterial": 12
+      },
+      {
+        "role": "source wheel alloy",
+        "joint": 3,
+        "triangles": 2552,
+        "sourceNode": 126,
+        "sourceMaterial": 12
+      },
+      {
+        "role": "source wheel alloy",
+        "joint": 4,
+        "triangles": 2552,
+        "sourceNode": 132,
+        "sourceMaterial": 12
+      },
+      {
+        "role": "source wheel alloy",
+        "joint": 2,
+        "triangles": 2552,
+        "sourceNode": 138,
+        "sourceMaterial": 12
+      }
+    ],
+    "nonTagBytesExact": true
+  },
+  "i20": {
+    "baseFile": "i20-2db412106d90.bin.gz",
+    "baseSha": "2db412106d90cea80da7174664e644fd3a36da9ba035cc4e252934531e109a69",
+    "newFile": "i20-wheel-roles-a7b51481986b500d.bin.gz",
+    "newSha": "a7b51481986b500dcd632f30f5d8ec47df94cdced8a3db94be75d495ceefd45d",
+    "bytes": 744451,
+    "vertices": 36672,
+    "triangles": 37647,
+    "retaggedVertices": 5324,
+    "rimTriangles": 4780,
+    "rotorTriangles": 208,
+    "roles": [
+      {
+        "role": "confirmed tyre retained",
+        "joint": 1,
+        "triangles": 375,
+        "component": 0,
+        "radialMinMax": [
+          0.24708489045997176,
+          0.32868726363789674
+        ],
+        "axialSpan": 0.23629999160766602,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          27.0,
+          25.0,
+          27.0
+        ]
+      },
+      {
+        "role": "confirmed rim",
+        "joint": 1,
+        "triangles": 1195,
+        "component": 1,
+        "radialMinMax": [
+          0.0004950360307072754,
+          0.2648676060276964
+        ],
+        "axialSpan": 0.0842999815940857,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          24.0,
+          24.0,
+          24.0
+        ]
+      },
+      {
+        "role": "confirmed brake disc/ring",
+        "joint": 1,
+        "triangles": 52,
+        "component": 10,
+        "radialMinMax": [
+          0.16776282007212454,
+          0.16899725046120478
+        ],
+        "axialSpan": 0.014400005340576172,
+        "angularBins": 18,
+        "vertexMedianRGB": [
+          32.0,
+          32.0,
+          32.0
+        ]
+      },
+      {
+        "role": "confirmed tyre retained",
+        "joint": 2,
+        "triangles": 375,
+        "component": 0,
+        "radialMinMax": [
+          0.24715396146037813,
+          0.3286869947672069
+        ],
+        "axialSpan": 0.23629999160766602,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          27.0,
+          25.0,
+          27.0
+        ]
+      },
+      {
+        "role": "confirmed brake disc/ring",
+        "joint": 2,
+        "triangles": 52,
+        "component": 2,
+        "radialMinMax": [
+          0.1677659741712307,
+          0.16897528558252187
+        ],
+        "axialSpan": 0.014400005340576172,
+        "angularBins": 18,
+        "vertexMedianRGB": [
+          32.0,
+          32.0,
+          32.0
+        ]
+      },
+      {
+        "role": "confirmed rim",
+        "joint": 2,
+        "triangles": 1195,
+        "component": 3,
+        "radialMinMax": [
+          0.0004950360307072754,
+          0.26486855448270014
+        ],
+        "axialSpan": 0.0842999815940857,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          24.0,
+          24.0,
+          24.0
+        ]
+      },
+      {
+        "role": "confirmed tyre retained",
+        "joint": 3,
+        "triangles": 375,
+        "component": 0,
+        "radialMinMax": [
+          0.24794723759151108,
+          0.3291692349996183
+        ],
+        "axialSpan": 0.23629999160766602,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          27.0,
+          25.0,
+          27.0
+        ]
+      },
+      {
+        "role": "confirmed rim",
+        "joint": 3,
+        "triangles": 1195,
+        "component": 1,
+        "radialMinMax": [
+          0.00021131533072403912,
+          0.2652025594169848
+        ],
+        "axialSpan": 0.0842999815940857,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          24.0,
+          24.0,
+          24.0
+        ]
+      },
+      {
+        "role": "confirmed brake disc/ring",
+        "joint": 3,
+        "triangles": 52,
+        "component": 10,
+        "radialMinMax": [
+          0.16834295824957363,
+          0.16921874418730118
+        ],
+        "axialSpan": 0.014400005340576172,
+        "angularBins": 18,
+        "vertexMedianRGB": [
+          32.0,
+          32.0,
+          32.0
+        ]
+      },
+      {
+        "role": "confirmed tyre retained",
+        "joint": 4,
+        "triangles": 375,
+        "component": 0,
+        "radialMinMax": [
+          0.2480168273916556,
+          0.32916896146571634
+        ],
+        "axialSpan": 0.23629999160766602,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          27.0,
+          25.0,
+          27.0
+        ]
+      },
+      {
+        "role": "confirmed brake disc/ring",
+        "joint": 4,
+        "triangles": 52,
+        "component": 2,
+        "radialMinMax": [
+          0.16837199208145046,
+          0.16916373146513086
+        ],
+        "axialSpan": 0.014400005340576172,
+        "angularBins": 18,
+        "vertexMedianRGB": [
+          32.0,
+          32.0,
+          32.0
+        ]
+      },
+      {
+        "role": "confirmed rim",
+        "joint": 4,
+        "triangles": 1195,
+        "component": 3,
+        "radialMinMax": [
+          0.00021146628990580363,
+          0.2652025594169848
+        ],
+        "axialSpan": 0.0842999815940857,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          24.0,
+          24.0,
+          24.0
+        ]
+      }
+    ],
+    "nonTagBytesExact": true
+  },
+  "a3": {
+    "baseFile": "a3-158bed89f3da.bin.gz",
+    "baseSha": "158bed89f3da9e6de87a155ad91ec376d8b96a1e7c10dcce81c1a55cf1268754",
+    "newFile": "a3-wheel-roles-264d62db8917824e.bin.gz",
+    "newSha": "264d62db8917824e33ee4fe088727ad5fff81e14bd8aedea465276b896f10124",
+    "bytes": 3943653,
+    "vertices": 173225,
+    "triangles": 225142,
+    "retaggedVertices": 24711,
+    "rimTriangles": 32080,
+    "rotorTriangles": 1200,
+    "roles": [
+      {
+        "role": "confirmed tyre retained",
+        "joint": 1,
+        "triangles": 1560,
+        "component": 0,
+        "radialMinMax": [
+          0.23530054541770046,
+          0.32031354232745207
+        ],
+        "axialSpan": 0.22507601976394653,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          24.0,
+          24.0,
+          24.0
+        ]
+      },
+      {
+        "role": "confirmed rim",
+        "joint": 1,
+        "triangles": 8020,
+        "component": 1,
+        "radialMinMax": [
+          0.0014528614570819389,
+          0.24833682142378488
+        ],
+        "axialSpan": 0.2243039608001709,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          16.0,
+          16.0,
+          16.0
+        ]
+      },
+      {
+        "role": "confirmed brake disc/ring",
+        "joint": 1,
+        "triangles": 300,
+        "component": 30,
+        "radialMinMax": [
+          0.0014170014884994828,
+          0.15640485540509988
+        ],
+        "axialSpan": 0.02887803316116333,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          120.0,
+          120.0,
+          120.0
+        ]
+      },
+      {
+        "role": "confirmed tyre retained",
+        "joint": 2,
+        "triangles": 1560,
+        "component": 1,
+        "radialMinMax": [
+          0.23444798720810922,
+          0.31989741698169877
+        ],
+        "axialSpan": 0.2249840497970581,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          24.0,
+          24.0,
+          24.0
+        ]
+      },
+      {
+        "role": "confirmed rim",
+        "joint": 2,
+        "triangles": 8020,
+        "component": 2,
+        "radialMinMax": [
+          0.0010000071531799251,
+          0.247883995532992
+        ],
+        "axialSpan": 0.2243030071258545,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          16.0,
+          16.0,
+          16.0
+        ]
+      },
+      {
+        "role": "confirmed brake disc/ring",
+        "joint": 2,
+        "triangles": 300,
+        "component": 3,
+        "radialMinMax": [
+          0.0010000071531799251,
+          0.155989994764332
+        ],
+        "axialSpan": 0.02887803316116333,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          120.0,
+          120.0,
+          120.0
+        ]
+      },
+      {
+        "role": "confirmed tyre retained",
+        "joint": 3,
+        "triangles": 1560,
+        "component": 0,
+        "radialMinMax": [
+          0.2298707313399202,
+          0.31982472483118407
+        ],
+        "axialSpan": 0.22507500648498535,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          24.0,
+          24.0,
+          24.0
+        ]
+      },
+      {
+        "role": "confirmed rim",
+        "joint": 3,
+        "triangles": 8020,
+        "component": 1,
+        "radialMinMax": [
+          0.0009505628591689171,
+          0.24735402710511312
+        ],
+        "axialSpan": 0.22430402040481567,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          16.0,
+          16.0,
+          16.0
+        ]
+      },
+      {
+        "role": "confirmed brake disc/ring",
+        "joint": 3,
+        "triangles": 300,
+        "component": 30,
+        "radialMinMax": [
+          0.000926650135988179,
+          0.15591645310394564
+        ],
+        "axialSpan": 0.02887803316116333,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          120.0,
+          120.0,
+          120.0
+        ]
+      },
+      {
+        "role": "confirmed tyre retained",
+        "joint": 4,
+        "triangles": 1560,
+        "component": 1,
+        "radialMinMax": [
+          0.23444701058612405,
+          0.3198974196513964
+        ],
+        "axialSpan": 0.22498399019241333,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          24.0,
+          24.0,
+          24.0
+        ]
+      },
+      {
+        "role": "confirmed rim",
+        "joint": 4,
+        "triangles": 8020,
+        "component": 2,
+        "radialMinMax": [
+          0.001018648284863039,
+          0.24746823588681718
+        ],
+        "axialSpan": 0.2243030071258545,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          16.0,
+          16.0,
+          16.0
+        ]
+      },
+      {
+        "role": "confirmed brake disc/ring",
+        "joint": 4,
+        "triangles": 300,
+        "component": 3,
+        "radialMinMax": [
+          0.0009999969011810152,
+          0.15599001431465548
+        ],
+        "axialSpan": 0.02887803316116333,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          120.0,
+          120.0,
+          120.0
+        ]
+      }
+    ],
+    "nonTagBytesExact": true
+  },
+  "gr": {
+    "baseFile": "gr-9d1c7f9d772a.bin.gz",
+    "baseSha": "9d1c7f9d772a9137ce49edcdeb8e36fe3fd4358a6a1fa2503af71d2e3bfb1326",
+    "newFile": "gr-wheel-roles-95b898407b889955.bin.gz",
+    "newSha": "95b898407b889955b0164552a1ed29c61dac9f0f4ac52e9b44f5ff20f9d7aad0",
+    "bytes": 3238605,
+    "vertices": 124543,
+    "triangles": 146734,
+    "retaggedVertices": 23844,
+    "rimTriangles": 25572,
+    "rotorTriangles": 1536,
+    "roles": [
+      {
+        "role": "confirmed tyre retained",
+        "joint": 1,
+        "triangles": 1050,
+        "component": 0,
+        "radialMinMax": [
+          0.2497696141934105,
+          0.3450258232000343
+        ],
+        "axialSpan": 0.3014867901802063,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          36.0,
+          36.0,
+          38.0
+        ]
+      },
+      {
+        "role": "confirmed rim",
+        "joint": 1,
+        "triangles": 6393,
+        "component": 1,
+        "radialMinMax": [
+          0.046157532775106994,
+          0.2698790100630429
+        ],
+        "axialSpan": 0.2992296814918518,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          40.0,
+          40.0,
+          41.0
+        ]
+      },
+      {
+        "role": "confirmed brake disc/ring",
+        "joint": 1,
+        "triangles": 384,
+        "component": 13,
+        "radialMinMax": [
+          5.538159150633389e-05,
+          0.18254227016978108
+        ],
+        "axialSpan": 0.043367981910705566,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          69.0,
+          63.0,
+          58.0
+        ]
+      },
+      {
+        "role": "confirmed rim",
+        "joint": 2,
+        "triangles": 6393,
+        "component": 0,
+        "radialMinMax": [
+          0.046157532775106994,
+          0.2698790100630429
+        ],
+        "axialSpan": 0.2992296814918518,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          40.0,
+          40.0,
+          41.0
+        ]
+      },
+      {
+        "role": "confirmed tyre retained",
+        "joint": 2,
+        "triangles": 1050,
+        "component": 1,
+        "radialMinMax": [
+          0.2497696141934105,
+          0.3450258232000343
+        ],
+        "axialSpan": 0.3014867901802063,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          36.0,
+          36.0,
+          38.0
+        ]
+      },
+      {
+        "role": "confirmed brake disc/ring",
+        "joint": 2,
+        "triangles": 384,
+        "component": 2,
+        "radialMinMax": [
+          5.538159150633389e-05,
+          0.18254227016978108
+        ],
+        "axialSpan": 0.043367981910705566,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          69.0,
+          63.0,
+          58.0
+        ]
+      },
+      {
+        "role": "confirmed tyre retained",
+        "joint": 3,
+        "triangles": 1050,
+        "component": 0,
+        "radialMinMax": [
+          0.24939819950669342,
+          0.34509914928522645
+        ],
+        "axialSpan": 0.3014867901802063,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          36.0,
+          36.0,
+          38.0
+        ]
+      },
+      {
+        "role": "confirmed rim",
+        "joint": 3,
+        "triangles": 6393,
+        "component": 1,
+        "radialMinMax": [
+          0.045875016655377514,
+          0.26989120470644173
+        ],
+        "axialSpan": 0.2992296814918518,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          40.0,
+          40.0,
+          41.0
+        ]
+      },
+      {
+        "role": "confirmed brake disc/ring",
+        "joint": 3,
+        "triangles": 384,
+        "component": 13,
+        "radialMinMax": [
+          0.0004528798557033297,
+          0.182934302156664
+        ],
+        "axialSpan": 0.043367981910705566,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          69.0,
+          63.0,
+          58.0
+        ]
+      },
+      {
+        "role": "confirmed rim",
+        "joint": 4,
+        "triangles": 6393,
+        "component": 0,
+        "radialMinMax": [
+          0.045875016655377514,
+          0.26989120470644173
+        ],
+        "axialSpan": 0.2992296814918518,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          40.0,
+          40.0,
+          41.0
+        ]
+      },
+      {
+        "role": "confirmed tyre retained",
+        "joint": 4,
+        "triangles": 1050,
+        "component": 1,
+        "radialMinMax": [
+          0.24939819950669342,
+          0.34509914928522645
+        ],
+        "axialSpan": 0.3014867901802063,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          36.0,
+          36.0,
+          38.0
+        ]
+      },
+      {
+        "role": "confirmed brake disc/ring",
+        "joint": 4,
+        "triangles": 384,
+        "component": 2,
+        "radialMinMax": [
+          0.0004528798557033297,
+          0.182934302156664
+        ],
+        "axialSpan": 0.043367981910705566,
+        "angularBins": 24,
+        "vertexMedianRGB": [
+          69.0,
+          63.0,
+          58.0
+        ]
+      }
+    ],
+    "nonTagBytesExact": true
+  }
+}

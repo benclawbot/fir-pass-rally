@@ -1,8 +1,8 @@
 {
   "id": "bmw",
-  "file": "world-traffic/bmw-ao-v66-1e44d42300c12bf4.bin.gz",
-  "sha256": "1e44d42300c12bf46789e13b7282b583d123f596638146f91b28cb29d3919573",
-  "vertices": 276814,
+  "file": "world-traffic/bmw-source-player-54c5e48cab00.bin.gz",
+  "sha256": "54c5e48cab00119991190419fa2e85d151f49a38c7c22b26b3f283325cc75b47",
+  "vertices": 281536,
   "triangles": 334322,
   "track": 0.7228347826086956,
   "half": 1.4314565217391304,
@@ -12,15 +12,16 @@
   "height": 1.39,
   "sourceSha256": "39f73ddb23b720c0391cd61b3542a64083c2f27f784c5377ee32b8ffab184859",
   "npc": {
-    "file": "world-traffic/bmw-npc-atlas-e15bd8e1f743.bin.gz",
-    "sha256": "e15bd8e1f743d471db4ee6b505fbe0274c88831f126e382be8f80d287d106e71",
+    "file": "world-traffic/bmw-npc-source-normals-455f30c1f421.bin.gz",
+    "sha256": "455f30c1f421971ba6e56fe2c10e110ee82920fd2dee8ff042f6794f12c9c41b",
     "vertices": 25788,
     "triangles": 48785
   },
   "npcFar": {
-    "file": "world-traffic/bmw-npcFar-materials-492a55c77dce.bin.gz",
-    "sha256": "492a55c77dceeaf5b8310c2df4ea6021f86d20b57e73e992a72b93c042c7c42d",
+    "file": "world-traffic/bmw-npcFar-source-normals-29b13cdc62d6.bin.gz",
+    "sha256": "29b13cdc62d62c7a6c6f6d5868a819886f119a35819d5a9c890689e4d8eee07f",
     "vertices": 8425,
     "triangles": 18957
-  }
+  },
+  "paint": "world-traffic/bmw-source-livery-a08dead1f4a2.png"
 }
