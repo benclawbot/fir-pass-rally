@@ -1,0 +1,216 @@
+{
+  "assets": {
+    "fir": {
+      "source": "https://polyhaven.com/a/misty_pines",
+      "sourceSha256": "3fcc1574bd6b07bddc2c946a7025d47d48aa4ec84e8454b1ffb22c0c996ec5b3",
+      "license": "CC0",
+      "texture": "radiance-fir-bd5922c06500b9.png",
+      "textureSha256": "bd5922c06500b998d26266f63980d88d25202bbb4a0575958051dc0863390f9c",
+      "gain": 0.5065471529960632
+    },
+    "fin": {
+      "source": "https://polyhaven.com/a/rural_asphalt_road",
+      "sourceSha256": "e135ecfe1852e716b202ddb23678b1063aab41e350588eb21b2a102b2ac74d63",
+      "license": "CC0",
+      "texture": "radiance-fin-16f8cd0ef9a1c6.png",
+      "textureSha256": "16f8cd0ef9a1c6e2968ff650a87169baa20cca33c9d6b30db64e1dc101ae9174",
+      "gain": 2.773920300213008
+    },
+    "por": {
+      "source": "https://polyhaven.com/a/clarens_midday",
+      "sourceSha256": "a81c7b7ba6016856ef66de3e9b18780eec9edea8b41c312c2453f1b6180c8a70",
+      "license": "CC0",
+      "texture": "radiance-por-34720c3359de80.png",
+      "textureSha256": "34720c3359de8018c395e25c0cf761e493a94a7b5e4735782a929101361f13b9",
+      "gain": 0.6903559962392939
+    },
+    "sar": {
+      "source": "https://polyhaven.com/a/autumn_hill_view",
+      "sourceSha256": "a058aad79dc08bce05c1d4e2c9105293a82ec292b07ec9188daec415a4c8a3d4",
+      "license": "CC0",
+      "texture": "radiance-sar-37d35f59402bc7.png",
+      "textureSha256": "37d35f59402bc7ff8c7fc06a5ae17968d3e8ea66ee281664a404ec5b5cb99f06",
+      "gain": 1.5949633185625556
+    },
+    "swe": {
+      "source": "https://polyhaven.com/a/horn-koppe_snow",
+      "sourceSha256": "9cf697771f474679673a0bc57e304621e17e604cc62eff9ea7478ce1ab0f1965",
+      "license": "CC0",
+      "texture": "radiance-swe-0e2b82f183ddf9.png",
+      "textureSha256": "0e2b82f183ddf91d9e704a954845bbafc57e3f4e8837b5d623623357463e2b40",
+      "gain": 3.8182360660757
+    },
+    "ger": {
+      "source": "https://polyhaven.com/a/belfast_open_field",
+      "sourceSha256": "d971ba270222b30d1d0d717e3339420240b05c345a2234fe6644ab7777967907",
+      "license": "CC0",
+      "texture": "radiance-ger-e2e597c1dfd883.png",
+      "textureSha256": "e2e597c1dfd883e6d3981afe8f9d5ab61e6e83b3b6735d15d2a48a355f67fbd1",
+      "gain": 0.8478655275734092
+    },
+    "wal": {
+      "source": "https://polyhaven.com/a/kloofendal_overcast",
+      "sourceSha256": "32941541ce8d10701436798be07ab595ad57b5216f14ec231b083f537e617754",
+      "license": "CC0",
+      "texture": "radiance-wal-62d21dedebc44e.png",
+      "textureSha256": "62d21dedebc44efb4cf660ec2049e54c71c15d39e8606fe43fb58812721600cc",
+      "gain": 0.24041207134723663
+    }
+  },
+  "skyHorizon": {
+    "fir": [
+      [
+        0.6528,
+        0.6519,
+        0.65
+      ],
+      [
+        0.65,
+        0.65,
+        0.65
+      ],
+      [
+        0.65,
+        0.65,
+        0.65
+      ],
+      [
+        0.65,
+        0.65,
+        0.65
+      ]
+    ],
+    "fin": [
+      [
+        1.0078,
+        0.9294,
+        0.8144
+      ],
+      [
+        0.9775,
+        0.9933,
+        0.9671
+      ],
+      [
+        1.45,
+        1.45,
+        1.45
+      ],
+      [
+        0.7918,
+        0.7375,
+        0.65
+      ]
+    ],
+    "por": [
+      [
+        1.1951,
+        1.223,
+        1.215
+      ],
+      [
+        0.65,
+        0.65,
+        0.6557
+      ],
+      [
+        0.7094,
+        0.7236,
+        0.7349
+      ],
+      [
+        1.3426,
+        1.331,
+        1.2712
+      ]
+    ],
+    "sar": [
+      [
+        0.65,
+        0.7211,
+        0.7881
+      ],
+      [
+        1.45,
+        1.45,
+        1.45
+      ],
+      [
+        0.8085,
+        0.8923,
+        0.937
+      ],
+      [
+        1.45,
+        1.45,
+        1.45
+      ]
+    ],
+    "swe": [
+      [
+        1.1923,
+        1.2006,
+        1.1569
+      ],
+      [
+        1.45,
+        1.45,
+        1.45
+      ],
+      [
+        1.45,
+        1.45,
+        1.45
+      ],
+      [
+        1.1592,
+        1.1788,
+        1.1596
+      ]
+    ],
+    "ger": [
+      [
+        0.6913,
+        0.6904,
+        0.695
+      ],
+      [
+        0.8155,
+        0.8021,
+        0.7794
+      ],
+      [
+        0.9233,
+        0.9107,
+        0.8903
+      ],
+      [
+        0.65,
+        0.65,
+        0.65
+      ]
+    ],
+    "wal": [
+      [
+        0.6559,
+        0.6593,
+        0.6673
+      ],
+      [
+        1.0351,
+        1.0184,
+        0.9847
+      ],
+      [
+        1.2219,
+        1.1544,
+        1.0574
+      ],
+      [
+        0.6891,
+        0.7078,
+        0.7299
+      ]
+    ]
+  }
+}

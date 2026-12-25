@@ -93,6 +93,7 @@ async function main(){
  }
  common.rockMap=await save('stone',await webp(open('mossy_rock'),89),'webp');
  common.shingleMap=await save('shingle',await webp(open('rock_ground_02'),90),'webp');
+ const previous=fs.existsSync(path.join(dst,"manifest.json"))?JSON.parse(fs.readFileSync(path.join(dst,"manifest.json"),"utf8")):null;
  const stages={};
  for(const [key,[pano,size]] of Object.entries(skies)){
   const sky=await save('sky-'+key,await jpg(skyline(pano,size),87),'jpg');
@@ -100,6 +101,8 @@ async function main(){
   const scan=paths[road]||await save(road,await jpg(await surface(road),82),'jpg');
   const ground=soil==='mossy_rock'?common.rockMap:paths[soil]||await save(soil,await webp(open(soil),89),'webp');
   stages[key]={skyMap:sky,roadScan:scan,groundMap:ground};
+  const radiance=previous?.stages?.[key]?.skyRadiance;
+  if(radiance&&fs.existsSync(path.join(dst,path.basename(radiance))))stages[key].skyRadiance=radiance;
  }
  fs.writeFileSync(path.join(dst,'manifest.json'),JSON.stringify({common,stages},null,2)+'\n');
 }

@@ -4023,7 +4023,7 @@ function coverage(d,near,far){
  // Assembled from the authoring modules by install_stage_tour.py.
  // This module lives inside RallyStage. All new maps are selected per stage.
 // Satnav, physics and replay retain their original course JSON.
-const textureSets={"common":{"peopleMap":"scenery/fans-add49c8d852fa6.webp","vergeMap":"scenery/tufts-bd35abdda3d6f0.webp","rockMap":"scenery/stone-6a65085fccd80e.webp","shingleMap":"scenery/shingle-3f5f5cf461f030.webp"},"stages":{"fir":{"skyMap":"scenery/sky-fir-50f8ffaddf42a7.jpg","roadScan":"scenery/worn_asphalt-b3806a37d4c7cd.jpg","groundMap":"scenery/leaves_forest_ground-93e26a4cdb258c.webp"},"fin":{"skyMap":"scenery/sky-fin-1fdccfc7c45db0.jpg","roadScan":"scenery/gravel_road-3876f62cee93e7.jpg","groundMap":"scenery/aerial_grass_rock-dd6e57b77ce3d2.webp"},"por":{"skyMap":"scenery/sky-por-445ff3f44f3e83.jpg","roadScan":"scenery/gravelly_sand-76adbb7f6c2122.jpg","groundMap":"scenery/aerial_grass_rock-dd6e57b77ce3d2.webp"},"sar":{"skyMap":"scenery/sky-sar-b9f97342922448.jpg","roadScan":"scenery/rocky_trail_02-9ccf4592ef94ac.jpg","groundMap":"scenery/dry_ground_rocks-93b2e436351d10.webp"},"alp":{"skyMap":"scenery/sky-alp-bb16ae47408209.jpg","roadScan":"scenery/worn_asphalt-b3806a37d4c7cd.jpg","groundMap":"scenery/stone-6a65085fccd80e.webp"},"swe":{"skyMap":"scenery/sky-swe-9995ec58883e95.jpg","roadScan":"scenery/snow_04-8961135a63822c.jpg","groundMap":"scenery/snow_03-32f93f1a0835c1.webp"},"ger":{"skyMap":"scenery/sky-ger-b1f4138add7307.jpg","roadScan":"scenery/gravel_concrete_02-66e536756ea077.jpg","groundMap":"scenery/aerial_grass_rock-dd6e57b77ce3d2.webp"},"wal":{"skyMap":"scenery/sky-wal-badf11ae6e2392.jpg","roadScan":"scenery/brown_mud_rocks_01-c45abe0b8ceddc.jpg","groundMap":"scenery/aerial_grass_rock-dd6e57b77ce3d2.webp"}}};
+const textureSets={"common":{"peopleMap":"scenery/fans-add49c8d852fa6.webp","vergeMap":"scenery/tufts-bd35abdda3d6f0.webp","rockMap":"scenery/stone-6a65085fccd80e.webp","shingleMap":"scenery/shingle-3f5f5cf461f030.webp"},"stages":{"fir":{"skyMap":"scenery/sky-fir-50f8ffaddf42a7.jpg","skyRadiance":"scenery/radiance-fir-bd5922c06500b9.png","roadScan":"scenery/worn_asphalt-b3806a37d4c7cd.jpg","groundMap":"scenery/leaves_forest_ground-93e26a4cdb258c.webp"},"fin":{"skyMap":"scenery/sky-fin-1fdccfc7c45db0.jpg","skyRadiance":"scenery/radiance-fin-16f8cd0ef9a1c6.png","roadScan":"scenery/gravel_road-3876f62cee93e7.jpg","groundMap":"scenery/aerial_grass_rock-dd6e57b77ce3d2.webp"},"por":{"skyMap":"scenery/sky-por-445ff3f44f3e83.jpg","skyRadiance":"scenery/radiance-por-34720c3359de80.png","roadScan":"scenery/gravelly_sand-76adbb7f6c2122.jpg","groundMap":"scenery/aerial_grass_rock-dd6e57b77ce3d2.webp"},"sar":{"skyMap":"scenery/sky-sar-b9f97342922448.jpg","skyRadiance":"scenery/radiance-sar-37d35f59402bc7.png","roadScan":"scenery/rocky_trail_02-9ccf4592ef94ac.jpg","groundMap":"scenery/dry_ground_rocks-93b2e436351d10.webp"},"alp":{"skyMap":"scenery/sky-alp-bb16ae47408209.jpg","roadScan":"scenery/worn_asphalt-b3806a37d4c7cd.jpg","groundMap":"scenery/stone-6a65085fccd80e.webp"},"swe":{"skyMap":"scenery/sky-swe-9995ec58883e95.jpg","skyRadiance":"scenery/radiance-swe-0e2b82f183ddf9.png","roadScan":"scenery/snow_04-8961135a63822c.jpg","groundMap":"scenery/snow_03-32f93f1a0835c1.webp"},"ger":{"skyMap":"scenery/sky-ger-b1f4138add7307.jpg","skyRadiance":"scenery/radiance-ger-e2e597c1dfd883.png","roadScan":"scenery/gravel_concrete_02-66e536756ea077.jpg","groundMap":"scenery/aerial_grass_rock-dd6e57b77ce3d2.webp"},"wal":{"skyMap":"scenery/sky-wal-badf11ae6e2392.jpg","skyRadiance":"scenery/radiance-wal-62d21dedebc44e.png","roadScan":"scenery/brown_mud_rocks_01-c45abe0b8ceddc.jpg","groundMap":"scenery/aerial_grass_rock-dd6e57b77ce3d2.webp"}}};
 function maps(stage){
  const k=stage?.typ||"fir";
  return {...textureSets.common,...textureSets.stages[k]};
@@ -4034,14 +4034,14 @@ function maps(stage){
 // Sky, key and air are independent: a snowy forest remains bright in open
 // shade; unlit ground at night is not illuminated by a daytime blue fog.
 const climates={
- fir:[[-.22,.24,.95],[.56,.649,.711],[.47,.443,.388],[.541,.606,.653],.0052,.16],
+ fir:[[-.22,.24,.95],[.78,.812,.846],[.39,.394,.399],[.465,.532,.587],.0036,.16],
  fin:[[-.79,.18,.59],[.162,.235,.314],[2.20,2.08,1.85],[.623,.711,.782],.00055,.30],
  por:[[-.31,-.51,.80],[.200,.269,.359],[1.80,1.70,1.52],[.639,.721,.792],.00065,.755],
  sar:[[-.92,.19,.345],[.14,.205,.29],[2.95,2.80,2.60],[.705,.713,.720],.00055,.95],
  alp:[[-.35,.22,.91],[.009,.014,.022],[.0028,.0035,.0047],[.013,.018,.026],.0026,.23],
  swe:[[-.88,.25,.41],[.455,.558,.704],[1.22,1.12,.94],[.735,.792,.848],.00095,.30],
  ger:[[-.38,.25,.89],[.591,.666,.718],[.471,.447,.401],[.65,.695,.737],.00145,.37],
- wal:[[.16,.35,.925],[.492,.565,.616],[.459,.441,.383],[.523,.581,.617],.0036,.32]
+ wal:[[.16,.35,.925],[.69,.737,.778],[.39,.391,.385],[.484,.547,.586],.0029,.32]
 };
 // V49: distinct weather rather than a universal white veil. The second
 // term appears only beyond the near/middle ground, continuously as distance
@@ -4052,6 +4052,16 @@ const aerialProfiles={
  alp:[0,.000010],swe:[50,.0000032],ger:[45,.0000040],wal:[24,.000038]
 };
 const directionalAir={fin:[.0032,54],por:[.0019,48],sar:[.0029,52]};
+// Directional upper-hemisphere cosine integrals of the actual CC0 HDR skies.
+const skyHorizon={
+ fir:[[0.6528,0.6519,0.6500],[0.6500,0.6500,0.6500],[0.6500,0.6500,0.6500],[0.6500,0.6500,0.6500]],
+ fin:[[1.0078,0.9294,0.8144],[0.9775,0.9933,0.9671],[1.4500,1.4500,1.4500],[0.7918,0.7375,0.6500]],
+ por:[[1.1951,1.2230,1.2150],[0.6500,0.6500,0.6557],[0.7094,0.7236,0.7349],[1.3426,1.3310,1.2712]],
+ sar:[[0.6500,0.7211,0.7881],[1.4500,1.4500,1.4500],[0.8085,0.8923,0.9370],[1.4500,1.4500,1.4500]],
+ swe:[[1.1923,1.2006,1.1569],[1.4500,1.4500,1.4500],[1.4500,1.4500,1.4500],[1.1592,1.1788,1.1596]],
+ ger:[[0.6913,0.6904,0.6950],[0.8155,0.8021,0.7794],[0.9233,0.9107,0.8903],[0.6500,0.6500,0.6500]],
+ wal:[[0.6559,0.6593,0.6673],[1.0351,1.0184,0.9847],[1.2219,1.1544,1.0574],[0.6891,0.7078,0.7299]]
+};
 // The broad dipped lamps and distance spots share the actual chassis pose.
 // This GLSL is also reusable by tyre spray, so powder and wet road see the
 // same beam. All shaping is in metres; turning the camera alone never moves it.
@@ -4103,8 +4113,8 @@ vec3 tourLandscape(vec3 r){
  vec2 uv=vec2(${glFloat(rot)}+phi*.15915494, .7142857-(el-${k==="wal"?".061":k==="por"?".033":k==="sar"?".038":k==="swe"?".024":".014"})*.72756545);
  uv.y=clamp(uv.y,.004,.992);
  vec3 c=textureLod(skyMap,uv,.20).rgb;
- ${k==="fir"?`c=mix(c*vec3(.72,.785,.83),air,.45);`:
-    k==="wal"?`c=mix(c*vec3(.84,.884,.951),air,.22);`:
+ ${k==="fir"?`c=mix(c*vec3(.81,.86,.91),air,.24);`:
+    k==="wal"?`c=mix(c*vec3(.85,.90,.96),air,.16);`:
     k==="ger"?`c=mix(c*vec3(.86,.91,.936),air,.17);`:
     night?`float dusk=smoothstep(.082,.51,r.z);
     float sky=smoothstep(.48,.99,luminance(c));
@@ -4132,7 +4142,7 @@ vec3 solarCoord(vec3 p,vec3 n){
  // The 144 m / 312 m ratio is from the snapped sun atlas projection.
  // A constant depth bias stripes long, low-angle Swedish snowbanks.
  float tanSlope=sqrt(max(0.,1.-slopeCos*slopeCos))/max(.12,slopeCos);
- float kernel=${k==="swe"?"1.6":k==="fir"||k==="ger"||k==="wal"?"2.55":".78"};
+ float kernel=${k==="swe"?"1.6":k==="fir"||k==="wal"?"3.35":k==="ger"?"2.55":".78"};
  float bias=(.66+.78*kernel)*.461539*tanSlope/float(textureSize(sunDepth,0).x);
  q.z-=max(.00038+.00035*(1.-slopeCos),min(.0027,.00016+bias));
  return q;
@@ -4142,7 +4152,7 @@ float solarFade(float e){return smoothstep(.354,.488,e);}
 float shelter(vec3 P,vec3 n){
  vec3 q=solarCoord(P,n);
  float e=solarEdge(q);if(e>=.488)return 1.;
- float width=${k==="swe"?"1.60":k==="fir"||k==="ger"||k==="wal"?"2.55":".78"};
+ float width=${k==="swe"?"1.60":k==="fir"||k==="wal"?"3.35":k==="ger"?"2.55":".78"};
  vec2 off=vec2(width)/vec2(textureSize(sunDepth,0));
  // Fixed rotation with hardware comparison bilerp: crisp tree/trunk contact
  // under clear sun, broader penumbra in overcast. No time/screen-space noise.
@@ -4165,6 +4175,14 @@ vec3 incident(vec3 p,vec3 n,float sun,float softness){
  float hemi=clamp(.5+.5*n.z,0.,1.);
  vec3 ground=${k==="swe"?"vec3(.514,.582,.653)":k==="alp"?"vec3(.003,.004,.005)":k==="fir"||k==="wal"?"vec3(.103,.112,.091)":k==="sar"||k==="por"?"vec3(.209,.159,.105)":"vec3(.151,.153,.104)"};
  vec3 fill=mix(ground,ambientLight,hemi);
+ ${skyHorizon[k]?`
+ vec3 hx=n.x>=0.? ${vec(skyHorizon[k][0])}:${vec(skyHorizon[k][1])};
+ vec3 hy=n.y>=0.? ${vec(skyHorizon[k][2])}:${vec(skyHorizon[k][3])};
+ float ax=n.x*n.x,ay=n.y*n.y;
+ vec3 directional=(hx*ax+hy*ay)/max(.001,ax+ay);
+ // Low-order directional variation, bounded and fade at zenith.
+ vec3 skyDiffuse=ambientLight*mix(vec3(1.),directional,.42*(ax+ay));
+ fill=mix(ground,skyDiffuse,hemi);`:""}
  fill*=${k==="fin"||k==="por"||k==="sar"?".69+.31*sun":k==="swe"?".87+.13*sun":".85+.15*sun"};
  float diffuse=max(dot(n,sunlight),0.)/max(sunlight.z,.57);
  float wrap=clamp((dot(n,sunlight)+.31)/(max(sunlight.z,.57)+.31),0.,1.45);
@@ -4206,7 +4224,9 @@ vec3 leafFlux(vec3 n,vec3 ray,float visible,float blade){
  ${night?'return vec3(0.);':`float facing=max(dot(ray,sunlight),0.);
  float back=.24+.76*facing*facing;
  float crossLight=.34+.66*(1.-abs(dot(n,sunlight)));
- return keyLight*vec3(.83,1.05,.65)*visible*back*crossLight*(.024+.26*blade);`}
+ vec3 transmission=keyLight*vec3(.83,1.05,.65)*visible*back*crossLight*(.024+.26*blade);
+  ${k==="fir"||k==="wal"||k==="ger"?`transmission+=ambientLight*vec3(.87,1.06,.70)*blade*.082*(.40+.60*(1.-abs(n.z)));`:""}
+  return transmission;`}
 }
 // Low-step single-scatter path for sunny forests. It tests the existing
 // world canopy shadow depth at actual points in the air. This is not a
@@ -4624,7 +4644,7 @@ void main(){
  ${k==="wal"?"collector*=1.-ford;":""}
  puddle=basin.x*collector;puddleRim=basin.y*collector;
  ${k==="wal"?"water=mix(water*.72,water,ford);smoothFilm=mix(smoothFilm*.81,smoothFilm,ford);":"water*=.61+.15*smoothFilm;smoothFilm*=.78;"}
- c*=1.-.23*puddleRim-.13*puddle;
+ c*=1.-.29*puddleRim-.25*puddle;
  water=max(water,.985*puddle);
  smoothFilm=mix(smoothFilm,.985,puddle);
  `:""}
@@ -4729,14 +4749,22 @@ void main(){
     float phase=poolRand(dot(dropCell,vec2(17.2,47.9)))*6.283185;
     float radius=length(drop),wave=sin(37.*radius-7.1*info.x+phase);
     vec2 waveNormal=drop/max(.08,radius)*wave*(1.-smoothstep(.34,.70,radius));
-    ripple=mix(ripple,.015*waveNormal,.94*puddle);
+    ripple=mix(ripple,.027*waveNormal,.94*puddle);
    `:""}
    vec2 at=clamp(coord+ripple*vec2(.57,1.)*(1.-.87*smoothFilm),.002,.998);
    float level=2.95-2.47*smoothFilm;
    vec2 dy=vec2(0.,.002+.012*(1.-smoothFilm));
    vec3 env=.50*textureLod(mirrorTex,at,level).rgb+.25*(textureLod(mirrorTex,at+dy,level).rgb+textureLod(mirrorTex,at-dy,level).rgb);
    float strength=water*(.27+.73*glance);
-   ${raining?"strength=mix(strength,.52+.43*glance,puddle);":""}
+   ${raining?`
+   float waterFresnel=.0204+.9796*pow(clamp(1.-abs(dot(V,n)),0.,1.),5.);
+   // The clear thin film sees the road beneath. Mud-coloured absorption and
+   // uneven bottom preserve dark edges; no featureless white paint patches.
+   vec3 floorTint=c*vec3(.79,.77,.73);
+   c=mix(c,floorTint,puddle*.52);
+   strength=mix(strength*.72,clamp(.095+.80*waterFresnel,.095,.88),puddle);
+   env=mix(env,env*vec3(.91,.895,.85),puddle*.45);
+   `:""}
    ${k==="fir"?`strength*=1.-.31*smoothstep(.38,.84,dot(env,vec3(.2126,.7152,.0722)))*(1.-.59*puddle);`:""}
    ${k==="wal"?"strength*=1.-.24*ford;":""}
    float reflectWeight=clamp(strength,.0,.94)*smoothstep(.01,.45,reflected.w);
@@ -4745,7 +4773,7 @@ void main(){
    #else
    c=mix(c,env,reflectWeight);
    #endif
-   c+=${k==="alp"?".0025":".023"}*water;
+   c+=${k==="alp"?".0025":raining?".006":".023"}*water;
   }
   ${k==="alp"?`c+=headlamps(P)*(.012+.049*water+.038*pow(max(0.,grain),4.));`:
     `vec3 H=normalize(sunlight-V);c+=keyLight*(.034+.29*water)*shadow*pow(max(.0,dot(H,micro)),24.);`}
@@ -5038,7 +5066,26 @@ in vec3 ray;
 uniform vec4 eye,info;
 out vec4 pixel;
 ${sceneryLight(k)}
-void main(){pixel=vec4(tourLandscape(normalize(ray)),1.);}`;
+${k!=="alp"?`
+uniform sampler2D skyRadiance;
+uniform int skyCapture;
+vec3 capturedOvercast(vec3 r){
+ float phi=atan(r.y,r.x),el=asin(clamp(r.z,-1.,1.));
+ vec2 uv=vec2(${glFloat(climates[k][5])}+phi*.15915494,clamp(.5-(el-${k==="wal"?".061":k==="por"?".033":k==="sar"?".038":k==="swe"?".024":".014"})*.31830989,.004,.996));
+ vec3 encodedSky=textureLod(skyRadiance,uv,.15).rgb;
+ vec3 light=encodedSky*encodedSky*6.;
+ ${["fin","por","sar","swe"].includes(k)?`// Preserve the authored key-sun position, not the source photo's disk.
+ float toward=max(0.,dot(r,sunlight));
+ light+=keyLight*(1.45*pow(toward,2200.)+.08*pow(toward,96.));`:""}
+ // Ground below the horizon remains supplied by the actual local scene.
+ return mix(tourLandscape(r),pow(max(light,vec3(0.)),vec3(1./2.2)),smoothstep(-.075,.065,r.z));
+}`:""}
+void main(){vec3 r=normalize(ray);vec3 colour=tourLandscape(r);
+${k!=="alp"?`
+#ifdef RALLY_HDR
+ if(skyCapture!=0){vec3 hdrSky=capturedOvercast(r);float weight=skyCapture==2?.47:${k==="fir"||k==="wal"?".81":".64"};colour=sqrt(mix(colour*colour,hdrSky*hdrSky,weight));}
+#endif`:""}
+pixel=vec4(colour,1.);}`;
  if(program==="Forest edge")return `#version 300 es
 precision highp float;
 in vec3 P,C,leafNormal;
@@ -5931,7 +5978,7 @@ void main(){
  gl_Position=vp*local;
 }`;
 function vehicleFS(k){
- const snow=k==="swe",night=k==="alp",wet=k==="fir"||k==="wal"||night;
+ const snow=k==="swe",night=k==="alp",wet=k==="fir"||k==="wal"||night,rain=k==="fir"||k==="wal";
  const splatter={fir:[.21,.197,.169],fin:[.49,.402,.299],por:[.516,.367,.207],sar:[.524,.362,.212],
   alp:[.37,.387,.372],ger:[.38,.362,.311],wal:[.252,.191,.138],swe:[.744,.795,.827]}[k];
  // Real rear light meshes in the imported liveries are material 18 lenses
@@ -6098,8 +6145,14 @@ void main(){
       +wake*soilState.z*.64;
  float driftTrace=sideWall*exp(-pow((rest.z-.52-.09*sin(rest.y*3.))/.23,2.))*(fArc*.09*soilState.x+rArc*.19*soilState.y);
  density+=driftTrace+.021*soilState.z*(1.-smoothstep(1.03,1.46,rest.z));
+ // Wet grit stays at the contact region and streaks backward/up the tail;
+ // deposited material remains in the original tyre-transport state.
+ ${rain?`float runnel=smoothstep(.48,.77,texture(grit,vec2(rest.x*11.2+rest.y*.21,rest.z*1.15+rest.y*.29)).g);
+ float rake=sideWall*low*(fArc+rArc*.82)*(.06+.12*spots);
+ float tailStreak=wake*runnel*(.15+.16*soilState.z);
+ density+=rake+tailStreak;`:""}
  float flecks=smoothstep(.51,.70,spots+density*.32);
- float mud=clamp(.018*low+density*(.18+.82*flecks),0.,${snow?".53":wet?".44":".43"});
+ float mud=clamp(${rain?".063":".018"}*low+density*(.18+.82*flecks),0.,${snow?".53":wet?".44":".43"});
  ${k==="ger"?"mud*=.73;":""}
  ${id==="works"?"if(part==20)mud*=.38;":""}
  bool paint=part==17||part==0||part==12||part==13;
@@ -6110,6 +6163,32 @@ void main(){
  if(part==6||part==7){mud=0.;tint*=.55;}
  if(rubber)mud=.65*mud+.14;
  if(metal||lens||glass)mud*=.35;
+ ${rain?`
+ // Fine heightfield normal in world-space. Project derivatives into the
+ // local tangent plane, clamped to physically modest slopes. Mud thickness
+ // ~0.15–0.7 mm; water beads <0.5 mm. Mip-fade unresolved detail.
+ vec2 grainUV=st*vec2(34.,39.);
+ vec2 beadCell=floor(grainUV),q=fract(grainUV)-.5;
+ vec3 h=fract(vec3(beadCell.xyx)*vec3(.1031,.1030,.0973));
+ h+=dot(h,h.yxz+33.33);
+ h=fract((h.xxy+h.yzz)*h.zyx);
+ vec2 dq=q-(h.xy-.5)*.22;
+ dq.y*=1.18;
+ float beadResolved=1.-smoothstep(.43,1.05,max(length(dFdx(grainUV)),length(dFdy(grainUV))));
+ float bead=pow(max(0.,1.-dot(dq,dq)/(.042+.081*h.z)),1.9)*smoothstep(.46,.70,h.x);
+ float rainMask=(paint||glass)?(.34+.66*smoothstep(.55,1.25,rest.z))*(1.-.77*mud):0.;
+ float stream=(paint||glass)?smoothstep(.65,.92,texture(grit,vec2(rest.x*17.5+rest.y*5.8,rest.z*1.65)).r)*smoothstep(.42,1.4,rest.z)*.1:0.;
+ float height=beadResolved*(bead*rainMask*.00035+mud*(fine.g-.5)*.00115+stream*.00025);
+ vec3 dx=dFdx(P),dy=dFdy(P),r1=cross(dy,n),r2=cross(n,dx);
+ float det=dot(dx,r1);
+ vec3 slope=sign(det)*(dFdx(height)*r1+dFdy(height)*r2)/max(abs(det),.0000001);
+ n=normalize(n-slope*min(1.,.225/max(length(slope),.00001)));
+ // Re-evaluate physically coherent direct and reflected rays after normal
+ // perturbation. No changes to geometry or the shadow-casting surface.
+ nV=max(.035,dot(n,V));R=reflect(-V,n);nL=max(dot(n,sunlight),0.);nH=max(dot(n,H),0.);
+ reflectedFootprint=max(length(dFdx(R)),length(dFdy(R)))*probeBlend.y*.30;
+ reflectionMip=max(0.,log2(max(1.,reflectedFootprint)));
+ sky=smoothstep(-.32,.32,R.z);`:""}
  ${id==="works"?"if(part==20)mud*=.55;":""}
  // Texture-varying roughness preserves matte carbon, tyre and decal detail.
  float tone=max(tint.r,max(tint.g,tint.b));
@@ -6121,6 +6200,7 @@ void main(){
  float gloss=part==17?max(smoothstep(.07,.32,tone),smoothstep(.045,.22,chroma)):1.;
  float paintGloss=mix(mix(.68,.33,gloss),0.320,blueBody*gloss);
  float rough=paint?paintGloss:metal?.29:lens?.21:glass?.16:rubber?.88:part==1?.62:.73;
+ ${rain?`rough=paint?mix(rough,.35,mud*.7):glass?.20:rough;`:""}
  rough=clamp(rough+mud*.53+(fine.r-.5)*.055,.15,.98);
  float metalness=metal?.84:part==18?.16:0.;
  vec3 dirt=mix(${vec(splatter)},vec3(.76,.82,.87),soilState.w)*(.78+.42*fine.r);
@@ -6142,7 +6222,7 @@ void main(){
  vec3 sampled=mix(roadIrradiance,skyIrradiance,.16+.70*skySide);
  vec3 fill=ambientLight*(.17+.42*skySide)*(.75+.25*state.z)
     +sampled*(.34+.21*skySide);
- fill*=(.76+.24*sunShadow)*mix(1.,0.720,blueBody);
+ fill*=(.76+.24*sunShadow)*mix(1.,${rain?".88":"0.720"},blueBody);
  vec3 key=keyLight*nL*shade;
  vec3 f0=mix(vec3(.040),albedo,metalness);
  vec3 F=fresnel(f0,nV);
@@ -6152,11 +6232,13 @@ void main(){
  vec3 diffuse=albedo*(1.-metalness)*(1.-F)*(fill+key*1.20)*ao;
  vec3 envSpec=env*F*(.60+.40*ao)*(1.-.64*rough)*(paint?.58:1.);
  vec3 spec=directBRDF(f0,filteredLobe(rough,n),nV,nL,nH,vH)*key*1.18;
+ ${rain?`// Overcast sky has broad highlights rather than a pinhole light.
+ spec=mix(spec,directBRDF(f0,filteredLobe(max(.28,rough),n),nV,nL,nH,vH)*key*.62,(paint||glass)?1.:0.);`:""}
  // Vehicle paint has a thin clear coat over the actual livery; a gentle
  // orange-peel modulation breaks perfect toy-like plastic highlights.
- float clear=paint?pow(1.-mud,2.35)*mix(.14,.79,gloss)*mix(1.,0.820,blueBody):0.;
+ float clear=paint?pow(1.-mud,2.35)*mix(.14,.79,gloss)*mix(1.,${rain?"1.00":"0.820"},blueBody):0.;
  float clearRough=filteredLobe(clamp(mix(${wet?".147":".183"},0.105,blueBody)+.48*mud+.24*(1.-gloss)+(fine.b-.5)*.030,.125,.68),n);
- vec3 Fcoat=min(fresnel(vec3(.036),nV)*clear,vec3(.40));
+ vec3 Fcoat=min(fresnel(vec3(${rain?".046":".036"}),nV)*clear,vec3(.40));
  vec3 coated=vec3(0.);
  if(paint){
    // The base layer and smooth clearcoat need different filter footprints.
@@ -6180,12 +6262,23 @@ void main(){
    #else
    float radiance=1.08;
    #endif
-   coated=coatEnv*Fcoat*(.73+.27*ao)*radiance;
+    ${rain?`// Subtle coherent broad overcast lobe sourced from local sky
+   // irradiance (real probe), blended below the sharper local reflection.
+   float upperRay=smoothstep(.10,.64,R.z);
+   coatEnv=mix(coatEnv,max(coatEnv,skyIrradiance*.82),.33*upperRay*(1.-mud));`:""}
+ coated=coatEnv*Fcoat*(.73+.27*ao)*radiance;
    float reflected=dot(coated,vec3(.2126,.7152,.0722));
    float budget=max(.080,dot(diffuse,vec3(.2126,.7152,.0722))*.98)*(.86+.64*pow(1.-nV,3.));
-   coated*=min(1.,budget*mix(1.,0.760,blueBody)/max(.0001,reflected));
+    ${rain?`float skyGrazing=smoothstep(.02,.36,R.z)*pow(1.-nV,1.5);
+ budget+=.105*skyGrazing*(1.-mud);`:""}
+ coated*=min(1.,budget*mix(1.,${rain?".96":"0.760"},blueBody)/max(.0001,reflected));
  }
  vec3 coatSun=directBRDF(vec3(.036),clearRough,nV,nL,nH,vH)*key*clear*.65*mix(1.,1.360,blueBody);
+ ${!rain&&!night?`float peakSun=max(max(coatSun.r,coatSun.g),coatSun.b);
+ coatSun/=1.+blueBody*max(0.,peakSun-.90)*.46;
+ float peakBase=max(max(spec.r,spec.g),spec.b);
+ spec/=1.+blueBody*max(0.,peakBase-1.05)*.28;`:""}
+ ${rain?`coatSun=directBRDF(vec3(.036),max(.24,clearRough),nV,nL,nH,vH)*key*clear*.37;`:""}
  vec3 col=(diffuse+envSpec*(1.-.43*clear)+spec*(1.-.28*clear))*(1.-Fcoat)+coated+coatSun;
  if(part==14)col+=env*.08*(.4+.6*ao);
  float alpha=0.;
@@ -6197,7 +6290,16 @@ void main(){
    // a frontal view still transmits the actual cage/cabin. Sharper direct
    // sunlight travels with the real world sun rather than a painted streak.
    col=env*(.29+.86*fg)+vec3(.0033)+spec;
+   ${rain?`vec3 dampWorld=linearColour(localIBL(R,.14,reflectionMip));
+   col=mix(col,dampWorld*(.20+1.12*fg)+vec3(.0024)+spec,.58);
+   col*=1.-.18*mud;`:""}
    alpha=.65+.23*pow(1.-nV,3.)+.065*sky;
+   ${rain&&id==="works"?`float windshield=smoothstep(.12,.50,rest.y)*smoothstep(.95,1.12,rest.z)*(1.-smoothstep(.68,.81,abs(rest.x)));
+   float transmit=windshield*(1.-pow(1.-nV,3.));
+   // Actual cabin visible through a laminated front pane while retaining
+   // genuine bright tree/sky reflections at its oblique edges.
+   alpha*=1.-.33*transmit;
+   col*=1.-.13*transmit;`:""}
    ${id==="works"?`// The stock STI's transparent lens shell must reveal its real lamp
    // reflector and emitter; keep the cabin windows laminated/tinted.
    float lampCover=smoothstep(1.47,1.73,abs(rest.y))*(1.-smoothstep(.99,1.06,rest.z));
@@ -6466,7 +6568,7 @@ function makeTrail(gl,k,small,compile){
    // active stage's actual sun vector, with no emissive silver outlines.
    float bright=.88+.25*lit+.17*wrinkle+.07*grit0-.10*density;
    if(mat==1.)bright=.84+.22*lit+.10*wrinkle;              // soft snow
-   if(mat==2.){bright=.82+.28*lit+.11*wisps;op*=.83;}      // water mist
+   if(mat==2.){bright=.78+.22*lit+.11*wisps;op*=.72;}      // water mist
    if(mat==3.)bright*=.88;                                // muddy aerosol
    optical=clamp(density*cell*fade,0.,1.);
    pixel=vec4(color.rgb*bright,op);
@@ -6497,8 +6599,8 @@ function makeTrail(gl,k,small,compile){
    float tip=smoothstep(-1.,-.58,uv.y)*(1.-smoothstep(.71,1.,uv.y));
    float glare=pow(clamp(lit*.90+.09,0.,1.),4.)*smoothstep(-.40,.52,uv.y);
    float torn=sheet>0.?smoothstep(.07,.56,noise(uv*vec2(7.,11.)+offset)+.13):1.;
-   vec3 dye=mix(color.rgb*.64,min(vec3(1.),color.rgb*1.29+.075),clamp(.55*edge+glare*.77,0.,1.));
-   pixel=vec4(dye,color.a*edge*tip*torn*(.69+.29*glare));
+   vec3 dye=mix(color.rgb*.61,min(vec3(.91),color.rgb*1.10+.035),clamp(.48*edge+glare*.58,0.,1.));
+   pixel=vec4(dye,color.a*edge*tip*torn*(.57+.31*glare));
   }
   if(pixel.a<.0065)discard;
   // Approximate one-scatter + skylight at optical depth. Dense centres
@@ -6519,7 +6621,7 @@ function makeTrail(gl,k,small,compile){
   if(mat==1.){indirect=sky*vec3(.94,1.,1.075)*(volume?1.22-.09*optical:1.09);key=mix(key,vec3(dot(key,vec3(.23,.65,.12))),.58);}
   vec3 direct=key*(.68*orientation+phase*phase*aniso*2.7*tint)*shoulder;
   scattered=pixel.rgb*(indirect+sunlight*direct);
-  if(mat==2.&&!volume)scattered+=sunlight*key*.18*pow(lit,6.); `}
+  if(mat==2.&&!volume)scattered+=sunlight*key*.07*pow(lit,6.); `}
   // Modulate extinction, not brightness, to restore a coherent body in
   // overlapping broad/fine clouds while keeping the wind-torn rims clear.
   if(volume){float tau=pixel.a*(type>4.5?1.35:1.55)*(mat==2.?.94:1.);
@@ -9327,7 +9429,7 @@ if(dryDrops){Fn.resize(1,1);Fn.use(.5);Fn.filter();}function $t(){
  }
  if(E!==2){A(d);RallyStage.drawLandscape(road,drawPlane,draw);}
  A(u);RallyStage.drawLandscape(land,drawPlane,draw);A(f);Qs(x,L,E,planes,readyPlants,drawPlane);
- t.useProgram(p.p);M(p.u.skyRay,R);background(p);
+ t.useProgram(p.p);M(p.u.skyRay,R);if(p.u.skyCapture)t.uniform1i(p.u.skyCapture,E);background(p);
 }
 function background(program){
  // Sky/windshield occupy only pixels not already covered by opaque geometry.
@@ -10603,19 +10705,19 @@ function garageUI(){
 function stageUI(){
  const current=RallyStage.active(),catalog=RallyStage.all,menu=V("stage-tour"),list=V("stage-list"),choose=V("stage-confirm");
  let picked=current,wasPaused=false,returnTo=null,listed=false;
- // First two values are fingerprints of the actual V54 Subaru 22B chase renders.
+ // First two values are fingerprints of the actual V55 Subaru 22B chase renders.
  // The final two values give the
  // actual full-stage vertical range (metres) and 65 equally spaced z samples
  // from the physical driving road, normalized to 0–35. No pack fetch for browsing.
  const artwork={
-  "fir-pass":["da182cdbad55","058060ea14a3",10,"clsjcbdffeddgkjhfeehjjjmrqmhdcgnvzytmiea659eijie82015afjmnmhb8aej"],
-  "ouninpohja":["05f7938fe4b9","ea65d2714418",22,"036aemjjkkkijd988a668bliknqtxsqnljkd99bdgjmpwwsqnlihhb876654579cf"],
-  "fafe":["e6d1910f41bb","0e5de2724c94",43,"dgikllmnopomkjhgec9865421001368bdgikmpstuwxyzzzzywtqonmlkihgjfeed"],
-  "monte-lerno":["de598227f4c2","8a8a44a59705",46,"47adgiknomkjhfdcbcdfimqtwxywvtqnljhfdc9766789bdeeb741001344579bei"],
+  "fir-pass":["b7a8d79221fa","600598090bf5",10,"clsjcbdffeddgkjhfeehjjjmrqmhdcgnvzytmiea659eijie82015afjmnmhb8aej"],
+  "ouninpohja":["a7481202991b","125e0971e3a9",22,"036aemjjkkkijd988a668bliknqtxsqnljkd99bdgjmpwwsqnlihhb876654579cf"],
+  "fafe":["3dcfa370a571","fffed63d05be",43,"dgikllmnopomkjhgec9865421001368bdgikmpstuwxyzzzzywtqonmlkihgjfeed"],
+  "monte-lerno":["af68009c74b0","ac5cee03f70b",46,"47adgiknomkjhfdcbcdfimqtwxywvtqnljhfdc9766789bdeeb741001344579bei"],
   "turini-entrevaux":["7d012d31e16d","4b9be6416a71",159,"011233445566778899abbcddefghhiijjkklmmnopqqrrssstttuuvvvvwwxxxyyz"],
-  "vargasen":["2b2775314461","34aa75c02b9d",23,"0358bdfgjmpoligda74346789bdgnjkkkjheccdb99begijlortxzxvvtronmkhfd"],
-  "panzerplatte":["c22e6c6a341b","7034b9964d92",14,"16bgjlmptvsnifdb95200269diouxxvtrpnkjklmptwxzzxsle96688888abbbcfk"],
-  "sweet-lamb":["7da333308010","47f11f845805",44,"suvwxyyzzyywvuqmjgeca8953222210001235679bdeghijlnqtwxyzzzyxvusqol"]
+  "vargasen":["62a2190e2dbd","488c4ce3fc8e",23,"0358bdfgjmpoligda74346789bdgnjkkkjheccdb99begijlortxzxvvtronmkhfd"],
+  "panzerplatte":["f305de66a4ce","86013e470ce5",14,"16bgjlmptvsnifdb95200269diouxxvtrpnkjklmptwxzzxsle96688888abbbcfk"],
+  "sweet-lamb":["c5a0555d9007","c2ab6985a3fa",44,"suvwxyyzzyywvuqmjgeca8953222210001235679bdeghijlnqtwxyzzzyxvusqol"]
  };
  const seq=it=>String(catalog.indexOf(it)+1).padStart(2,"0"),stageNumber=it=>"SS "+seq(it),dist=it=>(it.length/1000).toFixed(2)+" km";
  const photo=(it,size)=>artwork[it.id]?"assets/stage-tour/roadbook/"+it.id+"-"+size+"-"+artwork[it.id][size==="scene"?0:1]+".webp":"";

@@ -4,7 +4,7 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V54 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V55 · Desktop and mobile
 
 Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to the driver or behind-driver cockpit view fitted to the selected car.
 
@@ -27,6 +27,12 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V55 · Real HDR environments and wet materials
+
+- Recover scene-linear sky radiance from the original CC0 Poly Haven panoramas in all seven daytime stages. The actual environment probe and wet mirror now retain the bright canopy/sky detail that the old display-compressed JPEG could not carry. Stage-specific cosine-weighted sky fill, sunlight and the V54 indigo pigment remain distinct.
+- Natural rain: water Fresnel (IOR 1.33), darker shallow puddles and ripples, fine rain droplets and tyre-driven mud that changes normal and roughness, soft overcast clearcoat and more transparent Subaru front glazing. The Monte-Carlo night stage is unchanged at the matched render pose.
+- Eight stage previews, eight route screenshots, all four vehicle gallery views and the cockpit views are current. [Native before/after comparisons and QA](docs/v55-qa/hdr-lighting.md).
 
 ### V54 · Indigo and deep-shadow daylight
 

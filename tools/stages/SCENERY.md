@@ -28,6 +28,10 @@ The [Poly Haven CC0 library](https://polyhaven.com/license) provided these origi
 
 The packed WebPs are reusable directly from the repository. To rebuild other maps, put the publisher files in a cache with names of the form `<id>_hdri_4k.hdr` (2k for Fir Pass and Monte Carlo), `<id>_Diffuse_1k.jpg`, `<id>_AO_1k.jpg` and `<id>_nor_gl_1k.jpg`. The road scans use all three image maps. Ground and stone require diffuse only. Run `node tools/stages/pack_scenery.cjs <cache>` with Sharp and FFmpeg. The loader fetches only the selected stage's sky, road and terrain set plus shared assets.
 
+## V55 — true radiance environment maps
+
+The existing CC0 sources in the landscape table also provide seven separate 1024×512 square-root-encoded scene-linear radiance PNGs (scale 6). The pack_radiance.py helper recreates those textures using 2k HDR files, no display tone mapping; see radiance-ledger.json for source and generated digests and the cosine-integrated upper-hemisphere coefficients. The renderer uses the HDR map only when capturing the real stage reflection probe and wet mirror, while preserving the authored visible skyline plus the stage sun direction. Night deliberately keeps the original night lighting rather than reusing daylight radiance. Only the selected stage's HDR texture is requested; no additional reflection render pass is introduced.
+
 ## Building and checking
 
 Use Python 3.11 with Blender's [bpy](https://pypi.org/project/bpy/) 4.5 module for the car. Geometry export runs without the optional cache. The Cycles scene uses Autumn Hill View 4k, Rocky Trail 02 diffuse and OpenGL normal, and Aerial Grass Rock diffuse.

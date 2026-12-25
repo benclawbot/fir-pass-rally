@@ -8,21 +8,25 @@
   "stages": {
     "fir": {
       "skyMap": "scenery/sky-fir-50f8ffaddf42a7.jpg",
+      "skyRadiance": "scenery/radiance-fir-bd5922c06500b9.png",
       "roadScan": "scenery/worn_asphalt-b3806a37d4c7cd.jpg",
       "groundMap": "scenery/leaves_forest_ground-93e26a4cdb258c.webp"
     },
     "fin": {
       "skyMap": "scenery/sky-fin-1fdccfc7c45db0.jpg",
+      "skyRadiance": "scenery/radiance-fin-16f8cd0ef9a1c6.png",
       "roadScan": "scenery/gravel_road-3876f62cee93e7.jpg",
       "groundMap": "scenery/aerial_grass_rock-dd6e57b77ce3d2.webp"
     },
     "por": {
       "skyMap": "scenery/sky-por-445ff3f44f3e83.jpg",
+      "skyRadiance": "scenery/radiance-por-34720c3359de80.png",
       "roadScan": "scenery/gravelly_sand-76adbb7f6c2122.jpg",
       "groundMap": "scenery/aerial_grass_rock-dd6e57b77ce3d2.webp"
     },
     "sar": {
       "skyMap": "scenery/sky-sar-b9f97342922448.jpg",
+      "skyRadiance": "scenery/radiance-sar-37d35f59402bc7.png",
       "roadScan": "scenery/rocky_trail_02-9ccf4592ef94ac.jpg",
       "groundMap": "scenery/dry_ground_rocks-93b2e436351d10.webp"
     },
@@ -33,16 +37,19 @@
     },
     "swe": {
       "skyMap": "scenery/sky-swe-9995ec58883e95.jpg",
+      "skyRadiance": "scenery/radiance-swe-0e2b82f183ddf9.png",
       "roadScan": "scenery/snow_04-8961135a63822c.jpg",
       "groundMap": "scenery/snow_03-32f93f1a0835c1.webp"
     },
     "ger": {
       "skyMap": "scenery/sky-ger-b1f4138add7307.jpg",
+      "skyRadiance": "scenery/radiance-ger-e2e597c1dfd883.png",
       "roadScan": "scenery/gravel_concrete_02-66e536756ea077.jpg",
       "groundMap": "scenery/aerial_grass_rock-dd6e57b77ce3d2.webp"
     },
     "wal": {
       "skyMap": "scenery/sky-wal-badf11ae6e2392.jpg",
+      "skyRadiance": "scenery/radiance-wal-62d21dedebc44e.png",
       "roadScan": "scenery/brown_mud_rocks_01-c45abe0b8ceddc.jpg",
       "groundMap": "scenery/aerial_grass_rock-dd6e57b77ce3d2.webp"
     }

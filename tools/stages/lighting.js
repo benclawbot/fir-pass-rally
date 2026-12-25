@@ -11,14 +11,14 @@ function maps(stage){
 // Sky, key and air are independent: a snowy forest remains bright in open
 // shade; unlit ground at night is not illuminated by a daytime blue fog.
 const climates={
- fir:[[-.22,.24,.95],[.56,.649,.711],[.47,.443,.388],[.541,.606,.653],.0052,.16],
+ fir:[[-.22,.24,.95],[.78,.812,.846],[.39,.394,.399],[.465,.532,.587],.0036,.16],
  fin:[[-.79,.18,.59],[.162,.235,.314],[2.20,2.08,1.85],[.623,.711,.782],.00055,.30],
  por:[[-.31,-.51,.80],[.200,.269,.359],[1.80,1.70,1.52],[.639,.721,.792],.00065,.755],
  sar:[[-.92,.19,.345],[.14,.205,.29],[2.95,2.80,2.60],[.705,.713,.720],.00055,.95],
  alp:[[-.35,.22,.91],[.009,.014,.022],[.0028,.0035,.0047],[.013,.018,.026],.0026,.23],
  swe:[[-.88,.25,.41],[.455,.558,.704],[1.22,1.12,.94],[.735,.792,.848],.00095,.30],
  ger:[[-.38,.25,.89],[.591,.666,.718],[.471,.447,.401],[.65,.695,.737],.00145,.37],
- wal:[[.16,.35,.925],[.492,.565,.616],[.459,.441,.383],[.523,.581,.617],.0036,.32]
+ wal:[[.16,.35,.925],[.69,.737,.778],[.39,.391,.385],[.484,.547,.586],.0029,.32]
 };
 // V49: distinct weather rather than a universal white veil. The second
 // term appears only beyond the near/middle ground, continuously as distance
@@ -29,6 +29,16 @@ const aerialProfiles={
  alp:[0,.000010],swe:[50,.0000032],ger:[45,.0000040],wal:[24,.000038]
 };
 const directionalAir={fin:[.0032,54],por:[.0019,48],sar:[.0029,52]};
+// Directional upper-hemisphere cosine integrals of the actual CC0 HDR skies.
+const skyHorizon={
+ fir:[[0.6528,0.6519,0.6500],[0.6500,0.6500,0.6500],[0.6500,0.6500,0.6500],[0.6500,0.6500,0.6500]],
+ fin:[[1.0078,0.9294,0.8144],[0.9775,0.9933,0.9671],[1.4500,1.4500,1.4500],[0.7918,0.7375,0.6500]],
+ por:[[1.1951,1.2230,1.2150],[0.6500,0.6500,0.6557],[0.7094,0.7236,0.7349],[1.3426,1.3310,1.2712]],
+ sar:[[0.6500,0.7211,0.7881],[1.4500,1.4500,1.4500],[0.8085,0.8923,0.9370],[1.4500,1.4500,1.4500]],
+ swe:[[1.1923,1.2006,1.1569],[1.4500,1.4500,1.4500],[1.4500,1.4500,1.4500],[1.1592,1.1788,1.1596]],
+ ger:[[0.6913,0.6904,0.6950],[0.8155,0.8021,0.7794],[0.9233,0.9107,0.8903],[0.6500,0.6500,0.6500]],
+ wal:[[0.6559,0.6593,0.6673],[1.0351,1.0184,0.9847],[1.2219,1.1544,1.0574],[0.6891,0.7078,0.7299]]
+};
 // The broad dipped lamps and distance spots share the actual chassis pose.
 // This GLSL is also reusable by tyre spray, so powder and wet road see the
 // same beam. All shaping is in metres; turning the camera alone never moves it.
@@ -80,8 +90,8 @@ vec3 tourLandscape(vec3 r){
  vec2 uv=vec2(${glFloat(rot)}+phi*.15915494, .7142857-(el-${k==="wal"?".061":k==="por"?".033":k==="sar"?".038":k==="swe"?".024":".014"})*.72756545);
  uv.y=clamp(uv.y,.004,.992);
  vec3 c=textureLod(skyMap,uv,.20).rgb;
- ${k==="fir"?`c=mix(c*vec3(.72,.785,.83),air,.45);`:
-    k==="wal"?`c=mix(c*vec3(.84,.884,.951),air,.22);`:
+ ${k==="fir"?`c=mix(c*vec3(.81,.86,.91),air,.24);`:
+    k==="wal"?`c=mix(c*vec3(.85,.90,.96),air,.16);`:
     k==="ger"?`c=mix(c*vec3(.86,.91,.936),air,.17);`:
     night?`float dusk=smoothstep(.082,.51,r.z);
     float sky=smoothstep(.48,.99,luminance(c));
@@ -109,7 +119,7 @@ vec3 solarCoord(vec3 p,vec3 n){
  // The 144 m / 312 m ratio is from the snapped sun atlas projection.
  // A constant depth bias stripes long, low-angle Swedish snowbanks.
  float tanSlope=sqrt(max(0.,1.-slopeCos*slopeCos))/max(.12,slopeCos);
- float kernel=${k==="swe"?"1.6":k==="fir"||k==="ger"||k==="wal"?"2.55":".78"};
+ float kernel=${k==="swe"?"1.6":k==="fir"||k==="wal"?"3.35":k==="ger"?"2.55":".78"};
  float bias=(.66+.78*kernel)*.461539*tanSlope/float(textureSize(sunDepth,0).x);
  q.z-=max(.00038+.00035*(1.-slopeCos),min(.0027,.00016+bias));
  return q;
@@ -119,7 +129,7 @@ float solarFade(float e){return smoothstep(.354,.488,e);}
 float shelter(vec3 P,vec3 n){
  vec3 q=solarCoord(P,n);
  float e=solarEdge(q);if(e>=.488)return 1.;
- float width=${k==="swe"?"1.60":k==="fir"||k==="ger"||k==="wal"?"2.55":".78"};
+ float width=${k==="swe"?"1.60":k==="fir"||k==="wal"?"3.35":k==="ger"?"2.55":".78"};
  vec2 off=vec2(width)/vec2(textureSize(sunDepth,0));
  // Fixed rotation with hardware comparison bilerp: crisp tree/trunk contact
  // under clear sun, broader penumbra in overcast. No time/screen-space noise.
@@ -142,6 +152,14 @@ vec3 incident(vec3 p,vec3 n,float sun,float softness){
  float hemi=clamp(.5+.5*n.z,0.,1.);
  vec3 ground=${k==="swe"?"vec3(.514,.582,.653)":k==="alp"?"vec3(.003,.004,.005)":k==="fir"||k==="wal"?"vec3(.103,.112,.091)":k==="sar"||k==="por"?"vec3(.209,.159,.105)":"vec3(.151,.153,.104)"};
  vec3 fill=mix(ground,ambientLight,hemi);
+ ${skyHorizon[k]?`
+ vec3 hx=n.x>=0.? ${vec(skyHorizon[k][0])}:${vec(skyHorizon[k][1])};
+ vec3 hy=n.y>=0.? ${vec(skyHorizon[k][2])}:${vec(skyHorizon[k][3])};
+ float ax=n.x*n.x,ay=n.y*n.y;
+ vec3 directional=(hx*ax+hy*ay)/max(.001,ax+ay);
+ // Low-order directional variation, bounded and fade at zenith.
+ vec3 skyDiffuse=ambientLight*mix(vec3(1.),directional,.42*(ax+ay));
+ fill=mix(ground,skyDiffuse,hemi);`:""}
  fill*=${k==="fin"||k==="por"||k==="sar"?".69+.31*sun":k==="swe"?".87+.13*sun":".85+.15*sun"};
  float diffuse=max(dot(n,sunlight),0.)/max(sunlight.z,.57);
  float wrap=clamp((dot(n,sunlight)+.31)/(max(sunlight.z,.57)+.31),0.,1.45);
@@ -183,7 +201,9 @@ vec3 leafFlux(vec3 n,vec3 ray,float visible,float blade){
  ${night?'return vec3(0.);':`float facing=max(dot(ray,sunlight),0.);
  float back=.24+.76*facing*facing;
  float crossLight=.34+.66*(1.-abs(dot(n,sunlight)));
- return keyLight*vec3(.83,1.05,.65)*visible*back*crossLight*(.024+.26*blade);`}
+ vec3 transmission=keyLight*vec3(.83,1.05,.65)*visible*back*crossLight*(.024+.26*blade);
+  ${k==="fir"||k==="wal"||k==="ger"?`transmission+=ambientLight*vec3(.87,1.06,.70)*blade*.082*(.40+.60*(1.-abs(n.z)));`:""}
+  return transmission;`}
 }
 // Low-step single-scatter path for sunny forests. It tests the existing
 // world canopy shadow depth at actual points in the air. This is not a
@@ -252,6 +272,7 @@ vec3 atmosphere(vec3 c,vec3 ray,float dist,int pass){
 // A snapped orthographic depth texture shared by the road, roadside, front
 // camera, wet mirror and moving environment probes. Trees are alpha-tested
 // using the same boughs as the visible meshes. No photogrammetry at runtime.
+
 function makeSun(gl,stage,small,bind,compile,terrainVS,plantVS,batches,terrainVAO,
                  plantVAO,groups,plantInfo,setInstances,terrainPages){
  const k=stage?.typ||'fir',axis=climates[k][0],size=small?1024:2048;

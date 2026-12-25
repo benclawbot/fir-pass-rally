@@ -197,7 +197,7 @@ void main(){
  ${k==="wal"?"collector*=1.-ford;":""}
  puddle=basin.x*collector;puddleRim=basin.y*collector;
  ${k==="wal"?"water=mix(water*.72,water,ford);smoothFilm=mix(smoothFilm*.81,smoothFilm,ford);":"water*=.61+.15*smoothFilm;smoothFilm*=.78;"}
- c*=1.-.23*puddleRim-.13*puddle;
+ c*=1.-.29*puddleRim-.25*puddle;
  water=max(water,.985*puddle);
  smoothFilm=mix(smoothFilm,.985,puddle);
  `:""}
@@ -302,14 +302,22 @@ void main(){
     float phase=poolRand(dot(dropCell,vec2(17.2,47.9)))*6.283185;
     float radius=length(drop),wave=sin(37.*radius-7.1*info.x+phase);
     vec2 waveNormal=drop/max(.08,radius)*wave*(1.-smoothstep(.34,.70,radius));
-    ripple=mix(ripple,.015*waveNormal,.94*puddle);
+    ripple=mix(ripple,.027*waveNormal,.94*puddle);
    `:""}
    vec2 at=clamp(coord+ripple*vec2(.57,1.)*(1.-.87*smoothFilm),.002,.998);
    float level=2.95-2.47*smoothFilm;
    vec2 dy=vec2(0.,.002+.012*(1.-smoothFilm));
    vec3 env=.50*textureLod(mirrorTex,at,level).rgb+.25*(textureLod(mirrorTex,at+dy,level).rgb+textureLod(mirrorTex,at-dy,level).rgb);
    float strength=water*(.27+.73*glance);
-   ${raining?"strength=mix(strength,.52+.43*glance,puddle);":""}
+   ${raining?`
+   float waterFresnel=.0204+.9796*pow(clamp(1.-abs(dot(V,n)),0.,1.),5.);
+   // The clear thin film sees the road beneath. Mud-coloured absorption and
+   // uneven bottom preserve dark edges; no featureless white paint patches.
+   vec3 floorTint=c*vec3(.79,.77,.73);
+   c=mix(c,floorTint,puddle*.52);
+   strength=mix(strength*.72,clamp(.095+.80*waterFresnel,.095,.88),puddle);
+   env=mix(env,env*vec3(.91,.895,.85),puddle*.45);
+   `:""}
    ${k==="fir"?`strength*=1.-.31*smoothstep(.38,.84,dot(env,vec3(.2126,.7152,.0722)))*(1.-.59*puddle);`:""}
    ${k==="wal"?"strength*=1.-.24*ford;":""}
    float reflectWeight=clamp(strength,.0,.94)*smoothstep(.01,.45,reflected.w);
@@ -318,7 +326,7 @@ void main(){
    #else
    c=mix(c,env,reflectWeight);
    #endif
-   c+=${k==="alp"?".0025":".023"}*water;
+   c+=${k==="alp"?".0025":raining?".006":".023"}*water;
   }
   ${k==="alp"?`c+=headlamps(P)*(.012+.049*water+.038*pow(max(0.,grain),4.));`:
     `vec3 H=normalize(sunlight-V);c+=keyLight*(.034+.29*water)*shadow*pow(max(.0,dot(H,micro)),24.);`}

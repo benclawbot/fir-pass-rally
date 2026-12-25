@@ -153,7 +153,7 @@ function makeTrail(gl,k,small,compile){
    // active stage's actual sun vector, with no emissive silver outlines.
    float bright=.88+.25*lit+.17*wrinkle+.07*grit0-.10*density;
    if(mat==1.)bright=.84+.22*lit+.10*wrinkle;              // soft snow
-   if(mat==2.){bright=.82+.28*lit+.11*wisps;op*=.83;}      // water mist
+   if(mat==2.){bright=.78+.22*lit+.11*wisps;op*=.72;}      // water mist
    if(mat==3.)bright*=.88;                                // muddy aerosol
    optical=clamp(density*cell*fade,0.,1.);
    pixel=vec4(color.rgb*bright,op);
@@ -184,8 +184,8 @@ function makeTrail(gl,k,small,compile){
    float tip=smoothstep(-1.,-.58,uv.y)*(1.-smoothstep(.71,1.,uv.y));
    float glare=pow(clamp(lit*.90+.09,0.,1.),4.)*smoothstep(-.40,.52,uv.y);
    float torn=sheet>0.?smoothstep(.07,.56,noise(uv*vec2(7.,11.)+offset)+.13):1.;
-   vec3 dye=mix(color.rgb*.64,min(vec3(1.),color.rgb*1.29+.075),clamp(.55*edge+glare*.77,0.,1.));
-   pixel=vec4(dye,color.a*edge*tip*torn*(.69+.29*glare));
+   vec3 dye=mix(color.rgb*.61,min(vec3(.91),color.rgb*1.10+.035),clamp(.48*edge+glare*.58,0.,1.));
+   pixel=vec4(dye,color.a*edge*tip*torn*(.57+.31*glare));
   }
   if(pixel.a<.0065)discard;
   // Approximate one-scatter + skylight at optical depth. Dense centres
@@ -206,7 +206,7 @@ function makeTrail(gl,k,small,compile){
   if(mat==1.){indirect=sky*vec3(.94,1.,1.075)*(volume?1.22-.09*optical:1.09);key=mix(key,vec3(dot(key,vec3(.23,.65,.12))),.58);}
   vec3 direct=key*(.68*orientation+phase*phase*aniso*2.7*tint)*shoulder;
   scattered=pixel.rgb*(indirect+sunlight*direct);
-  if(mat==2.&&!volume)scattered+=sunlight*key*.18*pow(lit,6.); `}
+  if(mat==2.&&!volume)scattered+=sunlight*key*.07*pow(lit,6.); `}
   // Modulate extinction, not brightness, to restore a coherent body in
   // overlapping broad/fine clouds while keeping the wind-torn rims clear.
   if(volume){float tau=pixel.a*(type>4.5?1.35:1.55)*(mat==2.?.94:1.);

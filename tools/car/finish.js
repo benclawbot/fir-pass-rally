@@ -28,7 +28,7 @@ void main(){
  gl_Position=vp*local;
 }`;
 function vehicleFS(k){
- const snow=k==="swe",night=k==="alp",wet=k==="fir"||k==="wal"||night;
+ const snow=k==="swe",night=k==="alp",wet=k==="fir"||k==="wal"||night,rain=k==="fir"||k==="wal";
  const splatter={fir:[.21,.197,.169],fin:[.49,.402,.299],por:[.516,.367,.207],sar:[.524,.362,.212],
   alp:[.37,.387,.372],ger:[.38,.362,.311],wal:[.252,.191,.138],swe:[.744,.795,.827]}[k];
  // Real rear light meshes in the imported liveries are material 18 lenses
@@ -195,8 +195,14 @@ void main(){
       +wake*soilState.z*.64;
  float driftTrace=sideWall*exp(-pow((rest.z-.52-.09*sin(rest.y*3.))/.23,2.))*(fArc*.09*soilState.x+rArc*.19*soilState.y);
  density+=driftTrace+.021*soilState.z*(1.-smoothstep(1.03,1.46,rest.z));
+ // Wet grit stays at the contact region and streaks backward/up the tail;
+ // deposited material remains in the original tyre-transport state.
+ ${rain?`float runnel=smoothstep(.48,.77,texture(grit,vec2(rest.x*11.2+rest.y*.21,rest.z*1.15+rest.y*.29)).g);
+ float rake=sideWall*low*(fArc+rArc*.82)*(.06+.12*spots);
+ float tailStreak=wake*runnel*(.15+.16*soilState.z);
+ density+=rake+tailStreak;`:""}
  float flecks=smoothstep(.51,.70,spots+density*.32);
- float mud=clamp(.018*low+density*(.18+.82*flecks),0.,${snow?".53":wet?".44":".43"});
+ float mud=clamp(${rain?".063":".018"}*low+density*(.18+.82*flecks),0.,${snow?".53":wet?".44":".43"});
  ${k==="ger"?"mud*=.73;":""}
  ${id==="works"?"if(part==20)mud*=.38;":""}
  bool paint=part==17||part==0||part==12||part==13;
@@ -207,6 +213,32 @@ void main(){
  if(part==6||part==7){mud=0.;tint*=.55;}
  if(rubber)mud=.65*mud+.14;
  if(metal||lens||glass)mud*=.35;
+ ${rain?`
+ // Fine heightfield normal in world-space. Project derivatives into the
+ // local tangent plane, clamped to physically modest slopes. Mud thickness
+ // ~0.15–0.7 mm; water beads <0.5 mm. Mip-fade unresolved detail.
+ vec2 grainUV=st*vec2(34.,39.);
+ vec2 beadCell=floor(grainUV),q=fract(grainUV)-.5;
+ vec3 h=fract(vec3(beadCell.xyx)*vec3(.1031,.1030,.0973));
+ h+=dot(h,h.yxz+33.33);
+ h=fract((h.xxy+h.yzz)*h.zyx);
+ vec2 dq=q-(h.xy-.5)*.22;
+ dq.y*=1.18;
+ float beadResolved=1.-smoothstep(.43,1.05,max(length(dFdx(grainUV)),length(dFdy(grainUV))));
+ float bead=pow(max(0.,1.-dot(dq,dq)/(.042+.081*h.z)),1.9)*smoothstep(.46,.70,h.x);
+ float rainMask=(paint||glass)?(.34+.66*smoothstep(.55,1.25,rest.z))*(1.-.77*mud):0.;
+ float stream=(paint||glass)?smoothstep(.65,.92,texture(grit,vec2(rest.x*17.5+rest.y*5.8,rest.z*1.65)).r)*smoothstep(.42,1.4,rest.z)*.1:0.;
+ float height=beadResolved*(bead*rainMask*.00035+mud*(fine.g-.5)*.00115+stream*.00025);
+ vec3 dx=dFdx(P),dy=dFdy(P),r1=cross(dy,n),r2=cross(n,dx);
+ float det=dot(dx,r1);
+ vec3 slope=sign(det)*(dFdx(height)*r1+dFdy(height)*r2)/max(abs(det),.0000001);
+ n=normalize(n-slope*min(1.,.225/max(length(slope),.00001)));
+ // Re-evaluate physically coherent direct and reflected rays after normal
+ // perturbation. No changes to geometry or the shadow-casting surface.
+ nV=max(.035,dot(n,V));R=reflect(-V,n);nL=max(dot(n,sunlight),0.);nH=max(dot(n,H),0.);
+ reflectedFootprint=max(length(dFdx(R)),length(dFdy(R)))*probeBlend.y*.30;
+ reflectionMip=max(0.,log2(max(1.,reflectedFootprint)));
+ sky=smoothstep(-.32,.32,R.z);`:""}
  ${id==="works"?"if(part==20)mud*=.55;":""}
  // Texture-varying roughness preserves matte carbon, tyre and decal detail.
  float tone=max(tint.r,max(tint.g,tint.b));
@@ -218,6 +250,7 @@ void main(){
  float gloss=part==17?max(smoothstep(.07,.32,tone),smoothstep(.045,.22,chroma)):1.;
  float paintGloss=mix(mix(.68,.33,gloss),0.320,blueBody*gloss);
  float rough=paint?paintGloss:metal?.29:lens?.21:glass?.16:rubber?.88:part==1?.62:.73;
+ ${rain?`rough=paint?mix(rough,.35,mud*.7):glass?.20:rough;`:""}
  rough=clamp(rough+mud*.53+(fine.r-.5)*.055,.15,.98);
  float metalness=metal?.84:part==18?.16:0.;
  vec3 dirt=mix(${vec(splatter)},vec3(.76,.82,.87),soilState.w)*(.78+.42*fine.r);
@@ -239,7 +272,7 @@ void main(){
  vec3 sampled=mix(roadIrradiance,skyIrradiance,.16+.70*skySide);
  vec3 fill=ambientLight*(.17+.42*skySide)*(.75+.25*state.z)
     +sampled*(.34+.21*skySide);
- fill*=(.76+.24*sunShadow)*mix(1.,0.720,blueBody);
+ fill*=(.76+.24*sunShadow)*mix(1.,${rain?".88":"0.720"},blueBody);
  vec3 key=keyLight*nL*shade;
  vec3 f0=mix(vec3(.040),albedo,metalness);
  vec3 F=fresnel(f0,nV);
@@ -249,11 +282,13 @@ void main(){
  vec3 diffuse=albedo*(1.-metalness)*(1.-F)*(fill+key*1.20)*ao;
  vec3 envSpec=env*F*(.60+.40*ao)*(1.-.64*rough)*(paint?.58:1.);
  vec3 spec=directBRDF(f0,filteredLobe(rough,n),nV,nL,nH,vH)*key*1.18;
+ ${rain?`// Overcast sky has broad highlights rather than a pinhole light.
+ spec=mix(spec,directBRDF(f0,filteredLobe(max(.28,rough),n),nV,nL,nH,vH)*key*.62,(paint||glass)?1.:0.);`:""}
  // Vehicle paint has a thin clear coat over the actual livery; a gentle
  // orange-peel modulation breaks perfect toy-like plastic highlights.
- float clear=paint?pow(1.-mud,2.35)*mix(.14,.79,gloss)*mix(1.,0.820,blueBody):0.;
+ float clear=paint?pow(1.-mud,2.35)*mix(.14,.79,gloss)*mix(1.,${rain?"1.00":"0.820"},blueBody):0.;
  float clearRough=filteredLobe(clamp(mix(${wet?".147":".183"},0.105,blueBody)+.48*mud+.24*(1.-gloss)+(fine.b-.5)*.030,.125,.68),n);
- vec3 Fcoat=min(fresnel(vec3(.036),nV)*clear,vec3(.40));
+ vec3 Fcoat=min(fresnel(vec3(${rain?".046":".036"}),nV)*clear,vec3(.40));
  vec3 coated=vec3(0.);
  if(paint){
    // The base layer and smooth clearcoat need different filter footprints.
@@ -277,12 +312,23 @@ void main(){
    #else
    float radiance=1.08;
    #endif
-   coated=coatEnv*Fcoat*(.73+.27*ao)*radiance;
+    ${rain?`// Subtle coherent broad overcast lobe sourced from local sky
+   // irradiance (real probe), blended below the sharper local reflection.
+   float upperRay=smoothstep(.10,.64,R.z);
+   coatEnv=mix(coatEnv,max(coatEnv,skyIrradiance*.82),.33*upperRay*(1.-mud));`:""}
+ coated=coatEnv*Fcoat*(.73+.27*ao)*radiance;
    float reflected=dot(coated,vec3(.2126,.7152,.0722));
    float budget=max(.080,dot(diffuse,vec3(.2126,.7152,.0722))*.98)*(.86+.64*pow(1.-nV,3.));
-   coated*=min(1.,budget*mix(1.,0.760,blueBody)/max(.0001,reflected));
+    ${rain?`float skyGrazing=smoothstep(.02,.36,R.z)*pow(1.-nV,1.5);
+ budget+=.105*skyGrazing*(1.-mud);`:""}
+ coated*=min(1.,budget*mix(1.,${rain?".96":"0.760"},blueBody)/max(.0001,reflected));
  }
  vec3 coatSun=directBRDF(vec3(.036),clearRough,nV,nL,nH,vH)*key*clear*.65*mix(1.,1.360,blueBody);
+ ${!rain&&!night?`float peakSun=max(max(coatSun.r,coatSun.g),coatSun.b);
+ coatSun/=1.+blueBody*max(0.,peakSun-.90)*.46;
+ float peakBase=max(max(spec.r,spec.g),spec.b);
+ spec/=1.+blueBody*max(0.,peakBase-1.05)*.28;`:""}
+ ${rain?`coatSun=directBRDF(vec3(.036),max(.24,clearRough),nV,nL,nH,vH)*key*clear*.37;`:""}
  vec3 col=(diffuse+envSpec*(1.-.43*clear)+spec*(1.-.28*clear))*(1.-Fcoat)+coated+coatSun;
  if(part==14)col+=env*.08*(.4+.6*ao);
  float alpha=0.;
@@ -294,7 +340,16 @@ void main(){
    // a frontal view still transmits the actual cage/cabin. Sharper direct
    // sunlight travels with the real world sun rather than a painted streak.
    col=env*(.29+.86*fg)+vec3(.0033)+spec;
+   ${rain?`vec3 dampWorld=linearColour(localIBL(R,.14,reflectionMip));
+   col=mix(col,dampWorld*(.20+1.12*fg)+vec3(.0024)+spec,.58);
+   col*=1.-.18*mud;`:""}
    alpha=.65+.23*pow(1.-nV,3.)+.065*sky;
+   ${rain&&id==="works"?`float windshield=smoothstep(.12,.50,rest.y)*smoothstep(.95,1.12,rest.z)*(1.-smoothstep(.68,.81,abs(rest.x)));
+   float transmit=windshield*(1.-pow(1.-nV,3.));
+   // Actual cabin visible through a laminated front pane while retaining
+   // genuine bright tree/sky reflections at its oblique edges.
+   alpha*=1.-.33*transmit;
+   col*=1.-.13*transmit;`:""}
    ${id==="works"?`// The stock STI's transparent lens shell must reveal its real lamp
    // reflector and emitter; keep the cabin windows laminated/tinted.
    float lampCover=smoothstep(1.47,1.73,abs(rest.y))*(1.-smoothstep(.99,1.06,rest.z));

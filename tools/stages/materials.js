@@ -228,7 +228,26 @@ in vec3 ray;
 uniform vec4 eye,info;
 out vec4 pixel;
 ${sceneryLight(k)}
-void main(){pixel=vec4(tourLandscape(normalize(ray)),1.);}`;
+${k!=="alp"?`
+uniform sampler2D skyRadiance;
+uniform int skyCapture;
+vec3 capturedOvercast(vec3 r){
+ float phi=atan(r.y,r.x),el=asin(clamp(r.z,-1.,1.));
+ vec2 uv=vec2(${glFloat(climates[k][5])}+phi*.15915494,clamp(.5-(el-${k==="wal"?".061":k==="por"?".033":k==="sar"?".038":k==="swe"?".024":".014"})*.31830989,.004,.996));
+ vec3 encodedSky=textureLod(skyRadiance,uv,.15).rgb;
+ vec3 light=encodedSky*encodedSky*6.;
+ ${["fin","por","sar","swe"].includes(k)?`// Preserve the authored key-sun position, not the source photo's disk.
+ float toward=max(0.,dot(r,sunlight));
+ light+=keyLight*(1.45*pow(toward,2200.)+.08*pow(toward,96.));`:""}
+ // Ground below the horizon remains supplied by the actual local scene.
+ return mix(tourLandscape(r),pow(max(light,vec3(0.)),vec3(1./2.2)),smoothstep(-.075,.065,r.z));
+}`:""}
+void main(){vec3 r=normalize(ray);vec3 colour=tourLandscape(r);
+${k!=="alp"?`
+#ifdef RALLY_HDR
+ if(skyCapture!=0){vec3 hdrSky=capturedOvercast(r);float weight=skyCapture==2?.47:${k==="fir"||k==="wal"?".81":".64"};colour=sqrt(mix(colour*colour,hdrSky*hdrSky,weight));}
+#endif`:""}
+pixel=vec4(colour,1.);}`;
  if(program==="Forest edge")return `#version 300 es
 precision highp float;
 in vec3 P,C,leafNormal;
@@ -302,7 +321,9 @@ void main(){
      c=mix(c,vec3(.662,.66,.605)*(.38+.97*tex.r),silver*.83);`:""}
    }else{c*=.683;}
    `:`
-   // Terrain vertex channels are material metadata, not display RGB.
+   // Terrain vertex channels encode material masks/light, NOT display RGB.
+   // Use identical textured earth/snow/grass on the main, mirror and probe
+   // passes. Otherwise saturated metadata appears as false reflections.
    if(tag==2){
     ${terrainMaterial(k)}
    ${houseMaterials}
