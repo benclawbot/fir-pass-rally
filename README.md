@@ -4,7 +4,7 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V52 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V53 · Desktop and mobile
 
 Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to the driver or behind-driver cockpit view fitted to the selected car.
 
@@ -27,6 +27,11 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V53 · Continuous steering at handbrake exit
+
+- Preserve the V52 rear-wheel lock, tyre forces, catch-assist calibration and ordinary driving. Fix an incorrect transition condition: after the lever is released, a settled, rolling car can return to normal steering while the driver is still turning, rather than having to nearly center the steering wheel.
+- Require matched yaw rate, sideslip and wheel/contact speed, a finite settling interval and no significant braking, wheelspin, residual catch or power-turn demand before switching models. No velocity or yaw reset. [Measured regression and diagnosis](docs/v53-qa/handbrake-exit.md).
 
 ### V52 · Authentic detail and stage-dependent vehicle weathering
 

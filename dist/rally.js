@@ -7239,7 +7239,7 @@ let d=this.gear<0,p=(this.rev>=8820?0:t)*(this.shift>.044?.19:1)*(d?-6.8:10.7*Ra
  let drift=0;
  if(this.skid){
   const prev=this.skid.drift||0;
-  if(this.handPressure>.025){this.skid.entrySpeed=Math.max(this.skid.entrySpeed||0,c);this.skid.leverReleasedFor=0;}
+  if(this.handPressure>.025){this.skid.wasLever=true;this.skid.entrySpeed=Math.max(this.skid.entrySpeed||0,c);this.skid.leverReleasedFor=0;}
   else if(this.skid.entrySpeed>0){
    this.skid.leverReleasedFor=(this.skid.leverReleasedFor||0)+r;
    const settled=Math.abs(this.side)<Math.max(.10,c*.045)&&this.rearLock<.12;
@@ -7298,7 +7298,16 @@ let d=this.gear<0,p=(this.rev>=8820?0:t)*(this.shift>.044?.19:1)*(d?-6.8:10.7*Ra
   const wheelRolling=Math.abs(this.skid.frontWheel-this.skid.frontContact)<Math.max(.65,c*.10)&&Math.abs(this.skid.wheel-this.vel)<Math.max(.65,c*.10);
   if(n<.03 && pressure<.01 && wheelRolling && beta<.071 && Math.abs(this.slip-ordinaryRate)<.26)this.skid.settle+=r;
   else this.skid.settle=0;
-  if((this.skid.settle>.24 && Math.abs(this.steer)<.24 && beta<.025) || speed<1.55){this.skid=null;this.rearLock=0;}
+  // Handbrake recovery may finish while turning. V52 required the wheel
+  // to be nearly centered even when both hubs had already recovered, so
+  // the car could remain in transient skid steering for the entire exit.
+  // Return to ordinary cornering only at genuinely matched physical state;
+  // continue the axle solver under braking, wheelspin or active power turn.
+  const ordinarySide=-(.019+.12*(1-grip)+.072*h)*ordinaryRate*this.vel*(1+.42*setup);
+  const matchedExit=this.skid.wasLever&&beta<.045&&Math.abs(this.slip-ordinaryRate)<.245
+       &&Math.abs(this.side-ordinarySide)<Math.max(.25,c*.036)
+       &&powerRequest<.10&&(this.skid.powerTurn||0)<.10&&(this.skid.catch||0)<.035;
+  if((this.skid.settle>.24 && (Math.abs(this.steer)<.24 && beta<.025||matchedExit)) || speed<1.55){this.skid=null;this.rearLock=0;}
  }else{
   // Preserve the full steady-state lateral budget for sustained bends and jump approaches.
   const g=resistance+n*13.8*grip*contact*rallyBrakeLongGrip(this.c,n)+s*4.8*grip*contact*(1-.7*n),b=this.vel+r*(p-grade);

@@ -67,7 +67,7 @@ function straight(q,{id='ouninpohja',d=110,speed=65,level=1,hold=.6,steer=1,reco
  return {entry,held,release,caught,exit:sample(t),peakGain,peakBeta};
 }
 function check(){
- const q=loadQA(process.env.RALLY_TEST_SOURCE||'dist/'+entry),prior=loadQA('dist/rally-86cf3683221bef78.js');
+ const q=loadQA(process.env.RALLY_TEST_SOURCE||'dist/rally-c5ab64738457d6f6.js'),prior=loadQA('dist/rally-86cf3683221bef78.js');
  const recorded={samples:[],hairpins:[],analogue:[],surfaces:[]},lim=(v,d)=>Math.abs(v)<d;
  // V21's two unbalanced body-space equations created speed under braking on a
  // level road. Reproduce that defect with exactly the same game inputs.
