@@ -1,0 +1,99 @@
+{
+  "before": "61ff0ddbf5ec3ae4dc881bc7e11475cebfd0a5ecc137dcfb88c662793b98bd13",
+  "after": "585a963c697a394e584789aed3f35705aaf949e1afdabdcf4a0ef57f4822c4b7",
+  "world": {
+    "tiles": 11,
+    "landFields": 167310,
+    "roadFields": 701040,
+    "metadataRows": 12870,
+    "metadataErrors": 0,
+    "contactSamples": 891,
+    "contactDelta": 0,
+    "geometryErrors": 0,
+    "roadProtected": 963,
+    "protectedErrors": 0
+  },
+  "stages": [
+    {
+      "id": "ouninpohja",
+      "allVertices": 269748,
+      "terrainVertices": 231000,
+      "changedMetadataFields": 462000,
+      "wrong": 0,
+      "finite": 231000,
+      "originalHashUnchanged": true,
+      "pass": true
+    },
+    {
+      "id": "fafe",
+      "allVertices": 236484,
+      "terrainVertices": 204520,
+      "changedMetadataFields": 409040,
+      "wrong": 0,
+      "finite": 204520,
+      "originalHashUnchanged": true,
+      "pass": true
+    },
+    {
+      "id": "monte-lerno",
+      "allVertices": 269500,
+      "terrainVertices": 219336,
+      "changedMetadataFields": 438672,
+      "wrong": 0,
+      "finite": 219336,
+      "originalHashUnchanged": true,
+      "pass": true
+    },
+    {
+      "id": "turini-entrevaux",
+      "allVertices": 316504,
+      "terrainVertices": 201420,
+      "changedMetadataFields": 402840,
+      "wrong": 0,
+      "finite": 201420,
+      "originalHashUnchanged": true,
+      "pass": true
+    },
+    {
+      "id": "vargasen",
+      "allVertices": 359352,
+      "terrainVertices": 334804,
+      "changedMetadataFields": 669608,
+      "wrong": 0,
+      "finite": 334804,
+      "originalHashUnchanged": true,
+      "pass": true
+    },
+    {
+      "id": "panzerplatte",
+      "allVertices": 244320,
+      "terrainVertices": 213832,
+      "changedMetadataFields": 427664,
+      "wrong": 0,
+      "finite": 213832,
+      "originalHashUnchanged": true,
+      "pass": true
+    },
+    {
+      "id": "sweet-lamb",
+      "allVertices": 225616,
+      "terrainVertices": 196632,
+      "changedMetadataFields": 393264,
+      "wrong": 0,
+      "finite": 196632,
+      "originalHashUnchanged": true,
+      "pass": true
+    },
+    {
+      "id": "fir-pass",
+      "allVertices": 150424,
+      "terrainVertices": 114240,
+      "changedMetadataFields": 228480,
+      "wrong": 0,
+      "finite": 114240,
+      "originalHashUnchanged": true,
+      "pass": true
+    }
+  ],
+  "pass": true
+}

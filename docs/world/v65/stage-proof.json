@@ -1,0 +1,84 @@
+{
+  "result": "PASS",
+  "stages": [
+    {
+      "id": "fir-pass",
+      "typ": "fir",
+      "cardRoots": 18075,
+      "actualTriangleCandidates": 18075,
+      "relocated": 4195,
+      "maxStationDisplacement": 17,
+      "trees": 7560
+    },
+    {
+      "id": "ouninpohja",
+      "typ": "fin",
+      "cardRoots": 64879,
+      "actualTriangleCandidates": 48067,
+      "relocated": 10133,
+      "maxStationDisplacement": 17,
+      "trees": 4698
+    },
+    {
+      "id": "fafe",
+      "typ": "por",
+      "cardRoots": 60277,
+      "actualTriangleCandidates": 41169,
+      "relocated": 7994,
+      "maxStationDisplacement": 17,
+      "trees": 1055
+    },
+    {
+      "id": "monte-lerno",
+      "typ": "sar",
+      "cardRoots": 51066,
+      "actualTriangleCandidates": 31187,
+      "relocated": 4798,
+      "maxStationDisplacement": 17,
+      "trees": 1052
+    },
+    {
+      "id": "turini-entrevaux",
+      "typ": "alp",
+      "cardRoots": 18419,
+      "actualTriangleCandidates": 11890,
+      "relocated": 2514,
+      "maxStationDisplacement": 17,
+      "trees": 1902
+    },
+    {
+      "id": "vargasen",
+      "typ": "swe",
+      "cardRoots": 4562,
+      "actualTriangleCandidates": 3124,
+      "relocated": 371,
+      "maxStationDisplacement": 17,
+      "trees": 3602
+    },
+    {
+      "id": "panzerplatte",
+      "typ": "ger",
+      "cardRoots": 44683,
+      "actualTriangleCandidates": 34563,
+      "relocated": 7042,
+      "maxStationDisplacement": 17,
+      "trees": 2945
+    },
+    {
+      "id": "sweet-lamb",
+      "typ": "wal",
+      "cardRoots": 64487,
+      "actualTriangleCandidates": 46135,
+      "relocated": 8278,
+      "maxStationDisplacement": 17,
+      "trees": 811
+    }
+  ],
+  "cardRoots": 326448,
+  "relocatedTotal": 45325,
+  "unchangedTreeRows": 23625,
+  "unchangedSoftGroupRoots": 77876,
+  "baselineStageSetupMs": 839.2235589999996,
+  "newStageSetupMs": 985.6308560000007,
+  "note": "CPU includes actual shipped pack generation, VM instrumentation and exact tests; not device FPS"
+}

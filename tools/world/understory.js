@@ -35,6 +35,7 @@ function roadsideField(world,x0,z0){
 // Keep individual crowns in related stands, rather than distributing every
 // species uniformly in every climate. The legacy trunks/contacts do not move.
 function canopy(p,biome){
+ if(p.ecoWidth!==undefined)return {group:p.group,width:p.ecoWidth,height:p.ecoHeight,tint:1};
  const stain=band(p.x+70*Math.sin(p.z*.004),p.z,163,491),local=band(p.x,p.z,37,674),
    r=hash(Math.floor(p.x*9),Math.floor(p.z*9),340),h=hash(Math.floor(p.x*5),Math.floor(p.z*5),813);
  const broad=biome==='snow'?false:biome==='alpine'?(stain>.66&&r>.38):biome==='meadow'?(stain>.29||r>.38):(stain+.16*(local-.5)>.43);
@@ -76,6 +77,7 @@ function* buildSteps(world,ix,iz,height,opts={}){
    }
    w*=.78;h*=.91;
   }
+  if(globalThis.WorldEcology){const t=WorldEcology.plant(world,x,z,kind,g,w,h,a,shade,tone,phase,mesh,maxRange,ed);if(t===false)return;({kind,g,w,h,a,shade,tone,phase,mesh,maxRange}=t);}
   const key=Math.floor((x-x0)/BLOCK)+8*Math.floor((z-z0)/BLOCK);let q=buckets.get(key);
   if(!q){const k=key%8,j=key>>3;q={x:x0+(k+.5)*BLOCK,z:z0+(j+.5)*BLOCK,lo:Infinity,hi:-Infinity,rows:[]};buckets.set(key,q);}
   const y=height(world,x,z,ed)-(kind===0?.052:kind===2?.085:.065)*h,top=kind===1?19*h:kind===0?2.2*h:h;

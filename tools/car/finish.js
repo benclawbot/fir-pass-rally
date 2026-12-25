@@ -9,7 +9,7 @@ layout(location=3) in vec2 liveryUV;
 centroid out vec2 paintUV;
 layout(location=2) in vec4 paint;
 uniform mat4 vp,body,wheel0,wheel1,wheel2,wheel3;
-centroid out vec3 P,N,C,rest;
+out vec3 P,N;centroid out vec3 C,rest;
 flat out int part;
 void main(){
  int code=int(paint.a*255.+.5);
@@ -75,7 +75,7 @@ centroid in vec2 paintUV;
 uniform sampler2D livery;
 uniform sampler2D probe,oldProbe;
 uniform vec4 probeBlend,previousOrigin,currentOrigin;
-centroid in vec3 P,N,C,rest;
+in vec3 P,N;centroid in vec3 C,rest;
 flat in int part;
 uniform vec4 eye,info,state,soilState;
 uniform sampler2D grit;

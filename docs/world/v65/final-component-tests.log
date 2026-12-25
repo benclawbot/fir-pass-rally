@@ -1,0 +1,1106 @@
+=== World ecology
+{
+  "result": "PASS",
+  "worldTests": [
+    {
+      "region": "glacier",
+      "ix": -39,
+      "iz": -23,
+      "biome": "snow",
+      "oldTrees": 15,
+      "trees": 8,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 140,
+          "after": 140
+        },
+        {
+          "small": true,
+          "before": 87,
+          "after": 87
+        }
+      ]
+    },
+    {
+      "region": "glacier",
+      "ix": -38,
+      "iz": -23,
+      "biome": "snow",
+      "oldTrees": 11,
+      "trees": 41,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 346,
+          "after": 346
+        },
+        {
+          "small": true,
+          "before": 196,
+          "after": 196
+        }
+      ]
+    },
+    {
+      "region": "glacier",
+      "ix": -39,
+      "iz": -22,
+      "biome": "snow",
+      "oldTrees": 21,
+      "trees": 30,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 301,
+          "after": 301
+        },
+        {
+          "small": true,
+          "before": 142,
+          "after": 142
+        }
+      ]
+    },
+    {
+      "region": "white-ridge",
+      "ix": 18,
+      "iz": -28,
+      "biome": "snow",
+      "oldTrees": 13,
+      "trees": 6,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 318,
+          "after": 318
+        },
+        {
+          "small": true,
+          "before": 157,
+          "after": 157
+        }
+      ]
+    },
+    {
+      "region": "white-ridge",
+      "ix": 19,
+      "iz": -28,
+      "biome": "snow",
+      "oldTrees": 16,
+      "trees": 32,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 104,
+          "after": 104
+        },
+        {
+          "small": true,
+          "before": 75,
+          "after": 75
+        }
+      ]
+    },
+    {
+      "region": "white-ridge",
+      "ix": 18,
+      "iz": -27,
+      "biome": "snow",
+      "oldTrees": 15,
+      "trees": 11,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 107,
+          "after": 107
+        },
+        {
+          "small": true,
+          "before": 65,
+          "after": 65
+        }
+      ]
+    },
+    {
+      "region": "pinehaven",
+      "ix": -42,
+      "iz": -11,
+      "biome": "forest",
+      "oldTrees": 230,
+      "trees": 229,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 5622,
+          "after": 5584
+        },
+        {
+          "small": true,
+          "before": 3486,
+          "after": 3454
+        }
+      ]
+    },
+    {
+      "region": "pinehaven",
+      "ix": -41,
+      "iz": -11,
+      "biome": "forest",
+      "oldTrees": 343,
+      "trees": 171,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 3871,
+          "after": 3813
+        },
+        {
+          "small": true,
+          "before": 2460,
+          "after": 2418
+        }
+      ]
+    },
+    {
+      "region": "pinehaven",
+      "ix": -42,
+      "iz": -10,
+      "biome": "forest",
+      "oldTrees": 207,
+      "trees": 173,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 2761,
+          "after": 2656
+        },
+        {
+          "small": true,
+          "before": 2248,
+          "after": 2167
+        }
+      ]
+    },
+    {
+      "region": "lake-district",
+      "ix": 18,
+      "iz": -11,
+      "biome": "alpine",
+      "oldTrees": 42,
+      "trees": 25,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 1467,
+          "after": 1447
+        },
+        {
+          "small": true,
+          "before": 801,
+          "after": 786
+        }
+      ]
+    },
+    {
+      "region": "lake-district",
+      "ix": 19,
+      "iz": -11,
+      "biome": "alpine",
+      "oldTrees": 29,
+      "trees": 5,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 1098,
+          "after": 1090
+        },
+        {
+          "small": true,
+          "before": 489,
+          "after": 484
+        }
+      ]
+    },
+    {
+      "region": "lake-district",
+      "ix": 18,
+      "iz": -10,
+      "biome": "alpine",
+      "oldTrees": 0,
+      "trees": 0,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 0,
+          "after": 0
+        },
+        {
+          "small": true,
+          "before": 0,
+          "after": 0
+        }
+      ]
+    },
+    {
+      "region": "highland",
+      "ix": -9,
+      "iz": -19,
+      "biome": "alpine",
+      "oldTrees": 34,
+      "trees": 39,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 1585,
+          "after": 1560
+        },
+        {
+          "small": true,
+          "before": 814,
+          "after": 796
+        }
+      ]
+    },
+    {
+      "region": "highland",
+      "ix": -8,
+      "iz": -19,
+      "biome": "alpine",
+      "oldTrees": 38,
+      "trees": 10,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 1548,
+          "after": 1522
+        },
+        {
+          "small": true,
+          "before": 885,
+          "after": 864
+        }
+      ]
+    },
+    {
+      "region": "highland",
+      "ix": -9,
+      "iz": -18,
+      "biome": "alpine",
+      "oldTrees": 35,
+      "trees": 87,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 584,
+          "after": 572
+        },
+        {
+          "small": true,
+          "before": 418,
+          "after": 410
+        }
+      ]
+    },
+    {
+      "region": "greenvale",
+      "ix": -16,
+      "iz": 0,
+      "biome": "forest",
+      "oldTrees": 266,
+      "trees": 262,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 6400,
+          "after": 6400
+        },
+        {
+          "small": true,
+          "before": 3883,
+          "after": 3873
+        }
+      ]
+    },
+    {
+      "region": "greenvale",
+      "ix": -15,
+      "iz": 0,
+      "biome": "forest",
+      "oldTrees": 220,
+      "trees": 257,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 3939,
+          "after": 3933
+        },
+        {
+          "small": true,
+          "before": 2283,
+          "after": 2278
+        }
+      ]
+    },
+    {
+      "region": "greenvale",
+      "ix": -16,
+      "iz": 1,
+      "biome": "forest",
+      "oldTrees": 287,
+      "trees": 126,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 3858,
+          "after": 3819
+        },
+        {
+          "small": true,
+          "before": 2207,
+          "after": 2178
+        }
+      ]
+    },
+    {
+      "region": "copper-creek",
+      "ix": 34,
+      "iz": 3,
+      "biome": "meadow",
+      "oldTrees": 39,
+      "trees": 47,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 2872,
+          "after": 2863
+        },
+        {
+          "small": true,
+          "before": 1421,
+          "after": 1413
+        }
+      ]
+    },
+    {
+      "region": "copper-creek",
+      "ix": 35,
+      "iz": 3,
+      "biome": "meadow",
+      "oldTrees": 36,
+      "trees": 38,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 870,
+          "after": 850
+        },
+        {
+          "small": true,
+          "before": 624,
+          "after": 610
+        }
+      ]
+    },
+    {
+      "region": "copper-creek",
+      "ix": 34,
+      "iz": 4,
+      "biome": "meadow",
+      "oldTrees": 40,
+      "trees": 88,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 2052,
+          "after": 2038
+        },
+        {
+          "small": true,
+          "before": 1214,
+          "after": 1201
+        }
+      ]
+    },
+    {
+      "region": "juniper",
+      "ix": -49,
+      "iz": 11,
+      "biome": "meadow",
+      "oldTrees": 44,
+      "trees": 19,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 2661,
+          "after": 2635
+        },
+        {
+          "small": true,
+          "before": 1427,
+          "after": 1408
+        }
+      ]
+    },
+    {
+      "region": "juniper",
+      "ix": -48,
+      "iz": 11,
+      "biome": "meadow",
+      "oldTrees": 52,
+      "trees": 51,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 2489,
+          "after": 2464
+        },
+        {
+          "small": true,
+          "before": 1367,
+          "after": 1344
+        }
+      ]
+    },
+    {
+      "region": "juniper",
+      "ix": -49,
+      "iz": 12,
+      "biome": "meadow",
+      "oldTrees": 32,
+      "trees": 8,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 1132,
+          "after": 1070
+        },
+        {
+          "small": true,
+          "before": 863,
+          "after": 819
+        }
+      ]
+    },
+    {
+      "region": "saffron",
+      "ix": -15,
+      "iz": 19,
+      "biome": "desert",
+      "oldTrees": 0,
+      "trees": 0,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 414,
+          "after": 414
+        },
+        {
+          "small": true,
+          "before": 312,
+          "after": 312
+        }
+      ]
+    },
+    {
+      "region": "saffron",
+      "ix": -14,
+      "iz": 19,
+      "biome": "desert",
+      "oldTrees": 0,
+      "trees": 0,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 151,
+          "after": 151
+        },
+        {
+          "small": true,
+          "before": 151,
+          "after": 151
+        }
+      ]
+    },
+    {
+      "region": "saffron",
+      "ix": -15,
+      "iz": 20,
+      "biome": "desert",
+      "oldTrees": 0,
+      "trees": 0,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 169,
+          "after": 169
+        },
+        {
+          "small": true,
+          "before": 169,
+          "after": 169
+        }
+      ]
+    },
+    {
+      "region": "redstone",
+      "ix": 26,
+      "iz": 17,
+      "biome": "canyon",
+      "oldTrees": 0,
+      "trees": 0,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 610,
+          "after": 610
+        },
+        {
+          "small": true,
+          "before": 419,
+          "after": 419
+        }
+      ]
+    },
+    {
+      "region": "redstone",
+      "ix": 27,
+      "iz": 17,
+      "biome": "canyon",
+      "oldTrees": 0,
+      "trees": 0,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 307,
+          "after": 307
+        },
+        {
+          "small": true,
+          "before": 224,
+          "after": 224
+        }
+      ]
+    },
+    {
+      "region": "redstone",
+      "ix": 26,
+      "iz": 18,
+      "biome": "canyon",
+      "oldTrees": 0,
+      "trees": 0,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 259,
+          "after": 259
+        },
+        {
+          "small": true,
+          "before": 259,
+          "after": 259
+        }
+      ]
+    },
+    {
+      "region": "mesa",
+      "ix": 51,
+      "iz": 16,
+      "biome": "canyon",
+      "oldTrees": 0,
+      "trees": 0,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 298,
+          "after": 298
+        },
+        {
+          "small": true,
+          "before": 226,
+          "after": 226
+        }
+      ]
+    },
+    {
+      "region": "mesa",
+      "ix": 52,
+      "iz": 16,
+      "biome": "canyon",
+      "oldTrees": 0,
+      "trees": 0,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 129,
+          "after": 129
+        },
+        {
+          "small": true,
+          "before": 130,
+          "after": 130
+        }
+      ]
+    },
+    {
+      "region": "mesa",
+      "ix": 51,
+      "iz": 17,
+      "biome": "canyon",
+      "oldTrees": 0,
+      "trees": 0,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 152,
+          "after": 152
+        },
+        {
+          "small": true,
+          "before": 152,
+          "after": 152
+        }
+      ]
+    },
+    {
+      "region": "settlement:Northwatch",
+      "ix": -50,
+      "iz": -19,
+      "biome": "alpine",
+      "oldTrees": 25,
+      "trees": 11,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 846,
+          "after": 823
+        },
+        {
+          "small": true,
+          "before": 523,
+          "after": 504
+        }
+      ]
+    },
+    {
+      "region": "settlement:Pinehaven",
+      "ix": -35,
+      "iz": -9,
+      "biome": "forest",
+      "oldTrees": 240,
+      "trees": 148,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 4612,
+          "after": 4573
+        },
+        {
+          "small": true,
+          "before": 2617,
+          "after": 2588
+        }
+      ]
+    },
+    {
+      "region": "settlement:Lakehaven",
+      "ix": 15,
+      "iz": -9,
+      "biome": "forest",
+      "oldTrees": 190,
+      "trees": 167,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 2773,
+          "after": 2651
+        },
+        {
+          "small": true,
+          "before": 2200,
+          "after": 2108
+        }
+      ]
+    },
+    {
+      "region": "settlement:Greenvale",
+      "ix": -16,
+      "iz": -3,
+      "biome": "forest",
+      "oldTrees": 273,
+      "trees": 152,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 3087,
+          "after": 2996
+        },
+        {
+          "small": true,
+          "before": 2006,
+          "after": 1938
+        }
+      ]
+    },
+    {
+      "region": "settlement:Copper Creek",
+      "ix": 30,
+      "iz": 3,
+      "biome": "meadow",
+      "oldTrees": 35,
+      "trees": 80,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 846,
+          "after": 826
+        },
+        {
+          "small": true,
+          "before": 668,
+          "after": 650
+        }
+      ]
+    },
+    {
+      "region": "settlement:Juniper",
+      "ix": -39,
+      "iz": 9,
+      "biome": "meadow",
+      "oldTrees": 33,
+      "trees": 23,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 762,
+          "after": 726
+        },
+        {
+          "small": true,
+          "before": 599,
+          "after": 573
+        }
+      ]
+    },
+    {
+      "region": "settlement:Redstone",
+      "ix": 39,
+      "iz": 12,
+      "biome": "canyon",
+      "oldTrees": 0,
+      "trees": 0,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 180,
+          "after": 180
+        },
+        {
+          "small": true,
+          "before": 180,
+          "after": 180
+        }
+      ]
+    },
+    {
+      "region": "settlement:Sunset Mesa",
+      "ix": 55,
+      "iz": 7,
+      "biome": "meadow",
+      "oldTrees": 24,
+      "trees": 17,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 1347,
+          "after": 1265
+        },
+        {
+          "small": true,
+          "before": 1070,
+          "after": 1000
+        }
+      ]
+    },
+    {
+      "region": "settlement:White Ridge",
+      "ix": 29,
+      "iz": -23,
+      "biome": "snow",
+      "oldTrees": 23,
+      "trees": 2,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 109,
+          "after": 109
+        },
+        {
+          "small": true,
+          "before": 70,
+          "after": 70
+        }
+      ]
+    },
+    {
+      "region": "settlement:Saffron Wells",
+      "ix": -7,
+      "iz": 16,
+      "biome": "desert",
+      "oldTrees": 0,
+      "trees": 0,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 189,
+          "after": 189
+        },
+        {
+          "small": true,
+          "before": 189,
+          "after": 189
+        }
+      ]
+    },
+    {
+      "region": "settlement:Meadowcross",
+      "ix": 51,
+      "iz": -10,
+      "biome": "forest",
+      "oldTrees": 270,
+      "trees": 203,
+      "far": 0,
+      "soft": [
+        {
+          "small": false,
+          "before": 1930,
+          "after": 1838
+        },
+        {
+          "small": true,
+          "before": 1564,
+          "after": 1489
+        }
+      ]
+    }
+  ],
+  "roots": 2566,
+  "rows": 104853,
+  "minRoad": 6.42142915398059,
+  "minHouse": 13.566792281779355,
+  "minDistance": 6.090665385007957,
+  "nearBase": 3178,
+  "nearNext": 2566,
+  "softBase": 106635,
+  "softNext": 104853,
+  "coldFeatureTimeMs": [
+    158.21611299999847,
+    222.68482000000046
+  ]
+}
+=== WRC ecology
+{
+  "result": "PASS",
+  "stages": [
+    {
+      "id": "fir-pass",
+      "typ": "fir",
+      "cardRoots": 18075,
+      "actualTriangleCandidates": 18075,
+      "relocated": 4195,
+      "maxStationDisplacement": 17,
+      "trees": 7560
+    },
+    {
+      "id": "ouninpohja",
+      "typ": "fin",
+      "cardRoots": 64879,
+      "actualTriangleCandidates": 48067,
+      "relocated": 10133,
+      "maxStationDisplacement": 17,
+      "trees": 4698
+    },
+    {
+      "id": "fafe",
+      "typ": "por",
+      "cardRoots": 60277,
+      "actualTriangleCandidates": 41169,
+      "relocated": 8002,
+      "maxStationDisplacement": 17,
+      "trees": 1055
+    },
+    {
+      "id": "monte-lerno",
+      "typ": "sar",
+      "cardRoots": 51066,
+      "actualTriangleCandidates": 31187,
+      "relocated": 4772,
+      "maxStationDisplacement": 17,
+      "trees": 1052
+    },
+    {
+      "id": "turini-entrevaux",
+      "typ": "alp",
+      "cardRoots": 18419,
+      "actualTriangleCandidates": 11890,
+      "relocated": 2514,
+      "maxStationDisplacement": 17,
+      "trees": 1902
+    },
+    {
+      "id": "vargasen",
+      "typ": "swe",
+      "cardRoots": 4562,
+      "actualTriangleCandidates": 3124,
+      "relocated": 371,
+      "maxStationDisplacement": 17,
+      "trees": 3602
+    },
+    {
+      "id": "panzerplatte",
+      "typ": "ger",
+      "cardRoots": 44683,
+      "actualTriangleCandidates": 34563,
+      "relocated": 7042,
+      "maxStationDisplacement": 17,
+      "trees": 2945
+    },
+    {
+      "id": "sweet-lamb",
+      "typ": "wal",
+      "cardRoots": 64487,
+      "actualTriangleCandidates": 46135,
+      "relocated": 8278,
+      "maxStationDisplacement": 17,
+      "trees": 811
+    }
+  ],
+  "cardRoots": 326448,
+  "relocatedTotal": 45307,
+  "unchangedTreeRows": 23625,
+  "unchangedSoftGroupRoots": 77876,
+  "baselineStageSetupMs": 705.5070750000003,
+  "newStageSetupMs": 975.3757229999999,
+  "note": "CPU includes actual shipped pack generation, VM instrumentation and exact tests; not device FPS"
+}
+=== Geology
+{
+  "tiles": 480,
+  "count": 286,
+  "siteCount": 159,
+  "byBio": {
+    "forest": 138,
+    "alpine": 51,
+    "meadow": 66,
+    "canyon": 26,
+    "desert": 5
+  },
+  "roles": {
+    "fallen-wood": 63,
+    "outcrop": 85,
+    "scree": 138
+  },
+  "maxTileObjects": 7,
+  "maxTileQuads": 2385,
+  "minRoadClearance": 5.277008486486807,
+  "minLakeClearance": 117.81296843779369,
+  "maxFootprintRadius": 3.561147057882503,
+  "maximumBurial": 0.6024814530397862,
+  "totalProxyQuads": 5352,
+  "determinismChecks": 48,
+  "elapsedMs": 50739.30456999999,
+  "example": {
+    "x": 3960.677453221542,
+    "z": -1290.5081976281012,
+    "y": 462.752954413769,
+    "asset": "prop_shore_rock_bank",
+    "roadX": 3947.0209711041516,
+    "roadZ": -1281.1794252649458,
+    "heading": 2.170091202873862,
+    "biome": "forest",
+    "scale": 1.8234464317653327,
+    "site": "33:2"
+  },
+  "nearGreenvale": {
+    "x": -4048.980310990819,
+    "z": -71.55966175661771,
+    "y": 357.98210453846707,
+    "asset": "prop_shore_rock_bank",
+    "roadX": -4019.3424334967726,
+    "roadZ": -56.59692710036425,
+    "heading": -2.038317807438542,
+    "biome": "forest",
+    "scale": 2.126402626768686,
+    "site": "39:8"
+  }
+}
+=== Tree source
+norway_spruce 2622 compact + 210 fine 1362 leaf vertices 0 snow vertices
+scots_pine 1716 compact + 210 fine 870 leaf vertices 0 snow vertices
+silver_fir 2622 compact + 210 fine 1362 leaf vertices 0 snow vertices
+silver_birch 2262 compact + 216 fine 1260 leaf vertices 0 snow vertices
+woodland_aspen 2118 compact + 216 fine 1188 leaf vertices 0 snow vertices
+woodland_oak 2118 compact + 216 fine 1188 leaf vertices 0 snow vertices
+autumn_rowan 2118 compact + 216 fine 1188 leaf vertices 0 snow vertices
+snow_spruce 2874 compact + 210 fine 1362 leaf vertices 252 snow vertices
+snow_pine 1863 compact + 210 fine 870 leaf vertices 147 snow vertices
+maritime_pine 1872 compact + 180 fine 1050 leaf vertices 0 snow vertices
+umbrella_pine 1824 compact + 180 fine 1050 leaf vertices 0 snow vertices
+cork_oak 1872 compact + 180 fine 1050 leaf vertices 0 snow vertices
+holm_oak 1872 compact + 180 fine 1050 leaf vertices 0 snow vertices
+olive 1872 compact + 180 fine 1050 leaf vertices 0 snow vertices
+open_spruce 2622 compact + 210 fine 1362 leaf vertices 0 snow vertices
+young_conifer 1716 compact + 210 fine 870 leaf vertices 0 snow vertices
+downy_birch 2262 compact + 216 fine 1260 leaf vertices 0 snow vertices
+fin vertices 28422 non-tree bytes/group heights/radii preserved
+por vertices 24396 non-tree bytes/group heights/radii preserved
+sar vertices 24396 non-tree bytes/group heights/radii preserved
+alp vertices 30768 non-tree bytes/group heights/radii preserved
+swe vertices 30768 non-tree bytes/group heights/radii preserved
+ger vertices 28278 non-tree bytes/group heights/radii preserved
+wal vertices 28278 non-tree bytes/group heights/radii preserved
+fir vertices 28278 non-tree bytes/group heights/radii preserved
+PASS: 17 families, all 8 stages/regional maps, sealed non-tree bytes, old group IDs/envelopes, fixed compact/full counts, deterministic output and legacy fallback.

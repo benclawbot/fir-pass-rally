@@ -1,0 +1,123 @@
+{
+  "baselineHash": "fb5814de452a55088b6d1425c9336910e61b953557a483b1fcfcd9d8e3d6763b",
+  "scope": "World grass-card shading normals only; WRC raw vertices and map metadata unchanged; no pass/texture/geometry/exposure changes.",
+  "actualLighting": {
+    "sunElevationDegrees": 27.731,
+    "directToAmbientLuma": 7.476657998,
+    "sky": "existing 5 real HDRI atlas, no edits"
+  },
+  "approach": {
+    "before": {
+      "frames": 10,
+      "warmup": 3,
+      "medianMs": 1238.575638000043,
+      "p90Ms": 1320.6531444000575,
+      "perFrameMs": [
+        6815.003418999936,
+        1158.9650110000775,
+        1160.8297400000538,
+        1193.5343709999415,
+        1315.3409680001005,
+        1179.4927089999874,
+        1211.8169539999144,
+        1328.621408999993,
+        1283.0738809999502,
+        1238.575638000043
+      ]
+    },
+    "A": {
+      "frames": 10,
+      "warmup": 3,
+      "medianMs": 1235.4778480000732,
+      "p90Ms": 1274.5233116000236,
+      "perFrameMs": [
+        6660.637195999925,
+        1294.383842000002,
+        1360.9822370000302,
+        1274.5180599999912,
+        1201.867524000022,
+        1274.5311890000721,
+        1198.3743170000025,
+        1194.3612079999184,
+        1235.4778480000732,
+        1250.6235890000426
+      ]
+    },
+    "B": {
+      "frames": 10,
+      "warmup": 3,
+      "medianMs": 1224.7923950001223,
+      "p90Ms": 1313.969236999992,
+      "perFrameMs": [
+        6817.44219899997,
+        1268.167487000028,
+        1514.9747519999437,
+        1356.712219999963,
+        1276.9195939999918,
+        1209.5987529999093,
+        1176.4986640000643,
+        1217.6104399998167,
+        1285.4739150000114,
+        1224.7923950001223
+      ]
+    }
+  },
+  "visualChecks": {
+    "final-approach": {
+      "A": {
+        "dimensions": [
+          1280,
+          720
+        ],
+        "changedPixels": 73239,
+        "changedMoreThan2Codes": 44893,
+        "maxRGBDelta": 105,
+        "top100RowsChangedPixels": 0,
+        "drawCommands": 42328,
+        "nativePrograms": 19,
+        "glErrors": 0
+      },
+      "B": {
+        "dimensions": [
+          1280,
+          720
+        ],
+        "changedPixels": 66212,
+        "changedMoreThan2Codes": 40627,
+        "maxRGBDelta": 79,
+        "top100RowsChangedPixels": 0,
+        "drawCommands": 42328,
+        "nativePrograms": 19,
+        "glErrors": 0
+      }
+    },
+    "final-village": {
+      "A": {
+        "dimensions": [
+          1280,
+          720
+        ],
+        "changedPixels": 68973,
+        "changedMoreThan2Codes": 42611,
+        "maxRGBDelta": 110,
+        "top100RowsChangedPixels": 0,
+        "drawCommands": 30830,
+        "nativePrograms": 19,
+        "glErrors": 0
+      },
+      "B": {
+        "dimensions": [
+          1280,
+          720
+        ],
+        "changedPixels": 63725,
+        "changedMoreThan2Codes": 39430,
+        "maxRGBDelta": 76,
+        "top100RowsChangedPixels": 0,
+        "drawCommands": 30830,
+        "nativePrograms": 19,
+        "glErrors": 0
+      }
+    }
+  }
+}

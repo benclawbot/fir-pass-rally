@@ -12,7 +12,7 @@ function groundCover(assets,groups){
  let state=73597+profile[2].length;
  function rnd(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296}
  const [density,scale,cells]=profile,q=new Float32Array(assets["earth.raw"]);
- const instances=[];
+ const instances=[];const ecology=globalThis.WorldEcology,bank=ecology?.bank(assets,k,q);
  for(let i=0;i<q.length;i+=48){
   if(q[i+11]!==2)continue;
   const edge=q[i+6],r=q[i+18];
@@ -27,14 +27,15 @@ function groundCover(assets,groups){
    let a=rnd(),b=rnd();
    if(edge+(r-edge)*a<(k==="swe"?.81:k==="sar"||k==="por"?.305:.155))continue;
    // The shared diagonal is vertices 0-2, not a bilinear approximation.
-   const weights=a>b?[1-a,a-b,b,0]:[1-b,0,a,b-a];
-   const sample=id=>q[i+id]*weights[0]+q[i+12+id]*weights[1]+q[i+24+id]*weights[2]+q[i+36+id]*weights[3];
+   const target=bank?bank(i,a,b):{i,a,b},u=target.a,v1=target.b,ii=target.i;
+   const weights=u>v1?[1-u,u-v1,v1,0]:[1-v1,0,u,v1-u];
+   const sample=id=>q[ii+id]*weights[0]+q[ii+12+id]*weights[1]+q[ii+24+id]*weights[2]+q[ii+36+id]*weights[3];
    const s=sample(7),h=scale*(near?.46:.97)*(.43+1.06*rnd())*(.71+.43*patch);
    const cell=cells[Math.floor(rnd()*cells.length)];
    let v=.72+rnd()*.31;
    const col=k==="wal"?[v*.84,v*.829,v*.791]:k==="fir"?[v*.66,v*.705,v*.71]:[v,v,v];
-   const width=h*(.83+.78*rnd()),rot=rnd()*6.283;
-   instances.push([sample(0),sample(1),sample(2)-.119*h,s,width*Math.cos(rot),width*Math.sin(rot),h,rnd(),...col,cell]);
+   const width=h*(.83+.78*rnd()),rot=rnd()*6.283,cardPhase=rnd(),x=sample(0),z=sample(1),p=ecology?.stagePlant(k,s,x,z,h,cell,1),height=p?.h??h,scaleFactor=height/Math.max(1.e-6,h),tint=p?.shade??1;
+   instances.push([x,z,sample(2)-.119*height,s,width*scaleFactor*Math.cos(rot),width*scaleFactor*Math.sin(rot),height,cardPhase,col[0]*tint,col[1]*tint,col[2]*tint,p?.cell??cell]);
   }
  }
  // Make room for land-specific undergrowth while retaining full-size tree
@@ -43,7 +44,7 @@ function groundCover(assets,groups){
   const g=groups[i],shrub=i<15;
   const ratio=({fir:.91,fin:.78,por:.64,sar:.712,alp:.68,swe:.47,ger:.61,wal:.41})[k];
   for(let j=0;j<g.length;j+=12){
-   const factor=(shrub?ratio:Math.min(1,ratio+.085))*(.88+rnd()*.21);
+   const wood=ecology?.stageCover(k,g[j+3],g[j],g[j+1],g[j+2]),factor=(shrub?ratio:Math.min(1,ratio+.085))*(.88+rnd()*.21)*(wood===undefined?1:(shrub?.79+.42*wood:.86+.26*wood));
    // Replace the older broad four-card weeds with distinct isolated plants.
    // Keep the original trunks and the larger shrubs for parallax.
    if(i>=15&&k!=="fir"){
@@ -51,7 +52,7 @@ function groundCover(assets,groups){
     const size=height*(1.07+.71*rnd()),angle=rnd()*Math.PI*2;
     let v=.79+rnd()*.263;
     if(k==="swe"||k==="alp")v*=.78;
-    if(k!=="swe"||rnd()>.82)instances.push([g[j],g[j+1],g[j+2]-.105*height,g[j+3],size*Math.cos(angle),size*Math.sin(angle),height,rnd(),v,v,v,cells[Math.floor(rnd()*cells.length)]]);
+    if(k!=="swe"||rnd()>.82){const cardPhase=rnd(),cell=cells[Math.floor(rnd()*cells.length)],p=ecology?.stagePlant(k,g[j+3],g[j],g[j+1],height,cell,1),h=p?.h??height,scale=h/Math.max(1.e-6,height),shade=v*(p?.shade??1);instances.push([g[j],g[j+1],g[j+2]-.105*h,g[j+3],size*scale*Math.cos(angle),size*scale*Math.sin(angle),h,cardPhase,shade,shade,shade,p?.cell??cell]);}
    }
    g[j+4]*=factor;g[j+5]*=factor;g[j+6]*=factor;
   }

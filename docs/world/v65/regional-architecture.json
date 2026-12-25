@@ -1,0 +1,85 @@
+{
+  "houses": 171,
+  "changes": 156,
+  "addedQuadsWholeWorld": 6224,
+  "unsafe": 0,
+  "oldUnsafe": 0,
+  "region": {
+    "Northwatch": {
+      "alpine_chalet": 7,
+      "finland_falu_barn": 4,
+      "welsh_stone_cottage": 5,
+      "german_half_timber": 2
+    },
+    "Pinehaven": {
+      "welsh_stone_cottage": 2,
+      "alpine_chalet": 4,
+      "german_half_timber": 5,
+      "finland_falu_barn": 3,
+      "finland_yellow_farm": 2,
+      "sweden_red_stuga": 1
+    },
+    "Lakehaven": {
+      "welsh_stone_cottage": 5,
+      "german_half_timber": 2,
+      "sweden_red_stuga": 3,
+      "alpine_chalet": 1,
+      "finland_falu_barn": 1
+    },
+    "Greenvale": {
+      "portugal_minho_farm": 2,
+      "welsh_stone_cottage": 2,
+      "german_half_timber": 9,
+      "alpine_chalet": 3,
+      "finland_falu_barn": 2
+    },
+    "Copper Creek": {
+      "portugal_minho_farm": 4,
+      "finland_falu_barn": 2,
+      "german_half_timber": 8,
+      "alpine_chalet": 1,
+      "welsh_stone_cottage": 3
+    },
+    "Juniper": {
+      "sardinia_stazzo": 3,
+      "desert_adobe_courtyard": 3,
+      "desert_canyon_homestead": 4,
+      "portugal_minho_farm": 3,
+      "desert_terracotta_villa": 2
+    },
+    "Redstone": {
+      "desert_terracotta_villa": 2,
+      "desert_stepped_pueblo": 3,
+      "desert_adobe_courtyard": 3,
+      "desert_canyon_homestead": 4,
+      "desert_roadside_service": 1
+    },
+    "Sunset Mesa": {
+      "portugal_minho_farm": 3,
+      "desert_adobe_courtyard": 2,
+      "sardinia_stazzo": 3,
+      "desert_canyon_homestead": 3,
+      "desert_terracotta_villa": 3
+    },
+    "White Ridge": {
+      "welsh_stone_cottage": 6,
+      "sweden_red_stuga": 4,
+      "finland_yellow_farm": 1,
+      "alpine_chalet": 1
+    },
+    "Saffron Wells": {
+      "desert_stepped_pueblo": 5,
+      "desert_adobe_courtyard": 5,
+      "desert_terracotta_villa": 6,
+      "desert_oasis_riad": 1,
+      "desert_roadside_service": 1
+    },
+    "Meadowcross": {
+      "portugal_minho_farm": 5,
+      "german_half_timber": 3,
+      "welsh_stone_cottage": 3,
+      "alpine_chalet": 3,
+      "finland_falu_barn": 2
+    }
+  }
+}
