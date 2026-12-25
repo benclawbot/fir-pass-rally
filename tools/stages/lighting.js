@@ -11,15 +11,24 @@ function maps(stage){
 // Sky, key and air are independent: a snowy forest remains bright in open
 // shade; unlit ground at night is not illuminated by a daytime blue fog.
 const climates={
- fir:[[-.22,.24,.95],[.56,.649,.711],[.47,.443,.388],[.541,.606,.653],.0070,.16],
- fin:[[-.79,.18,.59],[.162,.235,.314],[2.20,2.08,1.85],[.623,.711,.782],.0012,.30],
- por:[[-.31,-.51,.80],[.200,.269,.359],[1.80,1.70,1.52],[.639,.721,.792],.0013,.755],
- sar:[[-.87,.04,.536],[.218,.285,.332],[2.12,1.94,1.68],[.737,.704,.644],.00225,.95],
+ fir:[[-.22,.24,.95],[.56,.649,.711],[.47,.443,.388],[.541,.606,.653],.0052,.16],
+ fin:[[-.79,.18,.59],[.162,.235,.314],[2.20,2.08,1.85],[.623,.711,.782],.00055,.30],
+ por:[[-.31,-.51,.80],[.200,.269,.359],[1.80,1.70,1.52],[.639,.721,.792],.00065,.755],
+ sar:[[-.87,.04,.536],[.218,.285,.332],[2.12,1.94,1.68],[.737,.704,.644],.00115,.95],
  alp:[[-.35,.22,.91],[.009,.014,.022],[.0028,.0035,.0047],[.013,.018,.026],.0026,.23],
- swe:[[-.88,.25,.41],[.455,.558,.704],[1.22,1.12,.94],[.735,.792,.848],.0017,.30],
- ger:[[-.38,.25,.89],[.591,.666,.718],[.471,.447,.401],[.65,.695,.737],.0022,.37],
- wal:[[.16,.35,.925],[.492,.565,.616],[.459,.441,.383],[.523,.581,.617],.0045,.32]
+ swe:[[-.88,.25,.41],[.455,.558,.704],[1.22,1.12,.94],[.735,.792,.848],.00095,.30],
+ ger:[[-.38,.25,.89],[.591,.666,.718],[.471,.447,.401],[.65,.695,.737],.00145,.37],
+ wal:[[.16,.35,.925],[.492,.565,.616],[.459,.441,.383],[.523,.581,.617],.0036,.32]
 };
+// V49: distinct weather rather than a universal white veil. The second
+// term appears only beyond the near/middle ground, continuously as distance
+// builds. Retain distant aerial perspective and rainy forest atmosphere.
+// Coefficients are per metre / per metre squared; the night path is retained.
+const aerialProfiles={
+ fir:[24,.000045],fin:[54,.0000028],por:[52,.0000030],sar:[46,.0000045],
+ alp:[0,.000010],swe:[50,.0000032],ger:[45,.0000040],wal:[24,.000038]
+};
+const directionalAir={fin:[.0032,54],por:[.0019,48],sar:[.0029,52]};
 // The broad dipped lamps and distance spots share the actual chassis pose.
 // This GLSL is also reusable by tyre spray, so powder and wet road see the
 // same beam. All shaping is in metres; turning the camera alone never moves it.
@@ -50,6 +59,7 @@ function sceneryHeadlamps(k){
 const glFloat=n=>Number(n).toFixed(6),vec=a=>"vec3("+a.map(glFloat).join(",")+")";
 function sceneryLight(k){
  const [s,a,b,haze,ext,rot]=climates[k];
+ const [hazeStart,hazeCurve]=aerialProfiles[k];
  const night=k==="alp";
  return `
 uniform sampler2D skyMap;
@@ -78,14 +88,14 @@ vec3 tourLandscape(vec3 r){
     c=mix(vec3(.006,.010,.016)+vec3(.012,.019,.028)*c.b*c.b,vec3(.041,.058,.083),sky*.79);
     c*=1.-.40*dusk;`:
     k==="swe"?`c=mix(c*vec3(1.014,1.,.984),air,.055);`:
-    `c=mix(c,air,.095);`}
+    `c=mix(c,air,.043);`}
  // Fade the bottom of the projection out to our continuous haze colour.
  #ifdef RALLY_HDR
  ${k==="fin"||k==="por"||k==="sar"||k==="swe"?`float toward=max(0.,dot(r,sunlight));
  // The same sun appears in the HDR scenery capture and glossy car probe.
  // The broad aureole is intentionally modest; the narrow hotspot is resolved
  // at a minimum angular size for the 96–192 pixel probe faces.
- float solar=3.0*pow(toward,2200.)+.25*pow(toward,96.);
+ float solar=3.0*pow(toward,2200.)+.12*pow(toward,96.);
  c=sqrt(c*c+keyLight*solar*smoothstep(-.01,.08,r.z));`:""}
  #endif
  return mix(c,air,1.-smoothstep(-.26,-.052,r.z));
@@ -185,9 +195,10 @@ float shaftVisibility(vec3 p){
  return mix(texture(sunDepth,q),1.,solarFade(edge));
 }
 vec3 atmosphere(vec3 c,vec3 ray,float dist,int pass){
- float f=1.-exp(-${glFloat(ext)}*dist-${k==="fir"||k==="wal"?".000077":".000010"}*dist*dist);
+ float far=max(0.,dist-${glFloat(hazeStart)});
+ float f=1.-exp(-${glFloat(ext)}*dist-${glFloat(hazeCurve)}*far*far);
  ${k==="sar"?`float dust=sin((ray.x+eye.x)*.14+(ray.y+eye.y)*.063-info.x*.42);
-  c=mix(c,vec3(.81,.697,.545),(.057+.038*dust)*smoothstep(8.,53.,dist)*exp(-.16*abs(ray.z)));`:""}
+  c=mix(c,vec3(.81,.697,.545),(.030+.023*dust)*smoothstep(16.,75.,dist)*exp(-.16*abs(ray.z)));`:""}
  // Camera-relative panoramas belong in the sky, never on a solid. Airlight
  // lowers contrast but keeps authored landforms visible at the horizon.
  // The dark mountains retain their silhouette; there is no luminous blue
@@ -198,22 +209,27 @@ vec3 atmosphere(vec3 c,vec3 ray,float dist,int pass){
  // lerp. Calibrate extinction so nearby rain vegetation retains detail.
  float calibrated=airAmount*${k==="fir"||k==="wal"?".46":night?".72":".69"};
  c=sqrt(mix(c*c,air*air,calibrated));
- ${k==="fin"||k==="sar"||k==="por"?`if(pass==0&&dist>5.){
+ ${directionalAir[k]?`if(pass==0&&dist>7.){
   vec3 dir=ray/max(.01,dist);
   float mu=max(0.,dot(dir,sunlight));
-  float phase=.095+.905*pow(mu,3.);
-  float reach=min(dist,68.);
-  float vis=0.;
-  // Deterministic stratified midpoints, continuous with frame time and
-  // camera movement. The world caster masks trunks and foliage.
-  for(int i=0;i<6;i++){
-   float at=(float(i)+.5)/6.;
-   vis+=shaftVisibility(eye.xyz+dir*(1.2+(reach-1.2)*at));
+  // Aerosol haze is strongly forward scattering, not a white screen
+  // even when looking away from the sun. A small smooth angular ramp
+  // retains real sun rays through the canopy without lifting shade.
+  float phase=smoothstep(.30,.76,mu)*(.018+.982*pow(mu,8.));
+  float reach=min(dist,${glFloat(directionalAir[k][1])});
+  if(phase>.001){
+   float vis=0.;
+   // Deterministic canopy-shadow integration, only along visible sunward
+   // air paths. The camera does not paint arbitrary god-ray streaks.
+   for(int i=0;i<6;i++){
+    float at=(float(i)+.5)/6.;
+    vis+=shaftVisibility(eye.xyz+dir*(1.2+(reach-1.2)*at));
+   }
+   vis*=1./6.;
+   float density=${glFloat(directionalAir[k][0])};
+   float scatter=(1.-exp(-density*reach))*phase*vis*.22*smoothstep(7.,23.,dist);
+   c=sqrt(c*c+keyLight*scatter);
   }
-  vis*=1./6.;
-  float density=${k==="fin"?".0098":k==="sar"?".0065":".0044"};
-  float scatter=(1.-exp(-density*reach))*phase*vis*.48;
-  c=sqrt(c*c+keyLight*scatter);
  }`:""}
  ${night?`vec3 beamScatter=(headlamps(eye.xyz+ray*.32)+headlamps(eye.xyz+ray*.71))*.5;
  c=sqrt(c*c+beamScatter*(.014*(1.-exp(-dist*.018))));`:""}

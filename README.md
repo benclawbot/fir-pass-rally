@@ -4,7 +4,7 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V48 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V49 · Desktop and mobile
 
 Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to the driver or behind-driver cockpit view fitted to the selected car.
 
@@ -27,6 +27,15 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V49 · Natural atmospheric depth
+
+- Clearer sunny forests and stronger real shadow contrast, without flattening stage weather or using a screen-wide saturation filter.
+- Distance- and weather-specific atmospheric density; restrained, canopy-shadowed forward sunlight scattering; rain, snow and long-distance haze retained. Night scene unchanged.
+
+![Matched actual Ouninpohja background comparison](docs/v49-qa/background-comparison.jpg)
+
+[Atmosphere and native rendering audit](docs/v49-qa/atmosphere.md).
 
 ### V48 · Exterior anti-aliasing and richer ground materials
 

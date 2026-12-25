@@ -1,0 +1,210 @@
+{
+  "scope": "Matched V48 vs V49 native GLES lighting-only images; no physical-device FPS claim.",
+  "fixtures": [
+    {
+      "fixture": "ouninpohja",
+      "stage": "ouninpohja",
+      "station_m": 543,
+      "shader_programs": 17,
+      "non_shader_draw_state_identical": true,
+      "binary_geometry_buffers_identical": true,
+      "mean_absolute_display_rgb_delta": 3.361
+    },
+    {
+      "fixture": "fafe",
+      "stage": "fafe",
+      "station_m": 530,
+      "shader_programs": 17,
+      "non_shader_draw_state_identical": true,
+      "binary_geometry_buffers_identical": true,
+      "mean_absolute_display_rgb_delta": 1.178
+    },
+    {
+      "fixture": "monte-lerno",
+      "stage": "monte-lerno",
+      "station_m": 1488,
+      "shader_programs": 17,
+      "non_shader_draw_state_identical": true,
+      "binary_geometry_buffers_identical": true,
+      "mean_absolute_display_rgb_delta": 4.091
+    },
+    {
+      "fixture": "fir-pass",
+      "stage": "fir-pass",
+      "station_m": 375,
+      "shader_programs": 17,
+      "non_shader_draw_state_identical": true,
+      "binary_geometry_buffers_identical": true,
+      "mean_absolute_display_rgb_delta": 1.714
+    },
+    {
+      "fixture": "vargasen",
+      "stage": "vargasen",
+      "station_m": 520,
+      "shader_programs": 17,
+      "non_shader_draw_state_identical": true,
+      "binary_geometry_buffers_identical": true,
+      "mean_absolute_display_rgb_delta": 0.479
+    },
+    {
+      "fixture": "turini-entrevaux",
+      "stage": "turini-entrevaux",
+      "station_m": 600,
+      "shader_programs": 17,
+      "non_shader_draw_state_identical": true,
+      "binary_geometry_buffers_identical": true,
+      "mean_absolute_display_rgb_delta": 0.0
+    },
+    {
+      "fixture": "panzerplatte",
+      "stage": "panzerplatte",
+      "station_m": 640,
+      "shader_programs": 17,
+      "non_shader_draw_state_identical": true,
+      "binary_geometry_buffers_identical": true,
+      "mean_absolute_display_rgb_delta": 0.811
+    },
+    {
+      "fixture": "sweet-lamb",
+      "stage": "sweet-lamb",
+      "station_m": 420,
+      "shader_programs": 17,
+      "non_shader_draw_state_identical": true,
+      "binary_geometry_buffers_identical": true,
+      "mean_absolute_display_rgb_delta": 1.056
+    },
+    {
+      "fixture": "fin-515",
+      "stage": "ouninpohja",
+      "station_m": 515,
+      "shader_programs": 17,
+      "non_shader_draw_state_identical": true,
+      "binary_geometry_buffers_identical": true,
+      "mean_absolute_display_rgb_delta": 10.238,
+      "roi": {
+        "upper forest": {
+          "box": [
+            0,
+            0,
+            410,
+            66
+          ],
+          "mean_luma": [
+            148.45,
+            94.52
+          ],
+          "std_luma": [
+            25.71,
+            54.57
+          ],
+          "p10_p90": [
+            [
+              123.64,
+              189.34
+            ],
+            [
+              40.5,
+              182.0
+            ]
+          ]
+        },
+        "left shadow": {
+          "box": [
+            30,
+            5,
+            175,
+            43
+          ],
+          "mean_luma": [
+            132.07,
+            58.45
+          ],
+          "std_luma": [
+            11.01,
+            22.22
+          ],
+          "p10_p90": [
+            [
+              122.57,
+              145.43
+            ],
+            [
+              40.5,
+              94.46
+            ]
+          ]
+        },
+        "central far trees": {
+          "box": [
+            545,
+            0,
+            770,
+            89
+          ],
+          "mean_luma": [
+            166.25,
+            140.88
+          ],
+          "std_luma": [
+            40.49,
+            61.4
+          ],
+          "p10_p90": [
+            [
+              118.94,
+              220.29
+            ],
+            [
+              69.6,
+              222.51
+            ]
+          ]
+        },
+        "sunlit road": {
+          "box": [
+            598,
+            124,
+            669,
+            171
+          ],
+          "mean_luma": [
+            201.47,
+            192.59
+          ],
+          "std_luma": [
+            18.32,
+            21.42
+          ],
+          "p10_p90": [
+            [
+              173.18,
+              220.51
+            ],
+            [
+              160.2,
+              215.93
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "fixture": "fin-525",
+      "stage": "ouninpohja",
+      "station_m": 525,
+      "shader_programs": 17,
+      "non_shader_draw_state_identical": true,
+      "binary_geometry_buffers_identical": true,
+      "mean_absolute_display_rgb_delta": 9.537
+    },
+    {
+      "fixture": "fin-550",
+      "stage": "ouninpohja",
+      "station_m": 550,
+      "shader_programs": 17,
+      "non_shader_draw_state_identical": true,
+      "binary_geometry_buffers_identical": true,
+      "mean_absolute_display_rgb_delta": 8.187
+    }
+  ]
+}
