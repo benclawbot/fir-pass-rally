@@ -66,7 +66,10 @@ for(const n of ['forest','rocks','wetGravel','fafeLoose','fafeExit']){
  assert(b.ms>snow.ms,n+' coarse road should feel stronger on the phone');
 }
 assert(rows.uneven.b.peak>4*fir.strong && rows.uneven.b.bump>.4,'genuine Fir bumps obscured');
-assert(rows.slabs.b.peak>3*rows.germanPaved.b.strong && rows.slabs.b.joint>.6,'slab joints lost');
+if(cur.q.RallyStage.find('panzerplatte').surface==='Tarmac'){
+ assert.equal(rows.slabs.b.joint,0,'obsolete slab vibration');assert.equal(rows.germanPaved.b.joint,0);
+ assert(rows.slabs.b.texture<=.11&&rows.germanPaved.b.texture<=.11,'continuous paving should feel smooth');
+}else assert(rows.slabs.b.peak>3*rows.germanPaved.b.strong && rows.slabs.b.joint>.6,'slab joints lost');
 // The production vehicle advances under normal controls on each of the eight actual routes.
 for(const id of new Set(Object.values(routes).map(x=>x[0]))){
  const t=car(cur.q,course(cur.q,id),70,72),pad=rig(cur,t),phone=rig(cur,t,true);

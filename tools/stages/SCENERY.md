@@ -18,7 +18,7 @@ The [Poly Haven CC0 library](https://polyhaven.com/license) provided these origi
 | Sardinia | [Autumn Hill View](https://polyhaven.com/a/autumn_hill_view) | [Rocky Trail 02](https://polyhaven.com/a/rocky_trail_02) | [Dry Ground Rocks](https://polyhaven.com/a/dry_ground_rocks) |
 | Monte Carlo | [Alps Field](https://polyhaven.com/a/alps_field) | Worn Asphalt | [Mossy Rock](https://polyhaven.com/a/mossy_rock) |
 | Sweden | [Horn-Koppe Snow](https://polyhaven.com/a/horn-koppe_snow) | [Snow 04](https://polyhaven.com/a/snow_04) | [Snow 03](https://polyhaven.com/a/snow_03) |
-| Germany | [Belfast Open Field](https://polyhaven.com/a/belfast_open_field) | [Gravel Concrete 02](https://polyhaven.com/a/gravel_concrete_02) | Aerial Grass Rock |
+| Germany | [Belfast Open Field](https://polyhaven.com/a/belfast_open_field) | [Worn Asphalt](https://polyhaven.com/a/worn_asphalt) | Aerial Grass Rock |
 | Wales | [Kloofendal Overcast](https://polyhaven.com/a/kloofendal_overcast) | [Brown Mud Rocks 01](https://polyhaven.com/a/brown_mud_rocks_01) | Aerial Grass Rock |
 
 [Rock Ground 02](https://polyhaven.com/a/rock_ground_02) and Mossy Rock supply shared roadside stone. The remaining two atlases are original AI-generated illustrations in photographic style, created with the built-in image generator in transparent-background mode. They represent generic people and vegetation. The following generation briefs summarize the prompts.

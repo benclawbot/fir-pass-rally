@@ -56,7 +56,8 @@ for(const key of ['Fir smooth','Fafe tarmac link','Turini tarmac','Turini ice','
 const fir=rows['Fir smooth'].cur,uneven=rows['Fir uneven'].cur;
 assert(uneven.bumps>.58 && uneven.peak>(lightBed?10:15)*fir.heavy && uneven.phone>0,'sampled asphalt bump not felt');
 assert(uneven.lift>.005&&uneven.local>2*fir.local,'localized bump missing in real cockpit frame');
-assert(rows['Panzerplatte joints'].cur.peak>(lightBed?6:10)*rows['Panzerplatte tarmac'].cur.heavy);
+const continuousGerman=newer.q.RallyStage.find('panzerplatte').surface==='Tarmac';
+if(!continuousGerman)assert(rows['Panzerplatte joints'].cur.peak>(lightBed?6:10)*rows['Panzerplatte tarmac'].cur.heavy);
 for(const key of ['Fafe gravel','Fafe gravel exit','Finnish gravel','Sardinian rocks','Swedish snow','Welsh gravel']){
  const {old,cur}=rows[key];assert(cur.weak>=.69*old.weak&&cur.weak>(lightBed?3:6)*fir.weak&&cur.phone>0,key+' unpaved texture lost');
 }
@@ -66,8 +67,8 @@ const rising={...flat,c:{...flat.c,road:flat.c.road.map((el,i)=>[el[0],el[1],15+
 assert(Math.abs(profile(rising).bump-p.bump)<1e-10,'sustained rising grade turned into fake bumps');
 assert(p.texture<(lightBed?.12:.035) && profile({...flat,off:1}).texture>.95);
 const ger=car(q,course(q,'panzerplatte'),0,72);ger.d=5.8*36-8-1.24;
-assert(profile(ger).joint>.85,'front-axle event is not on the visible joint');
-ger.d+=2.48;assert(profile(ger).joint>.98,'rear-axle event lost');
+if(continuousGerman){assert.equal(profile(ger).joint,0);ger.d+=2.48;assert.equal(profile(ger).joint,0);}
+else{assert(profile(ger).joint>.85,'front-axle event is not on the visible joint');ger.d+=2.48;assert(profile(ger).joint>.98,'rear-axle event lost');}
 const stopped=rig(newer,flat);flat.vel=0;stopped.update(0);assert.equal(stopped.events.length,0);
 const quietPhone=rig(newer,t,true),hardPad=rig(newer,t);let assisted=[];
 for(let i=0;i<120;i++){
@@ -92,4 +93,4 @@ for(const setting of ['1','0.5','0']){
  const strong=impact.events.at(-1)[2];assert(strong>(setting==='1'?.7:.34));
 }
 for(const [key,{old,cur}] of Object.entries(rows))console.log(key,JSON.stringify({meanWeak:[num(old.weak),num(cur.weak)],meanStrong:[num(old.heavy),num(cur.heavy)],peakStrong:num(cur.peak),phonePulses:cur.phone}));
-console.log('PASS: 13 genuine sectors across eight stages, first-person camera movement, rendered slab-joint alignment, grade rejection, ABS threshold versus true lock, hardware API dispatch and preserved event/setting semantics.');
+console.log('PASS: 13 genuine sectors across eight stages, first-person camera movement, '+(continuousGerman?'no fake slab impacts':'rendered slab-joint alignment')+', grade rejection, ABS threshold versus true lock, hardware API dispatch and preserved event/setting semantics.');

@@ -385,9 +385,9 @@
     "name": "Panzerplatte",
     "event": "Rallye Deutschland",
     "country": "Germany",
-    "surface": "Concrete / tarmac",
+    "surface": "Tarmac",
     "condition": "Overcast",
-    "summary": "Brake from a slab-road straight for square junctions. Rough hinkelsteins mark the edges and blacktop links change the grip.",
+    "summary": "Brake on the continuous weathered asphalt for square junctions. Rough hinkelsteins mark the edges and resurfaced stretches change the grip.",
     "length": 2000,
     "typ": "ger",
     "grip": 0.84,
@@ -395,11 +395,11 @@
     "marks": [
       [
         360,
-        "Slab junction"
+        "Tarmac junction"
       ],
       [
         817,
-        "Concrete right"
+        "Right junction"
       ],
       [
         1380,

@@ -12,7 +12,7 @@ const skies={fir:['misty_pines',2],fin:['rural_asphalt_road',4],por:['clarens_mi
  ger:['belfast_open_field',4],wal:['kloofendal_overcast',4]};
 const surfaces={fir:'worn_asphalt',fin:'gravel_road',por:'gravelly_sand',
  sar:'rocky_trail_02',alp:'worn_asphalt',swe:'snow_04',
- ger:'gravel_concrete_02',wal:'brown_mud_rocks_01'};
+ ger:'worn_asphalt',wal:'brown_mud_rocks_01'};
 const terrain={fir:'leaves_forest_ground',fin:'aerial_grass_rock',por:'aerial_grass_rock',
  sar:'dry_ground_rocks',alp:'mossy_rock',swe:'snow_03',ger:'aerial_grass_rock',wal:'aerial_grass_rock'};
 const clamp=x=>Math.min(255,Math.max(0,Math.round(x)));

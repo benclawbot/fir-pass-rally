@@ -15,6 +15,10 @@ var RallyStage=(()=>{
   if(course.stage?.id!==stage.id||course.length!==stage.length||course.road?.length<course.length+100||course.demo?.length!==601||
      !Array.isArray(ranges)||ranges.some(x=>x[1]<0||x[2]<0||x[3]<x[2]||(x[1]+x[3])*48>g)||
      groups?.length!==19||groups.reduce((a,b)=>a+b,0)*48!==t)throw Error("Stage pack index does not match this stage");
+  // The original immutable German geometry pack predates the asphalt finish.
+  // The catalogue is authoritative for the roadbook labels only. Keep its
+  // authored route, friction zones, palettes, collisions, and scenery intact.
+  if(stage.id==="panzerplatte")Object.assign(course.stage,{surface:stage.surface,summary:stage.summary,marks:stage.marks});
   const earth=buffer.slice(at,at+g);
   orientTurnBoards(course.road,ranges,new Float32Array(earth));
   return {"course.json":course,"ranges.json":ranges,"grove.json":groups,"earth.raw":earth,"grove.raw":buffer.slice(at+g)};
@@ -63,13 +67,13 @@ var RallyStage=(()=>{
   // Presence of a paved surface is independent from its grip (wet tarmac and ice can both be smooth).
   // A light tyre hum on smooth pavement; exposed stone and loose gravel stay stronger.
   const paved=.105,loose=.14+.85*surfaceMat.rough,shoulder=sat(car.off||0);
-  let texture=paved,concrete=0;
+  let texture=paved;
   if(k==="por"){
    const gravel=sat((.95-surfaceMat.grip)/(.95-.73));
    texture=paved+(.70-paved)*gravel;
   }else if(k==="ger"){
-   concrete=sat((.96-surfaceMat.grip)/(.96-.84));
-   texture=paved+.095*concrete;
+   // Smooth old and resurfaced asphalt; real road relief still provides bumps.
+   texture=paved;
   }else if(k==="swe"){
    // Polished ice has little grain; the studded, packed-snow ruts have more.
    texture=.16+.31*sat((surfaceMat.grip-.42)/(.57-.42));
@@ -87,13 +91,7 @@ var RallyStage=(()=>{
    }
   }
   const bump=ground*sat(Math.max(0,Math.abs(relief)-.0065)/.021*Math.min(1.42,Math.abs(speed)/22));
-  let joint=0;
-  if(concrete&&moving){
-   // Match the renderer's transverse concrete seams exactly: p.y is chainage.
-   // Each axle crosses separately; the road shoulder and blacktop link have no joints.
-   const contact=x=>{const p=x+8,dis=Math.abs(p-5.8*Math.round(p/5.8));return Math.max(0,1-dis/.46)**2;};
-   joint=concrete*(1-shoulder)*moving*Math.max(.88*contact(d+1.24),contact(d-1.24));
-  }
+  const joint=0; // No periodic road-slab seam on the continuous tarmac.
   return {texture,bump,joint,visual:ground*Math.min(1,.085+.915*texture+.65*bump),
    lift:moving*(Math.sign(relief)*.008*bump+.0035*joint)};
  }

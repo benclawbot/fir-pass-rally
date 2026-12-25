@@ -4,7 +4,7 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V59 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V60 · Desktop and mobile
 
 Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to the driver or behind-driver cockpit view fitted to the selected car.
 
@@ -27,6 +27,11 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V60 · Panzerplatte continuous tarmac
+
+- Replace the slab grid with worn asphalt, dark gray aggregate, and subtle irregular resurfacing. Remove the simulated periodic joint impacts while preserving actual road relief, traction zones, and roadside hinkelsteins.
+- Updated the roadbook photo and route map to reflect the user-requested asphalt interpretation. [Native roof-camera screenshot](docs/v60-qa/panzerplatte-roof.jpg).
 
 ### V59 · Live dashboard stopwatch
 
@@ -274,7 +279,7 @@ The gallery shows the V21 game running in Chrome. The header captures a staged s
 | [Monte Lerno](#monte-lerno) | Rocky gravel | 2.05 km |
 | [Col de Turini / Entrevaux](#turini-entrevaux) | Tarmac / patchy ice | 1.96 km |
 | [Vargåsen](#vargasen) | Packed snow / ice | 2.24 km |
-| [Panzerplatte](#panzerplatte) | Concrete / tarmac | 2.00 km |
+| [Panzerplatte](#panzerplatte) | Tarmac | 2.00 km |
 | [Sweet Lamb](#sweet-lamb) | Wet gravel | 1.80 km |
 
 <a id="fir-pass"></a>
@@ -361,9 +366,9 @@ Map landmarks: 1. Winter sweep (360 m) · 2. Colin’s Crest (985 m) · 3. Last 
 
 <a id="panzerplatte"></a>
 ### SS 07 · Panzerplatte
-**Rallye Deutschland · Concrete / tarmac · 2.00 km · Overcast**
+**Rallye Deutschland · Tarmac · 2.00 km · Overcast**
 
-Brake from a slab-road straight for square junctions. Rough hinkelsteins mark the edges and blacktop links change the grip.
+Brake on the continuous weathered asphalt for square junctions. Rough hinkelsteins mark the edges and resurfaced stretches change the grip.
 
 [Drive this stage](https://fir-pass-rally.benclawbot.chatgpt.site/?stage=panzerplatte)
 
@@ -371,7 +376,7 @@ Brake from a slab-road straight for square junctions. Rough hinkelsteins mark th
 
 ![Panzerplatte playable route map and elevation profile](docs/stages/panzerplatte-map.png)
 
-Map landmarks: 1. Slab junction (360 m) · 2. Concrete right (817 m) · 3. Stone-lined cut (1380 m).
+Map landmarks: 1. Tarmac junction (360 m) · 2. Right junction (817 m) · 3. Stone-lined cut (1380 m).
 
 <a id="sweet-lamb"></a>
 ### SS 08 · Sweet Lamb

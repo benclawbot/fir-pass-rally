@@ -2,7 +2,7 @@
 // and micro-reflections move across their boundaries.
 function roadShader(k){
  const tints={fir:[.209,.218,.23],fin:[.70,.625,.536],por:[.77,.661,.512],sar:[.746,.594,.413],
-  ger:[.586,.573,.533],swe:[.84,.885,.92],wal:[.354,.317,.27],alp:[.297,.301,.309]};
+  ger:[.292,.303,.312],swe:[.84,.885,.92],wal:[.354,.317,.27],alp:[.297,.301,.309]};
  const gravel=['por','fin','sar','wal'].includes(k);
  const wet=['fir','wal','alp','swe'].includes(k);
  const raining=k==='fir'||k==='wal';
@@ -24,23 +24,16 @@ function roadShader(k){
   c*=.95+.086*C.r;
  `,
  ger:`
-  float block=floor((p.y+8.)/5.8);
-  float left=step(.0,p.x);
-  float offset=.012*sin(block*4.7);
-  vec2 gap=abs(vec2(p.x+offset,p.y+8.-5.8*floor((p.y+8.)/5.8+.5)));
-  float line=min(gap.x,gap.y)+.012*(grain-.5);
-  float fw=clamp(min(fwidth(p.x),fwidth(p.y)),.006,.12);
-  float seam=1.-smoothstep(.012,.032+fw*.42,line);
-  float crack=1.-smoothstep(.024,.058+.057*rough.g,line);
-  float id=fract(sin(block*11.147+left*3.142)*4262.38);
-  c*=.93+.102*id+.075*variation-.051*swept-.057*rut;
-  c*=1.-.46*seam-.16*crack;
-  c=mix(c,c*vec3(.68,.674,.63),smoothstep(.74,.985,edge)*(.26+.62*rough.g));
-  float groundIn=smoothstep(.65,.98,edge+.12*(scatter-.5))*.52;
-  c=mix(c,chippings*vec3(1.03,1.,.94),groundIn);
-  vec3 blacktop=vec3(.255,.25,.248)*(.72+.49*grain+.12*rough.g-.128*swept);
-  c=mix(c,blacktop,smoothstep(.38,.63,C.g+.15*(rough.g-.49)));
- `,
+  // Continuous weathered bitumen based on the supplied WRC onboard reference.
+  // No longitudinal centre joint, periodic transverse joints or per-slab IDs.
+  float resurfaced=smoothstep(.36,.64,C.g+.12*(rough.g-.49));
+  float wearPatch=smoothstep(.26,.76,.58*large.g+.42*streak.r);
+  c*=.94+.15*variation+.12*(rough.r-.5)-.061*swept-.028*rut;
+  c*=mix(.95,1.045,wearPatch)*(1.-.105*resurfaced);
+  // Soft, irregular dusty verge, not a painted solid edge.
+  float edgeDust=smoothstep(.73,1.015,edge+.055*(scatter-.5)+.07*(rough.g-.5));
+  c=mix(c,chippings*vec3(.51,.49,.47),edgeDust*.25);
+  `,
  swe:`
   // White ridges remain between dirty, compacted tracks. Rut depth varies
   // along the course and a separate transferred ice mask controls gloss.
@@ -232,7 +225,7 @@ void main(){
  float rockPop=(1.-smoothstep(.17,.68,footprintM*grainCells))*smoothstep(.28,.81,h.y);
  float litFacet=smoothstep(-.06-coverage,.037+coverage,q.x*.76+q.y*.57+.055*(h.x-.5));
  float smallGrain=grainA*rockPop*(litFacet*1.03-.20);
- ${k==="fir"||k==="alp"||k==="ger"||k==="por"?`
+ ${k==="fir"||k==="alp"||k==="por"?`
  // Open, shallow, branching weather fractures only in select stretches of
  // exposed tar. Finite, irregular lengths; no uniform road-width stripes.
  float atY=p.y*.081+2.37;
@@ -242,7 +235,7 @@ void main(){
  float lineW=clamp(footprintM*1.23,.002,.11);
  float crack=1.-smoothstep(.010,.025+.70*lineW,abs(trunk));
  crack=max(crack,(1.-smoothstep(.005,.014+.60*lineW,abs(leg)))*smoothstep(.49,.78,rough.b));
- float paved=${k==="por"?"black":k==="ger"?"smoothstep(.38,.63,C.g+.15*(rough.g-.49))":k==="alp"?"1.-crust":"1."};
+ float paved=${k==="por"?"black":k==="alp"?"1.-crust":"1."};
  float fissure=crack*smoothstep(.47,.72,large.b+.15*(rough.r-.5))*visibleBeds*drySolid*paved;
  c*=1.-.51*fissure;
  `:""}
@@ -260,7 +253,7 @@ void main(){
  // Weathered paving reads as dark binder interrupted by exposed mineral
  // facets, not white speckle. The tyre-polished bands retain less relief.
  float hardRelief=(.78+.22*(1.-contactBed))*drySolid;
- ${k==="ger"?"hardRelief*=mix(.33,.63,smoothstep(.38,.63,C.g+.15*(rough.g-.49)));":""}
+ ${k==="ger"?"hardRelief*=.53;":""}
  // The two swept contact paths compact aggregate against a crumbly rim.
  // Irregular lengths and varying lateral sweep avoid painted-on tyre stripes.
  float shoulder=1.-smoothstep(.019,.071+footprintM,abs(band-.182-.046*(streak.r-.5)));
