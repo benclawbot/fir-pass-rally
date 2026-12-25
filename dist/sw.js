@@ -1,4 +1,4 @@
-/* Fir Pass Rally: release-specific, same-origin offline support.
+/* Rally World: release-specific, same-origin offline support.
    Each registration URL binds this worker to the immutable HTML entry script.
    New releases wait until previous clients close. No all-stage precache. */
 'use strict';
@@ -61,7 +61,7 @@ async function navigation(event){
   return response;
  }else{
   const c=await caches.open(CORE),saved=await c.match(htmlKey);
-  if(!saved)return new Response('Fir Pass Rally needs an internet connection for its first launch.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
+  if(!saved)return new Response('Rally World needs an internet connection for its first launch.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
   if(!url.searchParams.has('stage')){
    const last=await (await caches.open(META)).match(lastStageKey);
    const id=last&&await last.text();

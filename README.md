@@ -4,22 +4,22 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V61 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V62 · Desktop and mobile
 
 Explore a 576 km² open world based on the supplied map's traced road network, or race eight timed WRC-inspired stages from Welsh mud to Swedish snow. Formerly Fir Pass Rally; the original public URL remains valid.
 
 ## Two ways to drive
 
-- **Open World:** click or tap anywhere on the zoomable map to spawn. Drive freely through eleven named regions, twelve shallow lakes, mountains, forests, farmland, dunes and red-rock canyons. The traced route network has 562 sections and roughly 458 km of roads; small or faded reference lines may be omitted. Measured terrain relief exceeds 1,000 metres.
+- **Open World:** click or tap anywhere on the zoomable map to spawn. Drive freely through eleven named regions, twelve shallow lakes, mountains, forests, farmland, dunes and red-rock canyons. The traced route network has 562 sections and roughly 428 km of smoothed roads, with 313 rounded junctions and up to 13.2 m of paved width. The original 476 junction/control locations are retained; rounding removes small raster-trace zigzags and shortens the measured length. Measured terrain relief exceeds 1,000 metres.
 - **WRC Stages:** eight existing timed stages, personal bests and cinematic replays. Existing cars, controls and weather remain unchanged.
 
 ![Actual map generated from the playable geography](docs/world-map.jpg)
 
 Open World has an accelerated solar cycle: **one hour of active gameplay = one full day**, with moving sunlight/shadows, blue sky, clouds, fog, rain, snow, sunrise, sunset, blue hour and night headlights. Wet and snowy conditions alter tyre response. Rare tornadoes and sandstorms introduce spatially varying wind and visibility. Severe-weather physics are a bounded game simulation rather than computational fluid dynamics or building destruction.
 
-Open World also includes road-going BMW M4 F82 and LaFerrari concept player models (exterior chase and roof views; no fabricated source cockpit), plus two-way NPC traffic that follows connected road edges, yields at junctions and slows for nearby vehicles. Licensed source adaptations and original generic buses, sports cars and hatchbacks are documented in [traffic credits](dist/assets/world-traffic/CREDITS.md). The two supplied models without redistribution information are not included in the public build.
+Open World also includes road-going BMW M4 F82 and LaFerrari concept player models (exterior chase and roof views; no fabricated source cockpit), plus two-way NPC traffic using those same two higher-detail street models with varied paint, following connected road edges, yielding at junctions and slowing for nearby vehicles. The simplified generic vehicles were removed from the active fleet. Licensed source adaptations are documented in [traffic credits](dist/assets/world-traffic/CREDITS.md). The two supplied models without redistribution information are not included in the public build.
 
-The world streams terrain geometry around the player and reuses original regional houses and botanical assets. Six new original desert house models and six desert scenery assets are included. [Geography and elevation tests](docs/world/geography-v61.md) · [Desert assets](tools/stages/world-assets/README.md).
+The world streams terrain geometry around the player and reuses original regional houses and botanical assets. Six new original desert house models and six desert scenery assets are included. [Road geometry and elevation tests](docs/world/geography-v62.md) · [Desert assets](tools/stages/world-assets/README.md).
 
 
 
@@ -42,6 +42,26 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V62 · The roads and the world
+
+- Smooth continuous centerlines, wider major roads, 313 rounded intersections and shared contact surfaces. Original topology, region and lake counts retained. [Measured changes](docs/world/geography-v62.md).
+- Biome-specific terrain relief from actual geometry: eroded alpine ridges, striated canyons, varied dunes and forests. Scan-based material treatment, finer road detail and natural shoulder blending, with additional natural roadside plants and loose stones; 71 new road-facing placements of original detailed regional house models. Nine original roadside assets add village shelters, wayfinding, markets, sheds, mailboxes, benches, drains, stone walls and crates.
+- Roads of different materials crossfade through shared physical weights, including smooth road feel, grip and markings.
+- Road infrastructure includes solid, terrain-aligned steel guardrails on selected paved corridors and utility poles with suspended cables; open verges remain freely driveable.
+- Active traffic is restricted to the higher-detail BMW/Ferrari meshes, with seven stable paint variations per model and distance-adaptive geometry. Road-arc following and junction reservations improve traffic separation; lower-detail generic vehicles are removed.
+- [Current active licensed fleet](docs/world/traffic-v62-qa/active-licensed-fleet-native.jpg).
+- [Visual target and acceptance criteria](docs/world/visual-target-v62.md), [continuous shoulder and wheel-contact tests](docs/world/v62/shoulder-continuity.md), and [render validation](docs/world/v62/render-quality.md). Commercial game fidelity remains a target, not a claim of feature or graphics parity.
+
+**V62 actual native in-game captures** (test traffic seeded on actual road lanes; not promotional art).
+
+| Forest road and traffic | Village street and driveways |
+|---|---|
+| ![Rally World forest](docs/world/v62/native-final-traffic-forest.png) | ![Rally World village](docs/world/v62/native-final-traffic-village.png) |
+
+![Yaris wheel-contact continuity](docs/world/v62/native-yaris-shoulder-continuity.png)
+
+[Gravel-to-paved transition](docs/world/v62/native-gravel-to-paved.png) · [Refined original prop model sheet](docs/world/v62/roadside-props-refined-final.jpg) (standalone Blender geometry/material preview, not a gameplay screenshot).
 
 ### V61 · Rally World Open World
 

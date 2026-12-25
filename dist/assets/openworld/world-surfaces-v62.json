@@ -1,0 +1,87 @@
+{
+  "layout": "4x4,512px cell,496px content,8px periodic gutters",
+  "source": "existing repository scan assets; see scenery credits",
+  "sha256": "cb1001fab80d229225f5665fe1b1d3065fb95c87211ad64b39c750adcb86a9f0",
+  "materials": [
+    {
+      "tile": 0,
+      "file": "dist/assets/scenery/worn_asphalt-b3806a37d4c7cd.jpg",
+      "sha256": "b3806a37d4c7cdafae7e8cab0d781387808093e67a1390acfac779282b829eaa"
+    },
+    {
+      "tile": 1,
+      "file": "dist/assets/scenery/gravel_road-3876f62cee93e7.jpg",
+      "sha256": "3876f62cee93e7761efd19ad93c9bcc6efbfdb8946473abf6f0f06e38672739f"
+    },
+    {
+      "tile": 2,
+      "file": "dist/assets/scenery/gravelly_sand-76adbb7f6c2122.jpg",
+      "sha256": "76adbb7f6c212210e539ee3b30b03f4cdcd79415ce72178520e0011cb89b2158"
+    },
+    {
+      "tile": 3,
+      "file": "dist/assets/scenery/rocky_trail_02-9ccf4592ef94ac.jpg",
+      "sha256": "9ccf4592ef94ac5d4cf24e484628cdd9a7116108e8ab280f331f0033b6fe00bd"
+    },
+    {
+      "tile": 4,
+      "file": "dist/assets/scenery/snow_04-8961135a63822c.jpg",
+      "sha256": "8961135a63822c0338d7e3f196b977868bba25e96849d8bc722c832bec146c8a"
+    },
+    {
+      "tile": 5,
+      "file": "dist/assets/scenery/snow_03-32f93f1a0835c1.webp",
+      "sha256": "32f93f1a0835c10f52e41703231d92dc5a1aa4e5bbd36da2642e02ab2b72c242"
+    },
+    {
+      "tile": 6,
+      "file": "dist/assets/scenery/aerial_grass_rock-dd6e57b77ce3d2.webp",
+      "sha256": "dd6e57b77ce3d29efec5574a46edc3d2ac516aa771b4609c5a6635d904f8d89c"
+    },
+    {
+      "tile": 7,
+      "file": "dist/assets/scenery/leaves_forest_ground-93e26a4cdb258c.webp",
+      "sha256": "93e26a4cdb258cf404e08fa6300a668df7d72ee120e8ec05c81e915e3574eb3f"
+    },
+    {
+      "tile": 8,
+      "file": "dist/assets/scenery/dry_ground_rocks-93b2e436351d10.webp",
+      "sha256": "93b2e436351d10d2707be461838cae25913eb6d074e5bb19bae101e2ff67661c"
+    },
+    {
+      "tile": 9,
+      "file": "dist/assets/scenery/stone-6a65085fccd80e.webp",
+      "sha256": "6a65085fccd80ef14b7bdbaaba1e2690ed1d7207b5c23060b4a6db6b23a4ae8b"
+    },
+    {
+      "tile": 10,
+      "file": "dist/assets/scenery/brown_mud_rocks_01-c45abe0b8ceddc.jpg",
+      "sha256": "c45abe0b8ceddc62f69d985727ebe4943c578b53adb566c9bad5d5d71537b208"
+    },
+    {
+      "tile": 11,
+      "file": "dist/assets/scenery/gravel_concrete_02-66e536756ea077.jpg",
+      "sha256": "66e536756ea077bf52bc31b980ce7f3f56afcec04132373c236945a87ac605cd"
+    },
+    {
+      "tile": 12,
+      "file": "dist/assets/scenery/shingle-3f5f5cf461f030.webp",
+      "sha256": "3f5f5cf461f030f0f21988a9e916d8f0a3bc5e50abae0c7a5025a8ea6879a8d5"
+    },
+    {
+      "tile": 13,
+      "file": "dist/assets/soil.jpg",
+      "sha256": "4cbd9645ab438d820991468e972a5c679fe6890b6b049f504329618a5cf01dae"
+    },
+    {
+      "tile": 14,
+      "file": "dist/assets/asphalt.jpg",
+      "sha256": "5e77e8de5a18d22a7b45b023b51cd0eaa53c8cca6ab03c6349e9b1ab248aa904"
+    },
+    {
+      "tile": 15,
+      "file": "dist/assets/grit.jpg",
+      "sha256": "8de4e46bd443274634a46e38e84e0966ebd70df90f04fc48726f32342e518e73"
+    }
+  ]
+}

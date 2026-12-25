@@ -3576,25 +3576,105 @@ function create(seed=61){
  function regionAt(x,z){let r=regions[0],d=Infinity;for(const s of regions){let q=((x-s.x)/1.2)**2+(z-s.z)**2;if(q<d){r=s;d=q}}return r}
  // Shared road elevation field: broad slopes; all intersections sample exactly the same datum.
  function roadHeight(x,z){let north=step(1200,-7400,z),south=step(1900,8500,z),e=190+370*north+115*south;return e+175*n(x,z,4400,1)+90*n(x,z,3400,2)+38*n(x,z,1600,3)+13*n(x,z,850,4)+180*north*n(x,z,6200,25)}
- function natural(x,z){let m=biomeMix(x,z),b=roadHeight(x,z);const ridge=1-Math.abs(2*n(x,z,2350,17)-1),crags=1-Math.abs(2*n(x,z,750,23)-1),mountain=170*ridge**2+350*n(x,z,3100,24)**2+75*crags**3+18*(n(x,z,125,96)-.5)+6*(n(x,z,48,95)-.5);let alpine=(m.snow+m.alpine)*mountain;let hills=(m.forest+m.meadow)*(72*(n(x,z,1450,9)-.5)+20*(n(x,z,420,19)-.5));let dune=m.desert*(38*Math.sin(x/245+z/490+6*n(x,z,1200,32))+18*Math.sin(x/117-z/355));let canyon=m.canyon*(190*step(.29,.70,n(x,z,2000,38))+56*crags);return b+alpine+hills+dune+canyon+9*(n(x,z,230,48)-.5)}
+ // Base relief stays broad; this secondary layer adds coherent erosion, dunes and rocky strata.
+ function secondaryRelief(x,z,m=biomeMix(x,z)){
+  let wx=x+210*(n(x,z,820,114)-.5),wz=z+210*(n(x,z,920,115)-.5);
+  const ridge=(a,b,size,k)=>1-Math.abs(2*n(a,b,size,k)-1);
+  let rib=ridge(wx*.72+wz*.28,wz*1.2-wx*.18,510,118),gully=(1-ridge(wx,wz,280,119))**3;
+  let alpine=(m.snow+m.alpine)*(58*(rib**2-.35)-27*gully+19*(ridge(wx,wz,165,121)**2-.4)+5*(n(x,z,55,122)-.5));
+  let valley=(m.forest+m.meadow)*(-24*(1-ridge(wx,wz,520,123))**2+12*(n(wx,wz,180,124)-.5));
+  let crest=Math.sin(wx/132+wz/370+2.8*n(x,z,900,125)),finer=Math.sin(wx/57-wz/140+2*n(x,z,330,126));
+  let dunes=m.desert*(15*crest+5*finer+8*(n(x,z,105,127)-.5));
+  let q=n(wx,wz,1250,128),k=q*5,terraced=(Math.floor(k)+step(.16,.82,k-Math.floor(k)))/5;
+  let canyon=m.canyon*(100*(terraced-q)+34*(ridge(wx,wz,390,129)**2-.35)-35*(1-ridge(wx,wz,240,130))**3+7*(n(wx,wz,78,132)-.5));
+  return alpine+valley+dunes+canyon;
+ }
+ function natural(x,z){let m=biomeMix(x,z),b=roadHeight(x,z);const ridge=1-Math.abs(2*n(x,z,2350,17)-1),crags=1-Math.abs(2*n(x,z,750,23)-1),mountain=170*ridge**2+350*n(x,z,3100,24)**2+75*crags**3+18*(n(x,z,125,96)-.5)+6*(n(x,z,48,95)-.5);let alpine=(m.snow+m.alpine)*mountain;let hills=(m.forest+m.meadow)*(72*(n(x,z,1450,9)-.5)+20*(n(x,z,420,19)-.5));let dune=m.desert*(38*Math.sin(x/245+z/490+6*n(x,z,1200,32))+18*Math.sin(x/117-z/355));let canyon=m.canyon*(190*step(.29,.70,n(x,z,2000,38))+56*crags);return b+alpine+hills+dune+canyon+9*(n(x,z,230,48)-.5)+secondaryRelief(x,z,m)}
  const lakes=lakeData.map(([name,u,v,rx,rz,rotation])=>{let x=(u-.5)*W,z=(v-.5)*D;return {name,x,z,rx,rz,rotation,level:roadHeight(x,z)-8}});
  function lakeAt(x,z){let best=null,q=Infinity;for(const lake of lakes){let c=Math.cos(lake.rotation),s=Math.sin(lake.rotation),dx=x-lake.x,dz=z-lake.z,d=Math.hypot((dx*c+dz*s)/lake.rx,(dz*c-dx*s)/lake.rz);d*=1+(n(x,z,205,119)-.5)*.13+(n(x,z,72,120)-.5)*.05;if(d<q){q=d;best=lake}}return {lake:best,d:q,water:q<.96,shore:q>=.96&&q<1.2}}
  function rawHeight(x,z){let h=natural(x,z),l=lakeAt(x,z);let reach=Math.max(.32,Math.min(1000,Math.abs(h-l.lake.level)*3.8)/Math.min(l.lake.rx,l.lake.rz));if(l.d<.96+reach)h=lerp(l.lake.level-(l.water?.28:0),h,step(.96,.96+reach,l.d));return h}
  const nodes=roadData.nodes.map(([u,v],id)=>{let x=(u/1280-.5)*W,z=(v/720-.5)*D;return {id,x,z,y:roadHeight(x,z),region:regionAt(x,z).id,links:[]}})
- function curve(points){const result=[];for(let i=0;i<points.length-1;i++){let a=points[Math.max(0,i-1)],b=points[i],c=points[i+1],d=points[Math.min(points.length-1,i+2)];let len=Math.hypot(c.x-b.x,c.z-b.z),cnt=Math.max(1,Math.ceil(len/16));for(let k=0;k<cnt;k++){let t=k/cnt,t2=t*t,t3=t2*t;const f=(p,q,r,s)=>.5*((2*q)+(-p+r)*t+(2*p-5*q+4*r-s)*t2+(-p+3*q-3*r+s)*t3);result.push({x:f(a.x,b.x,c.x,d.x),z:f(a.z,b.z,c.z,d.z)})}}result.push({...points[points.length-1]});return result}
- const edges=roadData.edges.map(([a,b,p],id)=>{let pts=curve(p.map(([u,v])=>({x:(u/1280-.5)*W,z:(v/720-.5)*D})));let middle=pts[pts.length>>1],biome=biomeAt(middle.x,middle.z),major=hash(id,12,seed)>.38,surface=biome==='snow'?'snow':biome==='desert'?(major?'tarmac':'sand'):biome==='canyon'?(major?'tarmac':'gravel'):major?'tarmac':'gravel',width=major?11:7.2;let length=0;pts.forEach((v,i)=>{if(i)length+=Math.hypot(v.x-pts[i-1].x,v.z-pts[i-1].z);v.y=roadHeight(v.x,v.z);v.distance=length});nodes[a].links.push(id);nodes[b].links.push(id);return {id,a,b,major,surface,width,points:pts,length}})
+ // Trace vertices are geographic control points, not road geometry. Drop sub-pixel wiggles,
+ // then fit a direction-continuous cubic Hermite curve with arc-length subdivision.
+ const vec=(a,b)=>({x:b.x-a.x,z:b.z-a.z}),norm=v=>Math.hypot(v.x,v.z),unit=v=>{let l=norm(v);return l>1e-8?{x:v.x/l,z:v.z/l}:{x:0,z:1}},dot=(a,b)=>a.x*b.x+a.z*b.z,
+ add=(a,b)=>({x:a.x+b.x,z:a.z+b.z}),mul=(v,s)=>({x:v.x*s,z:v.z*s}),sub=(a,b)=>({x:a.x-b.x,z:a.z-b.z});
+ function distanceLine(p,a,b){let v=vec(a,b),ll=dot(v,v);return norm(sub(p,add(a,mul(v,ll?clamp(dot(vec(a,p),v)/ll,0,1):0))))}
+ function simplify(p,eps){if(p.length<=2)return p;let d=0,k=0;for(let i=1;i<p.length-1;i++){let q=distanceLine(p[i],p[0],p.at(-1));if(q>d){d=q;k=i}}return d<=eps?[p[0],p.at(-1)]:simplify(p.slice(0,k+1),eps).slice(0,-1).concat(simplify(p.slice(k),eps))}
+ function rawPath(p){let out=p.map(([u,v])=>({x:(u/1280-.5)*W,z:(v/720-.5)*D}));return out.filter((q,i)=>i===0||i===out.length-1||norm(vec(out[i-1],q))>2)}
+ function pathAhead(path,dist){let seen=0;for(let i=1;i<path.length;i++){let l=norm(vec(path[i-1],path[i]));if(seen+l>=dist)return add(path[i-1],mul(vec(path[i-1],path[i]),(dist-seen)/l));seen+=l}return path.at(-1)}
+ const rawEdges=roadData.edges.map(([a,b,p],id)=>({a,b,id,path:rawPath(p)}));
+ const arms=nodes.map(()=>[]);
+ for(const e of rawEdges){for(const [node,reverse] of [[e.a,false],[e.b,true]]){let p=reverse?e.path.slice().reverse():e.path,q=pathAhead(p,85),d=unit(vec(p[0],q));arms[node].push({edgeId:e.id,reverse,direction:d,original:d})}}
+ // Pair the most nearly straight approaches. A through road retains one common tangent
+ // at each junction; side arms meet it rather than inheriting the trace's pixel angles.
+ for(const list of arms){let remaining=list.slice();while(remaining.length>=2){let a,b,low=Infinity;for(let i=0;i<remaining.length;i++)for(let j=i+1;j<remaining.length;j++){let d=dot(remaining[i].direction,remaining[j].direction);if(d<low){low=d;a=i;b=j}}if(low>-.18&&list.length!==2)break;
+   const A=remaining[a],B=remaining[b];if(low<-.35){let d=unit(sub(A.direction,B.direction));A.direction=d;B.direction=mul(d,-1);A.through=B.edgeId;B.through=A.edgeId}
+   remaining=remaining.filter((_,i)=>i!==a&&i!==b);
+ }}
+ function controls(path,eps=27){let p=simplify(path,eps);for(let pass=0;pass<3;pass++)for(let i=1;i<p.length-1;i++){let u=unit(vec(p[i-1],p[i])),v=unit(vec(p[i],p[i+1]));if(dot(u,v)<-.80&&distanceLine(p[i],p[i-1],p[i+1])<65){p.splice(i,1);i--}}if(p.length<3)return p;
+  // Bevel the representation of a sharp corner by cutting away the noisy trace vertex.
+  // Hairpins keep their shape but have 20–35m of transition ahead of each apex.
+  let result=[p[0]];for(let i=1;i<p.length-1;i++){let a=p[i-1],b=p[i],c=p[i+1],l=norm(vec(a,b)),r=norm(vec(b,c)),u=unit(vec(a,b)),v=unit(vec(b,c));
+   if(dot(u,v)<.70){let trim=Math.min(55,l*.45,r*.45);if(trim>3){result.push(sub(b,mul(u,trim)),add(b,mul(v,trim)));continue}}
+   result.push(b);
+  }result.push(p.at(-1));return result
+ }
+ function curve(points,startDir,endDir,eps=27){let p=controls(points,eps);if(p.length<2)return p;let slopes=p.map((v,i)=>{if(i===0)return startDir;if(i===p.length-1)return endDir;let a=unit(vec(p[i-1],v)),b=unit(vec(v,p[i+1]));return unit(add(a,b))});
+  let tangent=slopes.map((v,i)=>{let before=i?norm(vec(p[i-1],p[i])):Infinity,after=i<p.length-1?norm(vec(p[i],p[i+1])):Infinity;return mul(v,Math.min(before,after)*1.20)});
+  const result=[p[0]];
+  for(let i=1;i<p.length;i++){let a=p[i-1],b=p[i],c=add(a,mul(tangent[i-1],1/3)),d=sub(b,mul(tangent[i],1/3));
+   function split(a,b,c,d,depth){let u=vec(a,b),v=vec(b,c),w=vec(c,d),len=norm(u)+norm(v)+norm(w),chord=norm(vec(a,d));
+    let bend= Math.min(dot(unit(u),unit(v)),dot(unit(v),unit(w)),dot(unit(u),unit(w)));
+    if(depth>=14||(len<=10&&bend>=Math.cos(Math.PI/36)&&len-chord<.08)){if(norm(vec(result.at(-1),d))>.025)result.push(d);return}
+    let ab=mul(add(a,b),.5),bc=mul(add(b,c),.5),cd=mul(add(c,d),.5),abc=mul(add(ab,bc),.5),bcd=mul(add(bc,cd),.5),mid=mul(add(abc,bcd),.5);
+    split(a,ab,abc,mid,depth+1);split(mid,bcd,cd,d,depth+1)
+   }split(a,c,d,b,0)
+  }return result
+ }
+ function minRadius(pts){let r=Infinity;for(let i=1;i<pts.length-1;i++){let u=vec(pts[i-1],pts[i]),v=vec(pts[i],pts[i+1]),a=norm(u),b=norm(v);if(a<.001||b<.001)continue;let t=Math.acos(clamp(dot(unit(u),unit(v)),-1,1));if(t>1e-7)r=Math.min(r,(a+b)*.5/t)}return r}
+ const edges=rawEdges.map(({a,b,path,id})=>{let first=arms[a].find(v=>v.edgeId===id&&!v.reverse),last=arms[b].find(v=>v.edgeId===id&&v.reverse);let pts=curve(path,first.direction,mul(last.direction,-1)),radius=minRadius(pts);if(radius<10){for(const eps of [38,52,65,82]){let alt=curve(path,first.direction,mul(last.direction,-1),eps),r=minRadius(alt);if(r>radius&&!alt.some(p=>lakeAt(p.x,p.z).water)){pts=alt;radius=r}if(radius>=10)break}}if(a===b&&radius<10){let ctr=mul(path.slice(0,-1).reduce((p,q)=>add(p,q),{x:0,z:0}),1/(path.length-1)),v=vec(ctr,path[0]),rad=norm(v),angle=Math.atan2(v.z,v.x),dir=dot(first.original,{x:-v.z,z:v.x})>=0?1:-1,count=Math.max(84,Math.ceil(2*Math.PI*rad/8)),alt=Array.from({length:count+1},(_,i)=>({x:ctr.x+rad*Math.cos(angle+dir*2*Math.PI*i/count),z:ctr.z+rad*Math.sin(angle+dir*2*Math.PI*i/count)}));alt[0]=path[0];alt[count]=path.at(-1);if(rad>10&&!alt.some(p=>lakeAt(p.x,p.z).water))pts=alt}if(pts.some(p=>lakeAt(p.x,p.z).water)){pts=curve(path,first.original,mul(last.original,-1),3)}
+ let middle=pts[pts.length>>1],biome=biomeAt(middle.x,middle.z),major=hash(id,12,seed)>.38,surface=biome==='snow'?'snow':biome==='desert'?(major?'tarmac':'sand'):biome==='canyon'?(major?'tarmac':'gravel'):major?'tarmac':'gravel',width=major?(surface==='snow'?12.4:13.2):(surface==='snow'?8.2:surface==='tarmac'?8.8:6.8);let length=0;pts.forEach((v,i)=>{if(i)length+=Math.hypot(v.x-pts[i-1].x,v.z-pts[i-1].z);v.y=roadHeight(v.x,v.z);v.distance=length});nodes[a].links.push(id);nodes[b].links.push(id);return {id,a,b,major,surface,width,points:pts,length}})
+ function nodeArms(n){return arms[n.id].map(a=>{let edge=edges[a.edgeId],p=a.reverse?edge.points.slice().reverse():edge.points,d=unit(vec(p[0],p[1]));return {edgeId:a.edgeId,reverse:a.reverse,heading:Math.atan2(d.x,d.z),dx:d.x,dz:d.z,width:edge.width,surface:edge.surface,through:null}})}
+ const junctions=nodes.filter(n=>n.links.length>=2).map(n=>{let a=nodeArms(n),pairs=[];for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)pairs.push({i,j,d:a[i].dx*a[j].dx+a[i].dz*a[j].dz});pairs.sort((a,b)=>a.d-b.d);let paired=new Set();for(let p of pairs){if(p.d> -Math.cos(Math.PI/18)||paired.has(p.i)||paired.has(p.j))continue;a[p.i].through=a[p.j].edgeId;a[p.j].through=a[p.i].edgeId;paired.add(p.i);paired.add(p.j)}
+ // Degree-two trace breaks normally form a seamless through road. If geometry cannot
+ // satisfy tangency (e.g. lake avoidance), render its turn on the same rounded apron
+ // as a multi-arm junction instead of exposing a miter.
+ if(a.length===2&&paired.size===2)return null;
+ return {id:n.id,x:n.x,z:n.z,y:n.y,radius:Math.max(...n.links.map(e=>edges[e].width))*.88,surface:edges[n.links.slice().sort((a,b)=>edges[b].width-edges[a].width)[0]].surface,arms:a}
+ }).filter(Boolean)
+ const junctionGrid=new Map();for(const j of junctions){let k=Math.floor(j.x/40)+','+Math.floor(j.z/40);if(!junctionGrid.has(k))junctionGrid.set(k,[]);junctionGrid.get(k).push(j)}
+ function junctionAt(x,z,maxDistance=0){let reach=12+Math.max(0,maxDistance),best=null,bestD=Infinity;for(let iz=Math.floor((z-reach)/40);iz<=Math.floor((z+reach)/40);iz++)for(let ix=Math.floor((x-reach)/40);ix<=Math.floor((x+reach)/40);ix++)for(const j of junctionGrid.get(ix+','+iz)||[]){let d=Math.hypot(x-j.x,z-j.z);if(d<bestD&&d<=j.radius+maxDistance){best=j;bestD=d}}return best}
  const cell=128,grid=new Map(),segs=[];function key(i,j){return i+','+j}
  for(const edge of edges)for(let i=1;i<edge.points.length;i++){const a=edge.points[i-1],b=edge.points[i],dx=b.x-a.x,dz=b.z-a.z,len2=dx*dx+dz*dz;if(len2<1e-8)continue;const s={id:segs.length,a,b,edge,len2,dx,dz};segs.push(s);for(let j=Math.floor(Math.min(a.z,b.z)/cell);j<=Math.floor(Math.max(a.z,b.z)/cell);j++)for(let k=Math.floor(Math.min(a.x,b.x)/cell);k<=Math.floor(Math.max(a.x,b.x)/cell);k++){let g=key(k,j);if(!grid.has(g))grid.set(g,[]);grid.get(g).push(s)}}
  function querySegments(minX,minZ,maxX,maxZ){let arr=[],seen=new Set();for(let j=Math.floor(minZ/cell);j<=Math.floor(maxZ/cell);j++)for(let i=Math.floor(minX/cell);i<=Math.floor(maxX/cell);i++){for(const s of grid.get(key(i,j))||[]){if(seen.has(s.id))continue;seen.add(s.id);if(Math.max(s.a.x,s.b.x)>=minX&&Math.min(s.a.x,s.b.x)<=maxX&&Math.max(s.a.z,s.b.z)>=minZ&&Math.min(s.a.z,s.b.z)<=maxZ)arr.push(s)}}return arr}
- function nearestRoad(x,z,maxDistance=Infinity){let radius=Math.min(maxDistance,128),best=null,bd=maxDistance*maxDistance;while(radius<=65536){for(const s of querySegments(x-radius,z-radius,x+radius,z+radius)){let t=clamp(((x-s.a.x)*s.dx+(z-s.a.z)*s.dz)/s.len2,0,1),px=lerp(s.a.x,s.b.x,t),pz=lerp(s.a.z,s.b.z,t),d=(px-x)**2+(pz-z)**2;if(d<bd){bd=d;best={x:px,z:pz,y:lerp(s.a.y,s.b.y,t),distance:Math.sqrt(d),heading:Math.atan2(s.dx,s.dz),width:s.edge.width,surface:s.edge.surface,edgeId:s.edge.id,edge:s.edge,t,grade:(s.b.y-s.a.y)/Math.sqrt(s.len2)}}}if(best&&best.distance<=radius||radius>=maxDistance)break;radius=Math.min(radius*2,maxDistance)}return best}
+ function nearestRoad(x,z,maxDistance=Infinity){let radius=Math.min(maxDistance,128),best=null,bd=maxDistance*maxDistance;while(radius<=65536){for(const s of querySegments(x-radius,z-radius,x+radius,z+radius)){let t=clamp(((x-s.a.x)*s.dx+(z-s.a.z)*s.dz)/s.len2,0,1),px=lerp(s.a.x,s.b.x,t),pz=lerp(s.a.z,s.b.z,t),d=(px-x)**2+(pz-z)**2;if(d<bd){bd=d;best={x:px,z:pz,y:lerp(s.a.y,s.b.y,t),distance:Math.sqrt(d),heading:Math.atan2(s.dx,s.dz),width:s.edge.width,surface:s.edge.surface,edgeId:s.edge.id,edge:s.edge,t,distanceAlong:lerp(s.a.distance,s.b.distance,t),grade:(s.b.y-s.a.y)/Math.sqrt(s.len2)}}}if(best&&best.distance<=radius||radius>=maxDistance)break;radius=Math.min(radius*2,maxDistance)}return best}
  function terrainHeight(x,z,r=undefined,h=undefined){if(h===undefined)h=rawHeight(x,z);let rh=roadHeight(x,z),reach=80+Math.min(1250,Math.abs(h-rh)*3.8);if(r===undefined)r=nearestRoad(x,z,reach+6);if(!r)return h;return lerp(lerp(r.y,rh,step(1,8,r.distance)),h,step(r.width*.5,r.width*.5+reach,r.distance))}
- function sample(x,z){let r=nearestRoad(x,z,65),h=terrainHeight(x,z),biome=biomeAt(x,z),region=regionAt(x,z),lake=lakeAt(x,z),onRoad=!!r&&r.distance<=r.width*.5,water=lake.water&&!onRoad,surface=onRoad?r.surface:water?'water':biome==='snow'?'snow':biome==='desert'?'sand':biome==='canyon'?'gravel':biome==='forest'?'dirt':'grass';return {height:h,y:h,surface,region:region.name,regionId:region.id,biome,road:r,onRoad,water,waterLevel:lake.lake.level,grade:r?r.grade:0,grip:SURFACES[surface].grip}}
+ // Common material weights make every incident road converge to one junction surface.
+ // A full apron uses the same node mix; roads fade to their own surface over the next
+ // 15m. The 1.5m total shoulder crossfade avoids an instantaneous grip change.
+ const nodeMix=nodes.map(n=>{let m={},total=0;for(let id of new Set(n.links)){let e=edges[id],weight=e.width;m[e.surface]=(m[e.surface]||0)+weight;total+=weight}if(!total)return {gravel:1};for(let k in m)m[k]/=total;return m});
+ const apronRadius=new Map(junctions.map(j=>[j.id,j.radius]));
+ function materialResult(weights,primary,roadWeight=1){let pairs=Object.entries(weights).filter(([,v])=>v>1e-9).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),sum=pairs.reduce((a,b)=>a+b[1],0)||1,out={},grip=0;
+  for(let [k,v] of pairs){out[k]=v/sum;grip+=(SURFACES[k]?.grip??.69)*v/sum}let first=pairs[0]||[primary,1],second=pairs[1]||[first[0],0];return {weights:out,grip,primary,roadWeight,surface:first[0],blendSurface:second[0],blend:second[1]/(first[1]+second[1])}}
+ function mixInto(dst,src,f){for(let k of Object.keys(src))dst[k]=(dst[k]||0)+src[k]*f}
+ function roadTransition(edge,distance){if(typeof edge==='number')edge=edges[edge];if(!edge)return materialResult({gravel:1},'gravel');let d=clamp(distance,0,edge.length),ar=apronRadius.get(edge.a)||0,br=apronRadius.get(edge.b)||0;
+  let fa=1-step(ar,ar+15,d),fb=1-step(br,br+15,edge.length-d);
+  if(fa+fb>1){let s=fa+fb;fa/=s;fb/=s}let weights={[edge.surface]:1-fa-fb};mixInto(weights,nodeMix[edge.a],fa);mixInto(weights,nodeMix[edge.b],fb);return materialResult(weights,edge.surface)}
+ function offSurface(biome,water){return water?'water':biome==='snow'?'snow':biome==='desert'?'sand':biome==='canyon'?'gravel':biome==='forest'?'dirt':'grass'}
+ function surfaceBlend(x,z,r=undefined,j=undefined){if(r===undefined)r=nearestRoad(x,z,65);if(j===undefined)j=junctionAt(x,z,.75);let lake=lakeAt(x,z),off=offSurface(biomeAt(x,z),lake.water),roadWeight=r?1-step(r.width*.5-.75,r.width*.5+.75,r.distance):0,jw=j?1-step(j.radius-.75,j.radius+.75,Math.hypot(x-j.x,z-j.z)):0;
+  let weights={},total=Math.max(roadWeight,jw),insideJ=j&&Math.hypot(x-j.x,z-j.z)<=j.radius,onRoad=insideJ||!!r&&r.distance<=r.width*.5;
+  // The apron must not switch material at a nearest-arm bisector, even at a T-junction.
+  if(total>0){let diskWeight=j?Math.min(total,jw):0,edgeWeight=total-diskWeight;if(edgeWeight>0&&r){mixInto(weights,roadTransition(r.edge,r.distanceAlong).weights,edgeWeight)}if(diskWeight>0)mixInto(weights,nodeMix[j.id],diskWeight)}
+  mixInto(weights,{[off]:1},1-total);let primary=onRoad?(insideJ?j.surface:r.surface):off;
+  return materialResult(weights,primary,total)}
+ function sample(x,z){let r=nearestRoad(x,z,65),h=terrainHeight(x,z),biome=biomeAt(x,z),region=regionAt(x,z),lake=lakeAt(x,z),nearJ=junctionAt(x,z,.75),junction=nearJ&&Math.hypot(x-nearJ.x,z-nearJ.z)<=nearJ.radius?nearJ:null,onRoad=!!junction||!!r&&r.distance<=r.width*.5,water=lake.water&&!onRoad,surface=onRoad?(junction?junction.surface:r.surface):offSurface(biome,water),blend=surfaceBlend(x,z,r,nearJ);return {height:h,y:h,surface,region:region.name,regionId:region.id,biome,road:r,junction,onRoad,water,waterLevel:lake.lake.level,grade:r?r.grade:0,grip:blend.grip,surfaceWeights:blend.weights,roadWeight:blend.roadWeight}}
+
  const settlements=settlementData.map(([name,u,v,biome],id)=>({id,name,x:(u-.5)*W,z:(v-.5)*D,biome,radius:240+hash(id,32,seed)*190}));
  function mapToWorld(u,v){return {x:B.minX+clamp(u,0,1)*W,z:B.minZ+clamp(v,0,1)*D}}
  function worldToMap(x,z){return {u:(x-B.minX)/W,v:(z-B.minZ)/D,x:(x-B.minX)/W,y:(z-B.minZ)/D}}
  function spawn(x,z){x=clamp(x,B.minX,B.maxX);z=clamp(z,B.minZ,B.maxZ);const r=nearestRoad(x,z);return {x,z,y:terrainHeight(x,z),heading:r?r.heading:0,road:r,region:regionAt(x,z)}}
  function spawnFromMap(u,v){let p=mapToWorld(u,v);return spawn(p.x,p.z)}
- return {seed,width:W,depth:D,bounds:B,nodes,edges,regions,settlements,lakes,surfaceInfo:SURFACES,regionAt,biomeAt,biomeMix,lakeAt,rawHeight,roadHeight,terrainHeight,sample,nearestRoad,querySegments,queryRoads:(a,b,c,d)=>Array.from(new Set(querySegments(a,b,c,d).map(s=>s.edge))),spawn,spawnFromMap,mapToWorld,worldToMap}
+ return {seed,width:W,depth:D,bounds:B,nodes,edges,junctions,junctionAt,regions,settlements,lakes,surfaceInfo:SURFACES,surfaceBlend,roadTransition,regionAt,biomeAt,biomeMix,lakeAt,rawHeight,roadHeight,terrainHeight,sample,nearestRoad,querySegments,queryRoads:(a,b,c,d)=>Array.from(new Set(querySegments(a,b,c,d).map(s=>s.edge))),spawn,spawnFromMap,mapToWorld,worldToMap}
 }
 const palette={snow:[217,226,226],alpine:[130,143,136],forest:[46,81,49],meadow:[127,154,77],desert:[205,162,92],canyon:[169,100,65]};
 function terrainColor(world,x,z){let m=world.biomeMix(x,z),h=world.rawHeight(x,z),nx=world.rawHeight(x+50,z)-h,nz=world.rawHeight(x,z+50)-h,shade=clamp(1+(nx+nz)/210,.55,1.3),c=[0,0,0];for(const k in m)for(let i=0;i<3;i++)c[i]+=m[k]*palette[k][i];let lake=world.lakeAt(x,z);if(lake.water){let a=step(.60,.97,lake.d);return [Math.round(39+31*a),Math.round(75+44*a),Math.round(92+32*a)]}let seed=world.seed,grain=(noise(x,z,61,seed+201)-.5)*.16+(noise(x,z,24,seed+202)-.5)*.12,wood=(noise(x,z,350,seed+204)-.5)*m.forest*.42,field=(noise(x,z,140,seed+207)-.5)*m.meadow*.20,stone=(noise(x,z,125,seed+208)-.5)*(m.snow+m.alpine+m.canyon)*.18,rock=m.snow*step(.53,.80,noise(x,z,210,seed+212))*step(.06,.21,Math.hypot(nx,nz)/50);if(rock>0){c=c.map((v,i)=>lerp(v,[61,68,72][i],rock*.88))}return c.map(v=>clamp(Math.round(v*(shade+grain+wood+field+stone)),0,255))}
@@ -3781,12 +3861,13 @@ const RallyWorld=(()=>{
  const enabled=()=>typeof location!=="undefined"&&new URLSearchParams(location.search).get("mode")==="world";
  let geography;const get=()=>geography??=globalThis.WorldGeography.create(61);
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),angle=a=>Math.atan2(Math.sin(a),Math.cos(a));
- const materials={tarmac:{grip:.99,rough:.06,texture:.105,typ:"ger",density:.23,snow:0,soft:0,wet:0},wet:{grip:.83,rough:.16,texture:.19,typ:"fir",density:.48,snow:0,soft:0,wet:1},gravel:{grip:.74,rough:.66,texture:.74,typ:"fin",density:.92,snow:0,soft:0,wet:0},dirt:{grip:.63,rough:.57,texture:.62,typ:"por",density:1,snow:0,soft:0,wet:0},sand:{grip:.53,rough:.76,texture:.66,typ:"sar",density:1.12,snow:0,soft:.18,wet:0},snow:{grip:.49,rough:.31,texture:.43,typ:"swe",density:.9,snow:1,soft:.88,wet:0},ice:{grip:.32,rough:.12,texture:.19,typ:"swe",density:.42,snow:.75,soft:.96,wet:0}};
+ const materials={tarmac:{grip:.99,rough:.06,texture:.105,typ:"ger",density:.23,snow:0,soft:0,wet:0},wet:{grip:.83,rough:.16,texture:.19,typ:"fir",density:.48,snow:0,soft:0,wet:1},gravel:{grip:.74,rough:.66,texture:.74,typ:"fin",density:.92,snow:0,soft:0,wet:0},dirt:{grip:.63,rough:.57,texture:.62,typ:"por",density:1,snow:0,soft:0,wet:0},sand:{grip:.53,rough:.76,texture:.66,typ:"sar",density:1.12,snow:0,soft:.18,wet:0},snow:{grip:.49,rough:.31,texture:.43,typ:"swe",density:.9,snow:1,soft:.88,wet:0},ice:{grip:.32,rough:.12,texture:.19,typ:"swe",density:.42,snow:.75,soft:.96,wet:0},grass:{grip:.65,rough:.55,texture:.45,typ:"fin",density:.48,snow:0,soft:.18,wet:0},water:{grip:.31,rough:.25,texture:.31,typ:"fir",density:.06,snow:0,soft:.72,wet:1}};
  function locationSpawn(){const q=new URLSearchParams(location.search),w=get(),center=w.nearestRoad(0,0,w.width/3)||w.nodes[0];const x=q.has("x")?Number(q.get("x")):center.x,z=q.has("z")?Number(q.get("z")):center.z;return w.spawn(Number.isFinite(x)?x:0,Number.isFinite(z)?z:0);}
  function height(c,x,y){return typeof WorldRender!=="undefined"&&WorldRender.driveHeight?WorldRender.driveHeight(c.world,x,y):c.world.terrainHeight(x,y);}
  function createCourse(){const w=get(),spawn=locationSpawn(),stage={...RallyStage.find("ouninpohja"),id:"open-world",name:"Rally World",surface:"Mixed surfaces",world:true,rain:false,typ:"fin",zones:[],grip:.9};const c={stage,world:w,spawn,pose:{x:spawn.x,y:spawn.z,heading:spawn.heading},length:1e9,road:Array.from({length:121},()=>[0,0,0,0,0,10000]),solid:[],lights:null};c.heightAt=(x,y)=>height(c,x,y);return c;}
  function point(c,d=0,lat=0){const p=c.pose,s=Math.sin(p.heading),co=Math.cos(p.heading);if(c._pointsPose!==p){c._pointsPose=p;c._points=new Map()}const k=d+":"+lat,cached=c._points.get(k);if(cached)return cached;const x=p.x+s*d+co*lat,y=p.y+co*d-s*lat,out=[x,y,height(c,x,y),p.heading,0,10000];if(c._points.size<50)c._points.set(k,out);return out;}
- function updateMaterial(car){const c=car.c,p=c.pose,s=c.world.sample(p.x,p.y),m=materials[s.surface]||materials.dirt;c.sample=s;c.stage.worldMaterial=RallyWorldWeather.updateMaterial(c,s,m);c.stage.rain=c.weather.rain+c.weather.snow*.25>.018;car.off=s.onRoad?0:s.water?.56:.38;return c.stage.worldMaterial;}
+ function blendedSurfaceMaterial(s){const primary=materials[s.surface]||materials.dirt,m={...primary};if(s.surfaceWeights){for(const key of ["rough","texture","density","snow","soft","wet"]){m[key]=0;for(const [name,w] of Object.entries(s.surfaceWeights))m[key]+=(materials[name]||materials.dirt)[key]*w;}}m.grip=s.grip??m.grip;return m;}
+ function updateMaterial(car){const c=car.c,p=c.pose,s=c.world.sample(p.x,p.y),m=blendedSurfaceMaterial(s);c.sample=s;c.stage.worldMaterial=RallyWorldWeather.updateMaterial(c,s,m);c.stage.rain=c.weather.rain+c.weather.snow*.25>.018;car.off=(1-(s.roadWeight??(s.onRoad?1:0)))*(.38+.18*(s.surfaceWeights?.water??(s.water?1:0)));return c.stage.worldMaterial;}
  function reset(car,initial=true){const c=car.c,s=initial?c.spawn:c.world.spawn(c.pose.x,c.pose.y);c.pose={x:s.x,y:s.z,heading:s.heading};car.d=car.lat=car.yaw=0;car.worldDistance=initial?0:car.worldDistance||0;updateMaterial(car);}
  function recover(car){const c=car.c,p=c.pose,road=c.world.nearestRoad(p.x,p.y,2500);if(road)c.pose={x:road.x,y:road.z,heading:road.heading};const keep={t:car.t,clock:car.clock,hits:car.hits,running:car.running,recoveries:car.recoveries+1,worldDistance:car.worldDistance};Object.assign(car,yi(),keep);car.airWorld=null;car.air=0;car.airborne=false;car.airV=0;car.bump=0;updateMaterial(car);return true;}
  function tick(car,dt,input){if(dt>1/120+1e-8){const steps=Math.ceil(dt*120-1e-8);for(let j=0;j<steps;j++)tick(car,dt/steps,input);return;}const c=car.c,old=c.pose;if(!c.sample)updateMaterial(car);
@@ -3796,7 +3877,7 @@ const RallyWorld=(()=>{
  function contact(car,dt){if(!dt||car.airborne&&car.air>1.8)return;const c=car.c,origin=point(c,car.d,car.lat),p=c.pose;let cache=c._contactCache;if(!cache||Math.hypot(origin[0]-cache.x,origin[1]-cache.y)>3)cache=c._contactCache={x:origin[0],y:origin[1],objects:typeof WorldRender!=="undefined"?WorldRender.colliders(c.world,origin[0],origin[1],18):[]};
  const trafficContacts=RallyWorldTraffic.active(c.world).contacts(origin[0],origin[1],origin[2],10).map(o=>({...o,heading:-o.heading,bounds:[[-o.r,-o.length*.5,0],[o.r,o.length*.5,1.8]],scale:1}));
  for(const o of [...(cache.objects||[]),...trafficContacts]){const [x,y]=point(c,car.d,car.lat),heading=p.heading+car.yaw,s=Math.sin(heading),co=Math.cos(heading);let hit=null;
- if((o.kind==="house"||o.kind==="traffic")&&o.bounds){const cs=Math.cos(o.heading),sn=Math.sin(o.heading),scale=o.scale,lo=o.bounds[0].map(v=>v*scale),hi=o.bounds[1].map(v=>v*scale);for(const along of [-1.30,0,1.30]){const wx=x+along*s-o.x,wy=y+along*co-o.z,lx=wx*cs+wy*sn,ly=-wx*sn+wy*cs,qx=clamp(lx,lo[0],hi[0]),qy=clamp(ly,lo[1],hi[1]),ax=lx-qx,ay=ly-qy,d=Math.hypot(ax,ay);let nx,ny,pen;if(d>.00001){if(d>=.91)continue;nx=ax/d;ny=ay/d;pen=.91-d}else{const edges=[[lx-lo[0],-1,0],[hi[0]-lx,1,0],[ly-lo[1],0,-1],[hi[1]-ly,0,1]].sort((a,b)=>a[0]-b[0]);[pen,nx,ny]=edges[0];pen+=.91}if(!hit||hit.pen<pen)hit={ux:nx*cs-ny*sn,uy:nx*sn+ny*cs,pen,along}}}
+ if((o.kind==="house"||o.kind==="traffic"||o.kind==="guardrail"||o.kind==="prop-solid")&&o.bounds){const cs=Math.cos(o.heading),sn=Math.sin(o.heading),scale=o.scale,lo=o.bounds[0].map(v=>v*scale),hi=o.bounds[1].map(v=>v*scale);for(const along of [-1.30,0,1.30]){const wx=x+along*s-o.x,wy=y+along*co-o.z,lx=wx*cs+wy*sn,ly=-wx*sn+wy*cs,qx=clamp(lx,lo[0],hi[0]),qy=clamp(ly,lo[1],hi[1]),ax=lx-qx,ay=ly-qy,d=Math.hypot(ax,ay);let nx,ny,pen;if(d>.00001){if(d>=.91)continue;nx=ax/d;ny=ay/d;pen=.91-d}else{const edges=[[lx-lo[0],-1,0],[hi[0]-lx,1,0],[ly-lo[1],0,-1],[hi[1]-ly,0,1]].sort((a,b)=>a[0]-b[0]);[pen,nx,ny]=edges[0];pen+=.91}if(!hit||hit.pen<pen)hit={ux:nx*cs-ny*sn,uy:nx*sn+ny*cs,pen,along}}}
  else{const dx=x-o.x,dy=y-o.z,along=clamp(-(dx*s+dy*co),-1.25,1.25),ax=dx+along*s,ay=dy+along*co,d=Math.hypot(ax,ay),min=.91+o.r;if(d<min&&d>.00001)hit={ux:ax/d,uy:ay/d,pen:min-d,along}}
  if(!hit)continue;const {ux,uy,pen,along}=hit;car.lat+=pen*(ux*Math.cos(p.heading)-uy*Math.sin(p.heading));car.d+=pen*(ux*Math.sin(p.heading)+uy*Math.cos(p.heading));const f=car.vel*s+car.side*co,g=car.vel*co-car.side*s,v=f*ux+g*uy;if(v<0){const push=-v*1.05,fx=f+push*ux,fy=g+push*uy;car.vel=fx*s+fy*co;car.side=fx*co-fy*s;car.slip=clamp(car.slip+push*along*(co*ux-s*uy)*.24,-2.6,2.6);if(v<-.3){al(car,-v);car.impactSerial=(car.impactSerial||0)+1;car.lastImpactStrength=clamp(-v/22,.05,1);car.lastImpactKind=o.kind;}}}}
  function roadFeel(car,speed){const mat=car.c.stage.worldMaterial||materials.tarmac,ground=car.airborne?0:1,relief=(point(car.c,2)[2]+point(car.c,-2)[2]-2*point(car.c,0)[2])*.25,bump=ground*clamp(Math.max(0,Math.abs(relief)-.008)/.028*Math.min(1.42,Math.abs(speed)/22),0,1);return {texture:mat.texture,bump,joint:0,visual:ground*Math.min(1,.085+.915*mat.texture+.65*bump),lift:Math.sign(relief)*bump*.007};}
@@ -3831,24 +3912,35 @@ globalThis.RallyWorldTraffic=(()=>{
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  const lerp=(a,b,t)=>a+(b-a)*t;
  const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
- const byType={bmw:{length:4.67,width:1.88,speed:22},ferrari:{length:4.70,width:1.98,speed:24},bus:{length:11.4,width:2.48,speed:16},sport:{length:4.35,width:1.92,speed:23},hatch:{length:4.12,width:1.73,speed:18}};
+ // High-detail licensed street meshes only. Stable paint palettes preserve
+ // realistic manufacturers' hues without adding model packs or draw calls.
+ const byType={bmw:{length:4.67,width:1.88,speed:22},ferrari:{length:4.70,width:1.98,speed:24}};
+ const palettes={
+  bmw:[[.20,.40,.69],[.69,.72,.75],[.82,.82,.79],[.12,.14,.17],[.52,.12,.15],[.15,.32,.23],[.30,.37,.44]],
+  ferrari:[[.78,.035,.04],[.88,.65,.08],[.56,.58,.61],[.86,.85,.80],[.13,.15,.19],[.63,.10,.13],[.18,.30,.53]]
+ };
+ function paintFor(kind,id){const colors=palettes[kind];return colors?colors[(Math.imul(id+1,2654435761)>>>0)%colors.length]:null;}
  function locate(e,s,dir=1){
   const p=e.points; s=clamp(s,0,e.length);let lo=0,hi=p.length-1;
   while(hi-lo>1){let m=(lo+hi)>>1;if(p[m].distance<=s)lo=m;else hi=m;}
   const a=p[lo],b=p[hi],t=clamp((s-a.distance)/Math.max(.001,b.distance-a.distance),0,1),h=Math.atan2(b.x-a.x,b.z-a.z)+(dir<0?Math.PI:0);
   const lane=e.width*.25;
   // Taper lane offset near nodes to negotiate narrow turning arcs smoothly.
-  const offset=lane*clamp(Math.min(s,e.length-s)/8,0,1);
+  const offset=lane*clamp(Math.min(s,e.length-s)/Math.max(8,e.width*.88),0,1);
   return {x:lerp(a.x,b.x,t)+Math.cos(h)*offset,z:lerp(a.z,b.z,t)-Math.sin(h)*offset,y:lerp(a.y,b.y,t),heading:wrap(h),pitch:Math.atan2((b.y-a.y)*dir,Math.max(.001,b.distance-a.distance))};
  }
  function create(world,opts={}){
   let cars=[],counter=0,clock=0,spawnClock=0,seed=(opts.seed??6147)>>>0,holds=new Map(),transitions=0,spawns=0;
   const random=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;};
-  const max=opts.max??22,types=opts.types||['hatch','hatch','hatch','bus','bmw','bmw','sport','ferrari'];
+  const max=opts.max??22,requested=(opts.types||['bmw','bmw','bmw','ferrari']).filter(k=>Object.hasOwn(byType,k)),types=requested.length?requested:['bmw','ferrari'];
   const targetSpeed=(e,k)=>Math.min(byType[k].speed,e.surface==='snow'?10:e.surface==='sand'?10:e.major?24:14);
   const pos=(c)=>locate(c.edge,c.s,c.dir);
+  const junctionRadius=new Map((world.junctions||[]).map(j=>[j.id,j.radius]));
+  const conflictRadius=(node,e)=>Math.min(e.length*.40,junctionRadius.get(node)??Math.max(6,e.width*.72));
+  function playerOnRoad(player){if(!player||!world.querySegments)return null;let best=null,d2=Infinity;const x=player.x,z=player.z;for(const seg of world.querySegments(x-12,z-12,x+12,z+12)){const t=clamp(((x-seg.a.x)*seg.dx+(z-seg.a.z)*seg.dz)/seg.len2,0,1),px=lerp(seg.a.x,seg.b.x,t),pz=lerp(seg.a.z,seg.b.z,t),q=(px-x)**2+(pz-z)**2;if(q>=d2)continue;d2=q;const heading=Math.atan2(seg.dx,seg.dz),side=(x-px)*Math.cos(heading)-(z-pz)*Math.sin(heading);best={edge:seg.edge,s:lerp(seg.a.distance,seg.b.distance,t),side,heading};}return best&&d2<(best.edge.width*.55)**2?best:null;}
   function add(e,s,dir,kind){
-   const p=locate(e,s,dir),c={id:counter++,kind,edge:e,s,dir,...p,speed:targetSpeed(e,kind)*.65,target:targetSpeed(e,kind),length:byType[kind].length,width:byType[kind].width,roll:0,turn:0,brake:false};
+   if(!Object.hasOwn(byType,kind))return null;const id=counter++;
+   const p=locate(e,s,dir),c={id,kind,tint:paintFor(kind,id),edge:e,s,dir,...p,speed:targetSpeed(e,kind)*.65,target:targetSpeed(e,kind),length:byType[kind].length,width:byType[kind].width,roll:0,turn:0,brake:false};
    if(cars.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<(o.length+c.length)*.5+9))return null;
    cars.push(c);spawns++;return c;
   }
@@ -3858,12 +3950,12 @@ globalThis.RallyWorldTraffic=(()=>{
    if(!near.length)return;
    for(let tries=0;tries<36&&cars.length<max;tries++){
     const e=near[Math.floor(random()*near.length)],s=10+random()*Math.max(0,e.length-20),dir=random()<.5?-1:1,kind=types[Math.floor(random()*types.length)],p=locate(e,s,dir),d=Math.hypot(p.x-player.x,p.z-player.z);
-    if(d>115&&d<radius&&(kind!=='bus'||e.major))add(e,s,dir,kind);
+    if(d>115&&d<radius)add(e,s,dir,kind);
    }
   }
   function route(c){
    const node=world.nodes[c.dir>0?c.edge.b:c.edge.a],choices=[];
-   for(const id of node.links){const e=world.edges[id];if(e===c.edge||c.kind==='bus'&&!e.major)continue;
+   for(const id of node.links){const e=world.edges[id];if(e===c.edge)continue;
     const dir=e.a===node.id?1:-1,p=locate(e,dir>0?Math.min(12,e.length):Math.max(0,e.length-12),dir),delta=Math.abs(wrap(p.heading-c.heading));
     choices.push({edge:e,dir,cost:delta+random()*1.08+(e.major?0:.25)});
    }
@@ -3874,25 +3966,35 @@ globalThis.RallyWorldTraffic=(()=>{
    if(!(dt>0&&Number.isFinite(dt)))return;
    dt=Math.min(dt,.12);clock+=dt;spawnClock-=dt;
    if(player&&spawnClock<=0){spawnClock=.8;const r=(opts.radius??650)+180;cars=cars.filter(c=>Math.hypot(c.x-player.x,c.z-player.z)<r);spawn(player);}
-   // Junction owner is released after it clears the conflict area or is removed.
-   holds.clear();
-   for(const c of cars){
-    const end=c.dir>0?c.edge.length-c.s:c.s,node=c.dir>0?c.edge.b:c.edge.a;
-    if(end<Math.max(8,c.speed*1.1)&&(!holds.has(node)||end<holds.get(node).end))holds.set(node,{id:c.id,end});
+   // A node remains reserved until its owner leaves the shared turn
+   // footprint. This prevents opposing cars occupying the tapered center.
+   for(const [node,claim] of holds){const c=cars.find(o=>o.id===claim.id),p=world.nodes[node];if(!c||Math.hypot(c.x-p.x,c.z-p.z)>claim.radius+c.length*.5+2)holds.delete(node);}
+   const candidates=new Map();
+   for(const c of cars){const end=c.dir>0?c.edge.length-c.s:c.s,node=c.dir>0?c.edge.b:c.edge.a,radius=conflictRadius(node,c.edge);
+    if(end<radius+c.length*.5+2&&(!candidates.has(node)||end<candidates.get(node).end))candidates.set(node,{id:c.id,end,radius});
    }
+   for(const [node,claim] of candidates)if(!holds.has(node))holds.set(node,claim);
+   const projected=playerOnRoad(player);
    const previous=cars.map(c=>({...c}));
    for(const c of cars){
     let desired=c.target;const end=c.dir>0?c.edge.length-c.s:c.s,node=c.dir>0?c.edge.b:c.edge.a;
     if(end<42){c.plan??=route(c);const nxt=locate(c.plan.edge,c.plan.dir>0?Math.min(16,c.plan.edge.length):Math.max(0,c.plan.edge.length-16),c.plan.dir);
       const turn=Math.abs(wrap(nxt.heading-c.heading));desired=Math.min(desired,Math.max(4,13-3.7*turn)+Math.max(0,end-8)*.44);
-      if(holds.has(node)&&holds.get(node).id!==c.id&&end<25)desired=Math.min(desired,Math.sqrt(Math.max(0,end-7)*5));
+      if(holds.has(node)&&holds.get(node).id!==c.id&&end<40)desired=Math.min(desired,Math.sqrt(Math.max(0,end-conflictRadius(node,c.edge)-c.length*.5-1.0)*4.2));
     }
     const ahead=(o)=>{
-     const dx=o.x-c.x,dz=o.z-c.z,along=dx*Math.sin(c.heading)+dz*Math.cos(c.heading),lateral=Math.abs(dx*Math.cos(c.heading)-dz*Math.sin(c.heading));
+     const dx=o.x-c.x,dz=o.z-c.z;let along=dx*Math.sin(c.heading)+dz*Math.cos(c.heading),lateral=Math.abs(dx*Math.cos(c.heading)-dz*Math.sin(c.heading));
+     // Use true arc length for vehicles already in our lane. A tight bend
+     // can hide a stopped lead car from a straight-line heading cone.
+     if(o.edge===c.edge&&o.dir===c.dir){along=(o.s-c.s)*c.dir;lateral=0;}
+     else if(o===player&&projected?.edge===c.edge){
+       const lane=c.edge.width*.25*c.dir*clamp(Math.min(projected.s,c.edge.length-projected.s)/Math.max(8,c.edge.width*.88),0,1);
+       if(Math.abs(projected.side-lane)<(c.width+(o.width||1.8))*.5+.6){along=(projected.s-c.s)*c.dir;lateral=Math.abs(projected.side-lane);}
+     }
      const clearance=(c.length+(o.length||4.6))*.5+3;
      if(along>0&&along<Math.max(24,c.speed*2.3)&&lateral<(c.width+(o.width||1.8))*.5+.6){
        const front=o.heading===undefined?0:Math.cos(wrap(o.heading-c.heading))*(o.speed||0);
-       desired=Math.min(desired,Math.max(0,front)+Math.sqrt(Math.max(0,along-clearance)*4.2));
+       desired=Math.min(desired,Math.max(0,front)+Math.sqrt(Math.max(0,along-clearance-c.speed*.25)*4.2));
        if(along<clearance)desired=0;
      }
     };
@@ -3901,6 +4003,8 @@ globalThis.RallyWorldTraffic=(()=>{
     const old=c.speed;c.speed=clamp(old+clamp(desired-old,-7*dt,2.2*dt),0,Math.max(desired,old));
     c.brake=c.speed<old-.02;c.roll+=c.speed*dt/.34;
     let distance=c.speed*dt;
+    for(const o of previous){if(o.id===c.id||o.edge!==c.edge||o.dir!==c.dir)continue;const gap=(o.s-c.s)*c.dir-(o.length+c.length)*.5-1.3;if((o.s-c.s)*c.dir>0&&distance>Math.max(0,gap+(o.speed||0)*dt)){distance=Math.max(0,gap+(o.speed||0)*dt);c.speed=Math.min(c.speed,distance/dt);c.brake=true;}}
+    if(player&&projected?.edge===c.edge){const lane=c.edge.width*.25*c.dir*clamp(Math.min(projected.s,c.edge.length-projected.s)/Math.max(8,c.edge.width*.88),0,1),ahead=(projected.s-c.s)*c.dir,gap=ahead-(c.length+(player.length||4.6))*.5-.8;if(ahead>0&&Math.abs(projected.side-lane)<(c.width+(player.width||1.8))*.5+.25&&distance>Math.max(0,gap+Math.max(0,(player.speed||0)*Math.cos(wrap((player.heading??c.heading)-c.heading)))*dt)){distance=Math.max(0,gap+Math.max(0,(player.speed||0)*Math.cos(wrap((player.heading??c.heading)-c.heading)))*dt);c.speed=Math.min(c.speed,distance/dt);c.brake=true;}}
     if(distance>=end){
       const plan=c.plan??route(c),claim=holds.get(node);
       if(claim&&claim.id!==c.id){distance=0;c.speed=0;}
@@ -3917,7 +4021,7 @@ globalThis.RallyWorldTraffic=(()=>{
  }
  let instance,owner;
  function active(w){if(w!==owner){owner=w;instance=create(w);}return instance;}
- return {create,active,byType,locate};
+ return {create,active,byType,locate,paintFor};
 })();
 
 /* NPC mesh GPU renderer: one immutable indexed VAO per model with rigid wheel pivots. */
@@ -3937,23 +4041,37 @@ globalThis.RallyWorldTrafficRender=(()=>{
  `;
  const fs=`#version 300 es
  precision highp float;
- in vec3 P,N,C;flat in int part;in float ao;uniform vec3 eye,sun,ambient,key,air;uniform vec4 weather;
+ in vec3 P,N,C;flat in int part;in float ao;uniform vec3 eye,sun,ambient,key,air,paintTint;uniform vec4 weather;
  out vec4 outColor;
  void main(){vec3 v=normalize(eye-P),n=normalize(N);if(dot(n,v)<0.)n=-n;
  float ndl=max(0.,dot(sun,n)),ndv=max(0.,dot(n,v)),spec=max(0.,dot(n,normalize(sun+v)));
- vec3 color=pow(max(C,vec3(.005)),vec3(2.2));vec3 base=color*(ambient*(.58+.42*n.z)+key*ndl*.75)*ao;
- bool glossy=part==0||part==2||part==3;float rough=part==2?34.:part==3?24.:48.;
- vec3 coat=(ambient*.25+key*pow(spec,rough)*.38)*(glossy?(.19+.81*pow(1.-ndv,3.)):0.12);
- if(part==2)base=mix(base,pow(air,vec3(2.2))*.23,.28);
+ vec3 pigment=C;
+ // Only the actual painted body material is recoloured, preserving original
+ // lamps, trim, windows, wheels and fixed surface detail.
+ if(part==0&&dot(paintTint,vec3(1.))>.001){
+   float lightness=clamp(dot(C,vec3(.213,.715,.072))/.40,.74,1.22);
+   pigment=clamp(paintTint*lightness,vec3(.015),vec3(.95));
+ }
+ vec3 color=pow(max(pigment,vec3(.005)),vec3(2.2));
+ // Split painted pigment and dielectric clearcoat. A coherent sky/ground
+ // gradient follows curved panels instead of a flat grey highlight.
+ float skyFacing=.52+.48*n.z;vec3 base=color*(ambient*(.43+.57*skyFacing)+key*ndl*.82)*ao;
+ vec3 r=reflect(-v,n);float sky=smoothstep(-.22,.35,r.z),fres=pow(1.-ndv,5.);
+ bool painted=part==0,glass=part==2,metal=part==3;
+ float exponent=glass?100.:metal?36.:painted?56.:12.;
+ vec3 env=mix(ambient*.16,pow(air,vec3(2.2))*.92,sky);
+ float reflectance=painted?(.035+.20*fres):glass?(.10+.54*fres):metal?(.24+.26*fres):(.018+.045*fres);
+ vec3 coat=env*reflectance+(key*pow(spec,exponent))*(painted?.24:glass?.45:metal?.32:.025);
+ if(glass)base=mix(base*.72,env*.10,.38);
  if(part==9)base+=vec3(.47,.008,.003)*(weather.w>.5?2.1:.38+weather.x*.72);
  if(part==8)base+=vec3(.8,.88,1.)*weather.x*.49;
  vec3 rgb=base+coat;float fog=1.-exp(-(0.0004+.009*weather.y)*length(P-eye));rgb=mix(rgb,pow(air,vec3(2.2)),fog);
  ${'HDR_REPLACE'}outColor=vec4(rgb,1.);}
  `;
  async function load(){const ids=Object.keys(RallyWorldTraffic.byType);return Object.fromEntries(await Promise.all(ids.map(async id=>{
-   const res=await fetch('assets/world-traffic/'+id+'.json');if(!res.ok)throw Error('traffic manifest '+id);const meta=await res.json(),m=meta.npc||meta;
-   const packed=await fetch('assets/'+m.file);if(!packed.ok)throw Error('traffic model '+id);const raw=await packed.arrayBuffer();if(globalThis.crypto?.subtle){const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw)),v=>v.toString(16).padStart(2,'0')).join('');if(digest!==m.sha256)throw Error('traffic asset integrity '+id);}const blob=new Blob([raw]);
-   const bytes=await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();return [id,{meta,bytes}];
+   const res=await fetch('assets/world-traffic/'+id+'.json');if(!res.ok)throw Error('traffic manifest '+id);const meta=await res.json();
+   async function pack(m){const packed=await fetch('assets/'+m.file);if(!packed.ok)throw Error('traffic model '+id);const raw=await packed.arrayBuffer();if(globalThis.crypto?.subtle){const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw)),v=>v.toString(16).padStart(2,'0')).join('');if(digest!==m.sha256)throw Error('traffic asset integrity '+id);}const blob=new Blob([raw]);return await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();}
+   const [bytes,far]=await Promise.all([pack(meta.npc||meta),meta.npcFar?pack(meta.npcFar):null]);return [id,{meta,bytes,far}];
   })));}
  function create(gl,world,data,opts={}){
   const traffic=RallyWorldTraffic.active(world),models=new Map(),program=gl.createProgram();
@@ -3961,13 +4079,18 @@ globalThis.RallyWorldTrafficRender=(()=>{
    const shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));gl.attachShader(program,shader);gl.deleteShader(shader);
   }
   gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
-  const u=Object.fromEntries(['vp','pose','hubs','motion','eye','sun','ambient','key','air','weather'].map(n=>[n,gl.getUniformLocation(program,n)]));
-  for(const [id,{meta,bytes}] of Object.entries(data)){
+  const u=Object.fromEntries(['vp','pose','hubs','motion','eye','sun','ambient','key','air','paintTint','weather'].map(n=>[n,gl.getUniformLocation(program,n)]));
+  function upload(id,bytes,meta,expected){
    const v=new DataView(bytes),nv=v.getUint32(8,true),n=v.getUint32(12,true),stride=v.getUint32(20,true);
-   if(String.fromCharCode(...new Uint8Array(bytes,0,8))!=='FIRCAR01'||stride!==24||bytes.byteLength!==24+nv*stride+n*4)throw Error('invalid traffic mesh '+id);
+   if(String.fromCharCode(...new Uint8Array(bytes,0,8))!=='FIRCAR01'||stride!==24||nv!==expected.vertices||n!==expected.triangles*3||bytes.byteLength!==24+nv*stride+n*4)throw Error('invalid traffic mesh '+id);
    const vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(bytes,24,nv*stride),gl.STATIC_DRAW);
    for(const [i,size,type,offset] of [[0,3,gl.FLOAT,0],[1,4,gl.SHORT,12],[2,4,gl.UNSIGNED_BYTE,20]]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,size,type,i!==0,stride,offset);}
-   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(bytes,24+nv*stride,n),gl.STATIC_DRAW);models.set(id,{vao,count:n,meta});
+   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(bytes,24+nv*stride,n),gl.STATIC_DRAW);return {vao,count:n,meta};
+  }
+  for(const [id,{meta,bytes,far}] of Object.entries(data)){
+   // Previous trace fixtures supply only the close mesh; production always
+   // supplies both verified LODs whenever the manifest names a far file.
+   models.set(id,{near:upload(id,bytes,meta,meta.npc||meta),far:far?upload(id,far,meta,meta.npcFar):null});
   }
   gl.bindVertexArray(null);
   // One inexpensive soft ground contact per visible car, aligned to road
@@ -3989,13 +4112,13 @@ globalThis.RallyWorldTrafficRender=(()=>{
    if(!cars.length)return;
    gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
    gl.useProgram(sp);gl.bindVertexArray(null);gl.enable(gl.BLEND);gl.blendFunc(gl.ZERO,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.uniformMatrix4fv(su.vp,false,vp);
-   for(const c of cars){gl.uniform4f(su.pose,c.x,c.z,c.y,c.heading);gl.uniform4f(su.extent,c.width*.88,c.length*.64,Math.tan(c.pitch),w?(.50+.50*w.daylight):1);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
+   for(const c of cars){gl.uniform4f(su.pose,c.x,c.z,world.terrainHeight(c.x,c.z),c.heading);gl.uniform4f(su.extent,c.width*.88,c.length*.64,Math.tan(c.pitch),w?(.50+.50*w.daylight):1);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
    gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(program);gl.depthMask(true);gl.disable(gl.BLEND);gl.uniformMatrix4fv(u.vp,false,vp);
    gl.uniform3fv(u.eye,eye.slice(0,3));gl.uniform3fv(u.sun,w?.lightDir||[-.5,.45,.74]);gl.uniform3fv(u.ambient,w?.ambient||[.43,.49,.55]);gl.uniform3fv(u.key,w?.key||[1.04,.96,.86]);gl.uniform3fv(u.air,w?.air||[.59,.68,.77]);
    for(const c of cars){
-    const m=models.get(c.kind);if(!m)continue;
-    gl.uniform4f(u.pose,c.x,c.z,c.y+.035,c.heading);gl.uniform4f(u.hubs,m.meta.track,m.meta.half,m.meta.radius,0);gl.uniform3f(u.motion,c.roll%(2*Math.PI),-c.turn,c.pitch);
-    gl.uniform4f(u.weather,w?.lamps||0,w?.fog||0,w?.rain||0,c.brake?1:0);gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0);
+    const pair=models.get(c.kind);if(!pair)continue;const d2=(c.x-eye[0])**2+(c.z-eye[1])**2,limit=opts.small?55:68;const m=pair.far&&d2>limit*limit?pair.far:pair.near;
+    gl.uniform4f(u.pose,c.x,c.z,world.terrainHeight(c.x,c.z)+.035,c.heading);gl.uniform4f(u.hubs,m.meta.track,m.meta.half,m.meta.radius,0);gl.uniform3f(u.motion,c.roll%(2*Math.PI),-c.turn,c.pitch);
+    gl.uniform3fv(u.paintTint,c.tint||RallyWorldTraffic.paintFor(c.kind,c.id));gl.uniform4f(u.weather,w?.lamps||0,w?.fog||0,w?.rain||0,c.brake?1:0);gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0);
    }
    gl.bindVertexArray(null);
   }
@@ -4003,6 +4126,7 @@ globalThis.RallyWorldTrafficRender=(()=>{
  }
  return {load,create};
 })();
+
 
 var RallyStage=(()=>{
  const catalogue=[{"id":"ouninpohja","name":"Ouninpohja","event":"Rally Finland","country":"Finland","surface":"Fast gravel","condition":"Summer daylight","summary":"Thread a chain of blind crests in the Finnish forest, pass a yellow farmhouse and brake for the farm junction.","length":2160,"typ":"fin","grip":0.78,"rain":false,"marks":[[170,"First flying crest"],[565,"Yellow house crest"],[1207,"Farm junction"]],"preview":415,"palette":[[0.86,0.8,0.64],[0.43,0.53,0.26],[0.7,0.79,0.82],[0.28,0.49,0.68],[0.87,0.88,0.76]],"pack":"ouninpohja-b84de2abe3fcfb.bin.gz","sha":"b84de2abe3fcfb8e38baac8b73dab47a64438ffc9f174f817b30d0ef3c774716","path":"59.4,52.5 59.4,52.1 59.4,51.6 59.4,51.2 59.4,50.8 59.4,50.4 59.5,49.9 59.7,49.5 59.8,49.1 60.0,48.7 60.2,48.3 60.3,47.9 60.4,47.5 60.5,47.1 60.5,46.7 60.4,46.2 60.3,45.8 60.3,45.4 60.2,45.0 60.2,44.5 60.3,44.1 60.4,43.7 60.6,43.3 60.7,42.9 60.8,42.5 60.9,42.0 60.8,41.6 60.7,41.2 60.5,40.8 60.3,40.5 60.1,40.1 59.9,39.7 59.7,39.3 59.6,38.9 59.6,38.5 59.6,38.0 59.6,37.6 59.6,37.2 59.7,36.7 59.9,36.3 60.1,36.0 60.4,35.7 60.7,35.4 61.1,35.2 61.4,34.9 61.8,34.6 62.1,34.4 62.4,34.0 62.6,33.6 62.7,33.2 62.8,32.8 62.9,32.4 63.0,32.0 63.1,31.6 63.1,31.1 63.0,30.7 62.9,30.3 62.7,29.9 62.5,29.5 62.3,29.1 62.2,28.7 62.2,28.3 62.2,27.9 62.4,27.5 62.6,27.1 62.8,26.7 63.0,26.3 63.1,25.9 63.0,25.5 62.7,25.2 62.4,24.8 62.2,24.5 61.9,24.2 61.6,23.9 61.4,23.5 61.3,23.1 61.2,22.7 61.2,22.2 61.3,21.8 61.3,21.4 61.3,20.9 61.4,20.5 61.4,20.1 61.3,19.7 61.1,19.3 60.9,18.9 60.6,18.6 60.2,18.3 59.9,18.1 59.6,17.8 59.3,17.5 59.0,17.2 58.8,16.8 58.7,16.4 58.6,16.0 58.6,15.5 58.7,15.1 58.9,14.7 59.1,14.3 59.2,13.9 59.3,13.5 59.4,13.1 59.4,12.6 59.3,12.2 59.2,11.8 59.0,11.4 58.8,11.1 58.5,10.7 58.3,10.3 58.1,10.0 57.8,9.6 57.6,9.3 57.4,8.9 57.2,8.5 57.1,8.1 57.0,7.6 57.0,7.2 57.0,6.8 56.9,6.4 56.9,5.9 56.9,5.5","zones":[],"geometryVertices":269748,"instances":26482,"props":{"wrapped bales":7,"chevrons":1,"spectators":55,"gates":2,"buildings":2}},{"id":"fafe","name":"Fafe","event":"Rally de Portugal","country":"Portugal","surface":"Gravel / tarmac link","condition":"Sunny and dry","summary":"Drop from open scrubland onto the dark tarmac link at Confurco, then crest into the crowd-lined Fafe finish.","length":1880,"typ":"por","grip":0.73,"rain":false,"marks":[[786,"Confurco tarmac link"],[1763,"Pedra Sentada finish jump"]],"preview":1600,"palette":[[0.75,0.53,0.33],[0.52,0.48,0.23],[0.8,0.78,0.65],[0.28,0.54,0.77],[0.94,0.86,0.64]],"pack":"fafe-6882c63a6800fc.bin.gz","sha":"6882c63a6800fc3f78269ec79652ef3fc632aa21c8fec4bea272686f05f622e4","path":"62.4,52.5 62.4,52.0 62.4,51.5 62.4,51.0 62.4,50.5 62.4,49.9 62.4,49.4 62.2,48.9 62.0,48.5 61.7,48.1 61.4,47.7 61.1,47.3 60.7,46.9 60.5,46.4 60.3,46.0 60.2,45.4 60.3,44.9 60.3,44.4 60.4,43.9 60.5,43.4 60.5,42.9 60.6,42.4 60.8,41.9 61.0,41.5 61.4,41.1 61.8,40.8 62.2,40.5 62.6,40.2 63.1,39.9 63.4,39.6 63.6,39.1 63.8,38.6 63.8,38.1 63.8,37.6 63.7,37.1 63.7,36.6 63.7,36.1 63.6,35.6 63.3,35.1 63.0,34.7 62.7,34.3 62.3,34.0 62.0,33.6 61.8,33.1 61.7,32.6 61.9,32.1 62.1,31.7 62.3,31.2 62.5,30.7 62.6,30.2 62.7,29.7 62.8,29.2 62.8,28.7 62.8,28.2 62.8,27.7 62.8,27.2 62.6,26.7 62.3,26.3 61.9,26.0 61.4,25.8 60.9,25.6 60.5,25.4 60.0,25.2 59.5,25.0 59.1,24.8 58.7,24.4 58.4,24.0 58.2,23.5 58.0,23.1 57.8,22.6 57.7,22.1 57.6,21.6 57.6,21.1 57.7,20.6 57.9,20.1 58.1,19.6 58.3,19.2 58.5,18.7 58.6,18.2 58.7,17.7 58.6,17.2 58.4,16.7 58.2,16.3 57.9,15.8 57.6,15.4 57.3,15.0 57.1,14.5 56.8,14.1 56.7,13.6 56.6,13.1 56.6,12.6 56.6,12.1 56.6,11.6 56.7,11.1 56.8,10.6 56.9,10.0 56.9,9.5 56.8,9.0 56.7,8.5 56.6,8.0 56.5,7.5 56.4,7.0 56.4,6.5 56.3,6.0 56.2,5.5","zones":[[735,856,6]],"geometryVertices":236484,"instances":25387,"props":{"guardrail metres":68,"chevrons":1,"ridge turbines":9,"spectators":1236,"jump boards":12,"gates":2,"boulders":125}},{"id":"monte-lerno","name":"Monte Lerno","event":"Rally d’Italia Sardegna","country":"Italy","surface":"Rocky gravel","condition":"Dry and dusty","summary":"Pick a line through jagged granite and low Mediterranean scrub. Micky’s Jump hides its landing beyond the brow.","length":2050,"typ":"sar","grip":0.68,"rain":false,"marks":[[825,"Micky’s Jump"],[1508,"Rock-cut hairpin"]],"preview":655,"palette":[[0.72,0.53,0.41],[0.47,0.43,0.26],[0.8,0.72,0.6],[0.34,0.61,0.77],[0.93,0.81,0.6]],"pack":"monte-lerno-88ae04a80a3d0e.bin.gz","sha":"88ae04a80a3d0ed545df9cddff13b3ef55836e70de005cb6a6bc6f00b80a1f72","path":"56.0,52.5 56.0,52.0 56.0,51.5 56.0,51.0 56.0,50.4 56.0,49.9 56.2,49.4 56.4,49.0 56.7,48.6 57.0,48.2 57.3,47.7 57.6,47.3 57.8,46.9 57.9,46.3 57.8,45.8 57.6,45.4 57.4,44.9 57.3,44.4 57.2,43.9 57.3,43.4 57.6,43.0 57.9,42.5 58.2,42.1 58.5,41.7 58.8,41.3 59.3,41.1 59.8,41.0 60.3,41.0 60.8,41.0 61.3,41.0 61.8,40.8 62.1,40.4 62.2,39.9 62.2,39.4 62.3,38.8 62.3,38.3 62.3,37.8 62.4,37.3 62.7,36.9 63.1,36.6 63.6,36.3 63.9,35.9 64.0,35.4 64.0,34.9 63.9,34.4 63.9,33.9 63.8,33.4 63.8,32.9 63.8,32.4 63.7,31.9 63.7,31.4 63.5,30.9 63.2,30.4 62.8,30.1 62.4,29.9 61.9,29.6 61.5,29.4 61.1,29.0 60.9,28.6 60.8,28.1 60.9,27.6 61.1,27.1 61.2,26.6 61.3,26.1 61.5,25.6 61.8,25.1 62.1,24.8 62.5,24.5 62.9,24.2 63.4,23.9 63.7,23.5 63.9,23.0 63.8,22.5 63.7,22.0 63.5,21.5 63.4,21.1 63.2,20.6 63.0,20.1 62.7,19.7 62.3,19.4 61.8,19.2 61.4,18.9 60.9,18.7 60.5,18.4 60.3,17.9 60.5,17.5 60.8,17.1 61.1,16.7 61.4,16.3 61.7,15.9 62.1,15.4 62.2,15.0 62.1,14.5 61.8,14.1 61.5,13.7 61.1,13.4 60.7,13.0 60.4,12.6 60.1,12.2 60.0,11.7 59.9,11.2 59.9,10.7 60.0,10.1 60.0,9.6 60.0,9.1 60.0,8.6 60.0,8.1 59.9,7.6 59.7,7.1 59.4,6.7 59.0,6.4 58.6,6.1 58.2,5.8 57.8,5.5","zones":[],"geometryVertices":269500,"instances":27301,"props":{"fire lookout":1,"dry wall metres":120,"spectators":88,"chevrons":1,"gates":2,"boulders":560}},{"id":"turini-entrevaux","name":"Col de Turini / Entrevaux","event":"Rallye Monte-Carlo","country":"France","surface":"Tarmac / patchy ice","condition":"Alpine night","summary":"Climb stacked switchbacks in the headlights. Long shaded strips of ice cut the grip between clear asphalt stretches.","length":1960,"typ":"alp","grip":0.94,"rain":false,"marks":[[284,"First switchback"],[735,"Shaded ice"],[1555,"Summit approach"]],"preview":175,"palette":[[0.57,0.58,0.59],[0.39,0.47,0.42],[0.14,0.18,0.25],[0.055,0.09,0.17],[0.25,0.3,0.37]],"pack":"turini-entrevaux-9bca27817a15aa.bin.gz","sha":"9bca27817a15aa0231d3c6d3753dde86502a9852b70a62f567870fd24fdf13f7","path":"39.3,52.5 39.2,51.4 39.2,50.4 39.2,49.3 39.3,48.3 39.4,47.3 39.7,46.2 40.1,45.3 40.6,44.4 41.2,43.5 41.7,42.6 42.3,41.7 42.8,40.8 43.3,39.8 43.8,38.9 44.5,38.1 45.5,38.0 46.1,38.8 46.3,39.8 46.4,40.9 46.5,41.9 46.6,43.0 46.8,44.0 46.9,45.0 47.0,46.1 47.1,47.1 47.2,48.2 47.4,49.2 48.2,49.8 49.2,49.6 49.8,48.7 50.3,47.8 50.8,46.8 51.2,45.9 51.7,45.0 52.2,44.0 52.7,43.1 53.2,42.2 53.7,41.3 54.2,40.3 54.9,39.5 55.9,39.4 56.6,40.1 57.0,41.1 57.2,42.1 57.5,43.1 57.9,44.1 58.2,45.1 58.5,46.1 58.7,47.1 59.0,48.1 59.4,49.1 60.0,49.9 61.0,50.2 62.0,50.0 62.9,49.5 63.8,48.9 64.7,48.3 65.5,47.7 66.3,47.0 67.0,46.2 67.4,45.2 67.7,44.2 68.0,43.2 68.3,42.2 68.6,41.2 68.9,40.2 69.2,39.2 69.7,38.2 70.4,37.5 71.4,37.1 72.4,37.0 73.5,36.9 74.5,36.9 75.6,36.8 76.6,36.7 77.7,36.5 78.6,36.0 79.3,35.2 79.6,34.2 79.8,33.2 80.0,32.1 80.1,31.1 80.2,30.1 80.3,29.0 80.4,28.0 80.4,26.9 80.2,25.9 79.8,24.9 79.3,24.0 78.7,23.1 78.1,22.2 77.6,21.3 77.3,20.3 77.3,19.3 77.5,18.2 78.0,17.3 78.5,16.4 79.0,15.5 79.5,14.6 80.0,13.6 80.5,12.7 80.7,11.7 80.8,10.6 80.6,9.6 80.4,8.5 80.1,7.5 79.8,6.5 79.6,5.5","zones":[[122,170,6],[425,489,8],[660,815,10],[1100,1200,12],[1482,1559,10],[1735,1842,10]],"geometryVertices":316504,"instances":10483,"props":{"guardrail metres":1336,"dry wall metres":348,"spectators":130,"flares":3,"gates":2,"buildings":6}},{"id":"vargasen","name":"Vargåsen","event":"Rally Sweden","country":"Sweden","surface":"Packed snow / ice","condition":"Winter daylight","summary":"Follow the dark studded ruts between ploughed banks and snow-dusted spruce. Colin’s Crest rises over an open glade.","length":2240,"typ":"swe","grip":0.57,"rain":false,"marks":[[360,"Winter sweep"],[985,"Colin’s Crest"],[1815,"Last rise"]],"preview":812,"palette":[[0.89,0.92,0.95],[0.76,0.83,0.87],[0.73,0.81,0.88],[0.35,0.54,0.7],[0.88,0.92,0.96]],"pack":"vargasen-7bf9a75311c966.bin.gz","sha":"7bf9a75311c966decc412b0b8756be190690c933d33ec9eab5c987d3ddb02310","path":"64.4,52.5 64.5,52.1 64.5,51.7 64.5,51.2 64.5,50.8 64.4,50.4 64.3,50.0 64.2,49.6 64.0,49.2 63.8,48.8 63.6,48.5 63.3,48.2 63.0,47.9 62.7,47.6 62.4,47.3 62.1,47.0 61.8,46.6 61.6,46.3 61.3,45.9 61.2,45.6 61.0,45.2 60.9,44.7 60.9,44.3 60.8,43.9 60.8,43.5 60.7,43.1 60.6,42.7 60.6,42.2 60.6,41.8 60.7,41.4 60.8,41.0 61.0,40.6 61.1,40.2 61.3,39.8 61.6,39.5 61.8,39.1 61.9,38.7 62.1,38.3 62.3,37.9 62.3,37.5 62.3,37.1 62.3,36.7 62.2,36.3 62.0,35.9 61.9,35.5 61.7,35.1 61.5,34.7 61.4,34.3 61.2,33.9 61.0,33.5 60.9,33.1 60.8,32.7 60.7,32.3 60.8,31.9 60.9,31.5 61.0,31.1 61.1,30.7 61.2,30.2 61.4,29.8 61.5,29.4 61.6,29.0 61.7,28.6 61.8,28.2 61.8,27.8 61.7,27.4 61.7,27.0 61.5,26.6 61.4,26.1 61.3,25.7 61.2,25.3 61.0,24.9 60.8,24.6 60.6,24.2 60.3,23.9 60.0,23.7 59.6,23.4 59.2,23.2 58.9,23.0 58.5,22.8 58.1,22.6 57.7,22.4 57.4,22.2 57.1,21.9 56.8,21.6 56.5,21.3 56.4,20.9 56.2,20.5 56.0,20.1 55.9,19.7 55.7,19.3 55.6,18.9 55.5,18.5 55.5,18.1 55.6,17.6 55.8,17.3 56.0,16.9 56.2,16.5 56.5,16.2 56.7,15.9 57.0,15.5 57.2,15.2 57.4,14.8 57.6,14.4 57.7,14.0 57.7,13.6 57.7,13.2 57.7,12.7 57.6,12.3 57.5,11.9 57.5,11.5 57.4,11.1 57.3,10.7 57.3,10.2 57.3,9.8 57.4,9.4 57.5,9.0 57.6,8.6 57.8,8.2 57.9,7.8 58.1,7.4 58.3,7.0 58.5,6.7 58.6,6.3 58.8,5.9 59.0,5.5","zones":[[398,477,8],[1134,1225,10]],"geometryVertices":359352,"instances":13950,"props":{"spectators":387,"gates":2}},{"id":"panzerplatte","name":"Panzerplatte","event":"Rallye Deutschland","country":"Germany","surface":"Tarmac","condition":"Overcast","summary":"Brake on the continuous weathered asphalt for square junctions. Rough hinkelsteins mark the edges and resurfaced stretches change the grip.","length":2000,"typ":"ger","grip":0.84,"rain":false,"marks":[[360,"Tarmac junction"],[817,"Right junction"],[1380,"Stone-lined cut"]],"preview":220,"palette":[[0.57,0.55,0.48],[0.44,0.48,0.29],[0.61,0.68,0.71],[0.43,0.53,0.61],[0.75,0.76,0.73]],"pack":"panzerplatte-0f7188b598981b.bin.gz","sha":"0f7188b598981bccaeb1108201de81975a2f99e6e64021deb2098b244180eb5c","path":"54.3,52.5 54.2,51.8 54.2,51.1 54.1,50.4 54.1,49.8 54.1,49.1 54.1,48.4 54.1,47.7 54.1,47.0 54.4,46.4 54.7,45.8 55.0,45.1 55.3,44.5 55.6,43.9 55.9,43.3 56.2,42.7 56.5,42.1 56.8,41.4 57.1,40.8 57.4,40.2 57.4,39.5 57.0,39.0 56.4,38.7 55.7,38.4 55.1,38.1 54.5,37.8 53.9,37.4 53.3,37.1 52.7,36.8 52.1,36.5 51.4,36.2 50.8,35.9 50.2,35.6 49.6,35.4 49.0,35.0 48.6,34.5 48.7,33.8 49.0,33.2 49.3,32.5 49.5,31.9 49.8,31.3 50.1,30.6 50.4,30.0 50.7,29.4 51.0,28.8 51.4,28.3 52.1,28.1 52.7,28.3 53.4,28.5 54.0,28.8 54.6,29.1 55.2,29.4 55.9,29.7 56.5,30.0 57.1,30.3 57.8,30.5 58.4,30.3 58.8,29.7 59.1,29.1 59.4,28.5 59.8,27.9 60.1,27.3 60.4,26.7 60.7,26.1 61.0,25.4 61.5,24.9 62.1,24.7 62.8,24.8 63.5,24.9 64.1,25.0 64.8,25.2 65.5,25.3 66.1,25.5 66.8,25.6 67.5,25.8 68.2,26.0 68.8,26.1 69.4,25.8 69.8,25.2 70.0,24.6 70.2,23.9 70.4,23.3 70.6,22.6 70.8,21.9 71.0,21.3 71.1,20.6 71.3,19.9 71.4,19.3 71.2,18.6 70.7,18.1 70.1,17.7 69.6,17.3 69.0,16.9 68.4,16.5 67.9,16.1 67.3,15.7 66.8,15.3 66.6,14.6 66.7,14.0 67.1,13.3 67.4,12.7 67.7,12.1 68.0,11.5 68.3,10.9 68.6,10.3 68.7,9.6 68.7,8.9 68.7,8.2 68.6,7.5 68.5,6.9 68.4,6.2 68.3,5.5","zones":[[562,736,7],[1272,1360,6],[1683,1814,9]],"geometryVertices":244320,"instances":16277,"props":{"chevrons":9,"gates":2,"hinkelsteins":229}},{"id":"sweet-lamb","name":"Sweet Lamb","event":"Rally GB","country":"Wales","surface":"Wet gravel","condition":"Rain and low cloud","summary":"Dive into the open bowl, cross a shallow splash and climb back through a wet, heather-lined Welsh hillside.","length":1800,"typ":"wal","grip":0.64,"rain":true,"marks":[[620,"Bowl jump"],[840,"Water splash"],[1254,"Moorland climb"]],"preview":525,"palette":[[0.49,0.4,0.32],[0.46,0.47,0.28],[0.51,0.59,0.63],[0.41,0.49,0.55],[0.66,0.69,0.69]],"pack":"sweet-lamb-33945f25ff1fa8.bin.gz","sha":"33945f25ff1fa8797add2bb41994a72d3213bfb3fd613b90160e59ac31be7749","path":"58.5,52.5 58.5,51.9 58.6,51.4 58.6,50.8 58.6,50.2 58.5,49.7 58.4,49.1 58.1,48.6 57.8,48.1 57.6,47.6 57.3,47.1 57.0,46.6 56.8,46.1 56.7,45.6 56.8,45.0 57.0,44.5 57.2,44.0 57.5,43.5 57.7,42.9 57.9,42.4 57.9,41.8 57.7,41.3 57.5,40.8 57.2,40.3 56.9,39.8 56.7,39.3 56.6,38.7 56.6,38.1 56.7,37.6 57.0,37.1 57.3,36.6 57.7,36.2 58.0,35.7 58.4,35.3 58.8,34.9 59.3,34.6 59.8,34.4 60.4,34.3 60.9,34.1 61.5,33.9 62.0,33.7 62.4,33.3 62.5,32.8 62.4,32.2 62.1,31.7 61.9,31.2 61.7,30.7 61.5,30.1 61.5,29.6 61.7,29.0 61.9,28.5 62.3,28.1 62.7,27.6 63.0,27.2 63.3,26.7 63.5,26.2 63.4,25.6 63.1,25.1 62.8,24.6 62.5,24.2 62.2,23.7 61.9,23.2 61.4,22.9 61.0,22.5 60.4,22.3 59.9,22.2 59.3,22.1 58.8,21.9 58.3,21.7 57.8,21.4 57.4,21.0 57.1,20.5 56.9,20.0 56.8,19.4 56.7,18.9 56.6,18.3 56.5,17.8 56.5,17.2 56.6,16.6 56.8,16.1 57.2,15.7 57.5,15.2 57.9,14.8 58.4,14.4 58.8,14.0 59.1,13.6 59.3,13.0 59.3,12.5 59.2,11.9 58.9,11.4 58.7,10.9 58.4,10.4 58.2,9.9 57.9,9.4 57.7,8.8 57.7,8.3 57.7,7.7 57.8,7.2 57.9,6.6 58.0,6.0 58.2,5.5","zones":[[814,858,7]],"geometryVertices":225616,"instances":25028,"props":{"spectators":144,"footbridge":1,"gates":2,"buildings":1}}];
@@ -4590,7 +4714,7 @@ function coverage(d,near,far){
 const textureSets={"common":{"peopleMap":"scenery/fans-add49c8d852fa6.webp","vergeMap":"scenery/tufts-bd35abdda3d6f0.webp","rockMap":"scenery/stone-6a65085fccd80e.webp","shingleMap":"scenery/shingle-3f5f5cf461f030.webp","houseScan":"scenery/architecture-detail-401ef568b4f063.webp"},"stages":{"fir":{"skyMap":"scenery/sky-fir-50f8ffaddf42a7.jpg","skyRadiance":"scenery/radiance-fir-bd5922c06500b9.png","roadScan":"scenery/worn_asphalt-b3806a37d4c7cd.jpg","groundMap":"scenery/leaves_forest_ground-93e26a4cdb258c.webp"},"fin":{"skyMap":"scenery/sky-fin-1fdccfc7c45db0.jpg","skyRadiance":"scenery/radiance-fin-16f8cd0ef9a1c6.png","roadScan":"scenery/gravel_road-3876f62cee93e7.jpg","groundMap":"scenery/aerial_grass_rock-dd6e57b77ce3d2.webp"},"por":{"skyMap":"scenery/sky-por-445ff3f44f3e83.jpg","skyRadiance":"scenery/radiance-por-34720c3359de80.png","roadScan":"scenery/gravelly_sand-76adbb7f6c2122.jpg","groundMap":"scenery/aerial_grass_rock-dd6e57b77ce3d2.webp"},"sar":{"skyMap":"scenery/sky-sar-b9f97342922448.jpg","skyRadiance":"scenery/radiance-sar-37d35f59402bc7.png","roadScan":"scenery/rocky_trail_02-9ccf4592ef94ac.jpg","groundMap":"scenery/dry_ground_rocks-93b2e436351d10.webp"},"alp":{"skyMap":"scenery/sky-alp-bb16ae47408209.jpg","roadScan":"scenery/worn_asphalt-b3806a37d4c7cd.jpg","groundMap":"scenery/stone-6a65085fccd80e.webp"},"swe":{"skyMap":"scenery/sky-swe-9995ec58883e95.jpg","skyRadiance":"scenery/radiance-swe-0e2b82f183ddf9.png","roadScan":"scenery/snow_04-8961135a63822c.jpg","groundMap":"scenery/snow_03-32f93f1a0835c1.webp"},"ger":{"skyMap":"scenery/sky-ger-b1f4138add7307.jpg","skyRadiance":"scenery/radiance-ger-e2e597c1dfd883.png","roadScan":"scenery/worn_asphalt-b3806a37d4c7cd.jpg","groundMap":"scenery/aerial_grass_rock-dd6e57b77ce3d2.webp"},"wal":{"skyMap":"scenery/sky-wal-badf11ae6e2392.jpg","skyRadiance":"scenery/radiance-wal-62d21dedebc44e.png","roadScan":"scenery/brown_mud_rocks_01-c45abe0b8ceddc.jpg","groundMap":"scenery/aerial_grass_rock-dd6e57b77ce3d2.webp"}}};
 function maps(stage){
  const k=stage?.typ||"fir";
- return {...textureSets.common,...textureSets.stages[k]};
+ return {...textureSets.common,...textureSets.stages[k],...(stage?.world?{roadScan:"openworld/world-surfaces-v62.webp"}:{})};
 }
 // Sun vector in game space, skylight in shadow, direct gain, aerial tint,
 // extinction, panorama rotation. The overcast stages use a broad high light.
@@ -9526,7 +9650,7 @@ async function loadCockpitPack(){
 }
 async function Vs(r){
  let e=0,t={},world=RallyWorld.enabled(),selected=world?RallyStage.find("ouninpohja"):RallyStage.active();
- const visual=[...new Set(Object.values(RallyStage.maps(selected)))];
+ const visual=[...new Set(Object.values(RallyStage.maps(world?{...selected,world:true}:selected)))];
  const requested=Ri.concat(visual,RallyStage.sedan.file);if(RallyStage.sedan.paint)requested.push(RallyStage.sedan.paint);
  if(globalThis.BUNDLE){
   await Promise.all(requested.map(async n=>{t[n]=await kl(n);r(++e/requested.length)}));
@@ -10232,16 +10356,66 @@ function rallyMsaaSamples(gl,format,width,height,software,touch){
    heightfield and road graph. GPU buffers have a strict residency budget. */
 (function(root,factory){const api=factory();if(typeof module!=="undefined"&&module.exports)module.exports=api;root.WorldRender=api;})(globalThis,()=>{
 "use strict";
-const TILE=256,STEP=8,COARSE=32,FAR=64,TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t;
+const TILE=256,STEP=8,COARSE=32,FAR=64,SHOULDER=3.6,TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t;
 const hash=(x,z,s=0)=>{let i=Math.imul(x|0,1597334677)^Math.imul(z|0,3812015801)^Math.imul(s|0,974711);i=Math.imul(i^(i>>>16),2246822519);return ((i^(i>>>13))>>>0)/4294967296;};
 const palette={snow:[.83,.87,.91],alpine:[.46,.47,.42],forest:[.28,.36,.20],meadow:[.43,.50,.25],desert:[.65,.45,.27],canyon:[.60,.30,.16],farmland:[.48,.52,.26]};
 const roadColours={tarmac:[.26,.28,.30],wet:[.22,.24,.25],gravel:[.55,.46,.34],dirt:[.59,.38,.22],sand:[.69,.49,.30],snow:[.69,.74,.78],ice:[.45,.58,.65]};
 const roadTag={tarmac:50,wet:51,gravel:52,dirt:53,sand:54,snow:55,ice:56};
-const caches=new WeakMap, assetsByWorld=new WeakMap;
+const caches=new WeakMap, assetsByWorld=new WeakMap, featureCaches=new WeakMap,heightCaches=new WeakMap,junctionPlanes=new WeakMap;
 function tileKey(x,z){return x+":"+z;}
-function landHeight(world,x,z){const raw=world.rawHeight(x,z),rh=world.roadHeight(x,z),reach=80+Math.min(1250,Math.abs(raw-rh)*3.8),r=world.nearestRoad(x,z,reach+6);if(!r)return raw;const h=world.terrainHeight(x,z,r,raw),d=r.distance-r.width*.5,t=clamp((d-3)/6,0,1);return lerp(Math.min(h,r.y-.32),h,t*t*(3-2*t));}
+function noise2(x,z,size,seed){const u=x/size,v=z/size,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,t=a*a*(3-2*a),q=b*b*(3-2*b);return lerp(lerp(hash(i,j,seed),hash(i+1,j,seed),t),lerp(hash(i,j+1,seed),hash(i+1,j+1,seed),t),q);}
+function uncachedLandHeight(world,x,z){
+ const raw=world.rawHeight(x,z),rh=world.roadHeight(x,z),reach=80+Math.min(1250,Math.abs(raw-rh)*3.8),r=world.nearestRoad(x,z,reach+6),base=world.terrainHeight(x,z,r,raw),junction=world.junctionAt?.(x,z,40);
+ let bed=base;
+ function cut(y,d,margin=9){const t=clamp((d-3)/margin,0,1);bed=Math.min(bed,lerp(Math.min(base,y-.38),base,t*t*(3-2*t)));}
+ if(r)cut(r.y,r.distance-r.width*.5,7.5);
+ if(junction){
+  const jd=Math.hypot(x-junction.x,z-junction.z);cut(apronHeight(world,junction,x,z),jd-junction.radius,12);
+  // Use a union of every nearby ribbon's bed, not merely whichever
+  // centerline happens to be closest. At wide/narrow T/X junctions the
+  // nearest narrow road can leave a grass triangle inside a wide arm.
+  for(const seg of world.querySegments(x-30,z-30,x+30,z+30)){
+   const a=seg.a,b=seg.b,dx=b.x-a.x,dz=b.z-a.z,l2=dx*dx+dz*dz;if(l2<1e-6)continue;const t=clamp(((x-a.x)*dx+(z-a.z)*dz)/l2,0,1),px=a.x+t*dx,pz=a.z+t*dz,d=Math.hypot(x-px,z-pz)-seg.edge.width*.5;
+   if(d<16)cut(lerp(a.y,b.y,t),d,10);
+  }
+ }
+ return bed;
+}
+// Height is immutable for a geographically seeded world. Many adjacent
+// road vertices, fine/coarse cells and verge blades reuse the same lattice
+// vertices; cache those exact integer samples, bounded to 120k entries.
+function landHeight(world,x,z){if(x%STEP||z%STEP)return uncachedLandHeight(world,x,z);let c=heightCaches.get(world);if(!c){c=new Map;heightCaches.set(world,c);}const key=(x/STEP+4096)*8192+z/STEP+4096,value=c.get(key);if(value!==undefined)return value;const h=uncachedLandHeight(world,x,z);if(c.size>=120000)c.delete(c.keys().next().value);c.set(key,h);return h;}
 function lattice(world,x,z,step=STEP){const ax=Math.floor(x/step)*step,az=Math.floor(z/step)*step,tx=(x-ax)/step,tz=(z-az)/step,h=(a,b)=>landHeight(world,a,b);const a=h(ax,az),b=h(ax+step,az),c=h(ax+step,az+step),d=h(ax,az+step);return tx>=tz?a+(b-a)*tx+(c-b)*tz:a+(c-d)*tx+(d-a)*tz;}
-function driveHeight(world,x,z){const s=world.sample(x,z);return s.onRoad?(s.road?.y??world.terrainHeight(x,z))+.035:lattice(world,x,z);}
+// Shared contact surface. Every off-road wheel uses this exact same
+// continuous shoulder profile as the visible shoulder mesh. The buried
+// terrain remains underneath the road to prevent grass z-fighting.
+function junctionPlane(world,j){let cache=junctionPlanes.get(world);if(!cache){cache=new Map;junctionPlanes.set(world,cache);}let plane=cache.get(j.id);if(plane)return plane;
+ let xx=.08,xz=0,zz=.08,xh=0,zh=0;
+ for(const a of j.arms||[]){const edge=world.edges[a.edgeId]||world.edges.find(e=>e.id===a.edgeId);if(!edge)continue;const p=a.reverse?edge.points.slice().reverse():edge.points,q=p.find(v=>Math.hypot(v.x-j.x,v.z-j.z)>=13)||p.at(-1),dx=q.x-j.x,dz=q.z-j.z,len=Math.hypot(dx,dz);if(len<.1)continue;const u=dx/len,v=dz/len,h=(q.y-j.y)/len;xx+=u*u;xz+=u*v;zz+=v*v;xh+=u*h;zh+=v*h;}
+ const det=xx*zz-xz*xz||1,gx=(xh*zz-zh*xz)/det,gz=(zh*xx-xh*xz)/det,l=Math.hypot(gx,gz),k=l>.24?.24/l:1;plane=[gx*k,gz*k];cache.set(j.id,plane);return plane;}
+function apronHeight(world,j,x,z){const g=junctionPlane(world,j);return j.y+g[0]*(x-j.x)+g[1]*(z-j.z);}
+function roadSupport(world,x,z){
+ const r=world.nearestRoad(x,z,28),j=world.junctionAt?.(x,z,SHOULDER+14);let d=r?r.distance-r.width*.5:Infinity,y=r?.y;
+ if(j){const jd=Math.hypot(x-j.x,z-j.z)-j.radius,plane=apronHeight(world,j,x,z);if(jd<=0)return {d:jd,y:plane,junction:j,road:r};
+  d=Math.min(d,jd);let nearby=new Map;
+  // Weight branch grades continuously in the overlap, instead of
+  // selecting an abrupt nearest-arm height on an angular bisector.
+  for(const seg of world.querySegments(x-22,z-22,x+22,z+22)){const a=seg.a,b=seg.b,dx=b.x-a.x,dz=b.z-a.z,l=dx*dx+dz*dz;if(l<1e-6)continue;const t=clamp(((x-a.x)*dx+(z-a.z)*dz)/l,0,1),dist=Math.hypot(x-a.x-t*dx,z-a.z-t*dz),dd=dist-seg.edge.width*.5,h=lerp(a.y,b.y,t);
+   if(dd<d)d=dd;const old=nearby.get(seg.edge.id);if(!old||dist<old.dist)nearby.set(seg.edge.id,{dist,h});
+  }
+  let num=0,den=0;for(const e of nearby.values()){const w=1/(1+Math.pow(e.dist/2.8,4));num+=w*e.h;den+=w;}
+  const u=clamp(jd/13,0,1),f=u*u*(3-2*u),s=clamp(jd/15,0,1),g=s*s*(3-2*s),soft=den>1e-9?num/den:(r?.y??plane),road=lerp(soft,r?.y??soft,g);
+  y=lerp(plane,road,f);
+ }
+ return {d,y,road:r,junction:j};
+}
+function driveHeight(world,x,z){
+ const support=roadSupport(world,x,z);
+ if(support.y===undefined||support.d>=SHOULDER)return lattice(world,x,z);
+ const road=support.y+.035;if(support.d<=0)return road;
+ const u=clamp(support.d/SHOULDER,0,1),f=u*u*(3-2*u);
+ return lerp(road,lattice(world,x,z),f);
+}
 function normal(a,b,c){const ax=b[0]-a[0],ay=b[1]-a[1],az=b[2]-a[2],bx=c[0]-a[0],by=c[1]-a[1],bz=c[2]-a[2],x=ay*bz-az*by,y=az*bx-ax*bz,z=ax*by-ay*bx,len=Math.hypot(x,y,z)||1;return [x/len,y/len,z/len];}
 function quad(out,pts,cols,uv,tag,morph=null,norms=null){const n=normal(pts[0],pts[1],pts[2]);for(let k=0;k<4;k++){const v=pts[k];out.push(...v,...(norms?norms[k]:n),...uv[k],...(Array.isArray(cols[0])?cols[k]:cols),tag,morph?morph[k]:0);}}
 function flattenAsset(out,asset,o){const f=(typeof RallyWorldAssets!=='undefined'?RallyWorldAssets:globalThis.RallyWorldAssets)?.transform;if(!f||!asset)return;const src=f(asset,o.x,o.z,o.y,o.heading,o.scale,o.tint);for(let j=0;j<src.length;j+=12)out.push(...src.subarray(j,j+12),0);}
@@ -10255,31 +10429,93 @@ function proxyAsset(out,asset,o){
  if(o.kind==='house'){const r1=p(lo[0],(lo[1]+hi[1])*.5,hi[2]),r2=p(hi[0],(lo[1]+hi[1])*.5,hi[2]);quad(out,[e,f,r2,r1],[.37,.25,.20],uv,17);quad(out,[j,r1,r2,g],[.37,.25,.20],uv,17);quad(out,[e,r1,j,j],col,uv,17);quad(out,[f,g,r2,r2],col,uv,17);}
  else {const r=p((lo[0]+hi[0])*.5,(lo[1]+hi[1])*.5,hi[2]);for(const q of [[e,f,r,r],[f,g,r,r],[g,j,r,r],[j,e,r,r]])quad(out,q,col,uv,17);}
 }
-function colour(world,x,z,y){const mix=world.biomeMix(x,z);let c=[0,0,0],sum=0;for(const [b,w] of Object.entries(mix)){const p=palette[b]||palette.meadow;for(let j=0;j<3;j++)c[j]+=p[j]*w;sum+=w;}if(!sum)c=palette[world.biomeAt(x,z)]||palette.meadow;else c=c.map(v=>v/sum);const mul=.91+.16*hash(Math.floor(x/48),Math.floor(z/48),7)+.04*Math.sin(x*.013+z*.019);return c.map(v=>v*mul);}
-function houses(world){let c=caches.get(world);if(c)return c;const houseTiles=new Map,houses=[];for(const s of world.settlements||[]){const radius=clamp(s.radius||220,100,550),count=Math.min(25,Math.max(8,Math.floor(radius/22)));for(let j=0;j<count;j++){const a=hash(s.x,s.z,j+10)*TAU,r=35+hash(s.z,s.x,j+40)*(radius-35),x=s.x+Math.sin(a)*r,z=s.z+Math.cos(a)*r;const near=world.nearestRoad(x,z,150);if(near&&near.distance<19)continue;if(world.lakeAt?.(x,z)?.water)continue;const biome=world.biomeAt(x,z),o={x,z,y:world.terrainHeight(x,z),kind:"house",biome,variant:Math.floor(hash(x,z,91)*6),heading:a,scale:.85+hash(x,z,93)*.30,tint:.9+hash(x,z,94)*.16,r:5};if(houses.some(h=>Math.hypot(h.x-x,h.z-z)<16))continue;houses.push(o);const key=tileKey(Math.floor(x/TILE),Math.floor(z/TILE));if(!houseTiles.has(key))houseTiles.set(key,[]);houseTiles.get(key).push(o);}}c={houses,houseTiles};caches.set(world,c);return c;}
-function assetName(o,assets){const names=Object.keys(assets||{});if(o.kind==='house'){const desert=o.biome==='desert'||o.biome==='canyon';const selected=names.filter(n=>desert?/^desert_(adobe|stepped|oasis|roadside|canyon|terracotta)/.test(n):!n.startsWith('desert_'));return selected[o.variant%Math.max(1,selected.length)];}return o.asset;}
-function features(world,ix,iz, assets){let out=[];for(const o of houses(world).houseTiles.get(tileKey(ix,iz))||[]){const n=assetName(o,assets),a=assets[n];out.push({...o,asset:n,bounds:a?.bounds||[[-5,-5,0],[5,5,6]]});}
- for(let k=0;k<(world.biomeAt((ix+.5)*TILE,(iz+.5)*TILE)==='forest'?108:36);k++){const x=(ix+hash(ix,iz,k*3+101))*TILE,z=(iz+hash(ix,iz,k*3+102))*TILE,b=world.biomeAt(x,z);const U=hash(ix,iz,k*3+103);if(world.lakeAt?.(x,z)?.water)continue;const road=world.nearestRoad(x,z,24);if(road&&road.distance<(road.edge?.width||8)*.55+4)continue;if(out.some(o=>o.kind==='house'&&Math.hypot(o.x-x,o.z-z)<10))continue;const density={snow:.15,alpine:.28,forest:.94,meadow:.44,desert:.34,canyon:.32}[b]||.32;if(U>density)continue;const scale=.74+hash(ix,iz,k+600)*.62,heading=hash(ix,iz,k+700)*TAU,y=world.terrainHeight(x,z);
+function colour(world,x,z){const m=world.biomeMix(x,z);return [m.snow||0,(m.desert||0)+(m.canyon||0),m.forest||0];}
+function biomeUV(world,x,z){const m=world.biomeMix(x,z);return [m.alpine||0,m.canyon||0];}
+function houses(world){let c=caches.get(world);if(c)return c;const houseTiles=new Map,houses=[];
+ function add(s,x,z,a,frontage){const near=world.nearestRoad(x,z,90),clearance=frontage?10.4:12.5;if(near&&near.distance<near.width*.5+clearance)return false;if(world.lakeAt?.(x,z)?.water||world.junctionAt?.(x,z,8)||houses.some(h=>Math.hypot(h.x-x,h.z-z)<16.5))return false;
+  const biome=world.biomeAt(x,z),y=world.terrainHeight(x,z),along=[world.terrainHeight(x+4,z),world.terrainHeight(x-4,z),world.terrainHeight(x,z+4),world.terrainHeight(x,z-4)];if(Math.max(...along)-Math.min(...along)>3.1)return false;
+  const o={x,z,y,kind:"house",biome,variant:Math.floor(hash(x,z,91)*6),heading:frontage&&near?Math.atan2(near.z-z,near.x-x):a,scale:.85+hash(x,z,93)*.30,tint:.9+hash(x,z,94)*.16,r:5,frontage,settlementId:s.id};houses.push(o);const key=tileKey(Math.floor(x/TILE),Math.floor(z/TILE));if(!houseTiles.has(key))houseTiles.set(key,[]);houseTiles.get(key).push(o);return true;}
+ for(const s of world.settlements||[]){const radius=clamp(s.radius||220,100,550),count=Math.min(25,Math.max(8,Math.floor(radius/22))),start=houses.length;
+  // Village main street: drive past the fronts of modest houses, not a
+  // ring of randomly oriented buildings stranded far from the road.
+  const candidates=world.querySegments(s.x-radius,s.z-radius,s.x+radius,s.z+radius).map(e=>{const x=(e.a.x+e.b.x)*.5,z=(e.a.z+e.b.z)*.5;return {e,x,z,d:Math.hypot(x-s.x,z-s.z)}}).filter(c=>c.d<radius*.93).sort((a,b)=>a.d-b.d);
+  for(const {e,x,z,d} of candidates){if(houses.length-start>=Math.ceil(count*.72))break;const dx=e.b.x-e.a.x,dz=e.b.z-e.a.z,l=Math.hypot(dx,dz);if(l<.01)continue;for(const sign of [-1,1]){const nX=-dz/l*sign,nZ=dx/l*sign,off=e.edge.width*.5+12+4*hash(e.edge.id,Math.round(e.a.distance),sign+77);add(s,x+nX*off,z+nZ*off,Math.atan2(-nZ,-nX),true);}}
+  for(let j=0;j<count*2&&houses.length-start<count;j++){const a=hash(s.x,s.z,j+10)*TAU,r=35+hash(s.z,s.x,j+40)*(radius-35),x=s.x+Math.sin(a)*r,z=s.z+Math.cos(a)*r;add(s,x,z,a,false);}
+ }
+ c={houses,houseTiles};caches.set(world,c);return c;}
+function assetName(o,assets){const names=Object.keys(assets||{});if(o.kind==='house'){const desert=o.biome==='desert'||o.biome==='canyon';const selected=names.filter(n=>desert?/^desert_(adobe|stepped|oasis|roadside|canyon|terracotta)/.test(n):!n.startsWith('desert_')&&!n.startsWith('prop_'));return selected[o.variant%Math.max(1,selected.length)];}return o.asset;}
+function features(world,ix,iz, assets, options={}){let bucket=featureCaches.get(world);if(!bucket||bucket.assets!==assets){bucket={assets,tiles:new Map};featureCaches.set(world,bucket);}const key=tileKey(ix,iz)+(options.far?':far':':near'),cached=bucket.tiles.get(key);if(cached){bucket.tiles.delete(key);bucket.tiles.set(key,cached);return cached;}let out=[];for(const o of houses(world).houseTiles.get(tileKey(ix,iz))||[]){const n=assetName(o,assets),a=assets[n];out.push({...o,asset:n,bounds:a?.bounds||[[-5,-5,0],[5,5,6]]});}
+ const middle=world.biomeAt((ix+.5)*TILE,(iz+.5)*TILE),budget=options.far?36:middle==='forest'?320:middle==='meadow'?100:middle==='alpine'?86:middle==='snow'?60:55;
+ for(let k=0;k<budget;k++){const x=(ix+hash(ix,iz,k*3+101))*TILE,z=(iz+hash(ix,iz,k*3+102))*TILE,b=world.biomeAt(x,z);const U=hash(ix,iz,k*3+103);if(world.lakeAt?.(x,z)?.water)continue;const road=world.nearestRoad(x,z,24);if(road&&road.distance<(road.edge?.width||8)*.55+4)continue;if(out.some(o=>o.kind==='house'&&Math.hypot(o.x-x,o.z-z)<10))continue;const grove=clamp(.27+1.12*noise2(x,z,170,95),.15,1.05),density={snow:.23,alpine:.38,forest:.96,meadow:.44,desert:.38,canyon:.34}[b]||.32;if(U>density*(b==='forest'||b==='meadow'||b==='alpine'?grove:1))continue;const scale=.67+hash(ix,iz,k+600)*.92,heading=hash(ix,iz,k+700)*TAU,y=world.terrainHeight(x,z);
  if(b==='desert'||b==='canyon'){const types=b==='canyon'?['desert_sandstone_boulder','desert_sandstone_tower','desert_dry_scrub']:['desert_saguaro_tall','desert_saguaro_small','desert_agave','desert_dry_scrub','desert_sandstone_boulder'];const a=types[Math.floor(hash(ix,iz,k+800)*types.length)];out.push({x,z,y,kind:a.includes('stone')?'rock':'plant',asset:a,scale,heading,tint:.85+hash(ix,iz,k+900)*.3,r:a.includes('tower')?2:a.includes('boulder')?1:.3});}
  else {const group=b==='snow'?Math.floor(hash(ix,iz,k+800)*3):Math.floor(hash(ix,iz,k+800)*10);out.push({x,z,y,kind:'tree',group,scale,heading,tint:.85+hash(ix,iz,k+900)*.28,r:.34*scale});}}
- return out;}
-function colliders(world,x,z,radius=8){const out=[],assets=assetsByWorld.get(world)||{};for(let ix=Math.floor((x-radius)/TILE);ix<=Math.floor((x+radius)/TILE);ix++)for(let iz=Math.floor((z-radius)/TILE);iz<=Math.floor((z+radius)/TILE);iz++)for(const o of features(world,ix,iz,assets))if(Math.hypot(o.x-x,o.z-z)<radius+o.r&&(o.kind!=='plant'))out.push(o);return out;}
-function makeTerrain(world,ix,iz,step){const out=[],x0=ix*TILE,z0=iz*TILE,N=TILE/step+1,grid=[],coarse=new Map;function h(a,b){const k=tileKey(a,b);if(!coarse.has(k))coarse.set(k,landHeight(world,a,b));return coarse.get(k);}function coarseHeight(x,z){const a=Math.floor(x/COARSE)*COARSE,b=Math.floor(z/COARSE)*COARSE,u=(x-a)/COARSE,v=(z-b)/COARSE,A=h(a,b),B=h(a+COARSE,b),C=h(a+COARSE,b+COARSE),D=h(a,b+COARSE);return u>=v?A+(B-A)*u+(C-B)*v:A+(C-D)*u+(D-A)*v;}for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=x0+i*step,z=z0+j*step,y=landHeight(world,x,z),m=step===STEP?coarseHeight(x,z)-y:0;grid.push({x,z,y,m,c:colour(world,x,z,y)});}
- for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const v=[grid[j*N+i],grid[j*N+i+1],grid[(j+1)*N+i+1],grid[(j+1)*N+i]];const norms=v.map(p=>{const i=Math.round((p.x-x0)/step),j=Math.round((p.z-z0)/step),l=grid[j*N+Math.max(0,i-1)],r=grid[j*N+Math.min(N-1,i+1)],d=grid[Math.max(0,j-1)*N+i],u=grid[Math.min(N-1,j+1)*N+i],nx=(l.y-r.y)/Math.max(step,r.x-l.x),ny=(d.y-u.y)/Math.max(step,u.z-d.z),n=Math.hypot(nx,ny,1);return[nx/n,ny/n,1/n]});quad(out,v.map(p=>[p.x,p.z,p.y-.065]),v.map(p=>p.c),v.map(p=>[p.x*.1,p.z*.1]),2,v.map(p=>p.m),norms);}
+ // Dense roadside trees in actual forest corridors. Every candidate is
+ // anchored to a segment ID and stable tile, so collision and rendering
+ // never depend on camera position or tile load order.
+ if(!options.far&&(middle==='forest'||middle==='meadow'||middle==='alpine'))for(const seg of world.querySegments(ix*TILE-32,iz*TILE-32,(ix+1)*TILE+32,(iz+1)*TILE+32)){
+  const e=seg.edge,a=seg.a,b=seg.b,d=Math.hypot(b.x-a.x,b.z-a.z);if(d<.5)continue;const dx=(b.x-a.x)/d,dz=(b.z-a.z)/d,mx=(a.x+b.x)*.5,mz=(a.z+b.z)*.5,biome=world.biomeAt(mx,mz);
+  for(const side of [-1,1]){const id=Math.round(a.distance||0),seed=hash(e.id,id,side+190);if(seed>(biome==='forest'?.86:biome==='alpine'?.26:biome==='meadow'?.13:0))continue;
+   const off=e.width*.5+5.8+7.5*hash(e.id,id,side+299),x=mx-side*dz*off,z=mz+side*dx*off;if(Math.floor(x/TILE)!==ix||Math.floor(z/TILE)!==iz||world.lakeAt?.(x,z)?.water||world.junctionAt?.(x,z,4))continue;
+   const nr=world.nearestRoad(x,z,45);if(nr&&nr.distance<nr.width*.5+4.1)continue;if(out.some(o=>Math.hypot(o.x-x,o.z-z)<(o.kind==='house'?13:4.2)))continue;
+   const scale=.85+.42*hash(e.id,id,side+600),g=Math.floor(hash(e.id,id,side+829)*10),y=world.terrainHeight(x,z);out.push({x,z,y,kind:'tree',group:g,scale,heading:seed*TAU,tint:.85+.29*hash(e.id,id,side+999),r:.34*scale});
+  }
+ }
+ if(!options.far&&globalThis.WorldProps)for(const v of globalThis.WorldProps.candidates(world,ix,iz,assets,out,houses(world).houses,(w,x,z)=>driveHeight(w,x,z)))out.push(v);
+ bucket.tiles.set(key,out);while(bucket.tiles.size>640)bucket.tiles.delete(bucket.tiles.keys().next().value);return out;}
+function colliders(world,x,z,radius=8){const out=[],assets=assetsByWorld.get(world)||{};for(let ix=Math.floor((x-radius)/TILE);ix<=Math.floor((x+radius)/TILE);ix++)for(let iz=Math.floor((z-radius)/TILE);iz<=Math.floor((z+radius)/TILE);iz++)for(const o of features(world,ix,iz,assets))if(Math.hypot(o.x-x,o.z-z)<radius+o.r&&(o.kind!=='plant'))out.push(o);if(globalThis.WorldRoadside)for(const o of globalThis.WorldRoadside.colliders(world,x,z,radius))out.push(o);return out;}
+function makeTerrain(world,ix,iz,step){const out=[],x0=ix*TILE,z0=iz*TILE,N=TILE/step+1,grid=[],coarse=new Map;function h(a,b){const k=tileKey(a,b);if(!coarse.has(k))coarse.set(k,landHeight(world,a,b));return coarse.get(k);}function coarseHeight(x,z){const a=Math.floor(x/COARSE)*COARSE,b=Math.floor(z/COARSE)*COARSE,u=(x-a)/COARSE,v=(z-b)/COARSE,A=h(a,b),B=h(a+COARSE,b),C=h(a+COARSE,b+COARSE),D=h(a,b+COARSE);return u>=v?A+(B-A)*u+(C-B)*v:A+(C-D)*u+(D-A)*v;}for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=x0+i*step,z=z0+j*step,y=landHeight(world,x,z),m=step===STEP?coarseHeight(x,z)-y:0;grid.push({x,z,y,m,c:colour(world,x,z),u:biomeUV(world,x,z)});}
+ for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const v=[grid[j*N+i],grid[j*N+i+1],grid[(j+1)*N+i+1],grid[(j+1)*N+i]];const norms=v.map(p=>{const i=Math.round((p.x-x0)/step),j=Math.round((p.z-z0)/step),l=grid[j*N+Math.max(0,i-1)],r=grid[j*N+Math.min(N-1,i+1)],d=grid[Math.max(0,j-1)*N+i],u=grid[Math.min(N-1,j+1)*N+i],nx=(l.y-r.y)/Math.max(step,r.x-l.x),ny=(d.y-u.y)/Math.max(step,u.z-d.z),n=Math.hypot(nx,ny,1);return[nx/n,ny/n,1/n]});quad(out,v.map(p=>[p.x,p.z,p.y-.065]),v.map(p=>p.c),v.map(p=>p.u),2,v.map(p=>p.m),norms);}
  // The local lake polygon is tessellated in the same grid. Bank cells are
  // refined deterministically; only the water surface uses the fixed level.
  for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const x=x0+(i+.5)*step,z=z0+(j+.5)*step,L=world.lakeAt?.(x,z);if(!L?.water)continue;const p=[[x-step/2,z-step/2],[x+step/2,z-step/2],[x+step/2,z+step/2],[x-step/2,z+step/2]];if(p.some(q=>!world.lakeAt?.(...q)?.water))continue;quad(out,p.map(q=>[...q,L.lake.level+.015]),[.16,.29,.36],p.map(q=>[q[0]*.1,q[1]*.1]),59);}
  return out;}
-function makeRoad(world,ix,iz){const out=[],x0=ix*TILE,z0=iz*TILE;for(const seg of world.querySegments(x0-30,z0-30,x0+TILE+30,z0+TILE+30)){const {edge,a,b}=seg;if(Math.floor((a.x+b.x)/(2*TILE))!==ix||Math.floor((a.z+b.z)/(2*TILE))!==iz)continue;const A=edge.points,idx=A.indexOf(a),prev=A[Math.max(0,idx-1)]||a,next=A[Math.min(A.length-1,idx+2)]||b;const side=(p,q)=>{const dx=q.x-p.x,dz=q.z-p.z,l=Math.hypot(dx,dz)||1;return[-dz/l,dx/l];},sa=side(prev,b),sb=side(a,next),width=(edge.width||7)*.5,tag=roadTag[edge.surface]||50,col=roadColours[edge.surface]||roadColours.tarmac;const pos=(p,n,d)=>[p.x+n[0]*d,p.z+n[1]*d,p.y+.055];for(const [l,r,t,c] of [[-width-1.25,-width,57,[.42,.36,.26]],[-width,0,tag,col],[0,width,tag,col],[width,width+1.25,57,[.42,.36,.26]]]){const pts=[pos(a,sa,l),pos(b,sb,l),pos(b,sb,r),pos(a,sa,r)];quad(out,pts,[c[0],c[1],edge.major?1:0],[[l/width,a.distance],[l/width,b.distance],[r/width,b.distance],[r/width,a.distance]],t,pts.map(p=>lattice(world,p[0],p[1],COARSE)+.26-p[2]));}}
+const surfaceOrder=['tarmac','wet','gravel','dirt','sand','snow','ice'];
+function roadWeights(world,edge,p){const m=world.roadTransition?.(edge,p.distance||0)?.weights||{[edge.surface]:1};return normalizeWeights(m,edge.surface);}
+function normalizeWeights(m,fallback='tarmac'){const w=surfaceOrder.map(k=>Math.max(0,m?.[k]||0)),sum=w.reduce((a,b)=>a+b,0);if(sum<1e-6){w[Math.max(0,surfaceOrder.indexOf(fallback))]=1;return w;}return w.map(v=>v/sum);}
+function makeRoad(world,ix,iz){const out=[];out.transition=[];const x0=ix*TILE,z0=iz*TILE;
+ const junctions=(world.junctions||[]).filter(j=>j.x>=x0-24&&j.x<=x0+TILE+24&&j.z>=z0-24&&j.z<=z0+TILE+24);
+ const fade=p=>{let f=1;for(const j of junctions){const d=Math.hypot(p.x-j.x,p.z-j.z),t=clamp((d-j.radius-1)/9,0,1);f=Math.min(f,t*t*(3-2*t));}return f;}
+ for(const seg of world.querySegments(x0-40,z0-40,x0+TILE+40,z0+TILE+40)){
+  const {edge,a,b}=seg;if(Math.floor((a.x+b.x)/(2*TILE))!==ix||Math.floor((a.z+b.z)/(2*TILE))!==iz)continue;
+  const A=edge.points,idx=A.indexOf(a),prev=A[Math.max(0,idx-1)]||a,next=A[Math.min(A.length-1,idx+2)]||b;
+  const side=(p,q)=>{const dx=q.x-p.x,dz=q.z-p.z,l=Math.hypot(dx,dz)||1;return[-dz/l,dx/l];},sa=side(prev,b),sb=side(a,next),width=(edge.width||7)*.5,tag=roadTag[edge.surface]||50,shoulder=tag===55||tag===56?58:57,edgeWidth=SHOULDER,lanes=edge.lanes||2,wa=roadWeights(world,edge,a),wb=roadWeights(world,edge,b);
+  const pos=(p,n,d)=>{const x=p.x+n[0]*d,z=p.z+n[1]*d,t=clamp((Math.abs(d)-width)/edgeWidth,0,1);return [x,z,driveHeight(world,x,z)+lerp(.020,.014,t)];},mark=(p)=>edge.major||tag<=51?fade(p):0;
+  const pointAt=t=>({x:lerp(a.x,b.x,t),z:lerp(a.z,b.z,t),y:lerp(a.y,b.y,t),distance:lerp(a.distance,b.distance,t)}),wm=roadWeights(world,edge,pointAt(.5)),changing=wa.some((v,i)=>Math.abs(v-wb[i])>.001||Math.abs(v-wm[i])>.001),steps=changing?Math.max(1,Math.ceil((b.distance-a.distance)/2.8)):1;
+  for(let k=0;k<steps;k++){const u=k/steps,v=(k+1)/steps,p=pointAt(u),q=pointAt(v),s0=[lerp(sa[0],sb[0],u),lerp(sa[1],sb[1],u)],s1=[lerp(sa[0],sb[0],v),lerp(sa[1],sb[1],v)],wp=changing?roadWeights(world,edge,p):wa,wq=changing?roadWeights(world,edge,q):wb;
+   const bands=[[-width,0,tag],[0,width,tag]];for(let k=0;k<6;k++){const a=width+edgeWidth*k/6,b=width+edgeWidth*(k+1)/6;bands.push([-b,-a,shoulder],[a,b,shoulder]);}
+   const col=(v,p)=>{const m=world.biomeMix(v[0],v[1]);return [width,(m.desert||0)+(m.canyon||0),m.snow||0];};
+   for(const [l,r,t] of bands){
+    const pts=[pos(p,s0,l),pos(q,s1,l),pos(q,s1,r),pos(p,s0,r)];const colours=t===shoulder?[col(pts[0],p),col(pts[1],q),col(pts[2],q),col(pts[3],p)]:[[width,lanes,mark(p)],[width,lanes,mark(q)],[width,lanes,mark(q)],[width,lanes,mark(p)]];quad(out,pts,colours,[[l/width,p.distance],[l/width,q.distance],[r/width,q.distance],[r/width,p.distance]],t,pts.map(p=>lattice(world,p[0],p[1],COARSE)+.26-p[2]));out.transition.push(...wp,...wq,...wq,...wp);
+   }
+  }
+ }
+ // Every authored junction is a continuous paved/gravel apron exactly
+ // matching the physics disk. Small ring facets form round corners rather
+ // than square overlapping ribbon ends. Markings terminate before it.
+ for(const j of junctions){if(Math.floor(j.x/TILE)!==ix||Math.floor(j.z/TILE)!==iz)continue;
+  const tag=roadTag[j.surface]||50,R=j.radius,count=40,z=j.y+.075,base=[j.x,j.z,z],c=[-R,0,0],wm=normalizeWeights(world.surfaceBlend?.(j.x,j.z,null,j)?.weights,j.surface),point=a=>{const x=j.x+R*Math.cos(a),z=j.z+R*Math.sin(a);return [x,z,apronHeight(world,j,x,z)+.075];};
+  const ringTag=tag===55||tag===56?58:57;
+  const ringPoint=(a,r)=>{if(r===R)return point(a);const x=j.x+r*Math.cos(a),z=j.z+r*Math.sin(a),t=clamp((r-R)/SHOULDER,0,1);return [x,z,driveHeight(world,x,z)+lerp(.026,.014,t)];};
+  for(let k=0;k<count;k++){
+   const a=k*TAU/count,b=(k+1)*TAU/count,p=point(a),q=point(b),v=[base,p,q,base];quad(out,v,c,v.map(p=>[Math.hypot(p[0]-j.x,p[1]-j.z)/R,p[1]-j.z]),tag,v.map(p=>lattice(world,p[0],p[1],COARSE)+.29-p[2]));out.transition.push(...wm,...wm,...wm,...wm);
+   // Rounded apron ring follows the same drive surface through the
+   // 3.6m shoulder. Do not overlay the actual approach road ribbons.
+   for(let step=0;step<6;step++){const ri=R+SHOULDER*step/6,ro=R+SHOULDER*(step+1)/6,mid=(a+b)*.5,r=(ri+ro)*.5,mx=j.x+r*Math.cos(mid),mz=j.z+r*Math.sin(mid),near=world.nearestRoad(mx,mz,20);if(near&&near.distance<near.width*.5+.12)continue;
+    const ring=[ringPoint(a,ri),ringPoint(a,ro),ringPoint(b,ro),ringPoint(b,ri)],cols=ring.map(v=>{const m=world.biomeMix(v[0],v[1]);return [-R,(m.desert||0)+(m.canyon||0),m.snow||0];});
+    quad(out,ring,cols,ring.map(v=>[Math.hypot(v[0]-j.x,v[1]-j.z)/R,v[1]-j.z]),ringTag,ring.map(v=>lattice(world,v[0],v[1],COARSE)+.26-v[2]));out.transition.push(...wm,...wm,...wm,...wm);
+   }
+  }
+ }
  return out;}
-function makeMesh(gl,data){if(!data.length)return null;let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<data.length;i+=13)for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],data[i+j]-(j===2?Math.abs(data[i+12]):0));hi[j]=Math.max(hi[j],data[i+j]+(j===2?Math.abs(data[i+12]):0));}const vao=gl.createVertexArray(),vbo=gl.createBuffer(),ibo=gl.createBuffer(),verts=new Float32Array(data),n=verts.length/52,indices=new Uint32Array(n*6);for(let i=0;i<n;i++)indices.set([i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3],i*6);gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,verts,gl.STATIC_DRAW);let off=0;for(const [i,len] of [3,3,2,3,1,1].entries()){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,len,gl.FLOAT,false,52,off);off+=len*4;}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);return{vao,vbo,ibo,count:indices.length,bytes:verts.byteLength+indices.byteLength,quads:n,bounds:[0,0,...lo,...hi]};}
+function makeMesh(gl,data){if(!data.length)return null;let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<data.length;i+=13)for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],data[i+j]-(j===2?Math.abs(data[i+12]):0));hi[j]=Math.max(hi[j],data[i+j]+(j===2?Math.abs(data[i+12]):0));}const vao=gl.createVertexArray(),vbo=gl.createBuffer(),ibo=gl.createBuffer(),weighted=data.transition?.length===data.length/13*7,stride=weighted?20:13,verts=new Float32Array(data.length/13*stride),n=data.length/52,indices=new Uint32Array(n*6);
+ if(weighted){for(let i=0;i<data.length/13;i++){for(let j=0;j<13;j++)verts[i*stride+j]=data[i*13+j];for(let j=0;j<7;j++)verts[i*stride+13+j]=data.transition[i*7+j];}}else verts.set(data);for(let i=0;i<n;i++)indices.set([i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3],i*6);gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,verts,gl.STATIC_DRAW);let off=0;for(const [i,len] of (weighted?[3,3,2,3,1,1,4,3]:[3,3,2,3,1,1]).entries()){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,len,gl.FLOAT,false,stride*4,off);off+=len*4;}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);return{vao,vbo,ibo,count:indices.length,bytes:verts.byteLength+indices.byteLength,quads:n,bounds:[0,0,...lo,...hi]};}
 function create(gl,world,loaded,params={}){const assets=loaded['world.assets']||loaded['world-assets.json']||loaded.worldAssets||{};assetsByWorld.set(world,assets);const small=params.small,tiles=new Map,plantBuffer=gl.createBuffer(),stats={tiles:0,quads:0,bytes:0,draws:0},farRadius=4100,nearRadius=small?650:850;let frame=null,cx=0,cz=0,tick=0;
  function drop(m){if(!m)return;gl.deleteBuffer(m.vbo);gl.deleteBuffer(m.ibo);gl.deleteVertexArray(m.vao);}
- function load(ix,iz,detail){const key=tileKey(ix,iz),dist=Math.hypot((ix+.5)*TILE-cx,(iz+.5)*TILE-cz);let tile=tiles.get(key),full=dist<(tile?.full?1750:1450),fine=dist<(tile?.fine?820:630);if(!tile){tile={ix,iz,stamp:tick,step:detail,terrain:makeMesh(gl,makeTerrain(world,ix,iz,detail)),road:makeMesh(gl,makeRoad(world,ix,iz)),features:features(world,ix,iz,assets)};tiles.set(key,tile);}else if(tile.step!==detail){drop(tile.terrain);tile.terrain=makeMesh(gl,makeTerrain(world,ix,iz,detail));tile.step=detail;}if(tile.full!==full||tile.fine!==fine){drop(tile.objects);const o=[];for(const el of tile.features)if(el.asset){if((el.kind==='house'?full:fine))flattenAsset(o,assets[el.asset],el);else if(el.kind==='house'||el.asset==='desert_sandstone_tower')proxyAsset(o,assets[el.asset],el);}tile.objects=makeMesh(gl,o);tile.full=full;tile.fine=fine;}tile.stamp=tick;return tile;}
+ function load(ix,iz,detail){const key=tileKey(ix,iz),dist=Math.hypot((ix+.5)*TILE-cx,(iz+.5)*TILE-cz);let tile=tiles.get(key),full=dist<(tile?.full?1750:1450),fine=dist<(tile?.fine?820:630),flora=dist<(tile?.flora?(small?1960:2370):(small?1720:2120));if(!tile){tile={ix,iz,stamp:tick,step:detail,terrain:makeMesh(gl,makeTerrain(world,ix,iz,detail)),road:makeMesh(gl,makeRoad(world,ix,iz)),features:features(world,ix,iz,assets,{far:!flora}),flora};tiles.set(key,tile);}else if(tile.step!==detail){drop(tile.terrain);tile.terrain=makeMesh(gl,makeTerrain(world,ix,iz,detail));tile.step=detail;}if(tile.flora!==flora){tile.features=features(world,ix,iz,assets,{far:!flora});tile.flora=flora;tile.full=undefined;}if(tile.full!==full||tile.fine!==fine){drop(tile.objects);const o=[];for(const el of tile.features)if(el.asset){if((el.kind==='house'?full:fine))flattenAsset(o,assets[el.asset],el);else if(el.kind==='house'||el.asset==='desert_sandstone_tower')proxyAsset(o,assets[el.asset],el);}if(fine&&globalThis.WorldVerge)for(const v of globalThis.WorldVerge.geometry(world,ix,iz,(w,x,z)=>driveHeight(w,x,z),{small}))o.push(v);if(full&&globalThis.WorldRoadside)for(const v of globalThis.WorldRoadside.geometry(world,ix,iz,(w,x,z)=>driveHeight(w,x,z),{small}))o.push(v);if(fine&&globalThis.WorldProps)for(const v of globalThis.WorldProps.accessGeometry(world,ix,iz,houses(world).houses,(w,x,z)=>driveHeight(w,x,z)))o.push(v);tile.objects=makeMesh(gl,o);tile.full=full;tile.fine=fine;}tile.stamp=tick;return tile;}
  let pending=[];
  function prepare(f){frame=f;cx=f.probeWorldOrigin?.[0]??f.eye[0];cz=f.probeWorldOrigin?.[1]??f.eye[1];const ix=Math.floor(cx/TILE),iz=Math.floor(cz/TILE),residentRadius=farRadius+370,span=Math.ceil(residentRadius/TILE),changed=!tick||ix!==prepare.ix||iz!==prepare.iz;
  if(changed){prepare.ix=ix;prepare.iz=iz;tick++;
- const req=[];for(let a=ix-span;a<=ix+span;a++)for(let b=iz-span;b<=iz+span;b++){const x=(a+.5)*TILE,z=(b+.5)*TILE,d=Math.hypot(x-cx,z-cz);if(d>residentRadius||x<world.bounds.minX-TILE||x>world.bounds.maxX+TILE||z<world.bounds.minZ-TILE||z>world.bounds.maxZ+TILE)continue;const key=tileKey(a,b),existing=tiles.get(key),detail=d<nearRadius?STEP:COARSE;if(existing){existing.stamp=tick;if(existing.step===detail&&existing.full===(d<(existing.full?1750:1450))&&existing.fine===(d<(existing.fine?820:630)))continue;}req.push([d,a,b,detail]);}req.sort((a,b)=>a[0]-b[0]);pending=req;
+ const req=[];for(let a=ix-span;a<=ix+span;a++)for(let b=iz-span;b<=iz+span;b++){const x=(a+.5)*TILE,z=(b+.5)*TILE,d=Math.hypot(x-cx,z-cz);if(d>residentRadius||x<world.bounds.minX-TILE||x>world.bounds.maxX+TILE||z<world.bounds.minZ-TILE||z>world.bounds.maxZ+TILE)continue;const key=tileKey(a,b),existing=tiles.get(key),detail=d<nearRadius?STEP:COARSE;if(existing){existing.stamp=tick;if(existing.step===detail&&existing.full===(d<(existing.full?1750:1450))&&existing.fine===(d<(existing.fine?820:630))&&existing.flora===(d<(existing.flora?(small?1960:2370):(small?1720:2120))))continue;}req.push([d,a,b,detail]);}req.sort((a,b)=>a[0]-b[0]);pending=req;
  // On initial entry establish the entire visible terrain before the first
  // frame. Afterwards, prefetch the outer ring incrementally, while keeping
  // already resident tiles outside the visible footprint through each turn.
@@ -10289,34 +10525,506 @@ function create(gl,world,loaded,params={}){const assets=loaded['world.assets']||
  function bind(program,matrix,pass){gl.useProgram(program.p);if(program.u.vp)gl.uniformMatrix4fv(program.u.vp,false,matrix);if(program.u.passKind)gl.uniform1i(program.u.passKind,pass);if(program.u.worldOrigin)gl.uniform4f(program.u.worldOrigin,cx,cz,0,0);}
  function visible(t,matrix,pass){const x=(t.ix+.5)*TILE,z=(t.iz+.5)*TILE,d=Math.hypot(x-cx,z-cz);if(pass===3)return d<440;if(pass===1||pass===2)return d<1100;return d<farRadius+TILE;}
  function draw(program,matrix,pass){bind(program,matrix,pass);stats.draws=0;const stage=typeof RallyStage!=='undefined'?RallyStage:null,planes=stage?.landscapePlanes(matrix,new Float64Array(24),5);for(const t of tiles.values()){if(!visible(t,matrix,pass))continue;for(const m of [t.terrain,t.road,t.objects])if(m&&(!planes||stage.insideLandscape(m.bounds,planes))){gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0);stats.draws++;}}}
- function drawPlants(mesh,card,matrix,pass,f,cfg){const groups=Array.from({length:10},()=>[]),cards=[],stage=typeof RallyStage!=='undefined'?RallyStage:null,planes=stage?.landscapePlanes(matrix,new Float64Array(24),8);for(const t of tiles.values()){if(!visible(t,matrix,pass))continue;for(const p of t.features){if(p.kind!=='tree'||planes&&!stage.insidePlant(planes,p.x,p.z,p.y,10,1,28))continue;const d=Math.hypot(p.x-cx,p.z-cz),a=p.heading,s=p.scale,data=[p.x,p.z,p.y,0,s*Math.cos(a),s*Math.sin(a),s,1,p.tint,p.tint,p.tint,1];if(d<180&&pass!==1||pass===3){groups[p.group].push(...data);}else if(card&&d<1200){const c=cfg.cardMeta[p.group];if(c)cards.push(...data,c[0],c[1],c[2],p.group+.25);}}}
+ function drawPlants(mesh,card,matrix,pass,f,cfg){const groups=Array.from({length:10},()=>[]),cards=[],vergeCards=[],stage=typeof RallyStage!=='undefined'?RallyStage:null,planes=stage?.landscapePlanes(matrix,new Float64Array(24),8);for(const t of tiles.values()){if(!visible(t,matrix,pass))continue;for(const p of t.features){if(p.kind!=='tree'||planes&&!stage.insidePlant(planes,p.x,p.z,p.y,10,1,28))continue;const d=Math.hypot(p.x-cx,p.z-cz),a=p.heading,s=p.scale,data=[p.x,p.z,p.y,0,s*Math.cos(a),s*Math.sin(a),s,1,p.tint,p.tint,p.tint,1];if(d<120&&pass!==1||pass===3&&d<190){groups[p.group].push(...data);}else if(card&&d<(small?1480:1860)){const c=cfg.cardMeta[p.group];if(c)cards.push(...data,c[0],c[1],c[2],p.group+.25);}}}
+ // Reuse the established WRC scan-based ground-cover card shader. The
+ // world uses its own deterministic verge placement and a separate 4-vertex
+ // strip draw, rather than submitting cards as multi-panel tree crowns.
+ if(card&&globalThis.WorldVerge&&pass!==3){const near=small?130:200,far=small?205:295;
+  for(const t of tiles.values()){if(!visible(t,matrix,pass)||Math.hypot((t.ix+.5)*TILE-cx,(t.iz+.5)*TILE-cz)>far+Math.SQRT2*TILE*.5)continue;
+   const source=t.vergeCards??=(globalThis.WorldVerge.cards(world,t.ix,t.iz,(w,x,z)=>driveHeight(w,x,z),{small}));
+   for(let i=0;i<source.length;i+=16){const x=source[i],z=source[i+1],y=source[i+2],d=Math.hypot(x-cx,z-cz);
+    if(d>=far||planes&&!stage.insidePlant(planes,x,z,y,2,0,2))continue;let fade=1-clamp((d-near)/(far-near),0,1);fade=fade*fade*(3-2*fade);
+    const row=source.slice(i,i+16);const scale=.26+.74*fade;row[4]*=scale;row[5]*=scale;row[6]*=scale;vergeCards.push(...row);
+   }
+  }
+ }
  const attributes=(n,stride)=>{for(let k=0;k<n;k++){gl.enableVertexAttribArray(5+k);gl.vertexAttribPointer(5+k,4,gl.FLOAT,false,stride,k*16);gl.vertexAttribDivisor(5+k,1);}};
  if(card&&cards.length){bind(card,matrix,pass);gl.bindVertexArray(cfg.cardVAO);gl.bindBuffer(gl.ARRAY_BUFFER,plantBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(cards),gl.DYNAMIC_DRAW);attributes(4,64);gl.drawArraysInstanced(gl.TRIANGLES,0,pass===0?(small?36:48):24,cards.length/16);}
+ if(card&&vergeCards.length){bind(card,matrix,pass);gl.bindVertexArray(cfg.cardVAO);gl.bindBuffer(gl.ARRAY_BUFFER,plantBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vergeCards),gl.DYNAMIC_DRAW);attributes(4,64);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,vergeCards.length/16);}
  bind(mesh,matrix,pass);gl.bindVertexArray(cfg.plantVAO);gl.bindBuffer(gl.ARRAY_BUFFER,plantBuffer);for(let i=0;i<groups.length;i++){if(!groups[i].length)continue;const meta=cfg.plantMeta[i];if(!meta)continue;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(groups[i]),gl.DYNAMIC_DRAW);attributes(3,48);gl.drawArraysInstanced(gl.TRIANGLES,meta[0],meta[1],groups[i].length/12);}}
  return{prepare,draw,drawPlants,stats,colliders:(x,z,r)=>colliders(world,x,z,r)};}
-function vertexShader(src){if(!src.includes('layout(location=4) in float surface;')||src.includes('layout(location=5)')||!src.includes('P=point;N=norm;'))return src;return src.replace('layout(location=4) in float surface;','layout(location=4) in float surface;\nlayout(location=5) in float coarseDelta;uniform vec4 worldOrigin;').replace('P=point;N=norm;','P=point;N=norm;P.z+=coarseDelta*smoothstep(385.,540.,length(P.xy-worldOrigin.xy));');}
-function shade(program,src){if(program!=='Forest floor')return src;const start=src.indexOf('if(tag==2){'),end=src.indexOf('}else if(tag==22||tag==27){',start);if(start<0||end<0)throw Error('World terrain shader material layout changed');return src.slice(0,start)+`if(tag==2){
- vec3 scan=texture(groundMap,P.xy*.23).rgb;vec3 detail=texture(grit,P.xy*.71).rgb;
- float broad=texture(grit,P.xy*.014).g,terrainPatch=texture(grit,P.xy*.055).r;
- float soilPatch=smoothstep(.54,.81,.56*terrainPatch+.44*broad)*smoothstep(.22,.55,C.g-C.r+.30);
- vec3 bare=vec3(.37,.29,.17)*(.78+.40*scan.g);
- c=mix(C,bare,soilPatch*.58)*(.56+.65*scan.g+.24*detail.r)*(.74+.48*broad);
- c*=.96+.13*texture(grit,P.xy*2.2).g;
+function vertexShader(src){if(!src.includes('layout(location=4) in float surface;')||src.includes('layout(location=5)')||!src.includes('P=point;N=norm;'))return src;return src.replace('layout(location=4) in float surface;','layout(location=4) in float surface;\nlayout(location=5) in float coarseDelta;layout(location=6) in vec4 roadA;layout(location=7) in vec3 roadB;out vec4 worldRoadA;out vec3 worldRoadB;uniform vec4 worldOrigin;').replace('P=point;N=norm;','P=point;N=norm;worldRoadA=roadA;worldRoadB=roadB;P.z+=coarseDelta*smoothstep(385.,540.,length(P.xy-worldOrigin.xy));');}
+// Original WRC colour and light shaders remain untouched; only these world
+// material branches are replaced. The atlas occupies the existing roadScan
+// texture unit, not an additional unit on mobile GPUs.
+const worldGLSL=`
+uniform sampler2D roadScan;in vec4 worldRoadA;in vec3 worldRoadB;
+vec3 worldScan(vec2 p,int tile){
+ vec2 cell=vec2(float(tile%4),float(tile/4));
+ vec2 span=vec2(496./2048.);vec2 q=(cell*512.+8.+fract(p)*496.)/2048.;
+ vec2 gx=dFdx(p),gy=dFdy(p);
+ // Periodic gutters and explicitly bounded derivatives prevent atlas bleed.
+ float f=max(length(gx),length(gy)),k=min(1.,.015/max(.001,f));
+ const vec3 averages[16]=vec3[16](vec3(.500,.501,.501),vec3(.500,.502,.500),vec3(.505,.502,.498),vec3(.503,.502,.498),vec3(.588,.502,.600),vec3(.615,.607,.586),vec3(.446,.382,.142),vec3(.449,.344,.189),vec3(.583,.453,.307),vec3(.425,.419,.340),vec3(.469,.502,.469),vec3(.501,.502,.499),vec3(.451,.421,.360),vec3(.362,.522,.519),vec3(.495,.496,.351),vec3(.507,.485,.540));
+ return mix(textureGrad(roadScan,q,gx*span*k,gy*span*k).rgb,averages[tile],smoothstep(.025,.17,f));
+}
+vec3 worldTri(vec3 p,vec3 n,float scale,int tile){
+ vec3 w=pow(abs(n)+.015,vec3(5.));w/=dot(w,vec3(1.));
+ return worldScan(p.yz*scale,tile)*w.x+worldScan(p.xz*scale,tile)*w.y+worldScan(p.xy*scale,tile)*w.z;
+}
+float worldHash(vec2 p){vec3 p3=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
+float worldNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(worldHash(i),worldHash(i+vec2(1,0)),f.x),mix(worldHash(i+vec2(0,1)),worldHash(i+1.),f.x),f.y);}
+float worldFractal(vec2 p){return .54*worldNoise(p)+.29*worldNoise(p*2.03+15.)+.17*worldNoise(p*4.11+31.);}
+vec3 worldRelief(vec3 n,vec3 p,float h,float w){vec3 dx=dFdx(p),dy=dFdy(p),r1=cross(dy,n),r2=cross(n,dx);float det=dot(dx,r1);vec3 g=sign(det)*(dFdx(h)*r1+dFdy(h)*r2)/max(abs(det),.00045);return normalize(n-clamp(g,vec3(-.48),vec3(.48))*w);}
+vec4 worldRoadLayer(int code,vec2 q,vec2 route,vec2 warp,float variation,float edge,float unit,float rut,float stripe,float meso,float micro,bool verge,vec3 fine,vec3 mineral,float apron){
+ bool paved=code<=1,snowPacked=code>=5;
+ int i=code<=1?0:code==2?1:code==3?10:code==4?2:4;
+ vec2 st=snowPacked?mix(q*.31,route*vec2(.28,.29),apron):q*.44+warp*.10;
+ vec3 scan=worldScan(st,i),chips=worldScan(mat2(.62,.78,-.78,.62)*q*.16+warp*.2,i);
+ float aggregate=.67*scan.g+.33*chips.g,deposits=smoothstep(.67,1.08,edge+.19*(chips.g-.5)+.08*variation);
+ vec3 base=code==0?vec3(.29,.30,.305):code==1?vec3(.225,.24,.25):code==2?vec3(.59,.51,.405):code==3?vec3(.56,.39,.25):code==4?vec3(.69,.50,.31):code==5?vec3(.83,.877,.91):vec3(.57,.67,.74);
+ vec3 c=base*(.75+.76*aggregate+.13*(variation-.5));
+ if(verge){
+  float u=clamp((edge-1.)*max(3.,abs(C.r))/3.6,0.,1.),outer=smoothstep(.05,.83,u+.10*(variation-.5));
+  vec3 vergeEarth=worldScan(q*.42+warp*.28,snowPacked?5:8),grass=worldScan(q*.13+warp*.13,6);
+  float g=dot(grass,vec3(.26,.63,.11));vec3 green=mix(vec3(.15,.205,.075),vec3(.45,.48,.20),clamp(.31+.95*g+.26*variation,0.,1.));
+  vec3 dry=worldScan(q*.42+warp*.28,8)*vec3(1.07,.94,.83),snow=mix(vec3(.64,.69,.73),vec3(.91,.94,.96),dot(worldScan(q*.24,5),vec3(.3,.59,.11)));
+  vec3 natural=mix(mix(green,dry,clamp(C.g,0.,1.)),snow,clamp(C.b,0.,1.));
+  vec3 edgeColor=paved?vec3(.32,.32,.30)*(.75+.42*chips.g):snowPacked?snow:vec3(.55,.46,.35)*(.72+.46*chips.g);
+  c=mix(edgeColor,natural,outer);
+ }else if(paved){
+  float patchWear=smoothstep(.37,.78,.64*variation+.36*chips.g);
+  c*=.87+.22*patchWear-.10*rut-.04*stripe;
+  c=mix(c,mineral*vec3(.69,.68,.64),deposits*.23);
+  float crackWave=route.x/max(3.,abs(C.r))-.18*sin(route.y*.092+1.8*sin(route.y*.034))-.47+.08*(chips.r-.5);
+  float crack=(1.-smoothstep(.004,.012+unit*.9,abs(crackWave)))*smoothstep(.57,.82,variation)*meso;
+  c*=1.-crack*.34;
+ }else if(snowPacked){
+  vec3 crust=vec3(.83,.89,.95)*(.83+.28*aggregate);
+  vec3 compact=mix(vec3(.46,.53,.59),vec3(.66,.74,.79),.33+.52*variation);
+  c=mix(crust,compact*(.84+.30*chips.g),clamp(rut*.68+stripe*.18,0.,1.));
+  c=mix(c,crust,deposits*.85);
+ }else{
+  float loose=clamp(.25+.55*deposits+.19*variation-.26*rut,0.,1.);
+  c*=1.-.22*rut-.14*stripe;
+  c=mix(c,mineral*(code==4?vec3(1.3,1.10,.83):vec3(1.10,1.04,.91)),loose*.52);
+ }
+ c*=1.+micro*(aggregate-.5)*.43+meso*(chips.g-.5)*.26;
+ float h=(scan.g-.5)*(paved?.025:snowPacked?.038:.084)+(fine.g-.5)*.016;
+ return vec4(c,h);
+}
+`;
+function shade(program,src){if(program!=='Forest floor')return src;const start=src.indexOf('if(tag==2){'),end=src.indexOf('}else if(tag==22||tag==27){',start);if(start<0||end<0)throw Error('World terrain shader material layout changed');src=src.slice(0,start)+`if(tag==2){
+ // Vertex channels interpolate actual biome weights (snow, arid, forest,
+ // alpine and canyon), rather than flattening a mountain to one colour.
+ float snow=clamp(C.r,0.,1.),arid=clamp(C.g,0.,1.),wood=clamp(C.b,0.,1.);
+ float alpine=clamp(uv.x,0.,1.),canyon=clamp(uv.y,0.,1.),meadow=max(0.,1.-snow-arid-wood-alpine);
+ float steep=1.-smoothstep(.57,.94,abs(n.z));
+ vec2 q=P.xy,warp=vec2(worldNoise(q*.0045+13.),worldNoise(q*.0045-26.))-.5;
+ float macro=worldFractal(q*.0029+warp*1.7),patchiness=worldFractal(q*.017+warp*1.1),gully=1.-abs(2.*worldFractal(q*vec2(.006,.017)+warp*.36)-1.);
+ // Forest canopies are irregular stands, not a green plane. At distance
+ // the canopy/grass boundary remains readable in the macro landscape.
+ float grove=smoothstep(.36,.72,macro*.72+patchiness*.28)*wood;
+ float highRock=smoothstep(.36,.87,steep*.79+.36*patchiness+.18*alpine+.10*gully);
+ float snowDrift=smoothstep(.27,.80,.82*snow+.42*alpine+.22*macro-.69*steep+.22*gully);
+ float nearWeight=1.-smoothstep(25.,260.,d);float fine=1.-smoothstep(18.,130.,d);
+ vec3 g=worldScan(q*.13+warp*.13,6),g2=worldScan(mat2(.82,.57,-.57,.82)*q*.45+warp*.23,6);
+ vec3 litter=worldScan(q*.38+warp*.31,7),desert=worldScan(q*.42+warp*.28,8);
+ vec3 snowPhoto=worldScan(q*.24+warp*.11,5),rock=worldTri(P,n,.18,9);
+ float grassLight=dot(g,vec3(.26,.63,.11)),leafLight=dot(litter,vec3(.29,.57,.14)),rockLight=dot(rock,vec3(.30,.59,.11));
+ vec3 grass=mix(vec3(.15,.205,.075),vec3(.45,.48,.20),clamp(.26+.95*grassLight+.30*macro,0.,1.));
+ grass*=.79+.43*dot(g2,vec3(.30,.59,.11));
+ vec3 forest=mix(litter*vec3(.62,.73,.52),grass*.62,.40)*(1.-.31*grove);
+ forest=mix(forest,vec3(.085,.145,.069)*(.68+.67*patchiness),grove*.65);
+ vec3 dry=mix(desert*vec3(1.12,.99,.75),vec3(.66,.45,.26),.25);
+ // Exposed sandstone contains horizontal mineral bedding, broad oxidised
+ // patches and dark recesses. Scale rises in altitude, not screen pixels.
+ float strata=.5+.5*sin(P.z*.153+1.3*sin(q.x*.012)+.8*sin(q.y*.027)+3.8*patchiness);
+ float band=smoothstep(.26,.66,strata)*(.50+.50*gully);
+ vec3 redRock=mix(vec3(.33,.155,.095),vec3(.73,.39,.20),clamp(.20+.68*rockLight+.33*band,0.,1.));
+ float canyonRatio=clamp(canyon/max(.001,arid),0.,1.);
+ dry=mix(dry,redRock,canyonRatio*(.36+.5*steep));
+ // Larger exposed fan deltas, tan scree and iron-rich dark shelves must
+ // survive even when close material texels have averaged at long range.
+ float mineralZone=smoothstep(.27,.70,.61*macro+.39*patchiness);
+ vec3 buff=vec3(.72,.52,.33)*(.71+.48*rockLight),ochre=vec3(.40,.23,.12)*(.74+.32*band);
+ vec3 facies=mix(ochre,buff,mineralZone);
+ dry=mix(dry,facies,.34+.29*smoothstep(55.,350.,d));
+ float shelf=smoothstep(.53,.84,band*.72+.28*gully)*canyonRatio*steep;
+ dry=mix(dry,redRock*.71,shelf*.48);
+ vec3 bare=mix(rock*vec3(.96,.98,1.04)*(.76+.48*macro),redRock,arid*.65);
+ vec3 ice=mix(vec3(.57,.64,.72),vec3(.91,.95,.98),clamp(.22+.86*dot(snowPhoto,vec3(.3,.59,.11)),0.,1.));
+ vec3 base=grass*meadow+forest*wood+dry*arid+mix(grass,bare,.47)*alpine+ice*snow;
+ c=mix(base,bare,highRock*(.65+.28*alpine+.13*canyon)*(1.-snowDrift*.88));
+ c=mix(c,ice,snowDrift*(snow+alpine*.63));
+ // Far hills retain rock bands, meadows, forest masses, snow fields and
+ // erosion channels even when centimetre-scale textures have mip-filtered.
+ float canopyMottle=mix(.89,1.13,worldFractal(q*.045));
+ c*=mix(1.,(.80+.30*macro+.19*patchiness)*canopyMottle, .78);
+ c*=1.-.14*gully*steep*(.4+.6*alpine);
+ float detailLum=dot(mix(g2,mix(desert,snowPhoto,snow),arid+snow*.55),vec3(.30,.59,.11));
+ c*=1.+nearWeight*(detailLum-.39)*(.33+.26*arid+.18*wood);
+ if(passKind==0&&fine>.005){
+  float surfaceHeight=(detailLum-.5)*(.075+.08*highRock)+(rockLight-.5)*.044*highRock;
+  n=worldRelief(n,P,surfaceHeight,fine);
+ }
  }else if(tag>=50&&tag<=58){
- vec3 scan=texture(groundMap,P.xy*.37).rgb;vec3 fine=texture(grit,P.xy*2.1).rgb;
- float shoulder=smoothstep(.8,1.08,abs(uv.x));
- vec3 base=tag==50?vec3(.24,.26,.28):tag==51?vec3(.19,.21,.23):tag==52?vec3(.54,.46,.35):tag==53?vec3(.56,.37,.24):tag==54?vec3(.67,.49,.30):tag==55?vec3(.76,.81,.85):tag==56?vec3(.48,.62,.71):vec3(.43,.35,.26);
- c=base*(.67+.52*scan.g+.21*fine.g);
- float lane=(1.-smoothstep(.012,.040,abs(uv.x)))*step(.55,fract(uv.y/13.))*step(.6,C.b)*float(tag==50||tag==51);
- float side=(1.-smoothstep(.01,.04,abs(abs(uv.x)-.88)))*step(.6,C.b)*float(tag==50||tag==51);
- c=mix(c,vec3(.82,.82,.75),max(lane,side)*.85);
+ // Each road vertex carries all seven physical weights from geography.
+ // Neighboring arms and apron converge to the exact same material mix.
+ // Evaluate only occupied layers: usually one, two through a transition.
+ bool verge=tag==57||tag==58;
+ vec2 q=P.xy,route=vec2(uv.x*max(3.,abs(C.r)),uv.y),warp=vec2(worldNoise(q*.037+7.),worldNoise(q*.037-16.))-.5;
+ vec3 fine=worldScan(q*1.79+warp*.08,15),mineral=worldScan(q*.32+warp*.2,12);
+ float variation=worldFractal(q*.047),edge=abs(uv.x),unit=max(.006,fwidth(uv.x)),apron=step(0.,C.r);
+ float path=.025*sin(uv.y*.079)+.035*(fine.r-.5),lateral=abs(uv.x-path),trackPos=abs(lateral-.48);
+ float rut=(1.-smoothstep(.06,.20,trackPos+.036*(fine.g-.5)))*apron;
+ float stripe=(1.-smoothstep(.009,.035+unit,abs(lateral-.50+.019*(fine.g-.5))))*apron;
+ float foot=max(length(dFdx(P.xy)),length(dFdy(P.xy))),micro=1.-smoothstep(.026,.145,foot),meso=1.-smoothstep(.075,.33,foot);
+ float weights[7]=float[7](worldRoadA.x,worldRoadA.y,worldRoadA.z,worldRoadA.w,worldRoadB.x,worldRoadB.y,worldRoadB.z);
+ float total=0.;vec4 blend=vec4(0.);
+ for(int i=0;i<7;i++){float w=max(0.,weights[i]);if(w>.0003){blend+=w*worldRoadLayer(i,q,route,warp,variation,edge,unit,rut,stripe,meso,micro,verge,fine,mineral,apron);total+=w;}}
+ if(total<.0001){blend=worldRoadLayer(clamp(tag-50,0,6),q,route,warp,variation,edge,unit,rut,stripe,meso,micro,verge,fine,mineral,apron);total=1.;}
+ blend/=total;c=blend.rgb;
+ if(passKind==0&&meso>.005&&!verge)n=worldRelief(n,P,blend.a,meso);
+ // Painted lines dissolve as asphalt fraction disappears. A spatially
+ // stable noise mask creates patchy loose material over old tar.
+ float broken=smoothstep(.16,.30,fract(uv.y/11.5))*(1.-smoothstep(.68,.78,fract(uv.y/11.5)));
+ float halfWidth=max(3.,abs(C.r)),px=uv.x*halfWidth,aa=max(.015,fwidth(px));
+ float lane=(1.-smoothstep(.043,.071+aa,abs(px)))*broken*clamp(C.b,0.,1.),side=(1.-smoothstep(.038,.065+aa,abs(abs(px)-(halfWidth-.25))))*clamp(C.b,0.,1.);
+ float asphaltWeight=clamp((weights[0]+weights[1])/total,0.,1.);
+ float wear=smoothstep(.03,.92,asphaltWeight+.14*(variation-.5));
+ c=mix(c,vec3(.84,.83,.76)*(.85+.23*fine.g),max(lane,side)*wear*(.75+.24*fine.g)*float(!verge));
  }else if(tag==59){
  vec2 p=P.xy*.14;vec3 wave=texture(grit,p+vec2(info.x*.014,0.)).rgb;float fres=pow(1.-max(0.,abs(dot(normalize(N),normalize(ray)))),3.);
- c=mix(vec3(.07,.18,.21),vec3(.52,.65,.71),fres)*(.93+.15*wave.g);
- `+src.slice(end);}
-return {create,shade,vertexShader,driveHeight,colliders,layout:houses,makeTerrain,makeRoad,features,lattice};
+ vec3 ripple=vec3(.027,.051,.046)*(.5+.5*sin(P.x*.44+P.y*.18+info.x*.67));
+ c=mix(vec3(.064,.151,.176),vec3(.44,.60,.68),fres)*(.88+.24*wave.g)+ripple;
+ `+src.slice(end);return src.replace('void main(){',worldGLSL+'\nvoid main(){');}
+return {create,shade,vertexShader,driveHeight,colliders,layout:houses,makeTerrain,makeRoad,features,lattice,roadSupport,SHOULDER};
 });
 
+/* World-only procedural roadside ground cover. Tiny, non-blocking vegetation,
+   gravel and stones anchored to the same terrain lattice as the road mesh.
+   Samples use stable edge arc-length anchors, not camera-relative randomness. */
+(function(root,factory){const a=factory();if(typeof module!=='undefined'&&module.exports)module.exports=a;root.WorldVerge=a;})(globalThis,()=>{
+'use strict';
+const TILE=256,TAU=2*Math.PI,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
+const hash=(x,z,s=0)=>{let i=Math.imul(x|0,1597334677)^Math.imul(z|0,3812015801)^Math.imul(s|0,974711);i=Math.imul(i^(i>>>16),2246822519);return ((i^(i>>>13))>>>0)/4294967296;};
+const tones={
+ forest:{grass:[.201,.303,.084],tip:[.46,.53,.21],stone:[.31,.30,.26],density:.92},
+ meadow:{grass:[.25,.37,.105],tip:[.55,.59,.24],stone:[.42,.39,.32],density:.94},
+ farmland:{grass:[.28,.38,.115],tip:[.58,.59,.25],stone:[.42,.39,.31],density:.88},
+ alpine:{grass:[.245,.31,.132],tip:[.52,.55,.31],stone:[.49,.47,.43],density:.60},
+ snow:{grass:[.28,.27,.16],tip:[.55,.49,.34],stone:[.48,.50,.51],density:.15},
+ desert:{grass:[.32,.305,.145],tip:[.65,.57,.30],stone:[.59,.42,.26],density:.31},
+ canyon:{grass:[.275,.29,.125],tip:[.60,.49,.25],stone:[.59,.32,.195],density:.34}
+};
+function samplePositions(world,ix,iz,{small=false}={}){
+ const x0=ix*TILE,z0=iz*TILE,seen=new Set(),out=[],baseSpacing=small?3.8:2.05;
+ // Deterministic, independently sampled road-side bands. A stable arc length
+ // grid avoids duplicate foliage when a curved edge is finely tessellated.
+ for(const seg of world.querySegments(x0-20,z0-20,x0+TILE+20,z0+TILE+20)){
+  const {edge,a,b}=seg,L=Math.hypot(b.x-a.x,b.z-a.z);if(L<.02)continue;
+  const lo=a.distance||0,hi=b.distance??(lo+L),nx=-(b.z-a.z)/L,nz=(b.x-a.x)/L;
+  const phase=hash(edge.id,19,51)*baseSpacing;
+  for(let k=Math.ceil((lo-phase)/baseSpacing);k*baseSpacing+phase<hi-1e-7;k++){
+   const t=clamp((k*baseSpacing+phase-lo)/Math.max(.001,hi-lo),0,1),cx=mix(a.x,b.x,t),cz=mix(a.z,b.z,t);
+   for(const side of [-1,1])for(let band=0;band<2;band++){
+    const key=edge.id+':'+k+':'+side+':'+band;if(seen.has(key))continue;seen.add(key);
+    if(small&&band&&hash(edge.id,k,side+99)<.42)continue;
+    const seed=(band+1)*31+side*9,rv=hash(edge.id,k,seed),offset=edge.width*.5+2.05+(band?3.8:0)+rv*(band?6.8:2.8),along=(hash(edge.id,k,seed+6)-.5)*Math.min(2.1,baseSpacing*.65);
+    const x=cx+nx*offset*side+(b.x-a.x)/L*along,z=cz+nz*offset*side+(b.z-a.z)/L*along;
+    if(x<x0||x>=x0+TILE||z<z0||z>=z0+TILE||world.lakeAt(x,z).water)continue;
+    const r=world.nearestRoad(x,z,28);
+    if(!r||r.distance<r.width*.5+1.72||world.junctionAt?.(x,z))continue; // clear every approach and junction
+    const biome=world.biomeAt(x,z),tone=tones[biome]||tones.meadow,dry=biome==='desert'||biome==='canyon',snow=biome==='snow';
+    // Natural colonies leave irregular gaps; not identical evenly spaced rows.
+    const patch=.5+.5*Math.sin(x*.085+z*.063)*Math.sin(x*.044-z*.107),u=hash(edge.id,k,seed+1);
+    let type;if(u<tone.density*(.3+.68*patch))type='tuft';else if(u<tone.density*(.3+.68*patch)+ (dry||snow?.39:.19))type='stone';else continue;
+    // Small stones and soft plants are passable and cannot stop the chassis.
+    out.push({x,z,type,biome,tone,seed:Math.floor(hash(edge.id,k,seed+15)*2**30),size:.68+.68*hash(edge.id,k,seed+4),flower:!dry&&!snow&&hash(edge.id,k,seed+9)<.19,fern:!dry&&!snow&&biome==='forest'&&hash(edge.id,k,seed+12)<.49});
+   }
+  }
+ }
+ // If several roads intersect a very dense tile, bound GPU upload and CPU.
+ // Deterministic priority independent of grid iteration order.
+ const cap=small?220:460;
+ if(out.length>cap)out.sort((a,b)=>a.seed-b.seed);
+ return out.slice(0,cap);
+}
+function q(out,p,c,tag){
+ let u=[p[1][0]-p[0][0],p[1][1]-p[0][1],p[1][2]-p[0][2]],v=[p[2][0]-p[0][0],p[2][1]-p[0][1],p[2][2]-p[0][2]],
+ n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],len=Math.hypot(...n)||1;
+ // Always use the surface-facing hemisphere for tiny foliage/stone faces.
+ n=n.map(e=>e/len*(n[2]<0?-1:1));const uv=[[0,0],[1,0],[1,1],[0,1]];
+ for(let k=0;k<4;k++)out.push(...p[k],...n,...uv[k],...(Array.isArray(c[0])?c[k]:c),tag,0);
+}
+function geometry(world,ix,iz,height,opts={}){
+ const out=[],positions=samplePositions(world,ix,iz,opts);
+ for(const o of positions){
+  const {x,z,tone,seed,type,biome,size}=o,y=height(world,x,z)-.045;
+  const rnd=(k)=>hash(seed,ix*67+iz,k);
+  if(type==='tuft'){
+   const dry=biome==='desert'||biome==='canyon',snow=biome==='snow',N=opts.small?5:8;
+   const h=(snow?.13:dry?.25:.27)*size; 
+   for(let j=0;j<N;j++){
+    const a=j*TAU/N+rnd(j+1)*.80,dx=Math.cos(a),dz=Math.sin(a),w=(.024+rnd(j+20)*.022)*size,baseX=x+dx*.08*size,baseZ=z+dz*.08*size,bl=h*(.62+rnd(j+30)*.82),bend=(.045+.15*rnd(j+40))*size;
+    const root=[baseX,baseZ,y],mid=[baseX+dx*bend*.35,baseZ+dz*bend*.35,y+bl*.68],tip=[baseX+dx*bend,baseZ+dz*bend,y+bl];
+    const pt=(p,b)=>[p[0]-dz*b,p[1]+dx*b,p[2]];
+    const mult=.80+.32*rnd(j+80),dark=tone.grass.map(v=>v*mult*.72),leaf=tone.grass.map(v=>v*mult*1.21),top=tone.tip.map(v=>v*mult);
+    q(out,[pt(root,-w),pt(root,w),pt(mid,w*.56),pt(mid,-w*.56)],[dark,dark,leaf,leaf],20);
+    q(out,[pt(mid,-w*.56),pt(mid,w*.56),tip,tip],[leaf,leaf,top,top],20);
+   }
+   // Sparse meadow flowers, not uniform coloured dots. Tiny flower head on
+   // an angled blossom stem; restrained warm-white or ochre palette.
+   if(o.fern){
+    // Layered fern fronds and tapering leaflets make a low natural forest
+    // canopy instead of only isolated blades. No flat opaque billboards.
+    for(let j=0;j<(opts.small?3:5);j++){
+     let a=TAU*j/(opts.small?3:5)+rnd(j+194)*.6,dx=Math.cos(a),dz=Math.sin(a),sideX=-dz,sideZ=dx,L=(.34+rnd(j+190)*.32)*size,H=(.26+rnd(j+182)*.18)*size;
+     const center=t=>[x+dx*L*t,z+dz*L*t,y+H*Math.sin(t*2.2)];
+     for(let k=1;k<=3;k++){let t=k/4,b=center(t),e=center(Math.min(1,t+.14)),w=.15*size*Math.sin(t*Math.PI),col=tone.grass.map(c=>c*(1.10+.22*rnd(k+j*6+222)));
+      for(let m of [-1,1]){const tip=[b[0]+sideX*w*m+dx*.075,b[1]+sideZ*w*m+dz*.075,b[2]+.02];q(out,[b,tip,e,e],col,20);}
+     }
+    }
+   }
+   if(o.flower&&!opts.small){
+    const c=rnd(900)<.38?[.76,.73,.43]:[.81,.31,.095],a=rnd(901)*TAU,dx=Math.cos(a),dz=Math.sin(a),r=.035*size,top=[x+dx*.12,z+dz*.12,y+h*1.35],base=[x,z,y];
+    q(out,[[base[0]-.012,base[1],y],[base[0]+.012,base[1],y],[top[0]+.009,top[1],top[2]],[top[0]-.009,top[1],top[2]]],tone.grass,20);
+    for(let k=0;k<5;k++){const a0=k*TAU/5,a1=(k+1)*TAU/5;q(out,[top,[top[0]+r*Math.cos(a0),top[1]+r*Math.sin(a0),top[2]-.013],[top[0]+r*Math.cos(a1),top[1]+r*Math.sin(a1),top[2]-.013],top],c,20);}
+   }
+  }else{
+   // Irregular half-buried loose stones, max ~22cm above grade.
+   const radius=(.085+.17*rnd(111))*size,ht=radius*(.24+.46*rnd(112));const ring=[],upper=[];
+   for(let j=0;j<6;j++){const a=(j+rnd(j+300)*.35)*TAU/6,rr=radius*(.65+.48*rnd(j+311));ring.push([x+Math.cos(a)*rr,z+Math.sin(a)*rr,y-.018]);upper.push([x+Math.cos(a)*rr*.70,z+Math.sin(a)*rr*.70,y+ht*(.55+.40*rnd(j+323))]);}
+   const top=[x+(rnd(81)-.5)*radius*.48,z+(rnd(82)-.5)*radius*.48,y+ht];
+   for(let j=0;j<6;j++){let k=(j+1)%6,c=tone.stone.map(v=>v*(.77+.32*rnd(j+120)));q(out,[ring[j],ring[k],upper[k],upper[j]],c,21);q(out,[upper[j],upper[k],top,top],c.map(v=>v*1.06),21);}
+  }
+ }
+ return out;
+}
+function cards(world,ix,iz,height,opts={}){
+ // Existing WRC photographed 4x4 alpha-cut verge atlas. Each plant uses
+ // independent crossed fixed planes and a world-space base, not a facing-
+ // camera billboard. Thousands of actual leaves cost only four vertices.
+ const out=[],colors={forest:[0,1,1,1,3,6,13],meadow:[0,0,1,2,3,4,8,9,14],farmland:[0,1,2,3,4,8],alpine:[1,2,4,5,7,10,13],snow:[4,5,13],desert:[5,10,11,11,12,15],canyon:[5,10,11,12,12,15]};
+ for(const o of samplePositions(world,ix,iz,opts)){
+  if(o.type!=='tuft')continue;
+  const cells=colors[o.biome]||colors.meadow,forest=o.biome==='forest',cold=o.biome==='snow',dry=o.biome==='desert'||o.biome==='canyon';
+  const rand=k=>hash(o.seed,ix*67+iz,k),count=cold?1:dry?1:opts.small?2:(forest?3:2);
+  for(let j=0;j<count;j++){
+   const angle=rand(j+400)*TAU,offset=j===0?0:.18+.49*rand(j+405),x=o.x+Math.cos(angle)*offset,z=o.z+Math.sin(angle)*offset;
+   const r=world.nearestRoad(x,z,25);
+   if(!r||r.distance<r.width*.5+1.3||world.junctionAt?.(x,z)||world.lakeAt(x,z).water)continue;
+   const cell=cells[Math.floor(rand(j+410)*cells.length)],scale=(cold?.25:dry?.56:forest?.76:.60)*o.size*(.67+.68*rand(j+420));
+   const width=scale*(1.00+.72*rand(j+430)),h=scale*(.89+.25*rand(j+440)),base=height(world,x,z)-.08*h,v=.83+.25*rand(j+450),a=rand(j+460)*TAU;
+   const data=[x,z,base,0,width*Math.cos(a),width*Math.sin(a),h,rand(j+470),v,v*.995,v*.92,cell,1,1,0,19.25];
+   out.push(...data);
+   if(!opts.small&&forest&&rand(j+480)<.73){const b=a+1.55;out.push(x,z,base,0,width*Math.cos(b),width*Math.sin(b),h,rand(j+470),v,v*.995,v*.92,cell,1,1,0,19.25);}
+  }
+ }
+ // Along fertile road verges, a low irregular continuous ground layer
+ // breaks up large empty grass polygons. Roadside stems sit outside the
+ // compacted shoulder; varying density creates visible clearings.
+ const x0=ix*TILE,z0=iz*TILE,spacing=opts.small?2.15:1.07,seen=new Set();
+ for(const seg of world.querySegments(x0-12,z0-12,x0+TILE+12,z0+TILE+12)){
+  const {edge,a,b}=seg,L=Math.hypot(b.x-a.x,b.z-a.z);if(L<.02)continue;
+  const nx=-(b.z-a.z)/L,nz=(b.x-a.x)/L,phase=hash(edge.id,13,19)*spacing;
+  for(let k=Math.ceil((a.distance-phase)/spacing);k*spacing+phase<b.distance-1e-7;k++){
+   const t=clamp((k*spacing+phase-a.distance)/Math.max(.001,b.distance-a.distance),0,1),cx=mix(a.x,b.x,t),cz=mix(a.z,b.z,t);
+   const biome=world.biomeAt(cx,cz);if(!['forest','meadow','farmland','alpine'].includes(biome))continue;
+   const forest=biome==='forest',alpine=biome==='alpine',cells=forest?[0,1,1,1,3,6,13]:alpine?[2,4,5,13]:[0,1,2,3,8,9,14];
+   for(const side of [-1,1]){
+    const id=edge.id+':'+k+':'+side;if(seen.has(id))continue;seen.add(id);
+    const r=hash(edge.id,k,side+51),patch=.58+.42*Math.sin(cx*.081+cz*.054)*Math.sin(cx*.029-cz*.071);if(r>(alpine?.31:.92)*patch)continue;
+    const offset=edge.width*.5+1.65+1.1*hash(edge.id,k,side+53),along=(hash(edge.id,k,side+54)-.5)*spacing*.7,x=cx+nx*offset*side+(b.x-a.x)/L*along,z=cz+nz*offset*side+(b.z-a.z)/L*along;
+    if(x<x0||x>=x0+TILE||z<z0||z>=z0+TILE||world.junctionAt?.(x,z)||world.lakeAt(x,z).water)continue;
+    const n=world.nearestRoad(x,z,25);if(!n||n.distance<n.width*.5+1.3)continue;
+    const h=(forest?.50:.36)*(.62+.83*hash(edge.id,k,side+55)),w=h*(1.10+.70*hash(edge.id,k,side+56)),ang=hash(edge.id,k,side+57)*TAU,base=height(world,x,z)-.08*h,cell=cells[Math.floor(hash(edge.id,k,side+58)*cells.length)],v=.84+.24*hash(edge.id,k,side+59);
+    out.push(x,z,base,0,w*Math.cos(ang),w*Math.sin(ang),h,hash(edge.id,k,side+60),v,v*.99,v*.94,cell,1,1,0,19.25);
+   }
+  }
+ }
+ return out;
+}
+return{samplePositions,geometry,cards};
+});
+
+/* Sparse road infrastructure on actual road geometry. The guardrail contact
+   boxes correspond to the visible rail extents; open fields remain open. */
+(function(root,factory){const a=factory();if(typeof module!=='undefined'&&module.exports)module.exports=a;root.WorldRoadside=a;})(globalThis,()=>{
+'use strict';
+const TILE=256,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t;
+const rnd=(x,z,s=0)=>{let i=Math.imul(x|0,1597334677)^Math.imul(z|0,3812015801)^Math.imul(s|0,974711);i=Math.imul(i^(i>>>16),2246822519);return ((i^(i>>>13))>>>0)/4294967296;};
+function along(edge,s,side=1,offset=0){
+ const P=edge.points;s=clamp(s,0,P[P.length-1].distance);let l=0,h=P.length-1;while(l+1<h){let m=(l+h)>>1;if(P[m].distance<=s)l=m;else h=m;}
+ const a=P[l],b=P[h],t=clamp((s-a.distance)/Math.max(.001,b.distance-a.distance),0,1);
+ const near=(q)=>{let i=clamp(q,0,P.length-1),x=P[Math.min(P.length-1,i+1)].x-P[Math.max(0,i-1)].x,z=P[Math.min(P.length-1,i+1)].z-P[Math.max(0,i-1)].z,L=Math.hypot(x,z)||1;return[x/L,z/L]};
+ const d0=near(l),d1=near(h),tx=mix(d0[0],d1[0],t),tz=mix(d0[1],d1[1],t),L=Math.hypot(tx,tz)||1,dx=tx/L,dz=tz/L;
+ return{x:mix(a.x,b.x,t)-dz*offset*side,z:mix(a.z,b.z,t)+dx*offset*side,y:mix(a.y,b.y,t),dx,dz,s};
+}
+const cache=new WeakMap();
+function candidates(world,ix,iz){
+ let c=cache.get(world);if(!c){c=new Map;cache.set(world,c)}const key=ix+':'+iz;if(c.has(key))return c.get(key);
+ const x0=ix*TILE,z0=iz*TILE,found=new Set(),out=[];
+ const isHere=(x,z)=>Math.floor(x/TILE)===ix&&Math.floor(z/TILE)===iz;
+ const clear=(p,e,extra=0)=>{
+  if(world.lakeAt(p.x,p.z).water||world.junctionAt?.(p.x,p.z))return false;
+  let n=world.nearestRoad(p.x,p.z,30);if(!n||n.edgeId!==e.id||n.distance<n.width*.5+.8+extra)return false;
+  const start=world.nodes[e.a],end=world.nodes[e.b];
+  if(start?.links?.length>=3&&Math.hypot(p.x-start.x,p.z-start.z)<23||end?.links?.length>=3&&Math.hypot(p.x-end.x,p.z-end.z)<23)return false;
+  return true;
+ };
+ for(const seg of world.querySegments(x0-65,z0-65,x0+TILE+65,z0+TILE+65)){
+  const {edge:e,a,b}=seg;if(!['tarmac','wet','ice','snow'].includes(e.surface))continue;
+  const len=e.points[e.points.length-1].distance;
+  if(!e.major||len<94)continue;
+  const offset=e.width*.5+1.37;
+  for(let k=Math.ceil(a.distance/4);k*4<b.distance-1e-6;k++){
+   let s=k*4;if(s<18||s+4>len-18)continue;
+   for(const side of [-1,1]){
+    const id='r:'+e.id+':'+side+':'+k;if(found.has(id))continue;found.add(id);
+    const a0=along(e,s,side,offset),b0=along(e,s+4,side,offset),mx=(a0.x+b0.x)*.5,mz=(a0.z+b0.z)*.5;if(!isHere(mx,mz)||!clear(a0,e)||!clear(b0,e)||![.25,.5,.75].every(t=>clear({x:mix(a0.x,b0.x,t),z:mix(a0.z,b0.z,t)},e)))continue;
+    const block=Math.floor(s/120),test=along(e,Math.min(len-12,block*120+60),side,offset+12),slope=(world.terrainHeight(test.x,test.z)-test.y)/12;
+    const biome=world.biomeAt(mx,mz),prob=biome==='snow'||biome==='alpine'?.58:biome==='forest'?.39:biome==='canyon'?.42:.19;
+    if(slope>-.12&&rnd(e.id,block,side+77)>prob)continue;
+    const dx=b0.x-a0.x,dz=b0.z-a0.z,L=Math.hypot(dx,dz);
+    if(L<.7)continue;const heading=Math.atan2(dz,dx);
+    out.push({kind:'guardrail',x:mx,z:mz,y:(a0.y+b0.y)*.5,a:a0,b:b0,heading,scale:1,bounds:[[-L*.5,-.105,0],[L*.5,.105,.84]],r:L*.5+.18,side});
+   }
+  }
+  // Rural utility lines serve a few major corridors rather than every road.
+  // Cables end at the selected corridor boundary and sag between poles.
+  if(!['tarmac','wet'].includes(e.surface)||len<180||rnd(e.id,191,5)>.49)continue;
+  const side=rnd(e.id,33,9)>.5?1:-1,phase=8+Math.floor(rnd(e.id,108,8)*18),spacing=43,offsetPole=e.width*.5+4.0;
+  for(let k=Math.ceil((a.distance-phase)/spacing);k*spacing+phase<b.distance-1e-7;k++){
+   const s=k*spacing+phase,id='p:'+e.id+':'+k;if(found.has(id)||s<22||s>len-23)continue;found.add(id);
+   const p=along(e,s,side,offsetPole),next=along(e,s+spacing,side,offsetPole);if(!isHere(p.x,p.z)||!clear(p,e,1.2))continue;
+   const biome=world.biomeAt(p.x,p.z);if(biome==='snow'||biome==='canyon'||biome==='desert')continue;
+   const nearTown=world.settlements.some(t=>Math.hypot(p.x-t.x,p.z-t.z)<(t.radius||250)+850);
+   if(!nearTown&&biome!=='meadow'&&biome!=='farmland')continue;
+   out.push({kind:'utility',x:p.x,z:p.z,y:p.y,heading:Math.atan2(p.dz,p.dx),r:.16,p,next:s+spacing<len-23&&clear(next,e,1.2)?next:null,side});
+  }
+ }
+ // Limit cached geography tiles while traversing a 576 km² map.
+ if(c.size>1400)c.delete(c.keys().next().value);c.set(key,out);return out;
+}
+function q(out,p,c,tag,uv=[[0,0],[1,0],[1,1],[0,1]]){
+ let a=p[1].map((v,i)=>v-p[0][i]),b=p[2].map((v,i)=>v-p[0][i]),n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],l=Math.hypot(...n)||1;n=n.map(v=>v/l);for(let k=0;k<4;k++)out.push(...p[k],...n,...uv[k],...c,tag,0);
+}
+function box(out,x,z,y,dx,dz,L,W,H,c,tag){
+ let p=(a,b,h)=>[x+dx*a-dz*b,z+dz*a+dx*b,y+h],v=[p(-L,-W,0),p(L,-W,0),p(L,W,0),p(-L,W,0),p(-L,-W,H),p(L,-W,H),p(L,W,H),p(-L,W,H)];
+ for(const f of [[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,6,7]])q(out,f.map(i=>v[i]),c,tag);
+}
+function geometry(world,ix,iz,height,{small=false}={}){
+ const out=[];
+ for(const o of candidates(world,ix,iz)){
+  if(o.kind==='guardrail'){
+   const a=o.a,b=o.b,ay=height(world,a.x,a.z),by=height(world,b.x,b.z),v=(p,h,w)=>[p.x-p.dz*w,p.z+p.dx*w,h],
+    // Corrugated W-beam profile, visible front/back and cap, natural silver.
+    profile=[[-.055,.39],[.038,.455],[-.055,.53],[.038,.62],[-.055,.70],[.038,.77]];
+   for(let i=0;i<profile.length-1;i++){let [w0,h0]=profile[i],[w1,h1]=profile[i+1];q(out,[v(a,ay+h0,w0*o.side),v(b,by+h0,w0*o.side),v(b,by+h1,w1*o.side),v(a,ay+h1,w1*o.side)],[.52,.54,.53],31,[[a.s,.0],[b.s,.0],[b.s,.4],[a.s,.4]]);}
+   q(out,[v(a,ay+.77,.038*o.side),v(b,by+.77,.038*o.side),v(b,by+.77,-.06*o.side),v(a,ay+.77,-.06*o.side)],[.48,.50,.49],31);
+   // Steel support set behind road-facing rail.
+   box(out,a.x+a.dz*o.side*.09,a.z-a.dx*o.side*.09,ay-.06,a.dx,a.dz,.085,.075,.76,[.36,.38,.37],31);
+  }else{
+   const p=o.p,y=height(world,p.x,p.z),dx=p.dx,dz=p.dz;
+   // Weathered utility timber/concrete poles with crossbar and dark insulators.
+   box(out,p.x,p.z,y-.1,dx,dz,.105,.105,7.5,[.38,.37,.32],20);
+   box(out,p.x,p.z,y+6.77,dx,dz,.075,.67,.105,[.25,.26,.24],20);
+   for(const m of [-.49,0,.49])box(out,p.x-dz*m,p.z+dx*m,y+6.87,dx,dz,.08,.08,.21,[.17,.23,.24],20);
+   if(o.next){const n=o.next,ny=height(world,n.x,n.z);for(const m of [-.49,0,.49]){let ax=p.x-dz*m,az=p.z+dx*m,bx=n.x-n.dz*m,bz=n.z+n.dx*m;
+    for(let j=0;j<(small?5:8);j++){let N=small?5:8,t=j/N,u=(j+1)/N,a=[mix(ax,bx,t),mix(az,bz,t),mix(y,ny,t)+7.06-2.4*t*(1-t)],b=[mix(ax,bx,u),mix(az,bz,u),mix(y,ny,u)+7.06-2.4*u*(1-u)],w=.014;let p0=[a[0],a[1],a[2]-w],p1=[b[0],b[1],b[2]-w],p2=[b[0],b[1],b[2]+w],p3=[a[0],a[1],a[2]+w];q(out,[p0,p1,p2,p3],[.11,.108,.10],20);if(!small)q(out,[[a[0]-w*dz,a[1]+w*dx,a[2]],[b[0]-w*dz,b[1]+w*dx,b[2]],[b[0]+w*dz,b[1]-w*dx,b[2]],[a[0]+w*dz,a[1]-w*dx,a[2]]],[.11,.108,.10],20);}}
+   }
+  }
+ }
+ return out;
+}
+function colliders(world,x,z,radius){
+ let out=[];for(let i=Math.floor((x-radius-4)/TILE);i<=Math.floor((x+radius+4)/TILE);i++)for(let j=Math.floor((z-radius-4)/TILE);j<=Math.floor((z+radius+4)/TILE);j++)for(const o of candidates(world,i,j))if(Math.hypot(o.x-x,o.z-z)<radius+o.r)out.push(o);return out;
+}
+return{candidates,geometry,colliders};
+});
+
+/* Deterministic low-cost environmental storytelling from original geometry.
+   Legal road clearance uses actual bounds, not a center-point guess. */
+(function(root,factory){const api=factory();if(typeof module!=='undefined'&&module.exports)module.exports=api;root.WorldProps=api;})(globalThis,()=>{
+'use strict';
+const TILE=256,TAU=Math.PI*2;
+const hash=(x,z,s=0)=>{let h=Math.imul(x|0,1597334677)^Math.imul(z|0,3812015801)^Math.imul(s|0,974711);h=Math.imul(h^(h>>>16),2246822519);return((h^(h>>>13))>>>0)/4294967296;};
+const keys=['prop_bus_shelter','prop_direction_sign','prop_stone_wall','prop_culvert','prop_bench','prop_market_kiosk','prop_farm_shed','prop_produce_crates','prop_mailbox'];
+function candidates(world,ix,iz,assets,occupied,allHouses,height){
+ const out=[],x0=ix*TILE,z0=iz*TILE,owned=(x,z)=>x>=x0&&x<x0+TILE&&z>=z0&&z<z0+TILE;
+ const nearObjects=[...occupied,...allHouses.filter(p=>Math.abs(p.x-x0-TILE/2)<TILE/2+25&&Math.abs(p.z-z0-TILE/2)<TILE/2+25)];
+ function place(asset,x,z,heading,scale,solid){
+  const model=assets[asset];if(!model||!owned(x,z)||world.lakeAt(x,z).water||world.junctionAt?.(x,z,.75))return false;
+  const b=model.bounds,rad=Math.max(Math.abs(b[0][0]),Math.abs(b[1][0]),Math.abs(b[0][1]),Math.abs(b[1][1]))*scale,cos=Math.cos(heading),sin=Math.sin(heading);
+  const r=Math.hypot(Math.max(Math.abs(b[0][0]),Math.abs(b[1][0])),Math.max(Math.abs(b[0][1]),Math.abs(b[1][1])))*scale;
+  // All four model footprint corners AND midway points clear current road
+  // lanes/aprons; scenery never hangs into the car or traffic envelope.
+  for(const [a,b0] of [[b[0][0],b[0][1]],[b[1][0],b[0][1]],[b[1][0],b[1][1]],[b[0][0],b[1][1]],[0,b[0][1]],[0,b[1][1]],[b[0][0],0],[b[1][0],0],[0,0]]){
+   const qx=x+(a*cos-b0*sin)*scale,qz=z+(a*sin+b0*cos)*scale,n=world.nearestRoad(qx,qz,55);
+   if(world.lakeAt(qx,qz).water||world.junctionAt?.(qx,qz,.6)||n&&n.distance<n.width*.5+1.15)return false;
+  }
+  if(nearObjects.some(o=>Math.hypot(o.x-x,o.z-z)<r+Math.min(o.r||.5,o.kind==='house'?5:2)+.95))return false;
+  if(out.some(o=>Math.hypot(o.x-x,o.z-z)<r+o.r+.7))return false;
+  if(globalThis.WorldRoadside?.colliders(world,x,z,r+1.0).some(o=>Math.hypot(o.x-x,o.z-z)<r+o.r+.8))return false;
+  const y=height(world,x,z),grade=Math.max(Math.abs(height(world,x+rad,z)-y),Math.abs(height(world,x-rad,z)-y),Math.abs(height(world,x,z+rad)-y),Math.abs(height(world,x,z-rad)-y));
+  if(grade>Math.max(.42,rad*.27))return false;
+  out.push({asset,x,z,y,kind:solid?'prop-solid':'plant',bounds:b,heading,scale,r,tint:.92+.14*hash(x,z,70)});
+  return true;
+ }
+ // Original settlement locations anchor roadside street life. Each unique
+ // site gets a shelter, directional sign, kiosk, farm shed or bench according
+ // to the geographic context, arranged near real road centerlines.
+ for(const town of world.settlements){
+  if(Math.abs(town.x-x0-TILE/2)>950||Math.abs(town.z-z0-TILE/2)>950)continue;
+  const near=world.querySegments(town.x-430,town.z-430,town.x+430,town.z+430).filter(s=>s.edge.major&&['tarmac','wet'].includes(s.edge.surface));
+  if(!near.length)continue;
+  const candidates=near.map(s=>{let x=(s.a.x+s.b.x)/2,z=(s.a.z+s.b.z)/2;return {s,x,z,d:Math.hypot(town.x-x,town.z-z)}}).filter(s=>s.d<380).sort((a,b)=>a.d-b.d);
+  if(!candidates.length)continue;
+  const selected=[keys[0],keys[4],keys[5],keys[6],keys[7],keys[8]];
+  for(let j=0;j<selected.length;j++){
+   const asset=selected[j];if(!assets[asset])continue;
+   // Candidate ordering is identical in each tile; locality checked only at
+   // placement, keeping near/far rendering independent of traversal order.
+   const at=Math.min(candidates.length-1,Math.floor(candidates.length*(.12+.13*j))),q=candidates[at],dx=q.s.dx/Math.sqrt(q.s.len2),dz=q.s.dz/Math.sqrt(q.s.len2),side=(j%2)?-1:1,heading=Math.atan2(-side*dx,side*dz);
+   const b=assets[asset].bounds,r=Math.max(Math.abs(b[0][0]),Math.abs(b[1][0]),1);
+   for(let k=0;k<3;k++){const off=q.s.edge.width*.5+4.1+r*.7+(j===3?8:0)+k*3.1,x=q.x-side*dz*off+dx*(k*6.5),z=q.z+side*dx*off+dz*(k*6.5);
+    if(place(asset,x,z,heading,1,asset!==keys[7]&&asset!==keys[8]))break;
+   }
+  }
+ }
+ // Quiet rural routes: signs, small drains and short weathered wall sections
+ // at deterministic ~120m anchors. Avoid filling every road with repeats.
+ for(const seg of world.querySegments(x0-25,z0-25,x0+TILE+25,z0+TILE+25)){
+  const e=seg.edge,a=seg.a,b=seg.b,L=Math.sqrt(seg.len2);if(!e.major||L<.1)continue;
+  const phase=hash(e.id,76,11)*210;
+  for(let k=Math.ceil((a.distance-phase)/210);phase+k*210<b.distance-1e-7;k++){
+   const t=(phase+k*210-a.distance)/Math.max(.001,b.distance-a.distance),cx=a.x+seg.dx*t,cz=a.z+seg.dz*t,dx=seg.dx/L,dz=seg.dz/L,side=hash(e.id,k,34)<.5?-1:1;
+   const u=hash(e.id,k,90),bio=world.biomeAt(cx,cz);if(bio==='snow'&&u<.5)continue;
+   const asset=u<.27?keys[1]:u<.47?keys[3]:keys[2];if(!assets[asset]||u>.78)continue;
+   const offset=e.width*.5+(asset===keys[2]?3.7:asset===keys[3]?2.95:2.55);
+   const x=cx-side*dz*offset,z=cz+side*dx*offset,heading=Math.atan2(-side*dx,side*dz);
+   place(asset,x,z,heading,1,asset===keys[2]);
+  }
+ }
+ return out;
+}
+function accessGeometry(world,ix,iz,houses,height){
+ const out=[],x0=ix*TILE,z0=iz*TILE,owned=(x,z)=>x>=x0&&x<x0+TILE&&z>=z0&&z<z0+TILE;
+ const mix=(a,b,t)=>a+(b-a)*t;
+ function strip(a,b,width,col){
+  const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.15)return;const nx=-dz/L,nz=dx/L,count=Math.ceil(L/1.75);
+  const pt=(t,w)=>{const x=mix(a[0],b[0],t)+nx*w,z=mix(a[1],b[1],t)+nz*w;return[x,z,height(world,x,z)+.040]};
+  for(let i=0;i<count;i++)for(const [l,r,tint] of [[-width*.5,-width*.35,.75],[-width*.35,width*.35,1],[width*.35,width*.5,.75]]){
+   const v=[pt(i/count,l),pt((i+1)/count,l),pt((i+1)/count,r),pt(i/count,r)],u=v[1].map((x,j)=>x-v[0][j]),w=v[2].map((x,j)=>x-v[0][j]),n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],nl=Math.hypot(...n)||1,normal=n.map(x=>x/nl*(n[2]<0?-1:1));for(let j=0;j<4;j++)out.push(...v[j],...normal,v[j][0]*.33,v[j][1]*.33,...col.map(c=>c*tint),21,0);
+  }
+ }
+ for(const h of houses){
+  if(!h.frontage)continue;const r=world.nearestRoad(h.x,h.z,55);if(!r)continue;
+  const dx=h.x-r.x,dz=h.z-r.z,L=Math.hypot(dx,dz);if(L<r.width*.5+7||L>40)continue;
+  const ux=dx/L,uz=dz/L,a=[r.x+ux*(r.width*.5+1.18),r.z+uz*(r.width*.5+1.18)],b=[h.x-ux*4.7*h.scale,h.z-uz*4.7*h.scale],mx=(a[0]+b[0])*.5,mz=(a[1]+b[1])*.5;
+  if(!owned(mx,mz)||world.junctionAt?.(...a,2)||world.lakeAt(...a).water||world.lakeAt(...b).water)continue;
+  if(Math.abs(height(world,...a)-height(world,...b))>Math.hypot(a[0]-b[0],a[1]-b[1])*.24)continue;
+  if(globalThis.WorldRoadside?.colliders(world,a[0],a[1],2).some(o=>o.kind==='guardrail'))continue;
+  strip(a,b,2.2,[.56,.54,.49]);
+ }
+ return out;
+}
+return{keys,candidates,accessGeometry};
+});
+
+/* WORLD_VERGE_V62 */
 /* WORLD_RENDER_INSTALLED */
 function Hs(r,e){const worldMode=!!e["course.json"]?.world;if(!worldMode)RallyStage.prepareBackdrop(e);let t=r.getContext("webgl2",{antialias:!1,alpha:!1,powerPreference:"high-performance",depth:!1,stencil:!1});if(!t)throw Error("This game needs WebGL2. Enable hardware acceleration or try a different browser.");let n=t.getExtension("EXT_texture_filter_anisotropic"),i=t.getExtension("WEBGL_debug_renderer_info"),s=!!i&&/swiftshader|llvmpipe|software rasterizer|microsoft basic render/i.test(t.getParameter(i.UNMASKED_RENDERER_WEBGL)),a=t.getParameter(t.MAX_TEXTURE_SIZE),o=matchMedia("(pointer:coarse)").matches||a<=4096,l=s||o,hdr=!!t.getExtension("EXT_color_buffer_float"),terrain=e["course.json"]?.stage,extra=RallyStage.maps(terrain),c=[...Object.keys(An),"outsideTex","displayTex","mirrorTex","probe","frameTex","drops","wiperTex","cabinProbe","oldProbe","probeScratch",...Object.keys(extra),"sunDepth","carDepth","sceneDepth","livery"],h=(x,L,E)=>{E=RallyStage.shade(x,E,e["course.json"]?.stage);if(worldMode){E=RallyWorldExtreme.shade(x,RallyWorldWeather.shade(x,globalThis.WorldRender.shade(x,E)),false,l);L=globalThis.WorldRender.vertexShader(L);L=RallyWorldWeather.shade(x,L,true);}E=rallyLensAA(x,rallyHdrShader(x,E,hdr));[L,E]=rallyCentroid(x,L,E);let R=t.createProgram();for(let[A,N]of[[t.VERTEX_SHADER,L],[t.FRAGMENT_SHADER,E]]){let z=t.createShader(A);if(t.shaderSource(z,N),t.compileShader(z),!t.getShaderParameter(z,t.COMPILE_STATUS))throw Error(x+" shader "+t.getShaderInfoLog(z));t.attachShader(R,z),t.deleteShader(z)}if(t.linkProgram(R),!t.getProgramParameter(R,t.LINK_STATUS))throw Error(x+" program "+t.getProgramInfoLog(R));let P={};t.useProgram(R);for(let A=0;A<t.getProgramParameter(R,t.ACTIVE_UNIFORMS);A++){let{name:N}=t.getActiveUniform(R,A);P[N]=t.getUniformLocation(R,N),c.includes(N)&&t.uniform1i(P[N],c.indexOf(N))}return{p:R,u:P}},u=h("Forest floor",Ci,Pi),f=h("Foliage",Is,Pi),d=h("Asphalt",Ci,Fs),p=h("Clouds",Ls,Us),g=h("Water",Ds,Ns),m=h("Cockpit",Ps,Os),cabinCapture=h("Static cabin reflection",Ps,cabinCaptureFS),_=h("Windscreen",Ii.replace("pt*2.-1.,0.,1.","pt*2.-1.,1.,1."),Bs),y=h("Lens",Ii,zs),tracking=h("Chase lens",Ii,RallyStage.chaseLens),b=h("Forest edge",Rs,Cs),S=[u,b,f,d,p,g,m,_,y,tracking],M=(x,L)=>t.uniformMatrix4fv(x,!1,L);let probePrograms=[u,b,f,d,p];function I(x,which=S){for(let{p:L,u:E}of which){t.useProgram(L);if(worldMode)RallyWorldWeather.uniforms(t,E,x.weather);for(let R of["eye","info","drive","plane"])E[R]&&t.uniform4fv(E[R],x[R]);if(E.vSun)M(E.vSun,solar.matrix);
 if(E.vCarSun)exterior.cast(E,x);
@@ -11866,7 +12574,7 @@ function stageUI(){
   if(e.key==="Tab"){const first=V("stage-back"),last=Array.from(list.querySelectorAll("button")).find(b=>b.dataset.id===picked.id);if(e.shiftKey&&here===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&here===last){e.preventDefault();first.focus();}}
   e.stopPropagation();
  });
- if(current.id!=="fir-pass"&&!T.c.world){document.title=current.name+" • Rally World";Ui(".brand b").textContent=current.name;Ui(".brand .mono").textContent=stageNumber(current)+"  /  "+dist(current).toUpperCase();Ui("#menu .stamp").textContent=stageNumber(current)+"  /  "+current.name;Ui("#finish .stamp").textContent=current.name+"  /  FINISH";V("road").setAttribute("aria-label",current.name+" 3D rally stage")}
+ if(current.id!=="fir-pass"&&!T.c.world){document.title=current.name+" • Rally World";Ui(".brand b").textContent="Rally World";Ui(".brand .mono").textContent=stageNumber(current)+"  /  "+current.name.toUpperCase()+"  /  "+dist(current).toUpperCase();Ui("#menu .stamp").textContent=stageNumber(current)+"  /  "+current.name;Ui("#finish .stamp").textContent=current.name+"  /  FINISH";V("road").setAttribute("aria-label",current.name+" 3D rally stage")}
 }
 /* END_TOUR_UI */
 /* PLAYER_REPLAY_UI */
@@ -11972,4 +12680,4 @@ function Hl(){for(let[r,e]of Object.entries({camera:"KeyC",sound:"KeyM",full:"Ke
   }
   requestAnimationFrame(Ks);return;
  }
- pollChaseCamera(Oe,t,r);T.chaseSettings=cameraTunings.chase;T.interiorSettings=cameraTunings;if(Tt=r,!Se&&!T.done&&!V("garage").open){if(T.c.world&&!document.hidden)RallyWorldWeather.advance(T,elapsed);let n=T.hits,land=T.landingCount||0,i=Math.max(1,Math.ceil(t*120)),contact=0;for(let s=0;s<i&&!T.done;s++){const serial=T.impactSerial||0;T.tick(t/i,e);if((T.impactSerial||0)!==serial)contact=Math.max(contact,Y(T.lastImpactStrength||0,0,1));rallyTape?.capture(T)}contact>0?Ln(contact,65+115*contact):T.hits>n&&Ln(.94,180);T.landingCount>land&&Ln(Math.min(.85,.17*T.lastLanding),Math.min(180,70+T.lastLanding*15)),T.done&&Vl(),Xt=!0}updateRoad(performance.now());if(Xt){if(!Se&&!T.done&&!V("garage").open)Et.observe(elapsed*1000);let n=T.frame(innerWidth/innerHeight,ze);Cn=n.chase?[]:Es(n,innerWidth,innerHeight),Et.paint(n),Xt=!1,ee.update(T,Se||T.done||T.demo),T.demo||(V("gear").textContent=T.gear<0?"R":T.gear,V("gear").style.color=T.rev>(T.demo?7420:8250)?"#ff614a":"var(--gold)",V("speed").textContent=Math.round(Math.hypot(T.vel,T.side)*3.6),V("clock").textContent=Di(T.clock),V("distance").textContent=T.c.world?WorldMenu.distance(T):T.d<0?Math.round(-T.d)+" m before start":(T.d/1e3).toFixed(2)+" / "+(T.c.length/1e3).toFixed(2)+" km",se("roadside",T.off>.86&&Math.abs(T.vel)<2.5&&T.gear>0),V("roadside").textContent=ke?"D-pad \u2193   Recover car":Pn?"Recover car":"Backspace   Recover car",Ui("#progress i").style.width=100*Math.max(0,T.d)/T.c.length+"%",T.c.world&&WorldMenu.hud(T))}requestAnimationFrame(Ks)}async function Gl(){let selectedStage=RallyStage.active();if(RallyWorld.enabled()){Ui("#boot h1").textContent="Rally World";Ui("#boot .stamp").textContent="OPEN WORLD";V("message").textContent="Generating world…"}else if(selectedStage.id!=="fir-pass"){Ui("#boot h1").textContent=selectedStage.name;Ui("#boot .stamp").textContent=selectedStage.event.toUpperCase()}let r=await Vs(e=>Ui("#load i").style.width=Math.round(e*100)+"%");V("message").textContent="Preparing the cockpit\u2026",T=new Sn(r["course.json"]),Et=Hs(V("road"),r),Hl(),stageUI(),garageUI(),WorldMenu.install(),Ce(),se("boot",!1),directStageStart&&(directStageStart=false,bt(),(()=>{try{const u=new URL(location.href);u.searchParams.delete("start");history.replaceState(history.state,"",u.href)}catch{}})()),location.search.includes("qa=1")&&(window.stageTest={run:T,game:Et,action:wt,controls:Zs,get levers(){return Cn},get chase(){return{...cameraTunings.chase,mode:cameraModes.chase}},get cameras(){return Object.fromEntries(Object.keys(cameraTunings).map(view=>[view,{...cameraTunings[view],mode:cameraModes[view]}]))},get replay(){return rallyReplay?{time:rallyReplay.time,duration:rallyReplay.tape.duration,playing:rallyReplay.playing,view:rallyReplay.view,s:rallyReplay.state.d,clock:rallyReplay.state.clock,hitCount:rallyReplay.state.hits,gear:rallyReplay.state.gear,rpm:rallyReplay.state.rev,length:rallyReplay.tape.length}:null},get tape(){return rallyTape?{length:rallyTape.length,duration:rallyTape.duration,playable:rallyTape.playable,bytes:rallyTape.bytes}:null},get data(){return{fp:ze===true,view:cameraName(),auto:Be,brakeAssist,feel,handling:{...handlingSettings},paused:Se,hits:T.hits,yaw:T.yaw,off:T.off,lat:T.lat,recoveries:T.recoveries,gear:T.gear,speed:T.vel,rpm:T.rev,d:T.d,demo:T.demo,live:ee.live,hud:In,joy:!!Oe,error:Et.error(),audio:ee.ctx?.state,node:ee.node?.constructor.name}}}),Tt=performance.now(),Ks(Tt)}installMenuMusic();Gl().catch(r=>{menuMusic.sync(false);console.error(r),V("message").textContent=r.message,se("boot",!0)});})();
+ pollChaseCamera(Oe,t,r);T.chaseSettings=cameraTunings.chase;T.interiorSettings=cameraTunings;if(Tt=r,!Se&&!T.done&&!V("garage").open){if(T.c.world&&!document.hidden)RallyWorldWeather.advance(T,elapsed);let n=T.hits,land=T.landingCount||0,i=Math.max(1,Math.ceil(t*120)),contact=0;for(let s=0;s<i&&!T.done;s++){const serial=T.impactSerial||0;T.tick(t/i,e);if((T.impactSerial||0)!==serial)contact=Math.max(contact,Y(T.lastImpactStrength||0,0,1));rallyTape?.capture(T)}contact>0?Ln(contact,65+115*contact):T.hits>n&&Ln(.94,180);T.landingCount>land&&Ln(Math.min(.85,.17*T.lastLanding),Math.min(180,70+T.lastLanding*15)),T.done&&Vl(),Xt=!0}updateRoad(performance.now());if(Xt){if(!Se&&!T.done&&!V("garage").open)Et.observe(elapsed*1000);let n=T.frame(innerWidth/innerHeight,ze);Cn=n.chase?[]:Es(n,innerWidth,innerHeight),Et.paint(n),Xt=!1,ee.update(T,Se||T.done||T.demo),T.demo||(V("gear").textContent=T.gear<0?"R":T.gear,V("gear").style.color=T.rev>(T.demo?7420:8250)?"#ff614a":"var(--gold)",V("speed").textContent=Math.round(Math.hypot(T.vel,T.side)*3.6),V("clock").textContent=Di(T.clock),V("distance").textContent=T.c.world?WorldMenu.distance(T):T.d<0?Math.round(-T.d)+" m before start":(T.d/1e3).toFixed(2)+" / "+(T.c.length/1e3).toFixed(2)+" km",se("roadside",T.off>.86&&Math.abs(T.vel)<2.5&&T.gear>0),V("roadside").textContent=ke?"D-pad \u2193   Recover car":Pn?"Recover car":"Backspace   Recover car",Ui("#progress i").style.width=100*Math.max(0,T.d)/T.c.length+"%",T.c.world&&WorldMenu.hud(T))}requestAnimationFrame(Ks)}async function Gl(){let selectedStage=RallyStage.active();Ui("#boot h1").textContent="Rally World";if(RallyWorld.enabled()){Ui("#boot .stamp").textContent="OPEN WORLD";V("message").textContent="Generating world…"}else if(new URLSearchParams(location.search).has("stage")){Ui("#boot .stamp").textContent="WRC STAGES  /  "+selectedStage.name.toUpperCase();V("message").textContent="Loading stage…"}else{Ui("#boot .stamp").textContent="OPEN WORLD  /  WRC STAGES";V("message").textContent="Loading Rally World…"}let r=await Vs(e=>Ui("#load i").style.width=Math.round(e*100)+"%");V("message").textContent="Preparing the cockpit\u2026",T=new Sn(r["course.json"]),Et=Hs(V("road"),r),Hl(),stageUI(),garageUI(),WorldMenu.install(),Ce(),se("boot",!1),directStageStart&&(directStageStart=false,bt(),(()=>{try{const u=new URL(location.href);u.searchParams.delete("start");history.replaceState(history.state,"",u.href)}catch{}})()),location.search.includes("qa=1")&&(window.stageTest={run:T,game:Et,action:wt,controls:Zs,get levers(){return Cn},get chase(){return{...cameraTunings.chase,mode:cameraModes.chase}},get cameras(){return Object.fromEntries(Object.keys(cameraTunings).map(view=>[view,{...cameraTunings[view],mode:cameraModes[view]}]))},get replay(){return rallyReplay?{time:rallyReplay.time,duration:rallyReplay.tape.duration,playing:rallyReplay.playing,view:rallyReplay.view,s:rallyReplay.state.d,clock:rallyReplay.state.clock,hitCount:rallyReplay.state.hits,gear:rallyReplay.state.gear,rpm:rallyReplay.state.rev,length:rallyReplay.tape.length}:null},get tape(){return rallyTape?{length:rallyTape.length,duration:rallyTape.duration,playable:rallyTape.playable,bytes:rallyTape.bytes}:null},get data(){return{fp:ze===true,view:cameraName(),auto:Be,brakeAssist,feel,handling:{...handlingSettings},paused:Se,hits:T.hits,yaw:T.yaw,off:T.off,lat:T.lat,recoveries:T.recoveries,gear:T.gear,speed:T.vel,rpm:T.rev,d:T.d,demo:T.demo,live:ee.live,hud:In,joy:!!Oe,error:Et.error(),audio:ee.ctx?.state,node:ee.node?.constructor.name}}}),Tt=performance.now(),Ks(Tt)}installMenuMusic();Gl().catch(r=>{menuMusic.sync(false);console.error(r),V("message").textContent=r.message,se("boot",!0)});})();

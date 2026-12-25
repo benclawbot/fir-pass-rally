@@ -12,9 +12,15 @@
   "height": 1.229,
   "sourceSha256": "e00a9c93db2ccd116b433ad0057ad596ecabb92ee99ee9f5139534bc727b8384",
   "npc": {
-    "file": "world-traffic/ferrari-npc-5def7de8e960.bin.gz",
-    "sha256": "5def7de8e9604629008747dad88893fac4b4f47d73db746b83b190e2ebb90ebd",
-    "vertices": 11897,
-    "triangles": 20029
+    "file": "world-traffic/ferrari-npc-close-893f8ac45c33.bin.gz",
+    "sha256": "893f8ac45c339a43dfb47ae6ce71e15ca7363bbc1de5695bb404659beedd5a2a",
+    "vertices": 27061,
+    "triangles": 47982
+  },
+  "npcFar": {
+    "file": "world-traffic/ferrari-npc-far-8e860ac1df92.bin.gz",
+    "sha256": "8e860ac1df92890e399941895391074ad61678a4985295bbafa9355fdc3c1a1d",
+    "vertices": 4720,
+    "triangles": 7487
   }
 }

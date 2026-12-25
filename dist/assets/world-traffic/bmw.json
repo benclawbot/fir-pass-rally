@@ -12,9 +12,15 @@
   "height": 1.39,
   "sourceSha256": "39f73ddb23b720c0391cd61b3542a64083c2f27f784c5377ee32b8ffab184859",
   "npc": {
-    "file": "world-traffic/bmw-npc-189c17f11821.bin.gz",
-    "sha256": "189c17f11821157454140ce575596a88c0371200f3d562af72d483d681609d4e",
-    "vertices": 12971,
-    "triangles": 26229
+    "file": "world-traffic/bmw-npc-close-941ca6861198.bin.gz",
+    "sha256": "941ca68611984953fbf5cead6c5f8385712d5f44c57f186ea41a836f5ecf6f9a",
+    "vertices": 25798,
+    "triangles": 48785
+  },
+  "npcFar": {
+    "file": "world-traffic/bmw-npc-far-cc48762f82b0.bin.gz",
+    "sha256": "cc48762f82b020821e3a0e5d4d502221e8bb04fb1ff1612e62fb7cafd74138d3",
+    "vertices": 8580,
+    "triangles": 18957
   }
 }

@@ -1,3 +1,23 @@
+# Rebuilding V62
+
+The immutable V61 runtime in the repository is the base for this open-world-only upgrade. The timed WRC stages remain unchanged.
+
+```sh
+cp dist/rally-3fcb1eda570115ee.js dist/rally.js
+python tools/world/install_v62_geo.py dist/rally.js
+python tools/world/upgrade_traffic_v62.py dist/rally.js
+python tools/world/install_v62_render.py dist/rally.js
+python tools/world/install_verge.py dist/rally.js
+python tools/world/install_surface_blend_v62.py dist/rally.js
+python tools/world/install_brand_v62.py dist/rally.js
+hash=$(sha256sum dist/rally.js | cut -c1-16)
+cp dist/rally.js "dist/rally-${hash}.js"
+sed -i -E "s/rally-[a-f0-9]{16}\.js/rally-${hash}.js/" dist/index.html
+node --check dist/rally.js
+```
+
+New tests: `node tools/world/test_rounded_roads_v62.cjs`, `node tools/world/test_render_v62.cjs`, `node tools/world/test_verge.cjs`, `node tools/world/test_roadside.cjs`, `node tools/world/test_roadside_contact_v62.cjs`, plus `node tools/world/test_surface_blend_v62.cjs`, `node tools/world/test_surface_physics_v62.cjs`, `node tools/world/test_props_v62.cjs` and the V61 drive/traffic/weather/entry checks below. Texture atlas source and digest manifest live alongside the game; see `tools/world/build_surface_atlas.py`.
+
 # Rebuilding V61
 
 Use the immutable V60 base bundle (the eight existing stages and car engine are retained). All files are relative to repository root.

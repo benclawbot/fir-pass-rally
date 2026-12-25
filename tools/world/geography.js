@@ -17,25 +17,105 @@ function create(seed=61){
  function regionAt(x,z){let r=regions[0],d=Infinity;for(const s of regions){let q=((x-s.x)/1.2)**2+(z-s.z)**2;if(q<d){r=s;d=q}}return r}
  // Shared road elevation field: broad slopes; all intersections sample exactly the same datum.
  function roadHeight(x,z){let north=step(1200,-7400,z),south=step(1900,8500,z),e=190+370*north+115*south;return e+175*n(x,z,4400,1)+90*n(x,z,3400,2)+38*n(x,z,1600,3)+13*n(x,z,850,4)+180*north*n(x,z,6200,25)}
- function natural(x,z){let m=biomeMix(x,z),b=roadHeight(x,z);const ridge=1-Math.abs(2*n(x,z,2350,17)-1),crags=1-Math.abs(2*n(x,z,750,23)-1),mountain=170*ridge**2+350*n(x,z,3100,24)**2+75*crags**3+18*(n(x,z,125,96)-.5)+6*(n(x,z,48,95)-.5);let alpine=(m.snow+m.alpine)*mountain;let hills=(m.forest+m.meadow)*(72*(n(x,z,1450,9)-.5)+20*(n(x,z,420,19)-.5));let dune=m.desert*(38*Math.sin(x/245+z/490+6*n(x,z,1200,32))+18*Math.sin(x/117-z/355));let canyon=m.canyon*(190*step(.29,.70,n(x,z,2000,38))+56*crags);return b+alpine+hills+dune+canyon+9*(n(x,z,230,48)-.5)}
+ // Base relief stays broad; this secondary layer adds coherent erosion, dunes and rocky strata.
+ function secondaryRelief(x,z,m=biomeMix(x,z)){
+  let wx=x+210*(n(x,z,820,114)-.5),wz=z+210*(n(x,z,920,115)-.5);
+  const ridge=(a,b,size,k)=>1-Math.abs(2*n(a,b,size,k)-1);
+  let rib=ridge(wx*.72+wz*.28,wz*1.2-wx*.18,510,118),gully=(1-ridge(wx,wz,280,119))**3;
+  let alpine=(m.snow+m.alpine)*(58*(rib**2-.35)-27*gully+19*(ridge(wx,wz,165,121)**2-.4)+5*(n(x,z,55,122)-.5));
+  let valley=(m.forest+m.meadow)*(-24*(1-ridge(wx,wz,520,123))**2+12*(n(wx,wz,180,124)-.5));
+  let crest=Math.sin(wx/132+wz/370+2.8*n(x,z,900,125)),finer=Math.sin(wx/57-wz/140+2*n(x,z,330,126));
+  let dunes=m.desert*(15*crest+5*finer+8*(n(x,z,105,127)-.5));
+  let q=n(wx,wz,1250,128),k=q*5,terraced=(Math.floor(k)+step(.16,.82,k-Math.floor(k)))/5;
+  let canyon=m.canyon*(100*(terraced-q)+34*(ridge(wx,wz,390,129)**2-.35)-35*(1-ridge(wx,wz,240,130))**3+7*(n(wx,wz,78,132)-.5));
+  return alpine+valley+dunes+canyon;
+ }
+ function natural(x,z){let m=biomeMix(x,z),b=roadHeight(x,z);const ridge=1-Math.abs(2*n(x,z,2350,17)-1),crags=1-Math.abs(2*n(x,z,750,23)-1),mountain=170*ridge**2+350*n(x,z,3100,24)**2+75*crags**3+18*(n(x,z,125,96)-.5)+6*(n(x,z,48,95)-.5);let alpine=(m.snow+m.alpine)*mountain;let hills=(m.forest+m.meadow)*(72*(n(x,z,1450,9)-.5)+20*(n(x,z,420,19)-.5));let dune=m.desert*(38*Math.sin(x/245+z/490+6*n(x,z,1200,32))+18*Math.sin(x/117-z/355));let canyon=m.canyon*(190*step(.29,.70,n(x,z,2000,38))+56*crags);return b+alpine+hills+dune+canyon+9*(n(x,z,230,48)-.5)+secondaryRelief(x,z,m)}
  const lakes=lakeData.map(([name,u,v,rx,rz,rotation])=>{let x=(u-.5)*W,z=(v-.5)*D;return {name,x,z,rx,rz,rotation,level:roadHeight(x,z)-8}});
  function lakeAt(x,z){let best=null,q=Infinity;for(const lake of lakes){let c=Math.cos(lake.rotation),s=Math.sin(lake.rotation),dx=x-lake.x,dz=z-lake.z,d=Math.hypot((dx*c+dz*s)/lake.rx,(dz*c-dx*s)/lake.rz);d*=1+(n(x,z,205,119)-.5)*.13+(n(x,z,72,120)-.5)*.05;if(d<q){q=d;best=lake}}return {lake:best,d:q,water:q<.96,shore:q>=.96&&q<1.2}}
  function rawHeight(x,z){let h=natural(x,z),l=lakeAt(x,z);let reach=Math.max(.32,Math.min(1000,Math.abs(h-l.lake.level)*3.8)/Math.min(l.lake.rx,l.lake.rz));if(l.d<.96+reach)h=lerp(l.lake.level-(l.water?.28:0),h,step(.96,.96+reach,l.d));return h}
  const nodes=roadData.nodes.map(([u,v],id)=>{let x=(u/1280-.5)*W,z=(v/720-.5)*D;return {id,x,z,y:roadHeight(x,z),region:regionAt(x,z).id,links:[]}})
- function curve(points){const result=[];for(let i=0;i<points.length-1;i++){let a=points[Math.max(0,i-1)],b=points[i],c=points[i+1],d=points[Math.min(points.length-1,i+2)];let len=Math.hypot(c.x-b.x,c.z-b.z),cnt=Math.max(1,Math.ceil(len/16));for(let k=0;k<cnt;k++){let t=k/cnt,t2=t*t,t3=t2*t;const f=(p,q,r,s)=>.5*((2*q)+(-p+r)*t+(2*p-5*q+4*r-s)*t2+(-p+3*q-3*r+s)*t3);result.push({x:f(a.x,b.x,c.x,d.x),z:f(a.z,b.z,c.z,d.z)})}}result.push({...points[points.length-1]});return result}
- const edges=roadData.edges.map(([a,b,p],id)=>{let pts=curve(p.map(([u,v])=>({x:(u/1280-.5)*W,z:(v/720-.5)*D})));let middle=pts[pts.length>>1],biome=biomeAt(middle.x,middle.z),major=hash(id,12,seed)>.38,surface=biome==='snow'?'snow':biome==='desert'?(major?'tarmac':'sand'):biome==='canyon'?(major?'tarmac':'gravel'):major?'tarmac':'gravel',width=major?11:7.2;let length=0;pts.forEach((v,i)=>{if(i)length+=Math.hypot(v.x-pts[i-1].x,v.z-pts[i-1].z);v.y=roadHeight(v.x,v.z);v.distance=length});nodes[a].links.push(id);nodes[b].links.push(id);return {id,a,b,major,surface,width,points:pts,length}})
+ // Trace vertices are geographic control points, not road geometry. Drop sub-pixel wiggles,
+ // then fit a direction-continuous cubic Hermite curve with arc-length subdivision.
+ const vec=(a,b)=>({x:b.x-a.x,z:b.z-a.z}),norm=v=>Math.hypot(v.x,v.z),unit=v=>{let l=norm(v);return l>1e-8?{x:v.x/l,z:v.z/l}:{x:0,z:1}},dot=(a,b)=>a.x*b.x+a.z*b.z,
+ add=(a,b)=>({x:a.x+b.x,z:a.z+b.z}),mul=(v,s)=>({x:v.x*s,z:v.z*s}),sub=(a,b)=>({x:a.x-b.x,z:a.z-b.z});
+ function distanceLine(p,a,b){let v=vec(a,b),ll=dot(v,v);return norm(sub(p,add(a,mul(v,ll?clamp(dot(vec(a,p),v)/ll,0,1):0))))}
+ function simplify(p,eps){if(p.length<=2)return p;let d=0,k=0;for(let i=1;i<p.length-1;i++){let q=distanceLine(p[i],p[0],p.at(-1));if(q>d){d=q;k=i}}return d<=eps?[p[0],p.at(-1)]:simplify(p.slice(0,k+1),eps).slice(0,-1).concat(simplify(p.slice(k),eps))}
+ function rawPath(p){let out=p.map(([u,v])=>({x:(u/1280-.5)*W,z:(v/720-.5)*D}));return out.filter((q,i)=>i===0||i===out.length-1||norm(vec(out[i-1],q))>2)}
+ function pathAhead(path,dist){let seen=0;for(let i=1;i<path.length;i++){let l=norm(vec(path[i-1],path[i]));if(seen+l>=dist)return add(path[i-1],mul(vec(path[i-1],path[i]),(dist-seen)/l));seen+=l}return path.at(-1)}
+ const rawEdges=roadData.edges.map(([a,b,p],id)=>({a,b,id,path:rawPath(p)}));
+ const arms=nodes.map(()=>[]);
+ for(const e of rawEdges){for(const [node,reverse] of [[e.a,false],[e.b,true]]){let p=reverse?e.path.slice().reverse():e.path,q=pathAhead(p,85),d=unit(vec(p[0],q));arms[node].push({edgeId:e.id,reverse,direction:d,original:d})}}
+ // Pair the most nearly straight approaches. A through road retains one common tangent
+ // at each junction; side arms meet it rather than inheriting the trace's pixel angles.
+ for(const list of arms){let remaining=list.slice();while(remaining.length>=2){let a,b,low=Infinity;for(let i=0;i<remaining.length;i++)for(let j=i+1;j<remaining.length;j++){let d=dot(remaining[i].direction,remaining[j].direction);if(d<low){low=d;a=i;b=j}}if(low>-.18&&list.length!==2)break;
+   const A=remaining[a],B=remaining[b];if(low<-.35){let d=unit(sub(A.direction,B.direction));A.direction=d;B.direction=mul(d,-1);A.through=B.edgeId;B.through=A.edgeId}
+   remaining=remaining.filter((_,i)=>i!==a&&i!==b);
+ }}
+ function controls(path,eps=27){let p=simplify(path,eps);for(let pass=0;pass<3;pass++)for(let i=1;i<p.length-1;i++){let u=unit(vec(p[i-1],p[i])),v=unit(vec(p[i],p[i+1]));if(dot(u,v)<-.80&&distanceLine(p[i],p[i-1],p[i+1])<65){p.splice(i,1);i--}}if(p.length<3)return p;
+  // Bevel the representation of a sharp corner by cutting away the noisy trace vertex.
+  // Hairpins keep their shape but have 20–35m of transition ahead of each apex.
+  let result=[p[0]];for(let i=1;i<p.length-1;i++){let a=p[i-1],b=p[i],c=p[i+1],l=norm(vec(a,b)),r=norm(vec(b,c)),u=unit(vec(a,b)),v=unit(vec(b,c));
+   if(dot(u,v)<.70){let trim=Math.min(55,l*.45,r*.45);if(trim>3){result.push(sub(b,mul(u,trim)),add(b,mul(v,trim)));continue}}
+   result.push(b);
+  }result.push(p.at(-1));return result
+ }
+ function curve(points,startDir,endDir,eps=27){let p=controls(points,eps);if(p.length<2)return p;let slopes=p.map((v,i)=>{if(i===0)return startDir;if(i===p.length-1)return endDir;let a=unit(vec(p[i-1],v)),b=unit(vec(v,p[i+1]));return unit(add(a,b))});
+  let tangent=slopes.map((v,i)=>{let before=i?norm(vec(p[i-1],p[i])):Infinity,after=i<p.length-1?norm(vec(p[i],p[i+1])):Infinity;return mul(v,Math.min(before,after)*1.20)});
+  const result=[p[0]];
+  for(let i=1;i<p.length;i++){let a=p[i-1],b=p[i],c=add(a,mul(tangent[i-1],1/3)),d=sub(b,mul(tangent[i],1/3));
+   function split(a,b,c,d,depth){let u=vec(a,b),v=vec(b,c),w=vec(c,d),len=norm(u)+norm(v)+norm(w),chord=norm(vec(a,d));
+    let bend= Math.min(dot(unit(u),unit(v)),dot(unit(v),unit(w)),dot(unit(u),unit(w)));
+    if(depth>=14||(len<=10&&bend>=Math.cos(Math.PI/36)&&len-chord<.08)){if(norm(vec(result.at(-1),d))>.025)result.push(d);return}
+    let ab=mul(add(a,b),.5),bc=mul(add(b,c),.5),cd=mul(add(c,d),.5),abc=mul(add(ab,bc),.5),bcd=mul(add(bc,cd),.5),mid=mul(add(abc,bcd),.5);
+    split(a,ab,abc,mid,depth+1);split(mid,bcd,cd,d,depth+1)
+   }split(a,c,d,b,0)
+  }return result
+ }
+ function minRadius(pts){let r=Infinity;for(let i=1;i<pts.length-1;i++){let u=vec(pts[i-1],pts[i]),v=vec(pts[i],pts[i+1]),a=norm(u),b=norm(v);if(a<.001||b<.001)continue;let t=Math.acos(clamp(dot(unit(u),unit(v)),-1,1));if(t>1e-7)r=Math.min(r,(a+b)*.5/t)}return r}
+ const edges=rawEdges.map(({a,b,path,id})=>{let first=arms[a].find(v=>v.edgeId===id&&!v.reverse),last=arms[b].find(v=>v.edgeId===id&&v.reverse);let pts=curve(path,first.direction,mul(last.direction,-1)),radius=minRadius(pts);if(radius<10){for(const eps of [38,52,65,82]){let alt=curve(path,first.direction,mul(last.direction,-1),eps),r=minRadius(alt);if(r>radius&&!alt.some(p=>lakeAt(p.x,p.z).water)){pts=alt;radius=r}if(radius>=10)break}}if(a===b&&radius<10){let ctr=mul(path.slice(0,-1).reduce((p,q)=>add(p,q),{x:0,z:0}),1/(path.length-1)),v=vec(ctr,path[0]),rad=norm(v),angle=Math.atan2(v.z,v.x),dir=dot(first.original,{x:-v.z,z:v.x})>=0?1:-1,count=Math.max(84,Math.ceil(2*Math.PI*rad/8)),alt=Array.from({length:count+1},(_,i)=>({x:ctr.x+rad*Math.cos(angle+dir*2*Math.PI*i/count),z:ctr.z+rad*Math.sin(angle+dir*2*Math.PI*i/count)}));alt[0]=path[0];alt[count]=path.at(-1);if(rad>10&&!alt.some(p=>lakeAt(p.x,p.z).water))pts=alt}if(pts.some(p=>lakeAt(p.x,p.z).water)){pts=curve(path,first.original,mul(last.original,-1),3)}
+ let middle=pts[pts.length>>1],biome=biomeAt(middle.x,middle.z),major=hash(id,12,seed)>.38,surface=biome==='snow'?'snow':biome==='desert'?(major?'tarmac':'sand'):biome==='canyon'?(major?'tarmac':'gravel'):major?'tarmac':'gravel',width=major?(surface==='snow'?12.4:13.2):(surface==='snow'?8.2:surface==='tarmac'?8.8:6.8);let length=0;pts.forEach((v,i)=>{if(i)length+=Math.hypot(v.x-pts[i-1].x,v.z-pts[i-1].z);v.y=roadHeight(v.x,v.z);v.distance=length});nodes[a].links.push(id);nodes[b].links.push(id);return {id,a,b,major,surface,width,points:pts,length}})
+ function nodeArms(n){return arms[n.id].map(a=>{let edge=edges[a.edgeId],p=a.reverse?edge.points.slice().reverse():edge.points,d=unit(vec(p[0],p[1]));return {edgeId:a.edgeId,reverse:a.reverse,heading:Math.atan2(d.x,d.z),dx:d.x,dz:d.z,width:edge.width,surface:edge.surface,through:null}})}
+ const junctions=nodes.filter(n=>n.links.length>=2).map(n=>{let a=nodeArms(n),pairs=[];for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)pairs.push({i,j,d:a[i].dx*a[j].dx+a[i].dz*a[j].dz});pairs.sort((a,b)=>a.d-b.d);let paired=new Set();for(let p of pairs){if(p.d> -Math.cos(Math.PI/18)||paired.has(p.i)||paired.has(p.j))continue;a[p.i].through=a[p.j].edgeId;a[p.j].through=a[p.i].edgeId;paired.add(p.i);paired.add(p.j)}
+ // Degree-two trace breaks normally form a seamless through road. If geometry cannot
+ // satisfy tangency (e.g. lake avoidance), render its turn on the same rounded apron
+ // as a multi-arm junction instead of exposing a miter.
+ if(a.length===2&&paired.size===2)return null;
+ return {id:n.id,x:n.x,z:n.z,y:n.y,radius:Math.max(...n.links.map(e=>edges[e].width))*.88,surface:edges[n.links.slice().sort((a,b)=>edges[b].width-edges[a].width)[0]].surface,arms:a}
+ }).filter(Boolean)
+ const junctionGrid=new Map();for(const j of junctions){let k=Math.floor(j.x/40)+','+Math.floor(j.z/40);if(!junctionGrid.has(k))junctionGrid.set(k,[]);junctionGrid.get(k).push(j)}
+ function junctionAt(x,z,maxDistance=0){let reach=12+Math.max(0,maxDistance),best=null,bestD=Infinity;for(let iz=Math.floor((z-reach)/40);iz<=Math.floor((z+reach)/40);iz++)for(let ix=Math.floor((x-reach)/40);ix<=Math.floor((x+reach)/40);ix++)for(const j of junctionGrid.get(ix+','+iz)||[]){let d=Math.hypot(x-j.x,z-j.z);if(d<bestD&&d<=j.radius+maxDistance){best=j;bestD=d}}return best}
  const cell=128,grid=new Map(),segs=[];function key(i,j){return i+','+j}
  for(const edge of edges)for(let i=1;i<edge.points.length;i++){const a=edge.points[i-1],b=edge.points[i],dx=b.x-a.x,dz=b.z-a.z,len2=dx*dx+dz*dz;if(len2<1e-8)continue;const s={id:segs.length,a,b,edge,len2,dx,dz};segs.push(s);for(let j=Math.floor(Math.min(a.z,b.z)/cell);j<=Math.floor(Math.max(a.z,b.z)/cell);j++)for(let k=Math.floor(Math.min(a.x,b.x)/cell);k<=Math.floor(Math.max(a.x,b.x)/cell);k++){let g=key(k,j);if(!grid.has(g))grid.set(g,[]);grid.get(g).push(s)}}
  function querySegments(minX,minZ,maxX,maxZ){let arr=[],seen=new Set();for(let j=Math.floor(minZ/cell);j<=Math.floor(maxZ/cell);j++)for(let i=Math.floor(minX/cell);i<=Math.floor(maxX/cell);i++){for(const s of grid.get(key(i,j))||[]){if(seen.has(s.id))continue;seen.add(s.id);if(Math.max(s.a.x,s.b.x)>=minX&&Math.min(s.a.x,s.b.x)<=maxX&&Math.max(s.a.z,s.b.z)>=minZ&&Math.min(s.a.z,s.b.z)<=maxZ)arr.push(s)}}return arr}
- function nearestRoad(x,z,maxDistance=Infinity){let radius=Math.min(maxDistance,128),best=null,bd=maxDistance*maxDistance;while(radius<=65536){for(const s of querySegments(x-radius,z-radius,x+radius,z+radius)){let t=clamp(((x-s.a.x)*s.dx+(z-s.a.z)*s.dz)/s.len2,0,1),px=lerp(s.a.x,s.b.x,t),pz=lerp(s.a.z,s.b.z,t),d=(px-x)**2+(pz-z)**2;if(d<bd){bd=d;best={x:px,z:pz,y:lerp(s.a.y,s.b.y,t),distance:Math.sqrt(d),heading:Math.atan2(s.dx,s.dz),width:s.edge.width,surface:s.edge.surface,edgeId:s.edge.id,edge:s.edge,t,grade:(s.b.y-s.a.y)/Math.sqrt(s.len2)}}}if(best&&best.distance<=radius||radius>=maxDistance)break;radius=Math.min(radius*2,maxDistance)}return best}
+ function nearestRoad(x,z,maxDistance=Infinity){let radius=Math.min(maxDistance,128),best=null,bd=maxDistance*maxDistance;while(radius<=65536){for(const s of querySegments(x-radius,z-radius,x+radius,z+radius)){let t=clamp(((x-s.a.x)*s.dx+(z-s.a.z)*s.dz)/s.len2,0,1),px=lerp(s.a.x,s.b.x,t),pz=lerp(s.a.z,s.b.z,t),d=(px-x)**2+(pz-z)**2;if(d<bd){bd=d;best={x:px,z:pz,y:lerp(s.a.y,s.b.y,t),distance:Math.sqrt(d),heading:Math.atan2(s.dx,s.dz),width:s.edge.width,surface:s.edge.surface,edgeId:s.edge.id,edge:s.edge,t,distanceAlong:lerp(s.a.distance,s.b.distance,t),grade:(s.b.y-s.a.y)/Math.sqrt(s.len2)}}}if(best&&best.distance<=radius||radius>=maxDistance)break;radius=Math.min(radius*2,maxDistance)}return best}
  function terrainHeight(x,z,r=undefined,h=undefined){if(h===undefined)h=rawHeight(x,z);let rh=roadHeight(x,z),reach=80+Math.min(1250,Math.abs(h-rh)*3.8);if(r===undefined)r=nearestRoad(x,z,reach+6);if(!r)return h;return lerp(lerp(r.y,rh,step(1,8,r.distance)),h,step(r.width*.5,r.width*.5+reach,r.distance))}
- function sample(x,z){let r=nearestRoad(x,z,65),h=terrainHeight(x,z),biome=biomeAt(x,z),region=regionAt(x,z),lake=lakeAt(x,z),onRoad=!!r&&r.distance<=r.width*.5,water=lake.water&&!onRoad,surface=onRoad?r.surface:water?'water':biome==='snow'?'snow':biome==='desert'?'sand':biome==='canyon'?'gravel':biome==='forest'?'dirt':'grass';return {height:h,y:h,surface,region:region.name,regionId:region.id,biome,road:r,onRoad,water,waterLevel:lake.lake.level,grade:r?r.grade:0,grip:SURFACES[surface].grip}}
+ // Common material weights make every incident road converge to one junction surface.
+ // A full apron uses the same node mix; roads fade to their own surface over the next
+ // 15m. The 1.5m total shoulder crossfade avoids an instantaneous grip change.
+ const nodeMix=nodes.map(n=>{let m={},total=0;for(let id of new Set(n.links)){let e=edges[id],weight=e.width;m[e.surface]=(m[e.surface]||0)+weight;total+=weight}if(!total)return {gravel:1};for(let k in m)m[k]/=total;return m});
+ const apronRadius=new Map(junctions.map(j=>[j.id,j.radius]));
+ function materialResult(weights,primary,roadWeight=1){let pairs=Object.entries(weights).filter(([,v])=>v>1e-9).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),sum=pairs.reduce((a,b)=>a+b[1],0)||1,out={},grip=0;
+  for(let [k,v] of pairs){out[k]=v/sum;grip+=(SURFACES[k]?.grip??.69)*v/sum}let first=pairs[0]||[primary,1],second=pairs[1]||[first[0],0];return {weights:out,grip,primary,roadWeight,surface:first[0],blendSurface:second[0],blend:second[1]/(first[1]+second[1])}}
+ function mixInto(dst,src,f){for(let k of Object.keys(src))dst[k]=(dst[k]||0)+src[k]*f}
+ function roadTransition(edge,distance){if(typeof edge==='number')edge=edges[edge];if(!edge)return materialResult({gravel:1},'gravel');let d=clamp(distance,0,edge.length),ar=apronRadius.get(edge.a)||0,br=apronRadius.get(edge.b)||0;
+  let fa=1-step(ar,ar+15,d),fb=1-step(br,br+15,edge.length-d);
+  if(fa+fb>1){let s=fa+fb;fa/=s;fb/=s}let weights={[edge.surface]:1-fa-fb};mixInto(weights,nodeMix[edge.a],fa);mixInto(weights,nodeMix[edge.b],fb);return materialResult(weights,edge.surface)}
+ function offSurface(biome,water){return water?'water':biome==='snow'?'snow':biome==='desert'?'sand':biome==='canyon'?'gravel':biome==='forest'?'dirt':'grass'}
+ function surfaceBlend(x,z,r=undefined,j=undefined){if(r===undefined)r=nearestRoad(x,z,65);if(j===undefined)j=junctionAt(x,z,.75);let lake=lakeAt(x,z),off=offSurface(biomeAt(x,z),lake.water),roadWeight=r?1-step(r.width*.5-.75,r.width*.5+.75,r.distance):0,jw=j?1-step(j.radius-.75,j.radius+.75,Math.hypot(x-j.x,z-j.z)):0;
+  let weights={},total=Math.max(roadWeight,jw),insideJ=j&&Math.hypot(x-j.x,z-j.z)<=j.radius,onRoad=insideJ||!!r&&r.distance<=r.width*.5;
+  // The apron must not switch material at a nearest-arm bisector, even at a T-junction.
+  if(total>0){let diskWeight=j?Math.min(total,jw):0,edgeWeight=total-diskWeight;if(edgeWeight>0&&r){mixInto(weights,roadTransition(r.edge,r.distanceAlong).weights,edgeWeight)}if(diskWeight>0)mixInto(weights,nodeMix[j.id],diskWeight)}
+  mixInto(weights,{[off]:1},1-total);let primary=onRoad?(insideJ?j.surface:r.surface):off;
+  return materialResult(weights,primary,total)}
+ function sample(x,z){let r=nearestRoad(x,z,65),h=terrainHeight(x,z),biome=biomeAt(x,z),region=regionAt(x,z),lake=lakeAt(x,z),nearJ=junctionAt(x,z,.75),junction=nearJ&&Math.hypot(x-nearJ.x,z-nearJ.z)<=nearJ.radius?nearJ:null,onRoad=!!junction||!!r&&r.distance<=r.width*.5,water=lake.water&&!onRoad,surface=onRoad?(junction?junction.surface:r.surface):offSurface(biome,water),blend=surfaceBlend(x,z,r,nearJ);return {height:h,y:h,surface,region:region.name,regionId:region.id,biome,road:r,junction,onRoad,water,waterLevel:lake.lake.level,grade:r?r.grade:0,grip:blend.grip,surfaceWeights:blend.weights,roadWeight:blend.roadWeight}}
+
  const settlements=settlementData.map(([name,u,v,biome],id)=>({id,name,x:(u-.5)*W,z:(v-.5)*D,biome,radius:240+hash(id,32,seed)*190}));
  function mapToWorld(u,v){return {x:B.minX+clamp(u,0,1)*W,z:B.minZ+clamp(v,0,1)*D}}
  function worldToMap(x,z){return {u:(x-B.minX)/W,v:(z-B.minZ)/D,x:(x-B.minX)/W,y:(z-B.minZ)/D}}
  function spawn(x,z){x=clamp(x,B.minX,B.maxX);z=clamp(z,B.minZ,B.maxZ);const r=nearestRoad(x,z);return {x,z,y:terrainHeight(x,z),heading:r?r.heading:0,road:r,region:regionAt(x,z)}}
  function spawnFromMap(u,v){let p=mapToWorld(u,v);return spawn(p.x,p.z)}
- return {seed,width:W,depth:D,bounds:B,nodes,edges,regions,settlements,lakes,surfaceInfo:SURFACES,regionAt,biomeAt,biomeMix,lakeAt,rawHeight,roadHeight,terrainHeight,sample,nearestRoad,querySegments,queryRoads:(a,b,c,d)=>Array.from(new Set(querySegments(a,b,c,d).map(s=>s.edge))),spawn,spawnFromMap,mapToWorld,worldToMap}
+ return {seed,width:W,depth:D,bounds:B,nodes,edges,junctions,junctionAt,regions,settlements,lakes,surfaceInfo:SURFACES,surfaceBlend,roadTransition,regionAt,biomeAt,biomeMix,lakeAt,rawHeight,roadHeight,terrainHeight,sample,nearestRoad,querySegments,queryRoads:(a,b,c,d)=>Array.from(new Set(querySegments(a,b,c,d).map(s=>s.edge))),spawn,spawnFromMap,mapToWorld,worldToMap}
 }
 const palette={snow:[217,226,226],alpine:[130,143,136],forest:[46,81,49],meadow:[127,154,77],desert:[205,162,92],canyon:[169,100,65]};
 function terrainColor(world,x,z){let m=world.biomeMix(x,z),h=world.rawHeight(x,z),nx=world.rawHeight(x+50,z)-h,nz=world.rawHeight(x,z+50)-h,shade=clamp(1+(nx+nz)/210,.55,1.3),c=[0,0,0];for(const k in m)for(let i=0;i<3;i++)c[i]+=m[k]*palette[k][i];let lake=world.lakeAt(x,z);if(lake.water){let a=step(.60,.97,lake.d);return [Math.round(39+31*a),Math.round(75+44*a),Math.round(92+32*a)]}let seed=world.seed,grain=(noise(x,z,61,seed+201)-.5)*.16+(noise(x,z,24,seed+202)-.5)*.12,wood=(noise(x,z,350,seed+204)-.5)*m.forest*.42,field=(noise(x,z,140,seed+207)-.5)*m.meadow*.20,stone=(noise(x,z,125,seed+208)-.5)*(m.snow+m.alpine+m.canyon)*.18,rock=m.snow*step(.53,.80,noise(x,z,210,seed+212))*step(.06,.21,Math.hypot(nx,nz)/50);if(rock>0){c=c.map((v,i)=>lerp(v,[61,68,72][i],rock*.88))}return c.map(v=>clamp(Math.round(v*(shade+grain+wood+field+stone)),0,255))}
