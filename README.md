@@ -4,7 +4,7 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V56 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V57 · Desktop and mobile
 
 Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to the driver or behind-driver cockpit view fitted to the selected car.
 
@@ -27,6 +27,12 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V57 · Reference-inspired competition cockpit
+
+- Rebuilt the visible dashboard as a continuous curved 3D fascia and recessed instrument cluster, with real carbon control panels, physical toggles, auxiliary dials and trip-meter hardware.
+- Refined the behind-driver camera and roof/cage geometry toward the supplied competition-car reference; three-spoke steering wheel and gold centre, original steering/hand rig and live display retained. Subaru remains right-hand drive; four distinct seat/camera fits. The redesign is reference-inspired, not an exact OEM interior reproduction.
+- [Actual game screenshots and testing](docs/v57-qa/cockpit.md).
 
 ### V56 · Regional architecture, botanical detail and roof camera
 
