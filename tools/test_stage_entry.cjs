@@ -4,7 +4,7 @@
 'use strict';const fs=require('fs'),assert=require('assert/strict'),vm=require('vm'),crypto=require('crypto'),path=require('path');
 const html=fs.readFileSync('dist/index.html','utf8'),entry=html.match(/<script src="(rally-[a-f0-9]{16}\.js)"/)[1],src=fs.readFileSync('dist/'+entry,'utf8'),catalog=JSON.parse(fs.readFileSync('dist/assets/stage-tour/manifest.json'));
 const words='ACTIVE_UNIFORMS 8B86 ARRAY_BUFFER 8892 CLAMP_TO_EDGE 812F COLOR_ATTACHMENT0 8CE0 COLOR_BUFFER_BIT 4000 COMPILE_STATUS 8B81 DEPTH_ATTACHMENT 8D00 DEPTH_BUFFER_BIT 0100 DEPTH_COMPONENT24 81A6 DEPTH_TEST 0B71 DYNAMIC_DRAW 88E8 ELEMENT_ARRAY_BUFFER 8893 FLOAT 1406 FRAGMENT_SHADER 8B30 FRAMEBUFFER 8D40 FRAMEBUFFER_COMPLETE 8CD5 LINEAR 2601 LINEAR_MIPMAP_LINEAR 2703 LINK_STATUS 8B82 MAX_TEXTURE_SIZE 0D33 RENDERBUFFER 8D41 REPEAT 2901 RGBA 1908 RGBA8 8058 SCISSOR_TEST 0C11 STATIC_DRAW 88E4 TEXTURE0 84C0 TEXTURE_2D 0DE1 TEXTURE_MAG_FILTER 2800 TEXTURE_MIN_FILTER 2801 TEXTURE_WRAP_S 2802 TEXTURE_WRAP_T 2803 TRIANGLES 0004 TRIANGLE_STRIP 0005 UNSIGNED_BYTE 1401 UNSIGNED_INT 1405 VERTEX_SHADER 8B31'.split(' ');
-function context(slug,settings={}){const log=[],sels={},controls={},draws={n:0};let id=0,nav='';const constants={};for(let i=0;i<words.length;i+=2)constants[words[i]]=parseInt(words[i+1],16);
+function context(slug,settings={},direct=false){const log=[],sels={},controls={},draws={n:0};let id=0,nav='';const constants={};for(let i=0;i<words.length;i+=2)constants[words[i]]=parseInt(words[i+1],16);
  const gl=new Proxy(constants,{get(t,k){if(k in t)return t[k];return(...a)=>{if(k==='getExtension')return k==='WEBGL_debug_renderer_info'?{UNMASKED_RENDERER_WEBGL:0x9246}:null;if(k==='getParameter')return a[0]===0x9246?'llvmpipe':8192;if(k.startsWith('create'))return{i:++id};if(k==='shaderSource')a[0].src=a[1];if(k==='attachShader')(a[0].sh??=[]).push(a[1]);if(k==='linkProgram'){const u=new Set();for(const sh of a[0].sh)for(const m of sh.src.matchAll(/\buniform\s+(?:highp\s+|mediump\s+|lowp\s+)?\w+\s+([\w\s,]+);/g))for(const q of m[1].split(','))u.add(q.trim());a[0].names=[...u]}
  if(k==='getShaderParameter')return true;if(k==='getProgramParameter')return a[1]===constants.ACTIVE_UNIFORMS?a[0].names.length:true;if(k==='getActiveUniform')return {name:a[0].names[a[1]]};if(k==='getUniformLocation')return {s:a[1]};if(k==='checkFramebufferStatus')return constants.FRAMEBUFFER_COMPLETE;if(k==='getError')return 0;if(k.startsWith('draw'))draws.n++}}});
  const full={requests:0,exits:0,fail:false},audio={starts:0,resumes:0,frames:[],activeDuringFull:[]};
@@ -15,20 +15,46 @@ function context(slug,settings={}){const log=[],sels={},controls={},draws={n:0};
  class QANode{constructor(){this.port={postMessage:d=>audio.frames.push(d)}}connect(){}disconnect(){}}
 
  const paint=new Proxy({}, {get:(t,k)=>k in t?t[k]:(()=>{})});
- function node(n){if(sels[n])return sels[n];let attrs={},children=[],inner='';const x={dataset:{},hidden:false,style:{},tagName:n.includes('button')?'BUTTON':'DIV',textContent:'',getContext:k=>k==='webgl2'?gl:paint,blur(){},focus(){doc.activeElement=this},setAttribute(k,v){attrs[k]=String(v)},getAttribute(k){return attrs[k]},removeAttribute(k){delete attrs[k]},click(){if(n.startsWith('button:'))node('#stage-list').onclick({target:this});else this.onclick?.({currentTarget:this,target:this})},closest(q){return this},addEventListener(){},append(...nodes){children.push(...nodes)},get children(){return children},querySelector(q){return q==='[aria-pressed=true]'?children.find(b=>b.getAttribute('aria-pressed')==='true'):children[0]},querySelectorAll(q){return children},showModal(){this.open=true},close(){this.open=false},get innerHTML(){return inner},set innerHTML(v){inner=v;if(n==='#stage-list')children=Array.from(v.matchAll(/data-id="([^"]+)"/g),m=>{const b=node('button:'+m[1]);b.dataset.id=m[1];return b})}};return sels[n]=x}
+ function node(n){if(sels[n])return sels[n];let attrs={},children=[],inner='',events={};const x={dataset:{},hidden:false,style:{},tagName:n.includes('button')?'BUTTON':'DIV',textContent:'',getContext:k=>k==='webgl2'?gl:paint,blur(){},focus(){doc.activeElement=this;if(this.dataset.id)node('#stage-tour').emit('focusin',{target:this})},setAttribute(k,v){attrs[k]=String(v)},getAttribute(k){return attrs[k]},removeAttribute(k){delete attrs[k]},click(){if(n.startsWith('button:'))node('#stage-list').onclick({target:this});else this.onclick?.({currentTarget:this,target:this})},closest(q){return this},addEventListener(k,f){(events[k]??=[]).push(f)},emit(k,e){for(const f of events[k]||[])f(e)},append(...nodes){children.push(...nodes)},get children(){return children},querySelector(q){return q==='[aria-pressed=true]'?children.find(b=>b.getAttribute('aria-pressed')==='true'):children[0]},querySelectorAll(q){return children},showModal(){this.open=true},close(){this.open=false},get innerHTML(){return inner},set innerHTML(v){inner=v;if(n==='#stage-list')children=Array.from(v.matchAll(/data-id="([^"]+)"/g),m=>{const b=node('button:'+m[1]);b.dataset.id=m[1];return b})}};return sels[n]=x}
  for(let a of html.matchAll(/<[^>]+\bid="([^"]+)"[^>]*>/g)){const el=node('#'+a[1]);el.hidden=/\bhidden\b/.test(a[0]);el.id=a[1];el.tagName=a[0].match(/^<(\w+)/)[1].toUpperCase();}
  for(const m of html.matchAll(/<button[^>]*data-key="([^"]+)"[^>]*>/g)){
   const key=m[1],b=controls[key]=node('key:'+key);b.dataset.key=key;b.setPointerCapture=()=>{};b.classList={add(){},remove(){}};
  }
  const track=node('#menu-track');let rejected=!slug,plays=0,pauses=0,lateReject=null;const mediaEvents={};Object.assign(track,{paused:true,loop:false,volume:1,addEventListener(name,fn){mediaEvents[name]=fn},play(){plays++;if(process.argv.includes('--early-music')&&plays===1)return new Promise((resolve,reject)=>{lateReject=reject});if(rejected){rejected=false;return Promise.reject(Object.assign(Error("Autoplay denied"),{name:"NotAllowedError"}))}this.paused=false;mediaEvents.playing?.();return Promise.resolve()},pause(){this.paused=true;pauses++;}});
 
- let created=0;doc.createElement=tag=>tag==='canvas'?({getContext:()=>paint}):node('created:'+tag+':'+(++created));const hs=new Map(),store=new Map(Object.entries(settings)),loc=new URL('http://localhost/?qa=1'+(slug?'&stage='+slug:''));loc.assign=u=>nav=u;
+ let created=0;doc.createElement=tag=>tag==='canvas'?({getContext:()=>paint}):node('created:'+tag+':'+(++created));const hs=new Map(),store=new Map(Object.entries(settings)),loc=new URL('http://localhost/?qa=1'+(slug?'&stage='+slug:'')+(direct?'&start=1':''));loc.assign=u=>nav=u;
  const pad={connected:true,index:0,id:'QA Standard Mapping',mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({value:0,pressed:false}))};let connected=false;
- const c={innerWidth:949,innerHeight:423,devicePixelRatio:1,performance,console:{log(){},warn(){},error:e=>log.push('ERROR: '+e?.stack)},document:doc,location:loc,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v))},navigator:{getGamepads:()=>connected?[pad]:[],userActivation:{isActive:true}},AudioContext:QAContext,AudioWorkletNode:QANode,matchMedia:()=>({matches:true}),addEventListener(k,fn){hs.set(k,fn)},requestAnimationFrame(fn){c.nextFrame=fn},setTimeout,clearTimeout,URL,URLSearchParams,TextDecoder,TextEncoder,Blob,Response,DecompressionStream,crypto:crypto.webcrypto,
+ const c={innerWidth:949,innerHeight:423,devicePixelRatio:1,performance,console:{log(){},warn(){},error:e=>log.push('ERROR: '+e?.stack)},document:doc,location:loc,history:{state:null,replaceState(_state,_title,u){loc.href=u}},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,String(v))},navigator:{getGamepads:()=>connected?[pad]:[],userActivation:{isActive:true}},AudioContext:QAContext,AudioWorkletNode:QANode,matchMedia:()=>({matches:true}),addEventListener(k,fn){hs.set(k,fn)},requestAnimationFrame(fn){c.nextFrame=fn},setTimeout,clearTimeout,URL,URLSearchParams,TextDecoder,TextEncoder,Blob,Response,DecompressionStream,crypto:crypto.webcrypto,
  fetch:async url=>{const f=url.split('?')[0];assert.ok(f.startsWith('assets/')&&!f.includes('..'));log.push(f);return new Response(fs.readFileSync(path.join('dist',f)))},createImageBitmap:async()=>({close(){}})};
  c.window=c;vm.createContext(c);vm.runInContext(src,c);return{c,doc,log,draws,node,full,audio,track,pad,touch:controls,keyEvent(name,code,target={tagName:'BODY'}){hs.get(name)?.({code,target,preventDefault(){}})},gesture(name){for(const fn of docEvents[name]||[])fn({isTrusted:true})},rejectAutoplay(){lateReject?.(Object.assign(Error('Autoplay denied late'),{name:'NotAllowedError'}))},connect(){connected=true},disconnect(){connected=false},get plays(){return plays},get pauses(){return pauses},get nav(){return nav},store}
 }
-(async()=>{for(const slug of process.argv.includes('--early-music')?['fafe']:process.argv.includes('--gamepad')?['','fafe']:process.argv.includes('--replay-quick')?['','fafe']:['',...catalog.map(x=>x.id)]){const sys=context(slug,slug==="sweet-lamb"?{"firPass.brakeAssist":"off","firPass.feel":"0.5","firPass.handling":JSON.stringify({steeringSensitivity:-1,handlingBalance:2}),"firPass.driverCamera":JSON.stringify({yaw:.12,pitch:.04,distance:1.03,offset:.02}),"firPass.behindCamera":JSON.stringify({yaw:-.11,pitch:-.03,distance:.95,offset:-.01})}:{});
+(async()=>{
+ if(process.argv.includes('--direct-stage')){
+  const ready=async(sys)=>{for(let k=0;k<200&&!sys.c.stageTest&&!sys.log.some(x=>x.startsWith('ERROR'));k++)await new Promise(r=>setTimeout(r,10));assert.ok(sys.c.stageTest,sys.log.filter(x=>x.startsWith('ERROR')).join(';'));};
+  assert(!html.includes('id="stage-confirm"'),'no confirm button');
+  for(const slug of ['',...catalog.map(x=>x.id)]){
+   const started=context(slug,{},true);await ready(started);
+   assert.equal(started.c.stageTest.run.demo,false);assert.equal(started.c.stageTest.run.c.stage?.id||'',slug);assert.equal(started.track.paused,true);assert.equal(started.plays,0);assert.equal(new URL(started.c.location.href).searchParams.get('start'),null);assert.ok(started.c.stageTest.tape);
+   const sys=context(slug);await ready(sys);
+   const {node,c,doc}=sys,act=id=>node('#'+id).click(),list=node('#stage-list'),tour=node('#stage-tour');
+   act('stage-open');const entries=list.querySelectorAll('button'),current=entries.find(b=>b.dataset.id===(slug||'fir-pass')),next=entries.find(b=>b!==current);
+   current.focus();next.focus();assert.equal(sys.nav,'');assert.equal(next.getAttribute('aria-pressed'),'true','focus previews');
+   list.emit('pointerover',{target:current,pointerType:'mouse'});assert.equal(sys.nav,'');assert.equal(current.getAttribute('aria-pressed'),'true','hover previews');
+   next.focus();tour.emit('keydown',{key:'Enter',repeat:false,preventDefault(){},stopPropagation(){}});const target=new URL(sys.nav);assert.equal(target.searchParams.get('stage')||'fir-pass',next.dataset.id);assert.equal(target.searchParams.get('start'),'1');
+   act('stage-back');act('stage-open');current.click();assert.equal(c.stageTest.run.demo,false,'same stage click begins new run');assert(tour.hidden);
+   console.log('PASS direct boot, keyboard one-action launch, non-activating preview, same-stage restart:',slug||'fir-pass');
+  }
+  for(const slug of ['', 'fafe']){
+   const sys=context(slug);await ready(sys);const {node,c,pad}=sys;
+   if(!slug)node('#menu-music-enable').click();
+   node('#stage-open').click();sys.connect();c.stageTest.controls();
+   pad.buttons[13].value=1;c.stageTest.controls();pad.buttons[13].value=0;c.stageTest.controls();
+   const selected=node('#stage-list').querySelectorAll('button').find(b=>b.getAttribute('data-pad-focus')==='true');assert(selected&&selected.dataset.id!==(slug||'fir-pass'));assert.equal(sys.nav,'');pad.buttons[0].value=1;c.stageTest.controls();assert.equal(new URL(sys.nav).searchParams.get('start'),'1');assert.equal(new URL(sys.nav).searchParams.get('stage')||'fir-pass',selected.dataset.id);
+   console.log('PASS one controller A press, D-pad preview only',slug||'fir-pass');
+  }
+  return;
+ }
+ for(const slug of process.argv.includes('--early-music')?['fafe']:process.argv.includes('--gamepad')?['','fafe']:process.argv.includes('--replay-quick')?['','fafe']:['',...catalog.map(x=>x.id)]){const sys=context(slug,slug==="sweet-lamb"?{"firPass.brakeAssist":"off","firPass.feel":"0.5","firPass.handling":JSON.stringify({steeringSensitivity:-1,handlingBalance:2}),"firPass.driverCamera":JSON.stringify({yaw:.12,pitch:.04,distance:1.03,offset:.02}),"firPass.behindCamera":JSON.stringify({yaw:-.11,pitch:-.03,distance:.95,offset:-.01})}:{});
  if(process.argv.includes('--early-music')){
   assert.equal(sys.plays,1,'autoplay must be requested before stage fetch completes');
   assert.equal(sys.c.stageTest,undefined,'stage still loading');
@@ -58,8 +84,8 @@ function context(slug,settings={}){const log=[],sels={},controls={},draws={n:0};
   poll();expect('drive');press(15);expect('stage-open');press(0);assert.ok(!node('#stage-tour').hidden);assert.ok(route());
   assert.ok(route(),'initial stage focus');const old=route();stick(1,0);assert.ok(route()&&route()!==old,'analog navigates between stages');
   const chosen=route();assert.equal(chosen.getAttribute('aria-pressed'),'true');
-  press(0);expect('stage-confirm');assert.equal(sys.nav,'','one A must not load stage');
-  press(0);assert.ok(sys.nav.includes('stage='+chosen.dataset.id),'second A loads selected stage');
+  assert.equal(sys.nav,'','browsing must not load stage');
+  press(0);assert.ok(sys.nav.includes('stage='+chosen.dataset.id)&&sys.nav.includes('start=1'),'one A loads and starts selected stage');
   // Stub navigation leaves the old document alive. B closes the route dialog.
   press(1);assert.ok(node('#stage-tour').hidden);expect('drive');
   press(15);expect('stage-open');press(15);expect('garage-open');press(15);expect('mode');const auto=c.stageTest.data.auto;press(0);assert.notEqual(c.stageTest.data.auto,auto);press(0);assert.equal(c.stageTest.data.auto,auto);
@@ -200,10 +226,10 @@ function context(slug,settings={}){const log=[],sels={},controls={},draws={n:0};
   press(0);assert.ok(!g.demo&&!g.done);press(9);expect('resume');stick(1,0);stick(1,0);stick(1,0);expect('watch');press(0);
   assert.ok(g.demo);await Promise.resolve();assert.equal(track.paused,false);
   sys.disconnect();poll();assert.equal(node('#drive').getAttribute('data-pad-focus'),undefined);
-  console.log(slug||'fir-pass',': GAMEPAD preview → stage list → select → confirm → settings → drive → pause → stages → finish → replay passed');continue;
+  console.log(slug||'fir-pass',': GAMEPAD preview → stage list → select → start → settings → drive → pause → stages → finish → replay passed');continue;
  }
  if(slug==='fafe'){act('sound');assert.equal(node('#sound').getAttribute('aria-pressed'),'false');assert.equal(audio.starts,0);assert.equal(track.paused,false,'menu music independent of driving mute');}
- if(slug){act('stage-open');assert.equal(node('#stage-tour').hidden,false);const list=node('#stage-list'),items=list.querySelectorAll('button');assert.equal(items.length,8);let choice=items.find(b=>b.dataset.id===(slug==='fafe'?'vargasen':'fafe'));list.onclick({target:choice});assert.equal(choice.getAttribute('aria-pressed'),'true');act('stage-confirm');assert.ok(sys.nav.includes('stage='+choice.dataset.id));act('stage-back');assert.equal(node('#stage-tour').hidden,true);}
+ if(slug){act('stage-open');assert.equal(node('#stage-tour').hidden,false);const list=node('#stage-list'),items=list.querySelectorAll('button');assert.equal(items.length,8);let choice=items.find(b=>b.dataset.id===(slug==='fafe'?'vargasen':'fafe'));list.onclick({target:choice});assert.equal(choice.getAttribute('aria-pressed'),'true');assert.ok(sys.nav.includes('stage='+choice.dataset.id)&&sys.nav.includes('start=1'));act('stage-back');assert.equal(node('#stage-tour').hidden,true);}
  assert.equal(full.requests,slug?0:1);
  if(slug==='vargasen')full.fail=true;
  act('drive');await Promise.resolve();await Promise.resolve();assert.ok(!c.stageTest.run.demo);assert.equal(full.requests,1);assert.ok(track.paused,'music must stop before gameplay');

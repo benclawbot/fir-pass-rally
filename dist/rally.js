@@ -10443,13 +10443,14 @@ class RallyMenuMusic{
  }
 }
 let menuMusic=null,menuEntryUnlocked=false;
+let directStageStart=new URLSearchParams(location.search).get("start")==="1";
 function menuGatePending(){return !!(menuMusic?.wanted&&!menuMusic.hasPlayed&&!menuEntryUnlocked&&(menuMusic.autoplayBlocked||menuMusic.pending))}
 function menuMusicStatus(){
  const button=V("menu-music-enable"),drive=V("drive"),gate=menuGatePending();
  if(button){button.hidden=!menuMusic?.wanted||!(gate||menuMusic.blocked);button.textContent=gate?"Enter rally":"Enable music";button.setAttribute("data-entry",String(gate));}
  if(drive)drive.hidden=gate;
 }
-function syncMenuMusic(gesture=false){if(menuMusic)menuMusic.sync((!T||T.demo&&!T.done)&&!document.hidden,gesture)}
+function syncMenuMusic(gesture=false){if(menuMusic)menuMusic.sync((!directStageStart&&(!T||T.demo&&!T.done))&&!document.hidden,gesture)}
 function unlockMenuMusic(){menuEntryUnlocked=true;syncMenuMusic(true);menuMusicStatus();rallyFullscreen()}
 function installMenuMusic(){
  menuMusic=new RallyMenuMusic(V("menu-track"),menuMusicStatus);
@@ -10775,7 +10776,7 @@ function padMenuItems(scope){
  scope==="finish"?["again","replay","stage-finish","garage-finish"]:
  scope==="replay"?["replay-play","replay-restart","replay-back5","replay-next5","replay-view-cinematic","replay-view-chase","replay-view-driver","replay-view-behind","replay-view-roof","replay-adjust","replay-sound","replay-exit"]:["stage-back"];
  const a=ids.map(V);
- if(scope==="tour")a.push(...V("stage-list").querySelectorAll("button"),V("stage-confirm"));
+ if(scope==="tour")a.push(...V("stage-list").querySelectorAll("button"));
  return a.filter(b=>b&&!b.hidden&&!b.disabled&&(typeof b.getClientRects!=="function"||b.getClientRects().length>0));
 }
 function clearPadFocus(){padMenu.focus?.removeAttribute?.("data-pad-focus");padMenu.focus=null;padMenu.scope=null;padMenu.direction=null;padMenu.repeatAt=0}
@@ -10784,8 +10785,8 @@ function showPadFocus(b,scope){
  padMenu.focus?.removeAttribute?.("data-pad-focus");
  padMenu.focus=b;b.setAttribute("data-pad-focus","true");b.focus?.({preventScroll:true});
  b.scrollIntoView?.({block:"nearest",inline:"nearest"});
- // Route preview follows the highlight, but changing stages requires a second explicit confirmation.
- if(scope==="tour"&&b.dataset?.id||scope==="garage"&&b.dataset?.car)b.click();
+ // Stage focus only previews; a single A press activates the stage.
+ if(scope==="garage"&&b.dataset?.car)b.click();
 }
 function movePadFocus(items,dir){
  const i=items.indexOf(padMenu.focus),start=items[i];
@@ -10832,7 +10833,7 @@ function runPadMenu(o,pressed,edges){
   else if(scope==="finish")V("replay").click();
   else if(edges[9])V("pause").click();
  }else if(edges[0]||(scope==="preview"&&padMenu.focus===V("drive")&&edges[7])){
-  if(scope==="garage"&&padMenu.focus?.dataset?.car){padMenu.focus.click();showPadFocus(V("accept-car"),scope)}else if(scope==="tour"&&padMenu.focus?.dataset?.id){padMenu.focus.click();showPadFocus(V("stage-confirm"),scope)}
+  if(scope==="garage"&&padMenu.focus?.dataset?.car){padMenu.focus.click();showPadFocus(V("accept-car"),scope)}else if(scope==="tour"&&padMenu.focus?.dataset?.id)padMenu.focus.click();
   else if(scope==="pause"&&handlingIds.includes(padMenu.focus?.id))showPadFocus(movePadFocus(items,"down"),scope);
   else padMenu.focus?.click();
  }
@@ -11206,8 +11207,8 @@ function garageUI(){
 }
 
 function stageUI(){
- const current=RallyStage.active(),catalog=RallyStage.all,menu=V("stage-tour"),list=V("stage-list"),choose=V("stage-confirm");
- let picked=current,wasPaused=false,returnTo=null,listed=false;
+ const current=RallyStage.active(),catalog=RallyStage.all,menu=V("stage-tour"),list=V("stage-list");
+ let picked=current,wasPaused=false,returnTo=null,listed=false,launching=false;
  // First two values are fingerprints of the actual V55 Subaru 22B chase renders.
  // The final two values give the
  // actual full-stage vertical range (metres) and 65 equally spaced z samples
@@ -11224,7 +11225,7 @@ function stageUI(){
  };
  const seq=it=>String(catalog.indexOf(it)+1).padStart(2,"0"),stageNumber=it=>"SS "+seq(it),dist=it=>(it.length/1000).toFixed(2)+" km";
  const photo=(it,size)=>artwork[it.id]?"assets/stage-tour/roadbook/"+it.id+"-"+size+"-"+artwork[it.id][size==="scene"?0:1]+".webp":"";
- const urlFor=it=>{const u=new URL(location.href);if(it.id==="fir-pass")u.searchParams.delete("stage");else u.searchParams.set("stage",it.id);return u.href};
+ const urlFor=it=>{const u=new URL(location.href);if(it.id==="fir-pass")u.searchParams.delete("stage");else u.searchParams.set("stage",it.id);u.searchParams.set("start","1");return u.href};
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function routeTrace(it){
   const p=it.path.trim().split(/\s+/).map(v=>v.split(",").map(Number)).filter(a=>a.length===2&&a.every(Number.isFinite));
@@ -11270,25 +11271,33 @@ function stageUI(){
   V("stage-region").textContent=it.event;V("stage-title").textContent=it.name;
   V("stage-distance").textContent=dist(it);V("stage-surface").textContent=it.surface;V("stage-conditions").textContent=it.condition;V("stage-summary").textContent=it.summary;
   const pb=(()=>{try{return Number(localStorage.getItem(it.id==="fir-pass"?"firPass.v1":"firPass.tour.v1."+it.id))||0}catch{return 0}})();
-  V("stage-pb").textContent=pb>0?Di(pb):"Not set";choose.textContent=staged?"Return to stage":"Load stage";
+  V("stage-pb").textContent=pb>0?Di(pb):"Not set";
  }
  function close(){menu.hidden=true;if(!wasPaused&&Se&&!T.done)rt(false);returnTo?.focus?.()}
  function open(e){
-  returnTo=e?.currentTarget;wasPaused=Se;if(!T.done&&!Se)rt(true);
+  launching=false;returnTo=e?.currentTarget;wasPaused=Se;if(!T.done&&!Se)rt(true);
   buildIndex();menu.hidden=false;select(current);V("stage-briefing").scrollTop=0;
   const active=Array.from(list.querySelectorAll("button")).find(b=>b.dataset.id===current.id);
   active?.focus?.({preventScroll:true});active?.scrollIntoView?.({block:"nearest",inline:"nearest"});
  }
- list.onclick=e=>{const b=e.target.closest("button");if(b?.dataset.id){select(RallyStage.find(b.dataset.id));if(document.activeElement!==b)b.focus?.({preventScroll:true});}};
- // Only actual keyboard/controller focus, not mere pointer hover, changes the
- // preview. Clearing an old pad ring prevents two contradictory selections.
+ function launch(it){
+  if(launching||!it)return;
+  launching=true;select(it);
+  if(it.id===current.id){menu.hidden=true;clearPadFocus();bt();return}
+  location.assign(urlFor(it));
+ }
+ list.onclick=e=>{const b=e.target.closest("button");if(b?.dataset.id)launch(RallyStage.find(b.dataset.id));};
+ // Mouse hover shows the roadbook without committing; touch scrolling and
+ // controller focus never launch a stage.
+ list.addEventListener("pointerover",e=>{const b=e.target.closest("button");if(!launching&&e.pointerType==="mouse"&&b?.dataset.id&&picked.id!==b.dataset.id)select(RallyStage.find(b.dataset.id));});
+ // Keyboard/controller focus previews without launching. Clear stale pad focus.
  menu.addEventListener("focusin",e=>{
   const b=e.target?.closest?.("button");if(!b)return;
   if(typeof padMenu!=="undefined"&&padMenu.scope==="tour"&&padMenu.focus!==b){padMenu.focus?.removeAttribute?.("data-pad-focus");padMenu.focus=b;}
   if(b.dataset.id&&b.dataset.id!==picked.id)select(RallyStage.find(b.dataset.id));
  });
  for(const name of ["stage-open","stage-pause","stage-finish"])V(name).onclick=open;
- V("stage-back").onclick=close;choose.onclick=()=>picked.id===current.id?close():location.assign(urlFor(picked));
+ V("stage-back").onclick=close;
  menu.addEventListener("keydown",e=>{
   if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close();return;}
   const here=document.activeElement;
@@ -11298,9 +11307,9 @@ function stageUI(){
    if(inc||e.key==="Home"||e.key==="End"){
     e.preventDefault();const n=e.key==="Home"?0:e.key==="End"?buttons.length-1:(at+inc+buttons.length)%buttons.length,b=buttons[n];
     b.focus({preventScroll:true});if(picked.id!==b.dataset.id)select(RallyStage.find(b.dataset.id));b.scrollIntoView?.({block:"nearest",inline:"nearest"});
-   }else if(e.key==="Enter"||e.key===" "){e.preventDefault();if(!e.repeat)choose.focus();}
+   }else if(e.key==="Enter"||e.key===" "){e.preventDefault();if(!e.repeat)launch(RallyStage.find(here.dataset.id));}
   }
-  if(e.key==="Tab"){const first=V("stage-back"),last=choose;if(e.shiftKey&&here===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&here===last){e.preventDefault();first.focus();}}
+  if(e.key==="Tab"){const first=V("stage-back"),last=Array.from(list.querySelectorAll("button")).find(b=>b.dataset.id===picked.id);if(e.shiftKey&&here===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&here===last){e.preventDefault();first.focus();}}
   e.stopPropagation();
  });
  if(current.id!=="fir-pass"){document.title=current.name+" • Fir Pass Rally";Ui(".brand b").textContent=current.name;Ui(".brand .mono").textContent=stageNumber(current)+"  /  "+dist(current).toUpperCase();Ui("#menu .stamp").textContent=stageNumber(current)+"  /  "+current.name;Ui("#finish .stamp").textContent=current.name+"  /  FINISH";V("road").setAttribute("aria-label",current.name+" 3D rally stage")}
@@ -11409,4 +11418,4 @@ function Hl(){for(let[r,e]of Object.entries({camera:"KeyC",sound:"KeyM",full:"Ke
   }
   requestAnimationFrame(Ks);return;
  }
- pollChaseCamera(Oe,t,r);T.chaseSettings=cameraTunings.chase;T.interiorSettings=cameraTunings;if(Tt=r,!Se&&!T.done&&!V("garage").open){let n=T.hits,land=T.landingCount||0,i=Math.max(1,Math.ceil(t*120)),contact=0;for(let s=0;s<i&&!T.done;s++){const serial=T.impactSerial||0;T.tick(t/i,e);if((T.impactSerial||0)!==serial)contact=Math.max(contact,Y(T.lastImpactStrength||0,0,1));rallyTape?.capture(T)}contact>0?Ln(contact,65+115*contact):T.hits>n&&Ln(.94,180);T.landingCount>land&&Ln(Math.min(.85,.17*T.lastLanding),Math.min(180,70+T.lastLanding*15)),T.done&&Vl(),Xt=!0}updateRoad(performance.now());if(Xt){if(!Se&&!T.done&&!V("garage").open)Et.observe(elapsed*1000);let n=T.frame(innerWidth/innerHeight,ze);Cn=n.chase?[]:Es(n,innerWidth,innerHeight),Et.paint(n),Xt=!1,ee.update(T,Se||T.done||T.demo),T.demo||(V("gear").textContent=T.gear<0?"R":T.gear,V("gear").style.color=T.rev>(T.demo?7420:8250)?"#ff614a":"var(--gold)",V("speed").textContent=Math.round(Math.hypot(T.vel,T.side)*3.6),V("clock").textContent=Di(T.clock),V("distance").textContent=T.d<0?Math.round(-T.d)+" m before start":(T.d/1e3).toFixed(2)+" / "+(T.c.length/1e3).toFixed(2)+" km",se("roadside",T.off>.86&&Math.abs(T.vel)<2.5&&T.gear>0),V("roadside").textContent=ke?"D-pad \u2193   Recover car":Pn?"Recover car":"Backspace   Recover car",Ui("#progress i").style.width=100*Math.max(0,T.d)/T.c.length+"%")}requestAnimationFrame(Ks)}async function Gl(){let selectedStage=RallyStage.active();if(selectedStage.id!=="fir-pass"){Ui("#boot h1").textContent=selectedStage.name;Ui("#boot .stamp").textContent=selectedStage.event.toUpperCase()}let r=await Vs(e=>Ui("#load i").style.width=Math.round(e*100)+"%");V("message").textContent="Preparing the cockpit\u2026",T=new Sn(r["course.json"]),Et=Hs(V("road"),r),Hl(),stageUI(),garageUI(),Ce(),se("boot",!1),location.search.includes("qa=1")&&(window.stageTest={run:T,game:Et,action:wt,controls:Zs,get levers(){return Cn},get chase(){return{...cameraTunings.chase,mode:cameraModes.chase}},get cameras(){return Object.fromEntries(Object.keys(cameraTunings).map(view=>[view,{...cameraTunings[view],mode:cameraModes[view]}]))},get replay(){return rallyReplay?{time:rallyReplay.time,duration:rallyReplay.tape.duration,playing:rallyReplay.playing,view:rallyReplay.view,s:rallyReplay.state.d,clock:rallyReplay.state.clock,hitCount:rallyReplay.state.hits,gear:rallyReplay.state.gear,rpm:rallyReplay.state.rev,length:rallyReplay.tape.length}:null},get tape(){return rallyTape?{length:rallyTape.length,duration:rallyTape.duration,playable:rallyTape.playable,bytes:rallyTape.bytes}:null},get data(){return{fp:ze===true,view:cameraName(),auto:Be,brakeAssist,feel,handling:{...handlingSettings},paused:Se,hits:T.hits,yaw:T.yaw,off:T.off,lat:T.lat,recoveries:T.recoveries,gear:T.gear,speed:T.vel,rpm:T.rev,d:T.d,demo:T.demo,live:ee.live,hud:In,joy:!!Oe,error:Et.error(),audio:ee.ctx?.state,node:ee.node?.constructor.name}}}),Tt=performance.now(),Ks(Tt)}installMenuMusic();Gl().catch(r=>{menuMusic.sync(false);console.error(r),V("message").textContent=r.message,se("boot",!0)});})();
+ pollChaseCamera(Oe,t,r);T.chaseSettings=cameraTunings.chase;T.interiorSettings=cameraTunings;if(Tt=r,!Se&&!T.done&&!V("garage").open){let n=T.hits,land=T.landingCount||0,i=Math.max(1,Math.ceil(t*120)),contact=0;for(let s=0;s<i&&!T.done;s++){const serial=T.impactSerial||0;T.tick(t/i,e);if((T.impactSerial||0)!==serial)contact=Math.max(contact,Y(T.lastImpactStrength||0,0,1));rallyTape?.capture(T)}contact>0?Ln(contact,65+115*contact):T.hits>n&&Ln(.94,180);T.landingCount>land&&Ln(Math.min(.85,.17*T.lastLanding),Math.min(180,70+T.lastLanding*15)),T.done&&Vl(),Xt=!0}updateRoad(performance.now());if(Xt){if(!Se&&!T.done&&!V("garage").open)Et.observe(elapsed*1000);let n=T.frame(innerWidth/innerHeight,ze);Cn=n.chase?[]:Es(n,innerWidth,innerHeight),Et.paint(n),Xt=!1,ee.update(T,Se||T.done||T.demo),T.demo||(V("gear").textContent=T.gear<0?"R":T.gear,V("gear").style.color=T.rev>(T.demo?7420:8250)?"#ff614a":"var(--gold)",V("speed").textContent=Math.round(Math.hypot(T.vel,T.side)*3.6),V("clock").textContent=Di(T.clock),V("distance").textContent=T.d<0?Math.round(-T.d)+" m before start":(T.d/1e3).toFixed(2)+" / "+(T.c.length/1e3).toFixed(2)+" km",se("roadside",T.off>.86&&Math.abs(T.vel)<2.5&&T.gear>0),V("roadside").textContent=ke?"D-pad \u2193   Recover car":Pn?"Recover car":"Backspace   Recover car",Ui("#progress i").style.width=100*Math.max(0,T.d)/T.c.length+"%")}requestAnimationFrame(Ks)}async function Gl(){let selectedStage=RallyStage.active();if(selectedStage.id!=="fir-pass"){Ui("#boot h1").textContent=selectedStage.name;Ui("#boot .stamp").textContent=selectedStage.event.toUpperCase()}let r=await Vs(e=>Ui("#load i").style.width=Math.round(e*100)+"%");V("message").textContent="Preparing the cockpit\u2026",T=new Sn(r["course.json"]),Et=Hs(V("road"),r),Hl(),stageUI(),garageUI(),Ce(),se("boot",!1),directStageStart&&(directStageStart=false,bt(),(()=>{try{const u=new URL(location.href);u.searchParams.delete("start");history.replaceState(history.state,"",u.href)}catch{}})()),location.search.includes("qa=1")&&(window.stageTest={run:T,game:Et,action:wt,controls:Zs,get levers(){return Cn},get chase(){return{...cameraTunings.chase,mode:cameraModes.chase}},get cameras(){return Object.fromEntries(Object.keys(cameraTunings).map(view=>[view,{...cameraTunings[view],mode:cameraModes[view]}]))},get replay(){return rallyReplay?{time:rallyReplay.time,duration:rallyReplay.tape.duration,playing:rallyReplay.playing,view:rallyReplay.view,s:rallyReplay.state.d,clock:rallyReplay.state.clock,hitCount:rallyReplay.state.hits,gear:rallyReplay.state.gear,rpm:rallyReplay.state.rev,length:rallyReplay.tape.length}:null},get tape(){return rallyTape?{length:rallyTape.length,duration:rallyTape.duration,playable:rallyTape.playable,bytes:rallyTape.bytes}:null},get data(){return{fp:ze===true,view:cameraName(),auto:Be,brakeAssist,feel,handling:{...handlingSettings},paused:Se,hits:T.hits,yaw:T.yaw,off:T.off,lat:T.lat,recoveries:T.recoveries,gear:T.gear,speed:T.vel,rpm:T.rev,d:T.d,demo:T.demo,live:ee.live,hud:In,joy:!!Oe,error:Et.error(),audio:ee.ctx?.state,node:ee.node?.constructor.name}}}),Tt=performance.now(),Ks(Tt)}installMenuMusic();Gl().catch(r=>{menuMusic.sync(false);console.error(r),V("message").textContent=r.message,se("boot",!0)});})();

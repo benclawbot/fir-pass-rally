@@ -21,5 +21,5 @@ for(const [w,h] of [[390,844],[844,390],[1366,768]]){
  testLayout('Pause '+w+'x'+h,[...pauseActions,['steering-sensitivity',18,80,fieldWidth,40],['handling-balance',18,140,fieldWidth,40],['handling-reset',18+fieldWidth-118,190,118,38]]);
  testLayout('Finish '+w+'x'+h,['again','replay','stages'].map((id,i)=>[18+i*112,h*.45,104,40]));
  const portrait=w<540,tw=portrait?(w-40)/2:Math.min(245,w*.25);
- testLayout('Stage chooser '+w+'x'+h,[['back',w-60,10,38,38],...Array.from({length:8},(_,i)=>['stage'+i,18+(i%2)*(tw+6),60+Math.floor(i/2)*65,tw,60]),['confirm',portrait?18:18+2*(tw+6),portrait?450:210,142,40]])
+ testLayout('Stage chooser '+w+'x'+h,[['back',w-60,10,38,38],...Array.from({length:8},(_,i)=>['stage'+i,18+(i%2)*(tw+6),60+Math.floor(i/2)*65,tw,60])])
 }

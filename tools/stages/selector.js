@@ -1,8 +1,7 @@
-/* Real in-game event selection. Only the selected driving pack is loaded after
-   confirmation. Index thumbnails and the chosen photo are requested on opening. */
+/* Real in-game event selection. Only the activated driving pack is loaded. Index thumbnails and the chosen photo are requested on opening. */
 function stageUI(){
- const current=RallyStage.active(),catalog=RallyStage.all,menu=V("stage-tour"),list=V("stage-list"),choose=V("stage-confirm");
- let picked=current,wasPaused=false,returnTo=null,listed=false;
+ const current=RallyStage.active(),catalog=RallyStage.all,menu=V("stage-tour"),list=V("stage-list");
+ let picked=current,wasPaused=false,returnTo=null,listed=false,launching=false;
  // First two values are fingerprints of the actual V55 Subaru 22B chase renders.
  // The final two values give the
  // actual full-stage vertical range (metres) and 65 equally spaced z samples
@@ -19,7 +18,7 @@ function stageUI(){
  };
  const seq=it=>String(catalog.indexOf(it)+1).padStart(2,"0"),stageNumber=it=>"SS "+seq(it),dist=it=>(it.length/1000).toFixed(2)+" km";
  const photo=(it,size)=>artwork[it.id]?"assets/stage-tour/roadbook/"+it.id+"-"+size+"-"+artwork[it.id][size==="scene"?0:1]+".webp":"";
- const urlFor=it=>{const u=new URL(location.href);if(it.id==="fir-pass")u.searchParams.delete("stage");else u.searchParams.set("stage",it.id);return u.href};
+ const urlFor=it=>{const u=new URL(location.href);if(it.id==="fir-pass")u.searchParams.delete("stage");else u.searchParams.set("stage",it.id);u.searchParams.set("start","1");return u.href};
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function routeTrace(it){
   const p=it.path.trim().split(/\s+/).map(v=>v.split(",").map(Number)).filter(a=>a.length===2&&a.every(Number.isFinite));
@@ -65,25 +64,33 @@ function stageUI(){
   V("stage-region").textContent=it.event;V("stage-title").textContent=it.name;
   V("stage-distance").textContent=dist(it);V("stage-surface").textContent=it.surface;V("stage-conditions").textContent=it.condition;V("stage-summary").textContent=it.summary;
   const pb=(()=>{try{return Number(localStorage.getItem(it.id==="fir-pass"?"firPass.v1":"firPass.tour.v1."+it.id))||0}catch{return 0}})();
-  V("stage-pb").textContent=pb>0?Di(pb):"Not set";choose.textContent=staged?"Return to stage":"Load stage";
+  V("stage-pb").textContent=pb>0?Di(pb):"Not set";
  }
  function close(){menu.hidden=true;if(!wasPaused&&Se&&!T.done)rt(false);returnTo?.focus?.()}
  function open(e){
-  returnTo=e?.currentTarget;wasPaused=Se;if(!T.done&&!Se)rt(true);
+  launching=false;returnTo=e?.currentTarget;wasPaused=Se;if(!T.done&&!Se)rt(true);
   buildIndex();menu.hidden=false;select(current);V("stage-briefing").scrollTop=0;
   const active=Array.from(list.querySelectorAll("button")).find(b=>b.dataset.id===current.id);
   active?.focus?.({preventScroll:true});active?.scrollIntoView?.({block:"nearest",inline:"nearest"});
  }
- list.onclick=e=>{const b=e.target.closest("button");if(b?.dataset.id){select(RallyStage.find(b.dataset.id));if(document.activeElement!==b)b.focus?.({preventScroll:true});}};
- // Only actual keyboard/controller focus, not mere pointer hover, changes the
- // preview. Clearing an old pad ring prevents two contradictory selections.
+ function launch(it){
+  if(launching||!it)return;
+  launching=true;select(it);
+  if(it.id===current.id){menu.hidden=true;clearPadFocus();bt();return}
+  location.assign(urlFor(it));
+ }
+ list.onclick=e=>{const b=e.target.closest("button");if(b?.dataset.id)launch(RallyStage.find(b.dataset.id));};
+ // Mouse hover shows the roadbook without committing; touch scrolling and
+ // controller focus never launch a stage.
+ list.addEventListener("pointerover",e=>{const b=e.target.closest("button");if(!launching&&e.pointerType==="mouse"&&b?.dataset.id&&picked.id!==b.dataset.id)select(RallyStage.find(b.dataset.id));});
+ // Keyboard/controller focus previews without launching. Clear stale pad focus.
  menu.addEventListener("focusin",e=>{
   const b=e.target?.closest?.("button");if(!b)return;
   if(typeof padMenu!=="undefined"&&padMenu.scope==="tour"&&padMenu.focus!==b){padMenu.focus?.removeAttribute?.("data-pad-focus");padMenu.focus=b;}
   if(b.dataset.id&&b.dataset.id!==picked.id)select(RallyStage.find(b.dataset.id));
  });
  for(const name of ["stage-open","stage-pause","stage-finish"])V(name).onclick=open;
- V("stage-back").onclick=close;choose.onclick=()=>picked.id===current.id?close():location.assign(urlFor(picked));
+ V("stage-back").onclick=close;
  menu.addEventListener("keydown",e=>{
   if(e.key==="Escape"){e.preventDefault();e.stopPropagation();close();return;}
   const here=document.activeElement;
@@ -93,9 +100,9 @@ function stageUI(){
    if(inc||e.key==="Home"||e.key==="End"){
     e.preventDefault();const n=e.key==="Home"?0:e.key==="End"?buttons.length-1:(at+inc+buttons.length)%buttons.length,b=buttons[n];
     b.focus({preventScroll:true});if(picked.id!==b.dataset.id)select(RallyStage.find(b.dataset.id));b.scrollIntoView?.({block:"nearest",inline:"nearest"});
-   }else if(e.key==="Enter"||e.key===" "){e.preventDefault();if(!e.repeat)choose.focus();}
+   }else if(e.key==="Enter"||e.key===" "){e.preventDefault();if(!e.repeat)launch(RallyStage.find(here.dataset.id));}
   }
-  if(e.key==="Tab"){const first=V("stage-back"),last=choose;if(e.shiftKey&&here===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&here===last){e.preventDefault();first.focus();}}
+  if(e.key==="Tab"){const first=V("stage-back"),last=Array.from(list.querySelectorAll("button")).find(b=>b.dataset.id===picked.id);if(e.shiftKey&&here===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&here===last){e.preventDefault();first.focus();}}
   e.stopPropagation();
  });
  if(current.id!=="fir-pass"){document.title=current.name+" • Fir Pass Rally";Ui(".brand b").textContent=current.name;Ui(".brand .mono").textContent=stageNumber(current)+"  /  "+dist(current).toUpperCase();Ui("#menu .stamp").textContent=stageNumber(current)+"  /  "+current.name;Ui("#finish .stamp").textContent=current.name+"  /  FINISH";V("road").setAttribute("aria-label",current.name+" 3D rally stage")}

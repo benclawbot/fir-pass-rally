@@ -105,9 +105,8 @@ async function verify(page,origin,stages,device){
    await page.keyboard.press('p');assert((await state()).paused);
    await page.locator('#stage-pause').click();
    const next=slug==='fafe'?'vargasen':'fafe';
-   await page.locator('#stage-list button[data-id="'+next+'"]').click();
    urls=[];
-   await Promise.all([page.waitForURL(u=>u.searchParams.get("stage")===next),page.locator('#stage-confirm').click()]);
+   await Promise.all([page.waitForURL(u=>u.searchParams.get("stage")===next),page.locator('#stage-list button[data-id="'+next+'"]').click()]);
    await waitReady();await probe('chase');
    assert.equal(new URL(page.url()).searchParams.get('view'),'chase');
    console.log(device,'Live camera, steering, acceleration, lock, brake and stage selection OK');
