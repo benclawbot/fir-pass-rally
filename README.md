@@ -4,9 +4,19 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V65 · Desktop and mobile
+**[Play V66](https://fir-pass-rally.benclawbot.chatgpt.site/?v=66)** · Desktop and mobile
 
 Explore a 576 km² open world based on the supplied map's traced road network, or race eight timed WRC-inspired stages from Welsh mud to Swedish snow. Formerly Fir Pass Rally; the original public URL remains valid.
+
+## V66: Photographic landscapes, restored traffic and exact visibility
+
+New CC0 photographic foliage and terrain surfaces, terrain landforms, true source BMW/Ferrari near-traffic details, and local baked vehicle occlusion. Open World hidden-landscape culling preserves visible geometry and the full default horizon. Both modes skip mathematically unused reflection samples. All eight WRC stages and eleven Open World regional driving checks passed with unchanged tested behavior.
+
+[WRC before/after](docs/world/v66/wrc-comparison.jpg) · [Open World before/after](docs/world/v66/open-world-comparison.jpg) · [Technical evaluation](docs/world/v66/next-visibility-and-gpu.md)
+
+For a local checkout, run `python tools/world/v66/materials/assemble_asset.py` once to recreate the exact large terrain texture from its verified source chunks. The published Site already contains the full texture.
+
+[Hardware FPS diagnostics](https://fir-pass-rally.benclawbot.chatgpt.site/?v=66&perf=1). The matched 1280×720 HDR 4× software render benchmark improved median frame time by 11.9%; physical Intel Iris Xe FPS remains to be measured. No claim of achieving 30 FPS yet.
 
 ## V65: Natural landscapes and clean car rendering
 

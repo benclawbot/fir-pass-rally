@@ -1,0 +1,742 @@
+[
+  {
+    "frame": 0,
+    "recordMs": 84124.38089300001,
+    "draws": 416,
+    "commands": 33352,
+    "stats": {
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "renderScale": 1,
+      "msaa": 4,
+      "cpu": false,
+      "hdr": true,
+      "probes": 1,
+      "drops": 0,
+      "world": {
+        "tiles": 958,
+        "quads": 395088,
+        "bytes": 99956608,
+        "draws": 305,
+        "pending": 0,
+        "floraWarm": {
+          "completed": 0,
+          "required": 26,
+          "requiredMs": 372,
+          "sliceMs": 2
+        },
+        "vegetation": {
+          "0": {
+            "draws": 16,
+            "crownInstances": 10192,
+            "brushInstances": 134,
+            "bladeInstances": 3515,
+            "meshInstances": 144,
+            "streamBytes": 892736
+          },
+          "1": {
+            "draws": 3,
+            "crownInstances": 4,
+            "brushInstances": 5,
+            "bladeInstances": 196,
+            "meshInstances": 0,
+            "streamBytes": 13120
+          },
+          "3": {
+            "draws": 12,
+            "crownInstances": 0,
+            "brushInstances": 0,
+            "bladeInstances": 0,
+            "meshInstances": 358,
+            "streamBytes": 17184
+          }
+        }
+      },
+      "lakes": {
+        "passes": 0,
+        "triangles": 0,
+        "bytes": 0,
+        "active": null
+      },
+      "optical": {
+        "faces": 6,
+        "full": 1,
+        "phase": 0
+      },
+      "glCache": {
+        "uniformCalls": 488,
+        "uniformSkipped": 194,
+        "programCalls": 99,
+        "programSkipped": 11
+      }
+    }
+  },
+  {
+    "frame": 1,
+    "recordMs": 30.059332999997423,
+    "draws": 327,
+    "commands": 801,
+    "stats": {
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "renderScale": 1,
+      "msaa": 4,
+      "cpu": false,
+      "hdr": true,
+      "probes": 2,
+      "drops": 0,
+      "world": {
+        "tiles": 958,
+        "quads": 395088,
+        "bytes": 99956608,
+        "draws": 305,
+        "pending": 0,
+        "floraWarm": {
+          "completed": 0,
+          "required": 26,
+          "requiredMs": 372,
+          "sliceMs": 3
+        },
+        "vegetation": {
+          "0": {
+            "draws": 16,
+            "crownInstances": 10186,
+            "brushInstances": 134,
+            "bladeInstances": 3505,
+            "meshInstances": 141,
+            "streamBytes": 891568
+          },
+          "1": {
+            "draws": 3,
+            "crownInstances": 4,
+            "brushInstances": 5,
+            "bladeInstances": 196,
+            "meshInstances": 0,
+            "streamBytes": 13120
+          },
+          "3": {
+            "draws": 12,
+            "crownInstances": 0,
+            "brushInstances": 0,
+            "bladeInstances": 0,
+            "meshInstances": 358,
+            "streamBytes": 17184
+          }
+        }
+      },
+      "lakes": {
+        "passes": 0,
+        "triangles": 0,
+        "bytes": 0,
+        "active": null
+      },
+      "optical": {
+        "faces": 6,
+        "full": 1,
+        "phase": 0
+      },
+      "glCache": {
+        "uniformCalls": 664,
+        "uniformSkipped": 315,
+        "programCalls": 120,
+        "programSkipped": 14
+      }
+    }
+  },
+  {
+    "frame": 2,
+    "recordMs": 36.37929699999222,
+    "draws": 343,
+    "commands": 877,
+    "stats": {
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "renderScale": 1,
+      "msaa": 4,
+      "cpu": false,
+      "hdr": true,
+      "probes": 3,
+      "drops": 0,
+      "world": {
+        "tiles": 958,
+        "quads": 395088,
+        "bytes": 99956608,
+        "draws": 305,
+        "pending": 0,
+        "floraWarm": {
+          "completed": 0,
+          "required": 26,
+          "requiredMs": 372,
+          "sliceMs": 3
+        },
+        "vegetation": {
+          "0": {
+            "draws": 16,
+            "crownInstances": 10187,
+            "brushInstances": 134,
+            "bladeInstances": 3504,
+            "meshInstances": 142,
+            "streamBytes": 891616
+          },
+          "1": {
+            "draws": 3,
+            "crownInstances": 102,
+            "brushInstances": 216,
+            "bladeInstances": 3243,
+            "meshInstances": 0,
+            "streamBytes": 227904
+          },
+          "3": {
+            "draws": 12,
+            "crownInstances": 0,
+            "brushInstances": 0,
+            "bladeInstances": 0,
+            "meshInstances": 358,
+            "streamBytes": 17184
+          }
+        }
+      },
+      "lakes": {
+        "passes": 0,
+        "triangles": 0,
+        "bytes": 0,
+        "active": null
+      },
+      "optical": {
+        "faces": 7,
+        "full": 1,
+        "phase": 1
+      },
+      "glCache": {
+        "uniformCalls": 946,
+        "uniformSkipped": 531,
+        "programCalls": 153,
+        "programSkipped": 18
+      }
+    }
+  },
+  {
+    "frame": 3,
+    "recordMs": 36.18081700000039,
+    "draws": 339,
+    "commands": 879,
+    "stats": {
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "renderScale": 1,
+      "msaa": 4,
+      "cpu": false,
+      "hdr": true,
+      "probes": 4,
+      "drops": 0,
+      "world": {
+        "tiles": 958,
+        "quads": 395088,
+        "bytes": 99956608,
+        "draws": 305,
+        "pending": 0,
+        "floraWarm": {
+          "completed": 0,
+          "required": 26,
+          "requiredMs": 372,
+          "sliceMs": 4
+        },
+        "vegetation": {
+          "0": {
+            "draws": 16,
+            "crownInstances": 10187,
+            "brushInstances": 131,
+            "bladeInstances": 3492,
+            "meshInstances": 139,
+            "streamBytes": 890512
+          },
+          "1": {
+            "draws": 3,
+            "crownInstances": 80,
+            "brushInstances": 72,
+            "bladeInstances": 913,
+            "meshInstances": 0,
+            "streamBytes": 68160
+          },
+          "3": {
+            "draws": 12,
+            "crownInstances": 0,
+            "brushInstances": 0,
+            "bladeInstances": 0,
+            "meshInstances": 358,
+            "streamBytes": 17184
+          }
+        }
+      },
+      "lakes": {
+        "passes": 0,
+        "triangles": 0,
+        "bytes": 0,
+        "active": null
+      },
+      "optical": {
+        "faces": 8,
+        "full": 1,
+        "phase": 2
+      },
+      "glCache": {
+        "uniformCalls": 1234,
+        "uniformSkipped": 746,
+        "programCalls": 187,
+        "programSkipped": 22
+      }
+    }
+  },
+  {
+    "frame": 4,
+    "recordMs": 29.916316000002553,
+    "draws": 335,
+    "commands": 891,
+    "stats": {
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "renderScale": 1,
+      "msaa": 4,
+      "cpu": false,
+      "hdr": true,
+      "probes": 5,
+      "drops": 0,
+      "world": {
+        "tiles": 958,
+        "quads": 395088,
+        "bytes": 99956608,
+        "draws": 304,
+        "pending": 0,
+        "floraWarm": {
+          "completed": 0,
+          "required": 26,
+          "requiredMs": 372,
+          "sliceMs": 3
+        },
+        "vegetation": {
+          "0": {
+            "draws": 16,
+            "crownInstances": 10181,
+            "brushInstances": 127,
+            "bladeInstances": 3493,
+            "meshInstances": 138,
+            "streamBytes": 889888
+          },
+          "1": {
+            "draws": 3,
+            "crownInstances": 79,
+            "brushInstances": 112,
+            "bladeInstances": 2359,
+            "meshInstances": 0,
+            "streamBytes": 163200
+          },
+          "3": {
+            "draws": 12,
+            "crownInstances": 0,
+            "brushInstances": 0,
+            "bladeInstances": 0,
+            "meshInstances": 358,
+            "streamBytes": 17184
+          }
+        }
+      },
+      "lakes": {
+        "passes": 0,
+        "triangles": 0,
+        "bytes": 0,
+        "active": null
+      },
+      "optical": {
+        "faces": 9,
+        "full": 1,
+        "phase": 3
+      },
+      "glCache": {
+        "uniformCalls": 1522,
+        "uniformSkipped": 941,
+        "programCalls": 221,
+        "programSkipped": 26
+      }
+    }
+  },
+  {
+    "frame": 5,
+    "recordMs": 27.876799999998184,
+    "draws": 340,
+    "commands": 883,
+    "stats": {
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "renderScale": 1,
+      "msaa": 4,
+      "cpu": false,
+      "hdr": true,
+      "probes": 6,
+      "drops": 0,
+      "world": {
+        "tiles": 958,
+        "quads": 395088,
+        "bytes": 99956608,
+        "draws": 304,
+        "pending": 0,
+        "floraWarm": {
+          "completed": 0,
+          "required": 26,
+          "requiredMs": 372,
+          "sliceMs": 3
+        },
+        "vegetation": {
+          "0": {
+            "draws": 16,
+            "crownInstances": 10181,
+            "brushInstances": 126,
+            "bladeInstances": 3493,
+            "meshInstances": 134,
+            "streamBytes": 889632
+          },
+          "1": {
+            "draws": 3,
+            "crownInstances": 50,
+            "brushInstances": 74,
+            "bladeInstances": 1243,
+            "meshInstances": 0,
+            "streamBytes": 87488
+          },
+          "3": {
+            "draws": 12,
+            "crownInstances": 0,
+            "brushInstances": 0,
+            "bladeInstances": 0,
+            "meshInstances": 358,
+            "streamBytes": 17184
+          }
+        }
+      },
+      "lakes": {
+        "passes": 0,
+        "triangles": 0,
+        "bytes": 0,
+        "active": null
+      },
+      "optical": {
+        "faces": 10,
+        "full": 1,
+        "phase": 4
+      },
+      "glCache": {
+        "uniformCalls": 1804,
+        "uniformSkipped": 1142,
+        "programCalls": 254,
+        "programSkipped": 30
+      }
+    }
+  },
+  {
+    "frame": 6,
+    "recordMs": 26.63628200000676,
+    "draws": 334,
+    "commands": 873,
+    "stats": {
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "renderScale": 1,
+      "msaa": 4,
+      "cpu": false,
+      "hdr": true,
+      "probes": 7,
+      "drops": 0,
+      "world": {
+        "tiles": 958,
+        "quads": 395088,
+        "bytes": 99956608,
+        "draws": 304,
+        "pending": 0,
+        "floraWarm": {
+          "completed": 0,
+          "required": 26,
+          "requiredMs": 372,
+          "sliceMs": 3
+        },
+        "vegetation": {
+          "0": {
+            "draws": 16,
+            "crownInstances": 10178,
+            "brushInstances": 128,
+            "bladeInstances": 3496,
+            "meshInstances": 132,
+            "streamBytes": 889664
+          },
+          "1": {
+            "draws": 3,
+            "crownInstances": 47,
+            "brushInstances": 7,
+            "bladeInstances": 164,
+            "meshInstances": 0,
+            "streamBytes": 13952
+          },
+          "3": {
+            "draws": 12,
+            "crownInstances": 0,
+            "brushInstances": 0,
+            "bladeInstances": 0,
+            "meshInstances": 358,
+            "streamBytes": 17184
+          }
+        }
+      },
+      "lakes": {
+        "passes": 0,
+        "triangles": 0,
+        "bytes": 0,
+        "active": null
+      },
+      "optical": {
+        "faces": 11,
+        "full": 1,
+        "phase": 5
+      },
+      "glCache": {
+        "uniformCalls": 2086,
+        "uniformSkipped": 1342,
+        "programCalls": 287,
+        "programSkipped": 34
+      }
+    }
+  },
+  {
+    "frame": 7,
+    "recordMs": 30.27550999999221,
+    "draws": 334,
+    "commands": 879,
+    "stats": {
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "renderScale": 1,
+      "msaa": 4,
+      "cpu": false,
+      "hdr": true,
+      "probes": 8,
+      "drops": 0,
+      "world": {
+        "tiles": 958,
+        "quads": 395088,
+        "bytes": 99956608,
+        "draws": 304,
+        "pending": 0,
+        "floraWarm": {
+          "completed": 0,
+          "required": 26,
+          "requiredMs": 372,
+          "sliceMs": 5
+        },
+        "vegetation": {
+          "0": {
+            "draws": 16,
+            "crownInstances": 10177,
+            "brushInstances": 128,
+            "bladeInstances": 3504,
+            "meshInstances": 131,
+            "streamBytes": 890064
+          },
+          "1": {
+            "draws": 3,
+            "crownInstances": 4,
+            "brushInstances": 3,
+            "bladeInstances": 193,
+            "meshInstances": 0,
+            "streamBytes": 12800
+          },
+          "3": {
+            "draws": 12,
+            "crownInstances": 0,
+            "brushInstances": 0,
+            "bladeInstances": 0,
+            "meshInstances": 358,
+            "streamBytes": 17184
+          }
+        }
+      },
+      "lakes": {
+        "passes": 0,
+        "triangles": 0,
+        "bytes": 0,
+        "active": null
+      },
+      "optical": {
+        "faces": 12,
+        "full": 1,
+        "phase": 0
+      },
+      "glCache": {
+        "uniformCalls": 2368,
+        "uniformSkipped": 1538,
+        "programCalls": 320,
+        "programSkipped": 38
+      }
+    }
+  },
+  {
+    "frame": 8,
+    "recordMs": 30.070911000002525,
+    "draws": 335,
+    "commands": 860,
+    "stats": {
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "renderScale": 1,
+      "msaa": 4,
+      "cpu": false,
+      "hdr": true,
+      "probes": 9,
+      "drops": 0,
+      "world": {
+        "tiles": 958,
+        "quads": 395088,
+        "bytes": 99956608,
+        "draws": 304,
+        "pending": 0,
+        "floraWarm": {
+          "completed": 0,
+          "required": 26,
+          "requiredMs": 372,
+          "sliceMs": 3
+        },
+        "vegetation": {
+          "0": {
+            "draws": 16,
+            "crownInstances": 10174,
+            "brushInstances": 127,
+            "bladeInstances": 3500,
+            "meshInstances": 128,
+            "streamBytes": 889408
+          },
+          "1": {
+            "draws": 3,
+            "crownInstances": 94,
+            "brushInstances": 213,
+            "bladeInstances": 3241,
+            "meshInstances": 0,
+            "streamBytes": 227072
+          },
+          "3": {
+            "draws": 12,
+            "crownInstances": 0,
+            "brushInstances": 0,
+            "bladeInstances": 0,
+            "meshInstances": 358,
+            "streamBytes": 17184
+          }
+        }
+      },
+      "lakes": {
+        "passes": 0,
+        "triangles": 0,
+        "bytes": 0,
+        "active": null
+      },
+      "optical": {
+        "faces": 13,
+        "full": 1,
+        "phase": 1
+      },
+      "glCache": {
+        "uniformCalls": 2650,
+        "uniformSkipped": 1755,
+        "programCalls": 353,
+        "programSkipped": 42
+      }
+    }
+  },
+  {
+    "frame": 9,
+    "recordMs": 26.336599000002025,
+    "draws": 339,
+    "commands": 879,
+    "stats": {
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "renderScale": 1,
+      "msaa": 4,
+      "cpu": false,
+      "hdr": true,
+      "probes": 10,
+      "drops": 0,
+      "world": {
+        "tiles": 958,
+        "quads": 395088,
+        "bytes": 99956608,
+        "draws": 305,
+        "pending": 0,
+        "floraWarm": {
+          "completed": 0,
+          "required": 26,
+          "requiredMs": 372,
+          "sliceMs": 3
+        },
+        "vegetation": {
+          "0": {
+            "draws": 16,
+            "crownInstances": 10167,
+            "brushInstances": 126,
+            "bladeInstances": 3495,
+            "meshInstances": 125,
+            "streamBytes": 888432
+          },
+          "1": {
+            "draws": 3,
+            "crownInstances": 72,
+            "brushInstances": 77,
+            "bladeInstances": 898,
+            "meshInstances": 0,
+            "streamBytes": 67008
+          },
+          "3": {
+            "draws": 12,
+            "crownInstances": 0,
+            "brushInstances": 0,
+            "bladeInstances": 0,
+            "meshInstances": 358,
+            "streamBytes": 17184
+          }
+        }
+      },
+      "lakes": {
+        "passes": 0,
+        "triangles": 0,
+        "bytes": 0,
+        "active": null
+      },
+      "optical": {
+        "faces": 14,
+        "full": 1,
+        "phase": 2
+      },
+      "glCache": {
+        "uniformCalls": 2938,
+        "uniformSkipped": 1970,
+        "programCalls": 387,
+        "programSkipped": 46
+      }
+    }
+  }
+]

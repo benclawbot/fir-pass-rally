@@ -1,0 +1,15 @@
+{
+  "fullStartupTiles": 953,
+  "checkedTiles": 100,
+  "roadTiles": 22,
+  "vertices": 78680,
+  "workerCount": 3,
+  "maxAhead": 7,
+  "transferredBytes": 10328864,
+  "syncMs": 9870.683754000001,
+  "workerMs": 6198.600676,
+  "speedup": 1.592405168511294,
+  "exactDoubleHashes": 100,
+  "lowMemoryFallback": true,
+  "constructorFailureFallback": true
+}

@@ -1,0 +1,68 @@
+{
+  "meadow": {
+    "nativeCommands": 35725,
+    "linkedPrograms": 19,
+    "glErrors": 0,
+    "meanRGBDifference": 4.739289480452675,
+    "changedPixels": 279662,
+    "width": 960,
+    "height": 540
+  },
+  "wrc": {
+    "ouninpohja": {
+      "meanRGBDifference": 0.038491030092592596,
+      "maxRGBDifference": 38,
+      "changedPixels": 10899,
+      "linkedPrograms": 17,
+      "glErrors": 0
+    },
+    "monte-lerno": {
+      "meanRGBDifference": 3.3275462962962965e-05,
+      "maxRGBDifference": 1,
+      "changedPixels": 23,
+      "linkedPrograms": 17,
+      "glErrors": 0
+    },
+    "vargasen": {
+      "meanRGBDifference": 0.00014178240740740742,
+      "maxRGBDifference": 1,
+      "changedPixels": 92,
+      "linkedPrograms": 17,
+      "glErrors": 0
+    }
+  },
+  "benchWRC": {
+    "v65": {
+      "frames": 8,
+      "warmup": 3,
+      "medianMs": 1083.836847999919,
+      "p90Ms": 1106.2372357999266,
+      "perFrameMs": [
+        5248.347329999888,
+        1231.9524290001027,
+        1102.6659059998565,
+        1000.2103930000885,
+        1115.8163589998367,
+        1052.685565000047,
+        1091.8685510000614,
+        1083.836847999919
+      ]
+    },
+    "v66": {
+      "frames": 8,
+      "warmup": 3,
+      "medianMs": 1013.9012200002071,
+      "p90Ms": 1101.4648087998467,
+      "perFrameMs": [
+        5213.951593000274,
+        1052.035433999663,
+        1007.5930570001219,
+        941.281459000038,
+        1013.9012200002071,
+        1132.2835619998841,
+        1055.2366789997905,
+        1011.2110190002568
+      ]
+    }
+  }
+}

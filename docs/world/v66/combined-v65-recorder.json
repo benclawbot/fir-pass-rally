@@ -1,0 +1,682 @@
+[
+  {
+    "frame": 0,
+    "recordMs": 79508.725716,
+    "draws": 416,
+    "commands": 33956,
+    "stats": {
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "renderScale": 1,
+      "msaa": 4,
+      "cpu": false,
+      "hdr": true,
+      "probes": 1,
+      "drops": 0,
+      "world": {
+        "tiles": 958,
+        "quads": 395088,
+        "bytes": 99956608,
+        "draws": 305,
+        "pending": 0,
+        "floraWarm": {
+          "completed": 0,
+          "required": 26,
+          "requiredMs": 351,
+          "sliceMs": 2
+        },
+        "vegetation": {
+          "0": {
+            "draws": 16,
+            "crownInstances": 10194,
+            "brushInstances": 134,
+            "bladeInstances": 3514,
+            "meshInstances": 144,
+            "streamBytes": 892800
+          },
+          "1": {
+            "draws": 3,
+            "crownInstances": 4,
+            "brushInstances": 5,
+            "bladeInstances": 196,
+            "meshInstances": 0,
+            "streamBytes": 13120
+          },
+          "3": {
+            "draws": 12,
+            "crownInstances": 0,
+            "brushInstances": 0,
+            "bladeInstances": 0,
+            "meshInstances": 358,
+            "streamBytes": 17184
+          }
+        }
+      },
+      "lakes": {
+        "passes": 0,
+        "triangles": 0,
+        "bytes": 0,
+        "active": null
+      },
+      "optical": {
+        "faces": 6,
+        "full": 1,
+        "phase": 0
+      }
+    }
+  },
+  {
+    "frame": 1,
+    "recordMs": 31.924276000005193,
+    "draws": 327,
+    "commands": 1096,
+    "stats": {
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "renderScale": 1,
+      "msaa": 4,
+      "cpu": false,
+      "hdr": true,
+      "probes": 2,
+      "drops": 0,
+      "world": {
+        "tiles": 958,
+        "quads": 395088,
+        "bytes": 99956608,
+        "draws": 305,
+        "pending": 0,
+        "floraWarm": {
+          "completed": 0,
+          "required": 26,
+          "requiredMs": 351,
+          "sliceMs": 4
+        },
+        "vegetation": {
+          "0": {
+            "draws": 16,
+            "crownInstances": 10190,
+            "brushInstances": 134,
+            "bladeInstances": 3505,
+            "meshInstances": 141,
+            "streamBytes": 891824
+          },
+          "1": {
+            "draws": 3,
+            "crownInstances": 4,
+            "brushInstances": 5,
+            "bladeInstances": 196,
+            "meshInstances": 0,
+            "streamBytes": 13120
+          },
+          "3": {
+            "draws": 12,
+            "crownInstances": 0,
+            "brushInstances": 0,
+            "bladeInstances": 0,
+            "meshInstances": 358,
+            "streamBytes": 17184
+          }
+        }
+      },
+      "lakes": {
+        "passes": 0,
+        "triangles": 0,
+        "bytes": 0,
+        "active": null
+      },
+      "optical": {
+        "faces": 6,
+        "full": 1,
+        "phase": 0
+      }
+    }
+  },
+  {
+    "frame": 2,
+    "recordMs": 83.15142899999046,
+    "draws": 343,
+    "commands": 1318,
+    "stats": {
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "renderScale": 1,
+      "msaa": 4,
+      "cpu": false,
+      "hdr": true,
+      "probes": 3,
+      "drops": 0,
+      "world": {
+        "tiles": 958,
+        "quads": 395088,
+        "bytes": 99956608,
+        "draws": 305,
+        "pending": 0,
+        "floraWarm": {
+          "completed": 0,
+          "required": 26,
+          "requiredMs": 351,
+          "sliceMs": 8
+        },
+        "vegetation": {
+          "0": {
+            "draws": 16,
+            "crownInstances": 10188,
+            "brushInstances": 134,
+            "bladeInstances": 3504,
+            "meshInstances": 142,
+            "streamBytes": 891680
+          },
+          "1": {
+            "draws": 3,
+            "crownInstances": 102,
+            "brushInstances": 216,
+            "bladeInstances": 3243,
+            "meshInstances": 0,
+            "streamBytes": 227904
+          },
+          "3": {
+            "draws": 12,
+            "crownInstances": 0,
+            "brushInstances": 0,
+            "bladeInstances": 0,
+            "meshInstances": 358,
+            "streamBytes": 17184
+          }
+        }
+      },
+      "lakes": {
+        "passes": 0,
+        "triangles": 0,
+        "bytes": 0,
+        "active": null
+      },
+      "optical": {
+        "faces": 7,
+        "full": 1,
+        "phase": 1
+      }
+    }
+  },
+  {
+    "frame": 3,
+    "recordMs": 259.31061100000807,
+    "draws": 339,
+    "commands": 1319,
+    "stats": {
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "renderScale": 1,
+      "msaa": 4,
+      "cpu": false,
+      "hdr": true,
+      "probes": 4,
+      "drops": 0,
+      "world": {
+        "tiles": 958,
+        "quads": 395088,
+        "bytes": 99956608,
+        "draws": 305,
+        "pending": 0,
+        "floraWarm": {
+          "completed": 0,
+          "required": 26,
+          "requiredMs": 351,
+          "sliceMs": 3
+        },
+        "vegetation": {
+          "0": {
+            "draws": 16,
+            "crownInstances": 10187,
+            "brushInstances": 132,
+            "bladeInstances": 3491,
+            "meshInstances": 139,
+            "streamBytes": 890512
+          },
+          "1": {
+            "draws": 3,
+            "crownInstances": 80,
+            "brushInstances": 72,
+            "bladeInstances": 913,
+            "meshInstances": 0,
+            "streamBytes": 68160
+          },
+          "3": {
+            "draws": 12,
+            "crownInstances": 0,
+            "brushInstances": 0,
+            "bladeInstances": 0,
+            "meshInstances": 358,
+            "streamBytes": 17184
+          }
+        }
+      },
+      "lakes": {
+        "passes": 0,
+        "triangles": 0,
+        "bytes": 0,
+        "active": null
+      },
+      "optical": {
+        "faces": 8,
+        "full": 1,
+        "phase": 2
+      }
+    }
+  },
+  {
+    "frame": 4,
+    "recordMs": 27.43166800000472,
+    "draws": 336,
+    "commands": 1313,
+    "stats": {
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "renderScale": 1,
+      "msaa": 4,
+      "cpu": false,
+      "hdr": true,
+      "probes": 5,
+      "drops": 0,
+      "world": {
+        "tiles": 958,
+        "quads": 395088,
+        "bytes": 99956608,
+        "draws": 305,
+        "pending": 0,
+        "floraWarm": {
+          "completed": 0,
+          "required": 26,
+          "requiredMs": 351,
+          "sliceMs": 3
+        },
+        "vegetation": {
+          "0": {
+            "draws": 16,
+            "crownInstances": 10183,
+            "brushInstances": 127,
+            "bladeInstances": 3491,
+            "meshInstances": 138,
+            "streamBytes": 889888
+          },
+          "1": {
+            "draws": 3,
+            "crownInstances": 79,
+            "brushInstances": 112,
+            "bladeInstances": 2359,
+            "meshInstances": 0,
+            "streamBytes": 163200
+          },
+          "3": {
+            "draws": 12,
+            "crownInstances": 0,
+            "brushInstances": 0,
+            "bladeInstances": 0,
+            "meshInstances": 358,
+            "streamBytes": 17184
+          }
+        }
+      },
+      "lakes": {
+        "passes": 0,
+        "triangles": 0,
+        "bytes": 0,
+        "active": null
+      },
+      "optical": {
+        "faces": 9,
+        "full": 1,
+        "phase": 3
+      }
+    }
+  },
+  {
+    "frame": 5,
+    "recordMs": 28.74108000000706,
+    "draws": 340,
+    "commands": 1309,
+    "stats": {
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "renderScale": 1,
+      "msaa": 4,
+      "cpu": false,
+      "hdr": true,
+      "probes": 6,
+      "drops": 0,
+      "world": {
+        "tiles": 958,
+        "quads": 395088,
+        "bytes": 99956608,
+        "draws": 304,
+        "pending": 0,
+        "floraWarm": {
+          "completed": 0,
+          "required": 26,
+          "requiredMs": 351,
+          "sliceMs": 3
+        },
+        "vegetation": {
+          "0": {
+            "draws": 16,
+            "crownInstances": 10182,
+            "brushInstances": 126,
+            "bladeInstances": 3493,
+            "meshInstances": 134,
+            "streamBytes": 889696
+          },
+          "1": {
+            "draws": 3,
+            "crownInstances": 50,
+            "brushInstances": 74,
+            "bladeInstances": 1243,
+            "meshInstances": 0,
+            "streamBytes": 87488
+          },
+          "3": {
+            "draws": 12,
+            "crownInstances": 0,
+            "brushInstances": 0,
+            "bladeInstances": 0,
+            "meshInstances": 358,
+            "streamBytes": 17184
+          }
+        }
+      },
+      "lakes": {
+        "passes": 0,
+        "triangles": 0,
+        "bytes": 0,
+        "active": null
+      },
+      "optical": {
+        "faces": 10,
+        "full": 1,
+        "phase": 4
+      }
+    }
+  },
+  {
+    "frame": 6,
+    "recordMs": 23.288876000005985,
+    "draws": 334,
+    "commands": 1298,
+    "stats": {
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "renderScale": 1,
+      "msaa": 4,
+      "cpu": false,
+      "hdr": true,
+      "probes": 7,
+      "drops": 0,
+      "world": {
+        "tiles": 958,
+        "quads": 395088,
+        "bytes": 99956608,
+        "draws": 304,
+        "pending": 0,
+        "floraWarm": {
+          "completed": 0,
+          "required": 26,
+          "requiredMs": 351,
+          "sliceMs": 3
+        },
+        "vegetation": {
+          "0": {
+            "draws": 16,
+            "crownInstances": 10178,
+            "brushInstances": 128,
+            "bladeInstances": 3496,
+            "meshInstances": 132,
+            "streamBytes": 889664
+          },
+          "1": {
+            "draws": 3,
+            "crownInstances": 49,
+            "brushInstances": 7,
+            "bladeInstances": 164,
+            "meshInstances": 0,
+            "streamBytes": 14080
+          },
+          "3": {
+            "draws": 12,
+            "crownInstances": 0,
+            "brushInstances": 0,
+            "bladeInstances": 0,
+            "meshInstances": 358,
+            "streamBytes": 17184
+          }
+        }
+      },
+      "lakes": {
+        "passes": 0,
+        "triangles": 0,
+        "bytes": 0,
+        "active": null
+      },
+      "optical": {
+        "faces": 11,
+        "full": 1,
+        "phase": 5
+      }
+    }
+  },
+  {
+    "frame": 7,
+    "recordMs": 24.36038899999403,
+    "draws": 334,
+    "commands": 1300,
+    "stats": {
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "renderScale": 1,
+      "msaa": 4,
+      "cpu": false,
+      "hdr": true,
+      "probes": 8,
+      "drops": 0,
+      "world": {
+        "tiles": 958,
+        "quads": 395088,
+        "bytes": 99956608,
+        "draws": 304,
+        "pending": 0,
+        "floraWarm": {
+          "completed": 0,
+          "required": 26,
+          "requiredMs": 351,
+          "sliceMs": 5
+        },
+        "vegetation": {
+          "0": {
+            "draws": 16,
+            "crownInstances": 10181,
+            "brushInstances": 128,
+            "bladeInstances": 3504,
+            "meshInstances": 131,
+            "streamBytes": 890320
+          },
+          "1": {
+            "draws": 3,
+            "crownInstances": 4,
+            "brushInstances": 3,
+            "bladeInstances": 193,
+            "meshInstances": 0,
+            "streamBytes": 12800
+          },
+          "3": {
+            "draws": 12,
+            "crownInstances": 0,
+            "brushInstances": 0,
+            "bladeInstances": 0,
+            "meshInstances": 358,
+            "streamBytes": 17184
+          }
+        }
+      },
+      "lakes": {
+        "passes": 0,
+        "triangles": 0,
+        "bytes": 0,
+        "active": null
+      },
+      "optical": {
+        "faces": 12,
+        "full": 1,
+        "phase": 0
+      }
+    }
+  },
+  {
+    "frame": 8,
+    "recordMs": 23.63685299998906,
+    "draws": 335,
+    "commands": 1302,
+    "stats": {
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "renderScale": 1,
+      "msaa": 4,
+      "cpu": false,
+      "hdr": true,
+      "probes": 9,
+      "drops": 0,
+      "world": {
+        "tiles": 958,
+        "quads": 395088,
+        "bytes": 99956608,
+        "draws": 304,
+        "pending": 0,
+        "floraWarm": {
+          "completed": 0,
+          "required": 26,
+          "requiredMs": 351,
+          "sliceMs": 3
+        },
+        "vegetation": {
+          "0": {
+            "draws": 16,
+            "crownInstances": 10177,
+            "brushInstances": 127,
+            "bladeInstances": 3500,
+            "meshInstances": 128,
+            "streamBytes": 889600
+          },
+          "1": {
+            "draws": 3,
+            "crownInstances": 94,
+            "brushInstances": 213,
+            "bladeInstances": 3241,
+            "meshInstances": 0,
+            "streamBytes": 227072
+          },
+          "3": {
+            "draws": 12,
+            "crownInstances": 0,
+            "brushInstances": 0,
+            "bladeInstances": 0,
+            "meshInstances": 358,
+            "streamBytes": 17184
+          }
+        }
+      },
+      "lakes": {
+        "passes": 0,
+        "triangles": 0,
+        "bytes": 0,
+        "active": null
+      },
+      "optical": {
+        "faces": 13,
+        "full": 1,
+        "phase": 1
+      }
+    }
+  },
+  {
+    "frame": 9,
+    "recordMs": 28.392571999997017,
+    "draws": 339,
+    "commands": 1319,
+    "stats": {
+      "width": 1280,
+      "height": 720,
+      "renderWidth": 1280,
+      "renderHeight": 720,
+      "renderScale": 1,
+      "msaa": 4,
+      "cpu": false,
+      "hdr": true,
+      "probes": 10,
+      "drops": 0,
+      "world": {
+        "tiles": 958,
+        "quads": 395088,
+        "bytes": 99956608,
+        "draws": 305,
+        "pending": 0,
+        "floraWarm": {
+          "completed": 0,
+          "required": 26,
+          "requiredMs": 351,
+          "sliceMs": 3
+        },
+        "vegetation": {
+          "0": {
+            "draws": 16,
+            "crownInstances": 10171,
+            "brushInstances": 126,
+            "bladeInstances": 3495,
+            "meshInstances": 125,
+            "streamBytes": 888688
+          },
+          "1": {
+            "draws": 3,
+            "crownInstances": 72,
+            "brushInstances": 77,
+            "bladeInstances": 898,
+            "meshInstances": 0,
+            "streamBytes": 67008
+          },
+          "3": {
+            "draws": 12,
+            "crownInstances": 0,
+            "brushInstances": 0,
+            "bladeInstances": 0,
+            "meshInstances": 358,
+            "streamBytes": 17184
+          }
+        }
+      },
+      "lakes": {
+        "passes": 0,
+        "triangles": 0,
+        "bytes": 0,
+        "active": null
+      },
+      "optical": {
+        "faces": 14,
+        "full": 1,
+        "phase": 2
+      }
+    }
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "target": "dist/assets/openworld/world-surfaces-cc0-v66.webp",
+  "sha256": "5075c914ab5a44ca458593b3af2ebd356df57225f384cc784c0b785f1fff9ea9",
+  "bytes": 15022762,
+  "parts": [
+    {
+      "name": "world-surfaces-cc0-v66.webp.part-00",
+      "bytes": 4000000,
+      "sha256": "b6ded870bf6301f46146f27596fc7fae01aabd43435140f2b2abf9ed88207673"
+    },
+    {
+      "name": "world-surfaces-cc0-v66.webp.part-01",
+      "bytes": 4000000,
+      "sha256": "eb59c966f23fd97f004ac85470f8f24838d04828e8fbc134c3943fac7c7e327c"
+    },
+    {
+      "name": "world-surfaces-cc0-v66.webp.part-02",
+      "bytes": 4000000,
+      "sha256": "6e724b5279d6c7bd9d33fed20f55be3075b118cf8c4636416963d0b990e4a970"
+    },
+    {
+      "name": "world-surfaces-cc0-v66.webp.part-03",
+      "bytes": 3022762,
+      "sha256": "832e983431b79908cca934feab8c9d491de402b5e82947a6e129bdacd5ba361a"
+    }
+  ]
+}

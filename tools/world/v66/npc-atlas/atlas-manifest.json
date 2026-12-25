@@ -1,0 +1,232 @@
+{
+  "file": "world-traffic/npc-optics-atlas-710ecc26b373.png",
+  "sha256": "710ecc26b3730bf5343d7a7b445588a58f57046e77e7aa9fad32c5a2ea673bb9",
+  "size": [
+    1024,
+    1024
+  ],
+  "bytes": 162006,
+  "tiles": {
+    "bumper": {
+      "rect": [
+        0.00830078125,
+        0.00830078125,
+        0.49169921875,
+        0.49169921875
+      ],
+      "size": [
+        496,
+        496
+      ],
+      "kind": "decal-premul"
+    },
+    "hood": {
+      "rect": [
+        0.50830078125,
+        0.00830078125,
+        0.99169921875,
+        0.49169921875
+      ],
+      "size": [
+        496,
+        496
+      ],
+      "kind": "decal-premul"
+    },
+    "stripes": {
+      "rect": [
+        0.00830078125,
+        0.50830078125,
+        0.49169921875,
+        0.99169921875
+      ],
+      "size": [
+        496,
+        496
+      ],
+      "kind": "decal-premul"
+    },
+    "roundel": {
+      "rect": [
+        0.50830078125,
+        0.50830078125,
+        0.74169921875,
+        0.74169921875
+      ],
+      "size": [
+        240,
+        240
+      ],
+      "kind": "decal-premul"
+    },
+    "grille": {
+      "rect": [
+        0.75830078125,
+        0.50830078125,
+        0.99169921875,
+        0.74169921875
+      ],
+      "size": [
+        240,
+        240
+      ],
+      "kind": "decal-premul"
+    },
+    "bmw-front--1": {
+      "rect": [
+        0.50830078125,
+        0.75830078125,
+        0.61669921875,
+        0.86669921875
+      ],
+      "size": [
+        112,
+        112
+      ],
+      "kind": "lamp-rgb-emission",
+      "minXZ": [
+        -0.7908152341842651,
+        0.4811131954193115
+      ],
+      "maxXZ": [
+        -0.36894503235816956,
+        0.6686118841171265
+      ],
+      "coverFaceCount": 3578,
+      "internalFaceCount": 8066,
+      "coverPixels": 7304,
+      "trueInternalHits": 7304,
+      "emissiveHits": 2148
+    },
+    "bmw-front-1": {
+      "rect": [
+        0.63330078125,
+        0.75830078125,
+        0.74169921875,
+        0.86669921875
+      ],
+      "size": [
+        112,
+        112
+      ],
+      "kind": "lamp-rgb-emission",
+      "minXZ": [
+        0.36894503235816956,
+        0.4811131954193115
+      ],
+      "maxXZ": [
+        0.7908152341842651,
+        0.6686118841171265
+      ],
+      "coverFaceCount": 3578,
+      "internalFaceCount": 8066,
+      "coverPixels": 7304,
+      "trueInternalHits": 7304,
+      "emissiveHits": 2148
+    },
+    "bmw-rear--1": {
+      "rect": [
+        0.75830078125,
+        0.75830078125,
+        0.86669921875,
+        0.86669921875
+      ],
+      "size": [
+        112,
+        112
+      ],
+      "kind": "lamp-rgb-emission",
+      "minXZ": [
+        -0.7410843968391418,
+        0.6639171838760376
+      ],
+      "maxXZ": [
+        -0.2917928695678711,
+        0.8655601739883423
+      ],
+      "coverFaceCount": 1864,
+      "internalFaceCount": 6232,
+      "coverPixels": 7809,
+      "trueInternalHits": 7652,
+      "emissiveHits": 869
+    },
+    "bmw-rear-1": {
+      "rect": [
+        0.88330078125,
+        0.75830078125,
+        0.99169921875,
+        0.86669921875
+      ],
+      "size": [
+        112,
+        112
+      ],
+      "kind": "lamp-rgb-emission",
+      "minXZ": [
+        0.2917928993701935,
+        0.6639171838760376
+      ],
+      "maxXZ": [
+        0.7410843968391418,
+        0.8655602335929871
+      ],
+      "coverFaceCount": 1864,
+      "internalFaceCount": 6232,
+      "coverPixels": 7809,
+      "trueInternalHits": 7652,
+      "emissiveHits": 869
+    },
+    "ferrari-front--1": {
+      "rect": [
+        0.50830078125,
+        0.88330078125,
+        0.61669921875,
+        0.99169921875
+      ],
+      "size": [
+        112,
+        112
+      ],
+      "kind": "lamp-rgb-emission",
+      "minXZ": [
+        -1.0555002689361572,
+        0.5106375217437744
+      ],
+      "maxXZ": [
+        -0.714274525642395,
+        0.8166404366493225
+      ],
+      "coverFaceCount": 192,
+      "internalFaceCount": 7704,
+      "coverPixels": 4891,
+      "trueInternalHits": 4481,
+      "emissiveHits": 368
+    },
+    "ferrari-front-1": {
+      "rect": [
+        0.63330078125,
+        0.88330078125,
+        0.74169921875,
+        0.99169921875
+      ],
+      "size": [
+        112,
+        112
+      ],
+      "kind": "lamp-rgb-emission",
+      "minXZ": [
+        0.7146013975143433,
+        0.5106372833251953
+      ],
+      "maxXZ": [
+        1.0558276176452637,
+        0.8166400790214539
+      ],
+      "coverFaceCount": 192,
+      "internalFaceCount": 7704,
+      "coverPixels": 4891,
+      "trueInternalHits": 4481,
+      "emissiveHits": 367
+    }
+  }
+}

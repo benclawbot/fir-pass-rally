@@ -1,0 +1,65 @@
+{
+  "bmw": {
+    "prototype": {
+      "file": "world-traffic/bmw-npc-materials-0fb9f333725d.bin.gz",
+      "sha256": "0fb9f333725dcac84e9eecc31c1c5c588b514d2aca287b931bd4c8aae9548633",
+      "vertices": 25746,
+      "triangles": 48785
+    },
+    "atlasNear": {
+      "file": "world-traffic/bmw-npc-atlas-e15bd8e1f743.bin.gz",
+      "sha256": "e15bd8e1f743d471db4ee6b505fbe0274c88831f126e382be8f80d287d106e71",
+      "vertices": 25788,
+      "triangles": 48785
+    },
+    "trianglePositionsExact": true,
+    "jointExact": true,
+    "texturedFaceCounts": {
+      "roundel": 172,
+      "bmw-front--1": 492,
+      "bmw-front-1": 489,
+      "bmw-rear--1": 215,
+      "bmw-rear-1": 213,
+      "stripes": 4963,
+      "bumper": 3315,
+      "hood": 629
+    },
+    "uvProjectionDistanceQuantilesMetres": [
+      2.9802322387695312e-08,
+      0.00024370106257265434,
+      0.0007954472821438685,
+      0.002029666444286704,
+      0.029805807396769524
+    ],
+    "texturedFaces": 10488
+  },
+  "ferrari": {
+    "prototype": {
+      "file": "world-traffic/ferrari-npc-materials-5d8b3880a1c2.bin.gz",
+      "sha256": "5d8b3880a1c27e858b51d384ddd52a59e978d48add636fb4b9a9531145d163c1",
+      "vertices": 27061,
+      "triangles": 47982
+    },
+    "atlasNear": {
+      "file": "world-traffic/ferrari-npc-atlas-72ce7fec28a0.bin.gz",
+      "sha256": "72ce7fec28a0d2b4c6c7b0b5434bf5e541c6a526931b933210e33d9ae002e2d6",
+      "vertices": 27061,
+      "triangles": 47982
+    },
+    "trianglePositionsExact": true,
+    "jointExact": true,
+    "texturedFaceCounts": {
+      "ferrari-front--1": 69,
+      "ferrari-front-1": 69,
+      "grille": 122
+    },
+    "uvProjectionDistanceQuantilesMetres": [
+      1.0745380052412656e-07,
+      4.519635331234895e-05,
+      0.00047394213470397517,
+      0.0009550823015160859,
+      0.0009550941758789122
+    ],
+    "texturedFaces": 260
+  }
+}

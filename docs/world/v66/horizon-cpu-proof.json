@@ -1,0 +1,13 @@
+{
+  "frames": 10,
+  "tiles": 25,
+  "medianBuildMs": 4.531202799999937,
+  "medianCardTestMs": 11.439162299999861,
+  "medianMeshTestMs": 0.4071694000002026,
+  "medianTotalAddedMs": 16.331657100000122,
+  "hiddenCounts": [
+    55853,
+    1296
+  ],
+  "source": "production functions, actual V66 recorded rows and uploaded terrain minima, warmed Node V8. Subarray test adds wrapper allocation absent in runtime."
+}

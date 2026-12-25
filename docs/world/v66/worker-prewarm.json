@@ -1,0 +1,24 @@
+{
+  "base": {
+    "ms": 57473.898685,
+    "total": 953,
+    "callbacks": 414,
+    "bytes": 67488100,
+    "uploads": 2546,
+    "quads": 276759,
+    "gpuBytes": 67488100,
+    "hash": "4cd732be808f5500094142ca66dc0c1acadc29681122c03bcbc14633c07acbbd"
+  },
+  "parallel": {
+    "ms": 43919.141085999996,
+    "total": 953,
+    "callbacks": 289,
+    "bytes": 67488100,
+    "uploads": 2546,
+    "quads": 276759,
+    "gpuBytes": 67488100,
+    "hash": "4cd732be808f5500094142ca66dc0c1acadc29681122c03bcbc14633c07acbbd"
+  },
+  "speedup": 1.3086298425658607,
+  "exactUploadedBuffers": true
+}

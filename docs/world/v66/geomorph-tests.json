@@ -1,0 +1,73 @@
+{
+  "road": 16323,
+  "nearRoad": 10882,
+  "maxDriveDelta": 0,
+  "maxShoulderDelta": 0,
+  "bank": 4608,
+  "regions": {
+    "snow": {
+      "count": 3851,
+      "old": 0.27455465063515655,
+      "next": 0.3524785259954207,
+      "deltaMin": -45.02344466337843,
+      "deltaMax": 32.47423303106211,
+      "steepOld": 456,
+      "steepNext": 1065,
+      "maxSlope": 1.714831438423303
+    },
+    "alpine": {
+      "count": 2430,
+      "old": 0.26889254291271236,
+      "next": 0.32508458371002874,
+      "deltaMin": -45.39304309180443,
+      "deltaMax": 32.15378065879065,
+      "steepOld": 162,
+      "steepNext": 528,
+      "maxSlope": 1.674159584996232
+    },
+    "forest": {
+      "count": 3716,
+      "old": 0.13671178298739417,
+      "next": 0.1452369054230369,
+      "deltaMin": -24.992465400798096,
+      "deltaMax": 14.471622151658948,
+      "steepOld": 11,
+      "steepNext": 32,
+      "maxSlope": 1.9231184899063227
+    },
+    "meadow": {
+      "count": 3729,
+      "old": 0.09314869055806424,
+      "next": 0.10544421120083973,
+      "deltaMin": -20.662016276033455,
+      "deltaMax": 26.761328210622594,
+      "steepOld": 1,
+      "steepNext": 4,
+      "maxSlope": 0.8102895230678753
+    },
+    "desert": {
+      "count": 3018,
+      "old": 0.18377489672179062,
+      "next": 0.24740305561021567,
+      "deltaMin": -22.121780348318737,
+      "deltaMax": 49.61292884686014,
+      "steepOld": 64,
+      "steepNext": 331,
+      "maxSlope": 1.079220553463532
+    },
+    "canyon": {
+      "count": 2996,
+      "old": 0.2201903481765455,
+      "next": 0.2702677150832249,
+      "deltaMin": -32.40534939378506,
+      "deltaMax": 100.5198271460007,
+      "steepOld": 94,
+      "steepNext": 395,
+      "maxSlope": 1.316729980046632
+    }
+  },
+  "gridPoints": 19740,
+  "gridMs": 26356.626198000005,
+  "lodVertices": 405,
+  "meshContact": 380
+}

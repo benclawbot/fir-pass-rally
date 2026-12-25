@@ -206,6 +206,29 @@ function terrainMaterial(k){
   // surface tangent plane. Smooth shoulder with distance; no displaced road,
   // new collision or noisy screen-space normals. Near per-pixel rock/soil
   // gradients help the existing sun reveal material relief on shallow banks.
+    // V66_WRC_GROUND_RELIEF. Use the actual measured packed normal, diffuse/AO
+  // and roughness on the stable dominant ground facies at its physical scale.
+  ${k==="fir"||k==="fin"||k==="por"||k==="wal"||k==="ger"?`
+   float photoCover=faciesBank*(1.-steep*.76)*(1.-smoothstep(65.,110.,d));
+   if(photoCover>.005){
+    float coverF=clamp(duff*(.50+.50*fw),0.,1.),coverS=clamp(.46*drySite+.29*exposedSite+.25*exposed,0.,1.);
+    vec3 pbrMask=vec3((1.-coverF)*(1.-coverS),coverF,(1.-coverF)*coverS);
+    int texTile=0;float best=pbrMask.x,other=0.;
+    if(pbrMask.y>best){other=best;best=pbrMask.y;texTile=1;}else other=max(other,pbrMask.y);
+    if(pbrMask.z>best){other=best;best=pbrMask.z;texTile=2;}else other=max(other,pbrMask.z);
+    float cert=smoothstep(.02,.22,best-other);
+    if(cert>.002){
+     vec2 scanUV=diagonal*(texTile==1?.333:.5)+.13*gr.rb;
+     vec4 surfacePhoto=houseDetail4(scanUV,12+texTile);
+     float w=photoCover*cert;
+     c*=1.+(surfacePhoto.g-.5)*w*(texTile==1?.80:.65);
+     if(passKind==0&&d<90.)n=houseRelief(n,P,scanUV,surfacePhoto.rgb,.36*w);
+     phMaterialRoughness=mix(phMaterialRoughness,surfacePhoto.a,.42*w);
+     phMaterialWeight=max(phMaterialWeight,.24*w);
+    }
+   }
+  `:""}
+
   // Facies alter physical roughness and scan relief on off-road tag2 only.
   // Retain measured Poly Haven roughness when its exposed layer already
   // dominates; damp soil/compact snow change just a restrained response.
@@ -433,13 +456,19 @@ void main(){
  if(tuft==2){
   vec2 atlas=uv*4.,cell=floor(atlas),shape=(fract(atlas)-.025)/.95,
    local=shape*crownRepeat;
+  // Evaluate original unwrapped gradients before the per-fragment
+  // rejection. A normalized texture's maximum alpha is 1; an ellipse
+  // envelope below .245 cannot survive the original alpha test.
+  vec2 gx=dFdx(local)*.238,gy=dFdy(local)*.238;
+  float edge=1.-smoothstep(.68,.99,length(shape*2.-1.));
+  float facing=smoothstep(.055,.30,abs(dot(normalize(leafNormal),normalize(-ray))));
+  if(edge*facing<.2449)discard;
   vec2 tile=floor(local),f=fract(local);
   float hash=fract(sin(dot(tile+cell*12.7,vec2(12.9898,78.233)))*43758.5453);
   int original=int(cell.x+4.*cell.y),selected=original<4?int(floor(hash*4.)):
    original>=10?10+int(floor(hash*2.)):4+int(floor(hash*6.));
   // Rotate/mirror a smaller real bough image in each tile, using
   // unwrapped UV gradients to prevent tile-boundary mipmap shimmer.
-  vec2 gx=dFdx(local)*.238,gy=dFdy(local)*.238;
   if(hash<.50){f.x=1.-f.x;gx.x=-gx.x;gy.x=-gy.x;}
   if(hash>.75){f=f.yx;gx=gx.yx;gy=gy.yx;}
   vec2 coord=(vec2(selected%4,selected/4)+.025+f*.95)*.25;
@@ -447,8 +476,6 @@ void main(){
   // An organic ellipse boundary rather than the rectangular card outline.
   // Also attenuate a grazing sheet's subpixel side before it becomes a
   // bright blade. Other branch angles remain visible; geometry is fixed.
-  float edge=1.-smoothstep(.68,.99,length(shape*2.-1.));
-  float facing=smoothstep(.055,.30,abs(dot(normalize(leafNormal),normalize(-ray))));
   m.a*=edge*facing;
  }else{
   m=tuft==1?texture(vergeMap,uv,-.48):texture(forestMap,uv,-.43);
@@ -531,7 +558,7 @@ const bool houseSlate=${k==="alp"||k==="wal"?"true":"false"};
  // plaster and three terrain scans use R/B normal, G diffuse/AO, A roughness.
 float phMaterialRoughness=1.,phMaterialWeight=0.;
 vec4 houseDetail4(vec2 q,int tile){
- vec2 cell=vec2(float(tile%3),float(tile/3)),atlas=vec2(3.,4.);
+ vec2 cell=vec2(float(tile%3),float(tile/3)),atlas=vec2(3.,${stage?.world?"4.":"5."});
  vec2 coord=(cell+(vec2(16.)+fract(q)*480.)/512.)/atlas;
  vec2 span=vec2(480./512.)/atlas;
  vec2 gx=dFdx(q),gy=dFdy(q);float farFade=smoothstep(.09,.25,max(length(gx),length(gy)));

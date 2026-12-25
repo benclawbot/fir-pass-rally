@@ -1,0 +1,62 @@
+{
+  "full": {
+    "tiles": 959,
+    "terrainDraws": 300,
+    "meshBytes": 64965000,
+    "crownInstances": 5604,
+    "nativeGLCommands": 33906,
+    "eye": [
+      -10179.284157441003,
+      -3707.6934970629613,
+      692.0842422229214,
+      0
+    ],
+    "matchesFull": {
+      "scene": true,
+      "colour": true,
+      "environment": true,
+      "reflection": true,
+      "cabin": true
+    }
+  },
+  "draw-only": {
+    "tiles": 959,
+    "terrainDraws": 108,
+    "meshBytes": 64965000,
+    "crownInstances": 5604,
+    "nativeGLCommands": 33136,
+    "eye": [
+      -10179.284157441003,
+      -3707.6934970629613,
+      692.0842422229214,
+      0
+    ],
+    "matchesFull": {
+      "scene": true,
+      "colour": true,
+      "environment": true,
+      "reflection": false,
+      "cabin": true
+    }
+  },
+  "reduced": {
+    "tiles": 292,
+    "terrainDraws": 108,
+    "meshBytes": 31074568,
+    "crownInstances": 5604,
+    "nativeGLCommands": 12988,
+    "eye": [
+      -10179.284157441003,
+      -3707.6934970629613,
+      692.0842422229214,
+      0
+    ],
+    "matchesFull": {
+      "scene": true,
+      "colour": true,
+      "environment": true,
+      "reflection": false,
+      "cabin": true
+    }
+  }
+}

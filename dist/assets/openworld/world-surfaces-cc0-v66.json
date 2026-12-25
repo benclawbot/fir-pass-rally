@@ -1,0 +1,395 @@
+{
+  "layout": "6x5; 512 cells; 496 content,8 wrap gutter",
+  "sourceAtlas": "world-surfaces-cc0-v63.webp",
+  "width": 3072,
+  "height": 2560,
+  "sha256": "5075c914ab5a44ca458593b3af2ebd356df57225f384cc784c0b785f1fff9ea9",
+  "oldPixelExact": true,
+  "license": "CC0 https://polyhaven.com/license",
+  "newSlots": [
+    {
+      "tile": 24,
+      "asset": "leafy_grass",
+      "encoding": "RGB diffuse, A AO"
+    },
+    {
+      "tile": 25,
+      "asset": "leafy_grass",
+      "encoding": "R/B GL normal XY, G roughness, A measured displacement normalized to source PNG range"
+    },
+    {
+      "tile": 26,
+      "asset": "forest_leaves_02",
+      "encoding": "RGB diffuse, A AO"
+    },
+    {
+      "tile": 27,
+      "asset": "forest_leaves_02",
+      "encoding": "R/B GL normal XY, G roughness, A measured displacement normalized to source PNG range"
+    },
+    {
+      "tile": 28,
+      "asset": "sparse_grass",
+      "encoding": "RGB diffuse, A AO"
+    },
+    {
+      "tile": 29,
+      "asset": "sparse_grass",
+      "encoding": "R/B GL normal XY, G roughness, A measured displacement normalized to source PNG range"
+    }
+  ],
+  "averages": [
+    [
+      0.5004023012691028,
+      0.50129943724368,
+      0.5008157129266899,
+      1.0
+    ],
+    [
+      0.5004890643171941,
+      0.5023651418814145,
+      0.5005432932147885,
+      1.0
+    ],
+    [
+      0.5051612935106404,
+      0.5023472568658057,
+      0.4981661004672421,
+      1.0
+    ],
+    [
+      0.503392844846055,
+      0.5025242898277937,
+      0.49814014966028036,
+      1.0
+    ],
+    [
+      0.5873248320530086,
+      0.5028973247077188,
+      0.6001402746322254,
+      1.0
+    ],
+    [
+      0.6151010583083389,
+      0.6075428220195467,
+      0.5859809691956908,
+      1.0
+    ],
+    [
+      0.4458538803788945,
+      0.38286191492726124,
+      0.14181792416498337,
+      1.0
+    ],
+    [
+      0.4490571791281549,
+      0.3440006771439065,
+      0.18835599406255737,
+      1.0
+    ],
+    [
+      0.5839747869100814,
+      0.45336034257615637,
+      0.3065860693262737,
+      1.0
+    ],
+    [
+      0.42513491869172226,
+      0.41908286532615124,
+      0.3403906935432862,
+      1.0
+    ],
+    [
+      0.46890012573707945,
+      0.5027776290016527,
+      0.46866025611597395,
+      1.0
+    ],
+    [
+      0.5009850467242047,
+      0.5025111550213217,
+      0.49855126591479465,
+      1.0
+    ],
+    [
+      0.4505966453959315,
+      0.42167217563404136,
+      0.35953300024484297,
+      1.0
+    ],
+    [
+      0.3619570255911938,
+      0.5226368187753769,
+      0.519524969522148,
+      1.0
+    ],
+    [
+      0.4953894757044337,
+      0.49663248428924117,
+      0.3523105941778376,
+      1.0
+    ],
+    [
+      0.5079046827497908,
+      0.4847699209106119,
+      0.5404768030391137,
+      1.0
+    ],
+    [
+      0.4858439623247842,
+      0.3235488908102263,
+      0.19361621306951501,
+      0.960395912397217
+    ],
+    [
+      0.5018863431168513,
+      0.8614527223480444,
+      0.4641713084817694,
+      1.0
+    ],
+    [
+      0.3132952455826243,
+      0.30751154715268003,
+      0.11008284492256841,
+      0.9584776568015343
+    ],
+    [
+      0.5020669148252432,
+      0.959007145717288,
+      0.4955181298586032,
+      1.0
+    ],
+    [
+      0.6478714599783723,
+      0.5856054954500011,
+      0.4355794649415437,
+      0.8590744775407562
+    ],
+    [
+      0.44478506738283247,
+      0.9894450512384975,
+      0.4451584529493379,
+      1.0
+    ],
+    [
+      0.6478228420660668,
+      0.6474552109475424,
+      0.6553067168594805,
+      0.5494837574728122
+    ],
+    [
+      0.5759243779457672,
+      0.8013023861990165,
+      0.5769419747607679,
+      1.0
+    ],
+    [
+      0.5921926487166146,
+      0.5150614307247352,
+      0.34953019156413867,
+      0.739804074595499
+    ],
+    [
+      0.4959249581726551,
+      0.6850358050998756,
+      0.49571256962722654,
+      0.3698439827283671
+    ],
+    [
+      0.5568593816949257,
+      0.44044332841096895,
+      0.22892109041847747,
+      0.6019080538042479
+    ],
+    [
+      0.5042201623105017,
+      0.933497311190345,
+      0.5038027496378363,
+      0.4231778484676909
+    ],
+    [
+      0.31135459386668296,
+      0.24077192173695702,
+      0.0831389413856073,
+      0.8551980518404032
+    ],
+    [
+      0.4898427298208565,
+      0.9432834433851585,
+      0.5186733431015486,
+      0.49431607190222604
+    ]
+  ],
+  "sources": [
+    {
+      "asset": "leafy_grass",
+      "role": "diffuse",
+      "file": "leafy_grass-diffuse.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_diff_1k.jpg",
+      "md5": "0dbc071e91d6905edfcfbe8eb785a1ab",
+      "sha256": "cfa40bc9d9417d1852db8753a8d5917f110c40101179f63543c382e39bc05e4a",
+      "bytes": 1195394,
+      "license": "CC0 https://polyhaven.com/license",
+      "assetPage": "https://polyhaven.com/a/leafy_grass"
+    },
+    {
+      "asset": "leafy_grass",
+      "role": "normal",
+      "file": "leafy_grass-normal.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_nor_gl_1k.jpg",
+      "md5": "8279e096e204ea326d57a318869f99df",
+      "sha256": "832328216adc0a7e1f70a31d5ee48c9ab7f2152d83816122736cf42ac4b2ebd6",
+      "bytes": 1466049,
+      "license": "CC0 https://polyhaven.com/license",
+      "assetPage": "https://polyhaven.com/a/leafy_grass"
+    },
+    {
+      "asset": "leafy_grass",
+      "role": "roughness",
+      "file": "leafy_grass-roughness.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_rough_1k.jpg",
+      "md5": "05f6bb1383e12b327727d313c5899cf2",
+      "sha256": "0c2a1d91aacb8e54a496051b59854e51e456fe858abeade778e308359ef16463",
+      "bytes": 511385,
+      "license": "CC0 https://polyhaven.com/license",
+      "assetPage": "https://polyhaven.com/a/leafy_grass"
+    },
+    {
+      "asset": "leafy_grass",
+      "role": "ao",
+      "file": "leafy_grass-ao.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/leafy_grass/leafy_grass_ao_1k.jpg",
+      "md5": "c9d0077eefe28c5b18cf2fe78e945abb",
+      "sha256": "0a53eeb9a89531b5d2ceb42f5d86f320396612844dc376c8f0d6d93d6e14cefa",
+      "bytes": 1056302,
+      "license": "CC0 https://polyhaven.com/license",
+      "assetPage": "https://polyhaven.com/a/leafy_grass"
+    },
+    {
+      "asset": "leafy_grass",
+      "role": "height",
+      "file": "leafy_grass-height.png",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/leafy_grass/leafy_grass_disp_1k.png",
+      "md5": "9c38b0ae5af703060e010f96f03a5e3d",
+      "sha256": "6e77cbd0c745bf02700dc235ac107083be788c23ac1d8a9d86e56863eecbc537",
+      "bytes": 1896460,
+      "license": "CC0 https://polyhaven.com/license",
+      "assetPage": "https://polyhaven.com/a/leafy_grass"
+    },
+    {
+      "asset": "forest_leaves_02",
+      "role": "diffuse",
+      "file": "forest_leaves_02-diffuse.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_leaves_02/forest_leaves_02_diffuse_1k.jpg",
+      "md5": "13e9bfac07cb72ca143e153cc2f589a8",
+      "sha256": "2bac85cdc76927fa7dc311037bbbc4dfa2633ea56eb0a24c9cabe163a68c9aa5",
+      "bytes": 437891,
+      "license": "CC0 https://polyhaven.com/license",
+      "assetPage": "https://polyhaven.com/a/forest_leaves_02"
+    },
+    {
+      "asset": "forest_leaves_02",
+      "role": "normal",
+      "file": "forest_leaves_02-normal.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_leaves_02/forest_leaves_02_nor_gl_1k.jpg",
+      "md5": "72002432222467c74cd9980cbddb25a4",
+      "sha256": "cf6a40ab24f44d3e891a92a1c252416ed1192af54ac92a5704bdfbda0805e290",
+      "bytes": 577163,
+      "license": "CC0 https://polyhaven.com/license",
+      "assetPage": "https://polyhaven.com/a/forest_leaves_02"
+    },
+    {
+      "asset": "forest_leaves_02",
+      "role": "roughness",
+      "file": "forest_leaves_02-roughness.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_leaves_02/forest_leaves_02_rough_1k.jpg",
+      "md5": "578e637510d8fdd7acf97afc6f329e9d",
+      "sha256": "3d2163acb9e22801caa4d34cb3e9bb443dfd0e6f2bebbd559c61e9b14f945dd4",
+      "bytes": 192523,
+      "license": "CC0 https://polyhaven.com/license",
+      "assetPage": "https://polyhaven.com/a/forest_leaves_02"
+    },
+    {
+      "asset": "forest_leaves_02",
+      "role": "ao",
+      "file": "forest_leaves_02-ao.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_leaves_02/forest_leaves_02_ao_1k.jpg",
+      "md5": "77ec29d72658d790f5e6099dbf2917a9",
+      "sha256": "b11e01b3c5d1ca4e1d4770f7cde2849e60589e37719f8ea667f607c2a07445ed",
+      "bytes": 436343,
+      "license": "CC0 https://polyhaven.com/license",
+      "assetPage": "https://polyhaven.com/a/forest_leaves_02"
+    },
+    {
+      "asset": "forest_leaves_02",
+      "role": "height",
+      "file": "forest_leaves_02-height.png",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/forest_leaves_02/forest_leaves_02_disp_1k.png",
+      "md5": "d4b3145378ecd80b76fafa3039237450",
+      "sha256": "c5d626de38deda9fcbdb00f53f1898698bef11d264b8a2bdeb4fdcd42d399e90",
+      "bytes": 1706571,
+      "license": "CC0 https://polyhaven.com/license",
+      "assetPage": "https://polyhaven.com/a/forest_leaves_02"
+    },
+    {
+      "asset": "sparse_grass",
+      "role": "diffuse",
+      "file": "sparse_grass-diffuse.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sparse_grass/sparse_grass_diff_1k.jpg",
+      "md5": "5d0aba796e1b5882555161c16b10ee9d",
+      "sha256": "ae94f2b34597b9108eefd88217f55eccaec6d6b382e858a478ee92df90e66617",
+      "bytes": 955945,
+      "license": "CC0 https://polyhaven.com/license",
+      "assetPage": "https://polyhaven.com/a/sparse_grass"
+    },
+    {
+      "asset": "sparse_grass",
+      "role": "normal",
+      "file": "sparse_grass-normal.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sparse_grass/sparse_grass_nor_gl_1k.jpg",
+      "md5": "3307e6ce47413c6b4e85885d4b8ae932",
+      "sha256": "1c840a24807346ddaaf94a5057aee4078fcec3a4cd84bfe45da7d3b480ef460b",
+      "bytes": 1440314,
+      "license": "CC0 https://polyhaven.com/license",
+      "assetPage": "https://polyhaven.com/a/sparse_grass"
+    },
+    {
+      "asset": "sparse_grass",
+      "role": "roughness",
+      "file": "sparse_grass-roughness.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sparse_grass/sparse_grass_rough_1k.jpg",
+      "md5": "acf2fd7e352e7635f67f24ecda01e485",
+      "sha256": "9ebe6d03a9551c17d1802835c92c1442acb8f5d38d4874ee8c37770f11c4bed1",
+      "bytes": 463340,
+      "license": "CC0 https://polyhaven.com/license",
+      "assetPage": "https://polyhaven.com/a/sparse_grass"
+    },
+    {
+      "asset": "sparse_grass",
+      "role": "ao",
+      "file": "sparse_grass-ao.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sparse_grass/sparse_grass_ao_1k.jpg",
+      "md5": "221657faefdb254cbcf6fc819b3b2c1d",
+      "sha256": "6916d55e1de6a0bbebd6360a28548163a8da1ad217f63624e44db70b22563f7a",
+      "bytes": 1029726,
+      "license": "CC0 https://polyhaven.com/license",
+      "assetPage": "https://polyhaven.com/a/sparse_grass"
+    },
+    {
+      "asset": "sparse_grass",
+      "role": "height",
+      "file": "sparse_grass-height.png",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/sparse_grass/sparse_grass_disp_1k.png",
+      "md5": "1970b1a8fd8a79e80f01c00f3450ae0f",
+      "sha256": "5922c7018521317c5b5ba6875431baf8578d11165662acd76e718015554d5364",
+      "bytes": 1870802,
+      "license": "CC0 https://polyhaven.com/license",
+      "assetPage": "https://polyhaven.com/a/sparse_grass"
+    }
+  ],
+  "metricRepeatM": {
+    "leafy_grass": 2.0,
+    "forest_leaves_02": 3.0,
+    "sparse_grass": 2.0
+  }
+}

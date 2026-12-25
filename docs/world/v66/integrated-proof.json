@@ -1,0 +1,125 @@
+{
+  "runtimeSHA256": "d3ef40a901530604bc37b55c11ce02bda7c970b5c85120ff335722646a7f58fe",
+  "native": [
+    {
+      "scene": "fafe",
+      "programs": 17,
+      "commands": 1643,
+      "errors": 0
+    },
+    {
+      "scene": "fir-pass",
+      "programs": 17,
+      "commands": 1886,
+      "errors": 0
+    },
+    {
+      "scene": "monte-lerno",
+      "programs": 17,
+      "commands": 1754,
+      "errors": 0
+    },
+    {
+      "scene": "ouninpohja",
+      "programs": 17,
+      "commands": 1738,
+      "errors": 0
+    },
+    {
+      "scene": "panzerplatte",
+      "programs": 17,
+      "commands": 1742,
+      "errors": 0
+    },
+    {
+      "scene": "sweet-lamb",
+      "programs": 17,
+      "commands": 1795,
+      "errors": 0
+    },
+    {
+      "scene": "turini-entrevaux",
+      "programs": 17,
+      "commands": 1839,
+      "errors": 0
+    },
+    {
+      "scene": "vargasen",
+      "programs": 17,
+      "commands": 1805,
+      "errors": 0
+    },
+    {
+      "scene": "world-copper-creek",
+      "programs": 19,
+      "commands": 38675,
+      "errors": 0
+    },
+    {
+      "scene": "world-glacier",
+      "programs": 19,
+      "commands": 29152,
+      "errors": 0
+    },
+    {
+      "scene": "world-highland",
+      "programs": 19,
+      "commands": 33101,
+      "errors": 0
+    },
+    {
+      "scene": "world-lake-district",
+      "programs": 19,
+      "commands": 34968,
+      "errors": 0
+    },
+    {
+      "scene": "world-redstone",
+      "programs": 19,
+      "commands": 42234,
+      "errors": 0
+    },
+    {
+      "scene": "world-saffron",
+      "programs": 19,
+      "commands": 32113,
+      "errors": 0
+    }
+  ],
+  "arrayConstructorFreeActualShaders": 538,
+  "wrcExactFastDriveParity": true,
+  "wrcCleanDriveNoHits": true,
+  "worldDriveParity": true,
+  "worldDriveRegions": 11,
+  "prewarm": {
+    "base": {
+      "ms": 57473.898685,
+      "total": 953,
+      "callbacks": 414,
+      "bytes": 67488100,
+      "uploads": 2546,
+      "quads": 276759,
+      "gpuBytes": 67488100,
+      "hash": "4cd732be808f5500094142ca66dc0c1acadc29681122c03bcbc14633c07acbbd"
+    },
+    "parallel": {
+      "ms": 43919.141085999996,
+      "total": 953,
+      "callbacks": 289,
+      "bytes": 67488100,
+      "uploads": 2546,
+      "quads": 276759,
+      "gpuBytes": 67488100,
+      "hash": "4cd732be808f5500094142ca66dc0c1acadc29681122c03bcbc14633c07acbbd"
+    },
+    "speedup": 1.3086298425658607,
+    "exactUploadedBuffers": true
+  },
+  "physicalHardwareVerified": false,
+  "rendererEvidenceRuntimeSHA256": "a9b50e37114f094ebdd2d9b481df6d11cd23ec1d918b25e3c63183bfa662885b",
+  "fpsCounterOnlyAddedAfterNativeProof": true,
+  "fpsCounterTests": "1/15/60 FPS, background/pause, resume, no duplicate DOM; stage entry all 8 passed",
+  "additionalSafeChanges": "range diagnostics default unchanged; exact hidden terrain/crown culling; exact selected-car probe blend; NPC source UV atlas and materials",
+  "nextNativeEquivalence": "Greenvale: all five targets exact compared with V66 before NPC traffic encounter; native software full pass 1092.74ms vs original 1239.75ms",
+  "finalBuildReproducible": true
+}

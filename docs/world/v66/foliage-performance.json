@@ -1,0 +1,62 @@
+{
+  "result": "PASS",
+  "targets": {
+    "scene": {
+      "pixels": 921600,
+      "maxChannelError": 0
+    },
+    "colour": {
+      "pixels": 921600,
+      "maxChannelError": 0
+    },
+    "environment": {
+      "pixels": 221184,
+      "maxChannelError": 0
+    },
+    "reflection": {
+      "pixels": 353678,
+      "maxChannelError": 0
+    },
+    "cabin": {
+      "pixels": 153600,
+      "maxChannelError": 0
+    }
+  },
+  "baseline": {
+    "frames": 10,
+    "warmup": 3,
+    "medianMs": 1404.6343620002517,
+    "p90Ms": 1523.0971861999933,
+    "perFrameMs": [
+      8608.517057999961,
+      1506.139536000319,
+      1204.9150989996633,
+      1431.2842809999893,
+      1334.094420999918,
+      1278.4272290000445,
+      1404.6343620002517,
+      1331.127289000051,
+      1441.003554999952,
+      1646.2376330000552
+    ]
+  },
+  "candidate": {
+    "frames": 10,
+    "warmup": 3,
+    "medianMs": 1239.79355199981,
+    "p90Ms": 1293.1817706000402,
+    "perFrameMs": [
+      7947.8718420000405,
+      1419.6237559999645,
+      1292.5580869996338,
+      1283.4364850000384,
+      1167.2506549998616,
+      1274.123545999828,
+      1149.0866739995909,
+      1307.799699000043,
+      1239.79355199981,
+      1218.861421999918
+    ]
+  },
+  "note": "Sequential same saved 1280\u00d7720 HDR4x trace, 10 frames, same LP_NUM_THREADS=2. Shared software renderer, not physical PC or phone FPS."
+}

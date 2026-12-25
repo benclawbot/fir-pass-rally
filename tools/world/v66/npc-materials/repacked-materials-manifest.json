@@ -1,0 +1,134 @@
+{
+  "bmw/npc": {
+    "old": {
+      "file": "world-traffic/bmw-npc-close-941ca6861198.bin.gz",
+      "sha256": "941ca68611984953fbf5cead6c5f8385712d5f44c57f186ea41a836f5ecf6f9a",
+      "vertices": 25798,
+      "triangles": 48785
+    },
+    "new": {
+      "file": "world-traffic/bmw-npc-materials-0fb9f333725d.bin.gz",
+      "sha256": "0fb9f333725dcac84e9eecc31c1c5c588b514d2aca287b931bd4c8aae9548633",
+      "vertices": 25746,
+      "triangles": 48785
+    },
+    "trianglesExact": true,
+    "posesExact": true,
+    "jointExact": true,
+    "materialChangesFaces": 19588,
+    "AOchangedVertices": 22426,
+    "normalChangedVertices": 11764,
+    "materialTriangleCounts": {
+      "0": 9980,
+      "1": 1075,
+      "2": 1263,
+      "3": 6606,
+      "4": 15520,
+      "5": 9471,
+      "6": 114,
+      "8": 652,
+      "9": 62,
+      "10": 1140,
+      "11": 1089,
+      "13": 1813
+    }
+  },
+  "bmw/npcFar": {
+    "old": {
+      "file": "world-traffic/bmw-npc-far-cc48762f82b0.bin.gz",
+      "sha256": "cc48762f82b020821e3a0e5d4d502221e8bb04fb1ff1612e62fb7cafd74138d3",
+      "vertices": 8580,
+      "triangles": 18957
+    },
+    "new": {
+      "file": "world-traffic/bmw-npcFar-materials-492a55c77dce.bin.gz",
+      "sha256": "492a55c77dceeaf5b8310c2df4ea6021f86d20b57e73e992a72b93c042c7c42d",
+      "vertices": 8425,
+      "triangles": 18957
+    },
+    "trianglesExact": true,
+    "posesExact": true,
+    "jointExact": true,
+    "materialChangesFaces": 11218,
+    "AOchangedVertices": 7877,
+    "normalChangedVertices": 1997,
+    "materialTriangleCounts": {
+      "0": 1559,
+      "1": 308,
+      "2": 190,
+      "3": 1155,
+      "4": 5440,
+      "5": 9471,
+      "6": 114,
+      "8": 101,
+      "9": 12,
+      "10": 152,
+      "11": 177,
+      "13": 278
+    }
+  },
+  "ferrari/npc": {
+    "old": {
+      "file": "world-traffic/ferrari-npc-close-893f8ac45c33.bin.gz",
+      "sha256": "893f8ac45c339a43dfb47ae6ce71e15ca7363bbc1de5695bb404659beedd5a2a",
+      "vertices": 27061,
+      "triangles": 47982
+    },
+    "new": {
+      "file": "world-traffic/ferrari-npc-materials-5d8b3880a1c2.bin.gz",
+      "sha256": "5d8b3880a1c27e858b51d384ddd52a59e978d48add636fb4b9a9531145d163c1",
+      "vertices": 27061,
+      "triangles": 47982
+    },
+    "trianglesExact": true,
+    "posesExact": true,
+    "jointExact": true,
+    "materialChangesFaces": 18055,
+    "AOchangedVertices": 24722,
+    "normalChangedVertices": 5407,
+    "materialTriangleCounts": {
+      "0": 6659,
+      "1": 4402,
+      "2": 275,
+      "3": 14114,
+      "4": 16698,
+      "5": 164,
+      "8": 1016,
+      "9": 1094,
+      "11": 138,
+      "12": 3422
+    }
+  },
+  "ferrari/npcFar": {
+    "old": {
+      "file": "world-traffic/ferrari-npc-far-8e860ac1df92.bin.gz",
+      "sha256": "8e860ac1df92890e399941895391074ad61678a4985295bbafa9355fdc3c1a1d",
+      "vertices": 4720,
+      "triangles": 7487
+    },
+    "new": {
+      "file": "world-traffic/ferrari-npcFar-materials-8d83df124a49.bin.gz",
+      "sha256": "8d83df124a4907bc420893de77587f7c19d67290d5af0fc147aa394df3efb40c",
+      "vertices": 4714,
+      "triangles": 7487
+    },
+    "trianglesExact": true,
+    "posesExact": true,
+    "jointExact": true,
+    "materialChangesFaces": 2823,
+    "AOchangedVertices": 4014,
+    "normalChangedVertices": 993,
+    "materialTriangleCounts": {
+      "0": 1039,
+      "1": 682,
+      "2": 42,
+      "3": 2202,
+      "4": 2606,
+      "5": 31,
+      "8": 158,
+      "9": 171,
+      "11": 22,
+      "12": 534
+    }
+  }
+}

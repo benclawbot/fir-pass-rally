@@ -1,0 +1,2 @@
+PASS: stable manifest and all six icon sizes, same-origin scope, verified runtime, online-first shell, offline selected stage, strict cross-release cache partition, unvisited Stage exclusion, non-scene/partial exclusion, 80 MiB byte cap.
+PASS: no automatic install prompt; browser event reveals button, tap invokes prompt, installed hides it.

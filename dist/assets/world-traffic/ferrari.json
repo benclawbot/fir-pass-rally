@@ -1,7 +1,7 @@
 {
   "id": "ferrari",
-  "file": "world-traffic/ferrari-7126d79e83cb.bin.gz",
-  "sha256": "7126d79e83cbce755914463b349f29f4f89c65ad4e3ea174e35965f880196a3f",
+  "file": "world-traffic/ferrari-ao-v66-72a1c2bc0a5a28b0.bin.gz",
+  "sha256": "72a1c2bc0a5a28b02a085fbad4c00c533f29dc107403800221281a8eb381cad8",
   "vertices": 147280,
   "triangles": 181740,
   "track": 0.934390364965353,
@@ -12,15 +12,15 @@
   "height": 1.229,
   "sourceSha256": "e00a9c93db2ccd116b433ad0057ad596ecabb92ee99ee9f5139534bc727b8384",
   "npc": {
-    "file": "world-traffic/ferrari-npc-close-893f8ac45c33.bin.gz",
-    "sha256": "893f8ac45c339a43dfb47ae6ce71e15ca7363bbc1de5695bb404659beedd5a2a",
+    "file": "world-traffic/ferrari-npc-atlas-72ce7fec28a0.bin.gz",
+    "sha256": "72ce7fec28a0d2b4c6c7b0b5434bf5e541c6a526931b933210e33d9ae002e2d6",
     "vertices": 27061,
     "triangles": 47982
   },
   "npcFar": {
-    "file": "world-traffic/ferrari-npc-far-8e860ac1df92.bin.gz",
-    "sha256": "8e860ac1df92890e399941895391074ad61678a4985295bbafa9355fdc3c1a1d",
-    "vertices": 4720,
+    "file": "world-traffic/ferrari-npcFar-materials-8d83df124a49.bin.gz",
+    "sha256": "8d83df124a4907bc420893de77587f7c19d67290d5af0fc147aa394df3efb40c",
+    "vertices": 4714,
     "triangles": 7487
   }
 }

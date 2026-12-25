@@ -1,0 +1,254 @@
+[
+  {
+    "fixture": "works-dry",
+    "view": "rear",
+    "pixels": 921600,
+    "changed": 44400,
+    "meanChannelDelta": 0.051572,
+    "maxChannelDelta": 53,
+    "bounds": [
+      459,
+      212,
+      819,
+      576
+    ]
+  },
+  {
+    "fixture": "works-dry",
+    "view": "quarter",
+    "pixels": 921600,
+    "changed": 44998,
+    "meanChannelDelta": 0.055279,
+    "maxChannelDelta": 41,
+    "bounds": [
+      230,
+      203,
+      775,
+      524
+    ]
+  },
+  {
+    "fixture": "works-dry",
+    "view": "roof",
+    "pixels": 921600,
+    "changed": 34152,
+    "meanChannelDelta": 0.026653,
+    "maxChannelDelta": 28,
+    "bounds": [
+      48,
+      559,
+      1230,
+      719
+    ]
+  },
+  {
+    "fixture": "works-dry",
+    "view": "rear-shade",
+    "pixels": 921600,
+    "changed": 44528,
+    "meanChannelDelta": 0.058753,
+    "maxChannelDelta": 84,
+    "bounds": [
+      569,
+      201,
+      1013,
+      563
+    ]
+  },
+  {
+    "fixture": "works-wet",
+    "view": "rear",
+    "pixels": 921600,
+    "changed": 46875,
+    "meanChannelDelta": 0.067745,
+    "maxChannelDelta": 42,
+    "bounds": [
+      477,
+      202,
+      840,
+      568
+    ]
+  },
+  {
+    "fixture": "works-wet",
+    "view": "quarter",
+    "pixels": 921600,
+    "changed": 52687,
+    "meanChannelDelta": 0.082359,
+    "maxChannelDelta": 35,
+    "bounds": [
+      250,
+      169,
+      743,
+      519
+    ]
+  },
+  {
+    "fixture": "works-wet",
+    "view": "roof",
+    "pixels": 921600,
+    "changed": 34932,
+    "meanChannelDelta": 0.033023,
+    "maxChannelDelta": 17,
+    "bounds": [
+      49,
+      559,
+      1231,
+      719
+    ]
+  },
+  {
+    "fixture": "works-wet",
+    "view": "rear-shade",
+    "pixels": 921600,
+    "changed": 45938,
+    "meanChannelDelta": 0.072298,
+    "maxChannelDelta": 43,
+    "bounds": [
+      580,
+      200,
+      1026,
+      566
+    ]
+  },
+  {
+    "fixture": "bmw-world",
+    "view": "rear",
+    "pixels": 518400,
+    "changed": 14877,
+    "meanChannelDelta": 0.034592,
+    "maxChannelDelta": 39,
+    "bounds": [
+      343,
+      167,
+      616,
+      452
+    ]
+  },
+  {
+    "fixture": "bmw-world",
+    "view": "quarter",
+    "pixels": 518400,
+    "changed": 13942,
+    "meanChannelDelta": 0.028399,
+    "maxChannelDelta": 28,
+    "bounds": [
+      180,
+      163,
+      579,
+      416
+    ]
+  },
+  {
+    "fixture": "bmw-world",
+    "view": "roof",
+    "pixels": 518400,
+    "changed": 398,
+    "meanChannelDelta": 0.00051,
+    "maxChannelDelta": 15,
+    "bounds": [
+      142,
+      471,
+      817,
+      539
+    ]
+  },
+  {
+    "fixture": "bmw-world",
+    "view": "rear-shade",
+    "pixels": 518400,
+    "changed": 14133,
+    "meanChannelDelta": 0.027537,
+    "maxChannelDelta": 22,
+    "bounds": [
+      431,
+      158,
+      763,
+      440
+    ]
+  },
+  {
+    "fixture": "bmw-world",
+    "view": "weather",
+    "pixels": 518400,
+    "changed": 15292,
+    "meanChannelDelta": 0.037982,
+    "maxChannelDelta": 18,
+    "bounds": [
+      202,
+      149,
+      550,
+      431
+    ]
+  },
+  {
+    "fixture": "ferrari-world",
+    "view": "rear",
+    "pixels": 518400,
+    "changed": 22254,
+    "meanChannelDelta": 0.053657,
+    "maxChannelDelta": 23,
+    "bounds": [
+      307,
+      161,
+      652,
+      413
+    ]
+  },
+  {
+    "fixture": "ferrari-world",
+    "view": "quarter",
+    "pixels": 518400,
+    "changed": 22527,
+    "meanChannelDelta": 0.052645,
+    "maxChannelDelta": 36,
+    "bounds": [
+      181,
+      156,
+      604,
+      396
+    ]
+  },
+  {
+    "fixture": "ferrari-world",
+    "view": "roof",
+    "pixels": 518400,
+    "changed": 34172,
+    "meanChannelDelta": 0.091455,
+    "maxChannelDelta": 46,
+    "bounds": [
+      7,
+      419,
+      951,
+      539
+    ]
+  },
+  {
+    "fixture": "ferrari-world",
+    "view": "rear-shade",
+    "pixels": 518400,
+    "changed": 20215,
+    "meanChannelDelta": 0.049878,
+    "maxChannelDelta": 26,
+    "bounds": [
+      406,
+      149,
+      777,
+      408
+    ]
+  },
+  {
+    "fixture": "ferrari-world",
+    "view": "weather",
+    "pixels": 518400,
+    "changed": 22832,
+    "meanChannelDelta": 0.064324,
+    "maxChannelDelta": 25,
+    "bounds": [
+      187,
+      138,
+      575,
+      397
+    ]
+  }
+]

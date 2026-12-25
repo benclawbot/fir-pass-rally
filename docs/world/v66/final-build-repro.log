@@ -1,0 +1,23 @@
+installed geometry dist/rally.js
+{
+  "bark": "bark-c8bed663ed7c398c.webp",
+  "boughs": "boughs-b541578563e352e7.webp",
+  "forest": "forest-d76636a6ebdb21ad.webp",
+  "tufts": "scenery/tufts-bb29308ff82cc119.webp"
+}
+Updated dist/rally.js
+Updated dist/rally.js
+Installed exact AO-only player packs with updated mesh identities: dist/rally.js provisional: False
+dist/rally.js
+dist/rally.js
+world-geometry-worker-687ea365028a9b32.js
+687ea365028a9b323bc121b3b1ce3b65450fadd3e62bd16f2aa6f7ebabb56806
+3fb4bce496a9c49ced8336052842fd14f5e7cb6d687f4682aaee0fa65357da10
+World-only active program scheduling + exact GL cache installed: dist/rally.js
+Exact completed player probe endpoints (all cars, both modes): dist/rally.js
+world-geometry-worker-869b9e6ff691fd61.js
+869b9e6ff691fd610f9381f9b4044937c0cea76f7fc1c6af74cfe3e990656653
+5c2bd3fffc05bf6403830d424a98dc0dc4e0220d0b56900bcd7b7ec704d4e9eb
+NPC source, four exact geometry LOD variants, and manifests installed privately
+Private atlas installed: two near LODs, one atlas; far and selected car assets unchanged.
+d3ef40a901530604bc37b55c11ce02bda7c970b5c85120ff335722646a7f58fe  dist/rally.js

@@ -1,0 +1,56 @@
+{
+  "bmw": {
+    "identicalDrawSequence": true,
+    "drawCounts": {
+      "drawBuffers": 2,
+      "drawElements": 277,
+      "drawArraysInstanced": 49,
+      "drawArrays": 11
+    },
+    "stateCommandCountBefore": 32630,
+    "stateCommandCountAfter": 32646,
+    "atlasUnit": 31,
+    "nearAndFarFlags": [
+      1,
+      0
+    ],
+    "linkedPrograms": 19,
+    "newTextureUploads": 1,
+    "changedPixels": 4751,
+    "totalPixels": 921600,
+    "changedBBox": [
+      157,
+      21,
+      646,
+      248
+    ],
+    "nativeLog": "Native GLES: llvmpipe (LLVM 19.1.7, 256 bits) OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1\nlinked 19 programs; 32646 commands without GL errors\nHDR reflection peak 0.0 over-white pixels 0\nHDR environment peak 6.04296875 over-white pixels 9212\nHDR colour peak 16.21875 over-white pixels 2664\nHDR cabin peak 0.0 over-white pixels 0\n"
+  },
+  "ferrari": {
+    "identicalDrawSequence": true,
+    "drawCounts": {
+      "drawBuffers": 2,
+      "drawElements": 346,
+      "drawArraysInstanced": 49,
+      "drawArrays": 11
+    },
+    "stateCommandCountBefore": 32768,
+    "stateCommandCountAfter": 32784,
+    "atlasUnit": 31,
+    "nearAndFarFlags": [
+      1,
+      0
+    ],
+    "linkedPrograms": 19,
+    "newTextureUploads": 1,
+    "changedPixels": 1311,
+    "totalPixels": 518400,
+    "changedBBox": [
+      246,
+      82,
+      412,
+      185
+    ],
+    "nativeLog": "Native GLES: llvmpipe (LLVM 19.1.7, 256 bits) OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1\nlinked 19 programs; 32784 commands without GL errors\nHDR reflection peak 0.0 over-white pixels 0\nHDR environment peak 6.04296875 over-white pixels 9212\nHDR colour peak 3.408203125 over-white pixels 463\nHDR cabin peak 0.0 over-white pixels 0\n"
+  }
+}

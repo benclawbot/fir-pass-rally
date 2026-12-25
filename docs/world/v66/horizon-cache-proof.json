@@ -1,0 +1,57 @@
+{
+  "first": {
+    "card": 5512,
+    "terrain": 125,
+    "valid": true,
+    "ms": 25.07352800000001,
+    "epoch": 1,
+    "builds": 1
+  },
+  "parked": {
+    "card": 5512,
+    "terrain": 125,
+    "valid": true,
+    "ms": 0.1288240000000087,
+    "epoch": 1,
+    "builds": 1,
+    "reuses": 40
+  },
+  "parkedMedianMs": 0.10923499999989872,
+  "revision": {
+    "card": 5512,
+    "terrain": 125,
+    "valid": true,
+    "ms": 18.660941999999977,
+    "epoch": 2,
+    "builds": 2,
+    "reuses": 40
+  },
+  "moved": {
+    "card": 5514,
+    "terrain": 124,
+    "valid": true,
+    "ms": 26.068232999999964,
+    "epoch": 3,
+    "builds": 3,
+    "reuses": 40
+  },
+  "invalid": {
+    "card": 0,
+    "terrain": 0,
+    "valid": false,
+    "ms": 0.001542999999969652,
+    "epoch": 1,
+    "builds": 1,
+    "reuses": 40
+  },
+  "invalidEye": {
+    "card": 0,
+    "terrain": 0,
+    "valid": false,
+    "ms": 0.012127999999961503,
+    "epoch": 3,
+    "builds": 3,
+    "reuses": 40
+  },
+  "source": "actual trace rows, final production cache functions, ordinary warmed V8"
+}

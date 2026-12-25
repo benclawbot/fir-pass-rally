@@ -1,9 +1,9 @@
 {
-  "file": "subaru22b-v52-94a04b6fb4185972.bin.gz",
+  "file": "subaru22b-ao-v66-a82085eebdab40df.bin.gz",
   "vertices": 65520,
   "triangles": 74546,
-  "bytes": 1214294,
-  "sha256": "94a04b6fb418597276723c8ba0081d6c9112d63fbef11eba6930b2c464e28e89",
+  "bytes": 1323253,
+  "sha256": "a82085eebdab40dfda99461176a3eec3b3e75b37e08db0952bea0bc0b5e5bd64",
   "paint": "subaru22b-v52-paint-3ed993d370b199e3.webp",
   "paintSha": "3ed993d370b199e30a48e4a44df81efdb0dc1a289cf46cd94196230cc601d2c1",
   "track": 0.785,

@@ -1,0 +1,455 @@
+{
+  "version": "vehicle-ao-v66.1",
+  "baseRuntimeSha256": "047d059ba131abe9f481d2caf676977a38ca1006f96f8fa1cd4defca81e719de",
+  "models": [
+    {
+      "id": "works",
+      "inputName": "subaru22b-v52-94a04b6fb4185972.bin.gz",
+      "inputSha256": "94a04b6fb418597276723c8ba0081d6c9112d63fbef11eba6930b2c464e28e89",
+      "inputBytes": 1214294,
+      "outputName": "subaru22b-ao-v66-a82085eebdab40df.bin.gz",
+      "outputSha256": "a82085eebdab40dfda99461176a3eec3b3e75b37e08db0952bea0bc0b5e5bd64",
+      "outputBytes": 1323253,
+      "vertices": 65520,
+      "triangles": 74546,
+      "solidTriangles": 73206,
+      "stride": 32,
+      "samples": 48,
+      "radiusBodyMetres": 0.5,
+      "radiusWheelMetres": 0.31,
+      "surfaceOffsetMetres": 0.0026,
+      "strength": 0.32,
+      "alphaHoleSkips": 4729,
+      "eligibleVertices": 63405,
+      "uniqueRayPoints": 60952,
+      "invalidSourceNormals": 0,
+      "changedVertices": 55307,
+      "all": {
+        "count": 63405,
+        "dropQuantiles": [
+          0.0,
+          0.0,
+          0.09928,
+          0.28186,
+          0.31916,
+          0.31999
+        ]
+      },
+      "openPaint": {
+        "count": 450,
+        "dropQuantiles": [
+          0.0,
+          0.0,
+          0.0,
+          0.18379,
+          0.31822,
+          0.31956
+        ]
+      },
+      "fixedBody": {
+        "count": 49969,
+        "dropQuantiles": [
+          0.0,
+          0.0,
+          0.0867,
+          0.27329,
+          0.31938,
+          0.31999
+        ]
+      },
+      "wheels": {
+        "count": 13436,
+        "dropQuantiles": [
+          0.0,
+          0.0,
+          0.14481,
+          0.29557,
+          0.31788,
+          0.31965
+        ]
+      },
+      "preexistingAOQuantiles": [
+        0.86999,
+        0.86999,
+        0.86999,
+        0.86999,
+        0.94
+      ],
+      "newAOQuantiles": [
+        0.55,
+        0.59026,
+        0.77685,
+        0.86999,
+        0.94
+      ],
+      "convergence96RayCheck": {
+        "count": 768,
+        "meanAbsoluteOcclusion": 0.01054,
+        "p95AbsoluteOcclusion": 0.03416,
+        "maxAbsoluteOcclusion": 0.07358
+      },
+      "partRegions": {
+        "1": {
+          "count": 10504,
+          "dropQuantiles": [
+            0.0,
+            0.00959,
+            0.09929,
+            0.28103,
+            0.31953,
+            0.31999
+          ]
+        },
+        "2": {
+          "count": 0
+        },
+        "3": {
+          "count": 556,
+          "dropQuantiles": [
+            0.09357,
+            0.103,
+            0.28278,
+            0.31758,
+            0.3194,
+            0.31953
+          ]
+        },
+        "4": {
+          "count": 1900,
+          "dropQuantiles": [
+            0.0,
+            0.0,
+            0.0,
+            0.043,
+            0.31327,
+            0.31327
+          ]
+        },
+        "9": {
+          "count": 0
+        },
+        "17": {
+          "count": 50445,
+          "dropQuantiles": [
+            0.0,
+            0.0,
+            0.10239,
+            0.27973,
+            0.3191,
+            0.31999
+          ]
+        },
+        "19": {
+          "count": 0
+        },
+        "20": {
+          "count": 0
+        }
+      },
+      "elapsedSeconds": 8.12,
+      "nonAOBytesExact": true,
+      "inputPath": "subaru22b-v52-94a04b6fb4185972.bin.gz",
+      "outputPath": "subaru22b-ao-v66-a82085eebdab40df.bin.gz"
+    },
+    {
+      "id": "bmw",
+      "inputName": "bmw-23788dfa9743.bin.gz",
+      "inputSha256": "23788dfa97430135ab18818d51da697ad366e26a16fb3d75df1617b44464062e",
+      "inputBytes": 3862958,
+      "outputName": "bmw-ao-v66-1e44d42300c12bf4.bin.gz",
+      "outputSha256": "1e44d42300c12bf46789e13b7282b583d123f596638146f91b28cb29d3919573",
+      "outputBytes": 4284359,
+      "vertices": 276814,
+      "triangles": 334322,
+      "solidTriangles": 317934,
+      "stride": 24,
+      "samples": 48,
+      "radiusBodyMetres": 0.5,
+      "radiusWheelMetres": 0.31,
+      "surfaceOffsetMetres": 0.0026,
+      "strength": 0.32,
+      "alphaHoleSkips": 0,
+      "eligibleVertices": 264226,
+      "uniqueRayPoints": 263028,
+      "invalidSourceNormals": 0,
+      "changedVertices": 212555,
+      "all": {
+        "count": 264226,
+        "dropQuantiles": [
+          0.0,
+          0.0,
+          0.1457,
+          0.2982,
+          0.31947,
+          0.31999
+        ]
+      },
+      "openPaint": {
+        "count": 880,
+        "dropQuantiles": [
+          0.0,
+          0.0,
+          0.0,
+          0.30873,
+          0.31979,
+          0.31996
+        ]
+      },
+      "fixedBody": {
+        "count": 122290,
+        "dropQuantiles": [
+          0.0,
+          0.0,
+          0.17597,
+          0.31153,
+          0.31977,
+          0.31999
+        ]
+      },
+      "wheels": {
+        "count": 141936,
+        "dropQuantiles": [
+          0.0,
+          0.0,
+          0.10504,
+          0.23971,
+          0.3188,
+          0.31986
+        ]
+      },
+      "preexistingAOQuantiles": [
+        0.9003,
+        0.9003,
+        0.9003,
+        0.9003,
+        0.9003
+      ],
+      "newAOQuantiles": [
+        0.58031,
+        0.60454,
+        0.76254,
+        0.9003,
+        0.9003
+      ],
+      "convergence96RayCheck": {
+        "count": 768,
+        "meanAbsoluteOcclusion": 0.00918,
+        "p95AbsoluteOcclusion": 0.0315,
+        "maxAbsoluteOcclusion": 0.06334
+      },
+      "partRegions": {
+        "0": {
+          "count": 36619,
+          "dropQuantiles": [
+            0.0,
+            0.0,
+            0.02655,
+            0.29411,
+            0.31947,
+            0.31999
+          ]
+        },
+        "1": {
+          "count": 76718,
+          "dropQuantiles": [
+            0.0,
+            0.06769,
+            0.20737,
+            0.31309,
+            0.31983,
+            0.31999
+          ]
+        },
+        "2": {
+          "count": 0
+        },
+        "3": {
+          "count": 27817,
+          "dropQuantiles": [
+            0.0,
+            0.0,
+            0.14554,
+            0.29757,
+            0.31959,
+            0.31999
+          ]
+        },
+        "4": {
+          "count": 123072,
+          "dropQuantiles": [
+            0.0,
+            0.0,
+            0.10375,
+            0.23597,
+            0.31889,
+            0.31986
+          ]
+        },
+        "9": {
+          "count": 0
+        }
+      },
+      "elapsedSeconds": 28.3,
+      "nonAOBytesExact": true,
+      "inputPath": "world-traffic/bmw-23788dfa9743.bin.gz",
+      "outputPath": "world-traffic/bmw-ao-v66-1e44d42300c12bf4.bin.gz"
+    },
+    {
+      "id": "ferrari",
+      "inputName": "ferrari-7126d79e83cb.bin.gz",
+      "inputSha256": "7126d79e83cbce755914463b349f29f4f89c65ad4e3ea174e35965f880196a3f",
+      "inputBytes": 2105784,
+      "outputName": "ferrari-ao-v66-72a1c2bc0a5a28b0.bin.gz",
+      "outputSha256": "72a1c2bc0a5a28b02a085fbad4c00c533f29dc107403800221281a8eb381cad8",
+      "outputBytes": 2275204,
+      "vertices": 147280,
+      "triangles": 181740,
+      "solidTriangles": 180172,
+      "stride": 24,
+      "samples": 48,
+      "radiusBodyMetres": 0.5,
+      "radiusWheelMetres": 0.31,
+      "surfaceOffsetMetres": 0.0026,
+      "strength": 0.32,
+      "alphaHoleSkips": 0,
+      "eligibleVertices": 144102,
+      "uniqueRayPoints": 143796,
+      "invalidSourceNormals": 0,
+      "changedVertices": 93194,
+      "all": {
+        "count": 144102,
+        "dropQuantiles": [
+          0.0,
+          0.0,
+          0.0638,
+          0.26661,
+          0.31938,
+          0.31999
+        ]
+      },
+      "openPaint": {
+        "count": 372,
+        "dropQuantiles": [
+          0.0,
+          0.0,
+          0.02147,
+          0.30852,
+          0.31978,
+          0.31986
+        ]
+      },
+      "fixedBody": {
+        "count": 34566,
+        "dropQuantiles": [
+          0.0,
+          0.0,
+          0.16311,
+          0.31819,
+          0.31974,
+          0.31999
+        ]
+      },
+      "wheels": {
+        "count": 109536,
+        "dropQuantiles": [
+          0.0,
+          0.0,
+          0.02887,
+          0.19285,
+          0.31305,
+          0.3198
+        ]
+      },
+      "preexistingAOQuantiles": [
+        0.9003,
+        0.9003,
+        0.9003,
+        0.9003,
+        0.9003
+      ],
+      "newAOQuantiles": [
+        0.58031,
+        0.63527,
+        0.84698,
+        0.9003,
+        0.9003
+      ],
+      "convergence96RayCheck": {
+        "count": 768,
+        "meanAbsoluteOcclusion": 0.00848,
+        "p95AbsoluteOcclusion": 0.03078,
+        "maxAbsoluteOcclusion": 0.05928
+      },
+      "partRegions": {
+        "0": {
+          "count": 13720,
+          "dropQuantiles": [
+            0.0,
+            0.0,
+            0.04031,
+            0.27952,
+            0.31935,
+            0.31999
+          ]
+        },
+        "1": {
+          "count": 42850,
+          "dropQuantiles": [
+            0.0,
+            0.00589,
+            0.13312,
+            0.29936,
+            0.31965,
+            0.31999
+          ]
+        },
+        "2": {
+          "count": 0
+        },
+        "3": {
+          "count": 3840,
+          "dropQuantiles": [
+            0.16654,
+            0.25747,
+            0.31809,
+            0.31925,
+            0.31962,
+            0.31996
+          ]
+        },
+        "4": {
+          "count": 83692,
+          "dropQuantiles": [
+            0.0,
+            0.0,
+            0.0,
+            0.15961,
+            0.31687,
+            0.3198
+          ]
+        },
+        "9": {
+          "count": 0
+        }
+      },
+      "elapsedSeconds": 13.68,
+      "nonAOBytesExact": true,
+      "inputPath": "world-traffic/ferrari-7126d79e83cb.bin.gz",
+      "outputPath": "world-traffic/ferrari-ao-v66-72a1c2bc0a5a28b0.bin.gz"
+    }
+  ],
+  "subaruGarageThumb": {
+    "oldName": "subaru22b-v54-view-d68450d7c9555405.webp",
+    "oldSha256": "d68450d7c9555405d31fbc7dc6f6991f72b78149b7ef8aa1f4b9ed5b0bdc2d9d",
+    "newName": "subaru22b-ao-v66-view-e4f30a1f417c0eb4.webp",
+    "newSha256": "e4f30a1f417c0eb4f2acaedcd7b1a82604572023078b3d3f271e63716a58a6be",
+    "width": 600,
+    "height": 288,
+    "actualStudioResolution": [
+      1200,
+      576
+    ],
+    "angle": 0.83,
+    "framing": "identical uniform reframe of native before/after to original opaque car bounding rectangle"
+  }
+}
