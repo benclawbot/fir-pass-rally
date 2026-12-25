@@ -163,6 +163,9 @@ void main(){
  vec4 sampledPaint=(part==17${id==="works"?"||part==9||part==19||part==20":""})?texture(livery,paintUV):vec4(C,1.);
  if(part==17&&sampledPaint.a<.48)discard;
  vec3 tint=sampledPaint.rgb;
+ ${id==="works"?`float blueBody=(part==17&&paintUV.x>.00390625&&paintUV.x<.25390625&&paintUV.y>.00390625&&paintUV.y<.25390625)?smoothstep(.07,.18,tint.b-tint.r)*smoothstep(.035,.13,tint.b-tint.g):0.;
+ tint=mix(tint,clamp(vec3(tint.r+0.142*tint.b,tint.g*0.420,tint.b*0.650),0.,1.),blueBody);
+ `:"float blueBody=0.;"}
  ${id==="works"?`bool tailOptic=rest.y<-1.75&&abs(rest.x)>.34&&rest.z>.64&&rest.z<.94&&(part==9||part==19||part==2);
  vec2 chrom=rest.xz*vec2(83.,112.);
  vec2 footprint=max(fwidth(chrom),vec2(.0001));
@@ -213,7 +216,7 @@ void main(){
  // Saturated dark blue paint is not unpainted black carbon. Keep genuinely
  // neutral dark livery regions low-gloss.
  float gloss=part==17?max(smoothstep(.07,.32,tone),smoothstep(.045,.22,chroma)):1.;
- float paintGloss=mix(.68,.33,gloss);
+ float paintGloss=mix(mix(.68,.33,gloss),0.320,blueBody*gloss);
  float rough=paint?paintGloss:metal?.29:lens?.21:glass?.16:rubber?.88:part==1?.62:.73;
  rough=clamp(rough+mud*.53+(fine.r-.5)*.055,.15,.98);
  float metalness=metal?.84:part==18?.16:0.;
@@ -236,7 +239,7 @@ void main(){
  vec3 sampled=mix(roadIrradiance,skyIrradiance,.16+.70*skySide);
  vec3 fill=ambientLight*(.17+.42*skySide)*(.75+.25*state.z)
     +sampled*(.34+.21*skySide);
- fill*=.76+.24*sunShadow;
+ fill*=(.76+.24*sunShadow)*mix(1.,0.720,blueBody);
  vec3 key=keyLight*nL*shade;
  vec3 f0=mix(vec3(.040),albedo,metalness);
  vec3 F=fresnel(f0,nV);
@@ -248,8 +251,8 @@ void main(){
  vec3 spec=directBRDF(f0,filteredLobe(rough,n),nV,nL,nH,vH)*key*1.18;
  // Vehicle paint has a thin clear coat over the actual livery; a gentle
  // orange-peel modulation breaks perfect toy-like plastic highlights.
- float clear=paint?pow(1.-mud,2.35)*mix(.14,.79,gloss):0.;
- float clearRough=filteredLobe(clamp(${wet?".147":".183"}+.48*mud+.24*(1.-gloss)+(fine.b-.5)*.030,.125,.68),n);
+ float clear=paint?pow(1.-mud,2.35)*mix(.14,.79,gloss)*mix(1.,0.820,blueBody):0.;
+ float clearRough=filteredLobe(clamp(mix(${wet?".147":".183"},0.105,blueBody)+.48*mud+.24*(1.-gloss)+(fine.b-.5)*.030,.125,.68),n);
  vec3 Fcoat=min(fresnel(vec3(.036),nV)*clear,vec3(.40));
  vec3 coated=vec3(0.);
  if(paint){
@@ -257,7 +260,14 @@ void main(){
    // Use the same complete, parallax-corrected world probes at a finer mip
    // for the coat. Restore the compressed bright-sky range, without adding
    // a fixed color or a screen-space highlight to the livery.
-   vec3 coatEnv=linearColour(localIBL(R,clearRough*.64,reflectionMip));
+   vec3 coatEnv=linearColour(localIBL(R,clearRough*mix(.64,0.600,blueBody),reflectionMip));
+   if(blueBody>.01){
+      vec3 broad=linearColour(localIBL(R,.58,max(1.,reflectionMip)));
+      float sharpY=dot(coatEnv,vec3(.2126,.7152,.0722));
+      float broadY=dot(broad,vec3(.2126,.7152,.0722));
+      float detail=clamp((sharpY-broadY)/(broadY+.10),-.35,1.2);
+      coatEnv*=max(.65,1.+0.240*detail*blueBody);
+   }
    // HDR probes already contain real radiance. Never amplify a bright
    // gravel/sky probe into a second light source on the dielectric panel.
    // Bound broad reflection energy relative to the resolved pigment light;
@@ -270,9 +280,9 @@ void main(){
    coated=coatEnv*Fcoat*(.73+.27*ao)*radiance;
    float reflected=dot(coated,vec3(.2126,.7152,.0722));
    float budget=max(.080,dot(diffuse,vec3(.2126,.7152,.0722))*.98)*(.86+.64*pow(1.-nV,3.));
-   coated*=min(1.,budget/max(.0001,reflected));
+   coated*=min(1.,budget*mix(1.,0.760,blueBody)/max(.0001,reflected));
  }
- vec3 coatSun=directBRDF(vec3(.036),clearRough,nV,nL,nH,vH)*key*clear*.65;
+ vec3 coatSun=directBRDF(vec3(.036),clearRough,nV,nL,nH,vH)*key*clear*.65*mix(1.,1.360,blueBody);
  vec3 col=(diffuse+envSpec*(1.-.43*clear)+spec*(1.-.28*clear))*(1.-Fcoat)+coated+coatSun;
  if(part==14)col+=env*.08*(.4+.6*ao);
  float alpha=0.;

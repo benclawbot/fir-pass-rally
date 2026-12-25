@@ -3,19 +3,19 @@
 function stageUI(){
  const current=RallyStage.active(),catalog=RallyStage.all,menu=V("stage-tour"),list=V("stage-list"),choose=V("stage-confirm");
  let picked=current,wasPaused=false,returnTo=null,listed=false;
- // First two values are fingerprints of the actual V52 Subaru 22B chase renders.
+ // First two values are fingerprints of the actual V54 Subaru 22B chase renders.
  // The final two values give the
  // actual full-stage vertical range (metres) and 65 equally spaced z samples
  // from the physical driving road, normalized to 0–35. No pack fetch for browsing.
  const artwork={
-  "fir-pass":["64c582d86371","8aabc8c4856b",10,"clsjcbdffeddgkjhfeehjjjmrqmhdcgnvzytmiea659eijie82015afjmnmhb8aej"],
-  "ouninpohja":["80f81a8f7177","959a196b3794",22,"036aemjjkkkijd988a668bliknqtxsqnljkd99bdgjmpwwsqnlihhb876654579cf"],
-  "fafe":["7f07cacef2d3","987e82bfa130",43,"dgikllmnopomkjhgec9865421001368bdgikmpstuwxyzzzzywtqonmlkihgjfeed"],
-  "monte-lerno":["03a012d433d0","1cae565dfe37",46,"47adgiknomkjhfdcbcdfimqtwxywvtqnljhfdc9766789bdeeb741001344579bei"],
-  "turini-entrevaux":["6debf5c0662e","401eaa6c37e3",159,"011233445566778899abbcddefghhiijjkklmmnopqqrrssstttuuvvvvwwxxxyyz"],
-  "vargasen":["dab766e9c0b5","d92ccf67b699",23,"0358bdfgjmpoligda74346789bdgnjkkkjheccdb99begijlortxzxvvtronmkhfd"],
-  "panzerplatte":["6d6343d367df","6f4a97640f6f",14,"16bgjlmptvsnifdb95200269diouxxvtrpnkjklmptwxzzxsle96688888abbbcfk"],
-  "sweet-lamb":["53da80e8b88f","1607e9424c42",44,"suvwxyyzzyywvuqmjgeca8953222210001235679bdeghijlnqtwxyzzzyxvusqol"]
+  "fir-pass":["da182cdbad55","058060ea14a3",10,"clsjcbdffeddgkjhfeehjjjmrqmhdcgnvzytmiea659eijie82015afjmnmhb8aej"],
+  "ouninpohja":["05f7938fe4b9","ea65d2714418",22,"036aemjjkkkijd988a668bliknqtxsqnljkd99bdgjmpwwsqnlihhb876654579cf"],
+  "fafe":["e6d1910f41bb","0e5de2724c94",43,"dgikllmnopomkjhgec9865421001368bdgikmpstuwxyzzzzywtqonmlkihgjfeed"],
+  "monte-lerno":["de598227f4c2","8a8a44a59705",46,"47adgiknomkjhfdcbcdfimqtwxywvtqnljhfdc9766789bdeeb741001344579bei"],
+  "turini-entrevaux":["7d012d31e16d","4b9be6416a71",159,"011233445566778899abbcddefghhiijjkklmmnopqqrrssstttuuvvvvwwxxxyyz"],
+  "vargasen":["2b2775314461","34aa75c02b9d",23,"0358bdfgjmpoligda74346789bdgnjkkkjheccdb99begijlortxzxvvtronmkhfd"],
+  "panzerplatte":["c22e6c6a341b","7034b9964d92",14,"16bgjlmptvsnifdb95200269diouxxvtrpnkjklmptwxzzxsle96688888abbbcfk"],
+  "sweet-lamb":["7da333308010","47f11f845805",44,"suvwxyyzzyywvuqmjgeca8953222210001235679bdeghijlnqtwxyzzzyxvusqol"]
  };
  const seq=it=>String(catalog.indexOf(it)+1).padStart(2,"0"),stageNumber=it=>"SS "+seq(it),dist=it=>(it.length/1000).toFixed(2)+" km";
  const photo=(it,size)=>artwork[it.id]?"assets/stage-tour/roadbook/"+it.id+"-"+size+"-"+artwork[it.id][size==="scene"?0:1]+".webp":"";

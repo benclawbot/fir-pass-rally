@@ -4,13 +4,13 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V53 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V54 · Desktop and mobile
 
 Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to the driver or behind-driver cockpit view fitted to the selected car.
 
 ## Choose your car
 
-![Current race meshes in the updated rotating garage](docs/v52-qa/garage-fleet.jpg)
+![Current race meshes in the updated rotating garage](docs/v54-qa/garage-fleet.jpg)
 
 Open **Cars** from the stage preview, pause menu or finish screen. Drag the 3D model, use the right stick or turn on automatic rotation. Changing cars restarts the stage in chase view. The browser remembers your pick.
 
@@ -27,6 +27,12 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V54 · Indigo and deep-shadow daylight
+
+- The accepted lighting proposal 09 uses a saturated indigo Subaru 22B finish, a more focused clearcoat, local true-environment reflection detail and restrained broad reflectance. Monte Lerno retains the exact approved stronger daylight and deeper shadows; rain, snow and night retain their distinct weather.
+- Only the Subaru’s blue paint region is retinted. Original geometry, decals, lights, interior, accumulated surface dirt, handling and V53 handbrake recovery remain unchanged.
+- All eight stage previews and the Subaru garage card were regenerated from the native game renderer. [Visual QA](docs/v54-qa/lighting.md).
 
 ### V53 · Continuous steering at handbrake exit
 
