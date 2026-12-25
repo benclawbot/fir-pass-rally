@@ -1,0 +1,285 @@
+[
+  {
+    "name": "Wiper_2",
+    "triangles": 3028,
+    "materialNames": [
+      "Black_mat",
+      "chrome_headlight"
+    ]
+  },
+  {
+    "name": "Wiper",
+    "triangles": 3028,
+    "materialNames": [
+      "Black_mat",
+      "chrome_headlight"
+    ]
+  },
+  {
+    "name": "Windscreen",
+    "triangles": 1408,
+    "materialNames": [
+      "glass"
+    ]
+  },
+  {
+    "name": "Under_Grill",
+    "triangles": 2,
+    "materialNames": [
+      "Black_mat"
+    ]
+  },
+  {
+    "name": "Tyre",
+    "triangles": 108112,
+    "materialNames": [
+      "tire_rubber"
+    ]
+  },
+  {
+    "name": "Rubber",
+    "triangles": 5536,
+    "materialNames": [
+      "Black_mat"
+    ]
+  },
+  {
+    "name": "Rim_cap",
+    "triangles": 1320,
+    "materialNames": [
+      "rim.001"
+    ]
+  },
+  {
+    "name": "Rim",
+    "triangles": 33440,
+    "materialNames": [
+      "rim",
+      "rim_screw.001"
+    ]
+  },
+  {
+    "name": "Rear_Spoiler",
+    "triangles": 1414,
+    "materialNames": [
+      "Black_mat"
+    ]
+  },
+  {
+    "name": "Miror",
+    "triangles": 6076,
+    "materialNames": [
+      "Miror",
+      "Piano_Black",
+      "car_paint.004"
+    ]
+  },
+  {
+    "name": "Main_Body.016",
+    "triangles": 4160,
+    "materialNames": [
+      "car_paint.005"
+    ]
+  },
+  {
+    "name": "Main_Body.015",
+    "triangles": 3360,
+    "materialNames": [
+      "chrome"
+    ]
+  },
+  {
+    "name": "Main_Body.014",
+    "triangles": 5320,
+    "materialNames": [
+      "Black_mat",
+      "glass"
+    ]
+  },
+  {
+    "name": "Main_Body.012",
+    "triangles": 16192,
+    "materialNames": [
+      "chrome_red",
+      "glass",
+      "rearlight_red",
+      "tailights"
+    ]
+  },
+  {
+    "name": "Main_Body.011",
+    "triangles": 4320,
+    "materialNames": [
+      "car_paint.001"
+    ]
+  },
+  {
+    "name": "Main_Body.010",
+    "triangles": 3168,
+    "materialNames": [
+      "Reflectors",
+      "Solid_black",
+      "car_paint.001"
+    ]
+  },
+  {
+    "name": "Main_Body.009",
+    "triangles": 8944,
+    "materialNames": [
+      "Black_mat",
+      "car_paint.006"
+    ]
+  },
+  {
+    "name": "Main_Body.008",
+    "triangles": 3488,
+    "materialNames": [
+      "glass"
+    ]
+  },
+  {
+    "name": "Main_Body.007",
+    "triangles": 880,
+    "materialNames": [
+      "Black_mat"
+    ]
+  },
+  {
+    "name": "Main_Body.006",
+    "triangles": 576,
+    "materialNames": [
+      "Black_mat"
+    ]
+  },
+  {
+    "name": "Main_Body.005",
+    "triangles": 1320,
+    "materialNames": [
+      "chrome"
+    ]
+  },
+  {
+    "name": "Main_Body.004",
+    "triangles": 132,
+    "materialNames": [
+      "rim.001"
+    ]
+  },
+  {
+    "name": "Main_Body.003",
+    "triangles": 1320,
+    "materialNames": [
+      "chrome"
+    ]
+  },
+  {
+    "name": "Main_Body.002",
+    "triangles": 17968,
+    "materialNames": [
+      "Black_mat",
+      "Material.001",
+      "chrome",
+      "glass",
+      "light"
+    ]
+  },
+  {
+    "name": "Main_Body.001",
+    "triangles": 816,
+    "materialNames": [
+      "Black_mat"
+    ]
+  },
+  {
+    "name": "Main_Body",
+    "triangles": 31488,
+    "materialNames": [
+      "Black_mat",
+      "car_paint.003",
+      "glass"
+    ]
+  },
+  {
+    "name": "InteriorUpper",
+    "triangles": 2700,
+    "materialNames": [
+      "Interior"
+    ]
+  },
+  {
+    "name": "InteriorLower",
+    "triangles": 3620,
+    "materialNames": [
+      "Interior"
+    ]
+  },
+  {
+    "name": "honeycomb_L&R",
+    "triangles": 16034,
+    "materialNames": [
+      "Black_mat",
+      "Solid_black"
+    ]
+  },
+  {
+    "name": "honeycomb_center",
+    "triangles": 16556,
+    "materialNames": [
+      "Black_mat",
+      "Solid_black"
+    ]
+  },
+  {
+    "name": "Front_Grill",
+    "triangles": 3080,
+    "materialNames": [
+      "Piano_Black"
+    ]
+  },
+  {
+    "name": "Floor",
+    "triangles": 40,
+    "materialNames": [
+      "Solid_black"
+    ]
+  },
+  {
+    "name": "Cylinder",
+    "triangles": 3448,
+    "materialNames": [
+      "chrome_headlight"
+    ]
+  },
+  {
+    "name": "Body_Roof",
+    "triangles": 1600,
+    "materialNames": [
+      "Piano_Black"
+    ]
+  },
+  {
+    "name": "Body_Hood",
+    "triangles": 4480,
+    "materialNames": [
+      "car_paint.002"
+    ]
+  },
+  {
+    "name": "Body_Front_Bumper",
+    "triangles": 14388,
+    "materialNames": [
+      "Black_mat",
+      "car_paint"
+    ]
+  },
+  {
+    "name": "BMWBlack",
+    "triangles": 1560,
+    "materialNames": [
+      "BMWBlack",
+      "BMWBlue",
+      "BMWSilver",
+      "BMWWhite"
+    ]
+  }
+]

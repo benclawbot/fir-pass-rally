@@ -1,0 +1,34 @@
+{
+  "id": "bmw",
+  "file": "world-traffic/bmw-author-player-487b9c0fb95a.bin.gz",
+  "sha256": "487b9c0fb95ac2529e755ee4892e41d3f2f263d07855c77b621fe7386ae3be94",
+  "vertices": 281643,
+  "triangles": 334322,
+  "track": 0.7228347826086956,
+  "half": 1.4314565217391304,
+  "radius": 0.3005043478260869,
+  "length": 4.67,
+  "width": 1.88,
+  "height": 1.39,
+  "sourceSha256": "39f73ddb23b720c0391cd61b3542a64083c2f27f784c5377ee32b8ffab184859",
+  "npc": {
+    "file": "world-traffic/bmw-npc-source-normals-455f30c1f421.bin.gz",
+    "sha256": "455f30c1f421971ba6e56fe2c10e110ee82920fd2dee8ff042f6794f12c9c41b",
+    "vertices": 25788,
+    "triangles": 48785
+  },
+  "npcFar": {
+    "file": "world-traffic/bmw-npcFar-source-normals-29b13cdc62d6.bin.gz",
+    "sha256": "29b13cdc62d62c7a6c6f6d5868a819886f119a35819d5a9c890689e4d8eee07f",
+    "vertices": 8425,
+    "triangles": 18957
+  },
+  "paint": "world-traffic/bmw-source-livery-a08dead1f4a2.png",
+  "npcClose": {
+    "file": "world-traffic/bmw-author-close-8861ce4fda33.bin.gz",
+    "sha256": "8861ce4fda331050eaf1db920fff90c7ea29efbb28632a5f4a42db4fa8be754c",
+    "vertices": 162232,
+    "triangles": 241730,
+    "glassTriangles": 16388
+  }
+}

@@ -1,0 +1,16 @@
+Native QA fixture active traffic 2 vehicles on existing lanes
+BMW_LOD_FRAME 0 92.5577018188381 [18957,7487]
+BMW_LOD_FRAME 1 82.28901311536741 [18957,7487]
+BMW_LOD_FRAME 2 69.21977607771728 [225342,7487,16388]
+BMW_LOD_FRAME 3 62.21840123874842 [225342,7487,16388]
+BMW_LOD_FRAME 4 44.94835501915548 [225342,7487,16388]
+BMW_LOD_FRAME 5 9.47512863534937 [225342,7487,16388]
+BMW_LOD_FRAME 6 72.95384334886444 [225342,7487,16388]
+BMW_LOD_FRAME 7 92.5577018188381 [18957,7487]
+36552 actual draw/state commands; 107 MiB buffers; 960 630
+Native GLES: llvmpipe (LLVM 19.1.7, 256 bits) OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1
+linked 19 programs; 36552 commands without GL errors
+HDR reflection peak 0.0 over-white pixels 0
+HDR environment peak 6.04296875 over-white pixels 9212
+HDR colour peak 2.3515625 over-white pixels 17805
+HDR cabin peak 0.0 over-white pixels 0

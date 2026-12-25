@@ -4,9 +4,19 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play V67](https://fir-pass-rally.benclawbot.chatgpt.site/?v=67)** · Desktop and mobile
+**[Play V68](https://fir-pass-rally.benclawbot.chatgpt.site/?v=68)** · Desktop and mobile
 
 Explore a 576 km² open world based on the supplied map's traced road network, or race eight timed WRC-inspired stages from Welsh mud to Swedish snow. Formerly Fir Pass Rally; the original public URL remains valid.
+
+## V68: Original BMW source shape, grille and glass
+
+The BMW now uses original Blender source geometry and transparent windows with a real interior, rather than the simplified traffic silhouette. Its full playable source model retains all 334,322 triangles; the desktop 241,730-triangle close model is budgeted against the existing traffic ceiling and appears before it becomes visually large.
+
+![BMW full source vs native game](docs/world/v68/bmw-original-vs-game.jpg)
+
+![Selected BMW in actual Open World gameplay](docs/world/v68/bmw-playable-native.png)
+
+[Moving native proof](docs/world/v68/bmw-moving-proof.jpg) · [V68 verification and limitations](docs/world/v68/release-audit.md)
 
 ## V67: Source-faithful cars and Open World car selection
 

@@ -1,0 +1,9 @@
+moving 85 2 [ 'far', 'close' ]
+moving 70 2 [ 'far', 'close' ]
+moving 63 2 [ 'near', 'close' ]
+moving 55 1 [ 'close', 'near' ]
+moving 9 1 [ 'close', 'near' ]
+moving 55 1 [ 'close', 'near' ]
+moving 70 1 [ 'close', 'near' ]
+moving 79 2 [ 'far', 'close' ]
+PASS 20000 mixed BMW/Ferrari frames, hard fixed cap, one focus, headroom and stable early-switch rules

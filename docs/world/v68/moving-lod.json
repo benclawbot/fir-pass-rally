@@ -1,0 +1,767 @@
+[
+  {
+    "i": 0,
+    "distance": 92.5577018188381,
+    "drawn": [
+      18957,
+      7487
+    ],
+    "policy": {
+      "budget": {
+        "focus": null,
+        "donors": [],
+        "shown": [
+          0,
+          1
+        ],
+        "switched": 1,
+        "items": [
+          {
+            "id": 0,
+            "model": "far",
+            "tri": 18957,
+            "vert": 8425
+          },
+          {
+            "id": 1,
+            "model": "far",
+            "tri": 7487,
+            "vert": 4714
+          }
+        ],
+        "base": [
+          26444,
+          13139
+        ],
+        "total": [
+          26444,
+          13139
+        ],
+        "cap": [
+          585420,
+          348072
+        ],
+        "reason": "not ready or late visible upgrade blocked"
+      },
+      "specs": [
+        {
+          "id": 0,
+          "distance": 92.5577018188381,
+          "base": {
+            "name": "far",
+            "tri": 18957,
+            "vert": 8425
+          },
+          "far": {
+            "name": "far",
+            "tri": 18957,
+            "vert": 8425
+          },
+          "close": {
+            "name": "close",
+            "tri": 241730,
+            "vert": 162232
+          },
+          "onScreen": true,
+          "screenFraction": 0.09571774960220895,
+          "moving": true
+        },
+        {
+          "id": 1,
+          "distance": 162.43822390327705,
+          "base": {
+            "name": "far",
+            "tri": 7487,
+            "vert": 4714
+          },
+          "far": {
+            "name": "far",
+            "tri": 7487,
+            "vert": 4714
+          },
+          "close": {
+            "name": "close",
+            "tri": 84208,
+            "vert": 47239
+          },
+          "onScreen": false,
+          "screenFraction": 0.0574777120655187,
+          "moving": true
+        }
+      ],
+      "sourceHeadroom": true,
+      "sourceEMA": 16.660000029682347
+    },
+    "bmwClose": false
+  },
+  {
+    "i": 1,
+    "distance": 82.28901311536741,
+    "drawn": [
+      18957,
+      7487
+    ],
+    "policy": {
+      "budget": {
+        "focus": null,
+        "donors": [],
+        "shown": [
+          0,
+          1
+        ],
+        "switched": 1,
+        "items": [
+          {
+            "id": 0,
+            "model": "far",
+            "tri": 18957,
+            "vert": 8425
+          },
+          {
+            "id": 1,
+            "model": "far",
+            "tri": 7487,
+            "vert": 4714
+          }
+        ],
+        "base": [
+          26444,
+          13139
+        ],
+        "total": [
+          26444,
+          13139
+        ],
+        "cap": [
+          585420,
+          348072
+        ],
+        "reason": "not ready or late visible upgrade blocked"
+      },
+      "specs": [
+        {
+          "id": 0,
+          "distance": 82.28901311536741,
+          "base": {
+            "name": "far",
+            "tri": 18957,
+            "vert": 8425
+          },
+          "far": {
+            "name": "far",
+            "tri": 18957,
+            "vert": 8425
+          },
+          "close": {
+            "name": "close",
+            "tri": 241730,
+            "vert": 162232
+          },
+          "onScreen": true,
+          "screenFraction": 0.10766841096924834,
+          "moving": true
+        },
+        {
+          "id": 1,
+          "distance": 152.7382452154211,
+          "base": {
+            "name": "far",
+            "tri": 7487,
+            "vert": 4714
+          },
+          "far": {
+            "name": "far",
+            "tri": 7487,
+            "vert": 4714
+          },
+          "close": {
+            "name": "close",
+            "tri": 84208,
+            "vert": 47239
+          },
+          "onScreen": false,
+          "screenFraction": 0.06158203230946351,
+          "moving": true
+        }
+      ],
+      "sourceHeadroom": true,
+      "sourceEMA": 16.660000029682347
+    },
+    "bmwClose": false
+  },
+  {
+    "i": 2,
+    "distance": 69.21977607771728,
+    "drawn": [
+      225342,
+      7487,
+      16388
+    ],
+    "policy": {
+      "budget": {
+        "focus": 0,
+        "donors": [],
+        "shown": [
+          0,
+          1
+        ],
+        "switched": 2.8,
+        "items": [
+          {
+            "id": 0,
+            "model": "close",
+            "tri": 241730,
+            "vert": 162232
+          },
+          {
+            "id": 1,
+            "model": "far",
+            "tri": 7487,
+            "vert": 4714
+          }
+        ],
+        "base": [
+          26444,
+          13139
+        ],
+        "total": [
+          249217,
+          166946
+        ],
+        "cap": [
+          585420,
+          348072
+        ],
+        "reason": "source focus"
+      },
+      "specs": [
+        {
+          "id": 0,
+          "distance": 69.21977607771728,
+          "base": {
+            "name": "far",
+            "tri": 18957,
+            "vert": 8425
+          },
+          "far": {
+            "name": "far",
+            "tri": 18957,
+            "vert": 8425
+          },
+          "close": {
+            "name": "close",
+            "tri": 241730,
+            "vert": 162232
+          },
+          "onScreen": true,
+          "screenFraction": 0.12800661516903494,
+          "moving": true
+        },
+        {
+          "id": 1,
+          "distance": 140.50976036568383,
+          "base": {
+            "name": "far",
+            "tri": 7487,
+            "vert": 4714
+          },
+          "far": {
+            "name": "far",
+            "tri": 7487,
+            "vert": 4714
+          },
+          "close": {
+            "name": "close",
+            "tri": 84208,
+            "vert": 47239
+          },
+          "onScreen": false,
+          "screenFraction": 0.06773802152443893,
+          "moving": true
+        }
+      ],
+      "sourceHeadroom": true,
+      "sourceEMA": 16.660000029682347
+    },
+    "bmwClose": true
+  },
+  {
+    "i": 3,
+    "distance": 62.21840123874842,
+    "drawn": [
+      225342,
+      7487,
+      16388
+    ],
+    "policy": {
+      "budget": {
+        "focus": 0,
+        "donors": [],
+        "shown": [
+          0,
+          1
+        ],
+        "switched": 2.8,
+        "items": [
+          {
+            "id": 0,
+            "model": "close",
+            "tri": 241730,
+            "vert": 162232
+          },
+          {
+            "id": 1,
+            "model": "far",
+            "tri": 7487,
+            "vert": 4714
+          }
+        ],
+        "base": [
+          56272,
+          30502
+        ],
+        "total": [
+          249217,
+          166946
+        ],
+        "cap": [
+          585420,
+          348072
+        ],
+        "reason": "source focus"
+      },
+      "specs": [
+        {
+          "id": 0,
+          "distance": 62.21840123874842,
+          "base": {
+            "name": "near",
+            "tri": 48785,
+            "vert": 25788
+          },
+          "far": {
+            "name": "far",
+            "tri": 18957,
+            "vert": 8425
+          },
+          "close": {
+            "name": "close",
+            "tri": 241730,
+            "vert": 162232
+          },
+          "onScreen": true,
+          "screenFraction": 0.14241603570066025,
+          "moving": true
+        },
+        {
+          "id": 1,
+          "distance": 134.0240832542816,
+          "base": {
+            "name": "far",
+            "tri": 7487,
+            "vert": 4714
+          },
+          "far": {
+            "name": "far",
+            "tri": 7487,
+            "vert": 4714
+          },
+          "close": {
+            "name": "close",
+            "tri": 84208,
+            "vert": 47239
+          },
+          "onScreen": false,
+          "screenFraction": 0.07157087254012685,
+          "moving": true
+        }
+      ],
+      "sourceHeadroom": true,
+      "sourceEMA": 16.660000029682347
+    },
+    "bmwClose": true
+  },
+  {
+    "i": 4,
+    "distance": 44.94835501915548,
+    "drawn": [
+      225342,
+      7487,
+      16388
+    ],
+    "policy": {
+      "budget": {
+        "focus": 0,
+        "donors": [],
+        "shown": [
+          0,
+          1
+        ],
+        "switched": 2.8,
+        "items": [
+          {
+            "id": 0,
+            "model": "close",
+            "tri": 241730,
+            "vert": 162232
+          },
+          {
+            "id": 1,
+            "model": "far",
+            "tri": 7487,
+            "vert": 4714
+          }
+        ],
+        "base": [
+          56272,
+          30502
+        ],
+        "total": [
+          249217,
+          166946
+        ],
+        "cap": [
+          585420,
+          348072
+        ],
+        "reason": "source focus"
+      },
+      "specs": [
+        {
+          "id": 0,
+          "distance": 44.94835501915548,
+          "base": {
+            "name": "near",
+            "tri": 48785,
+            "vert": 25788
+          },
+          "far": {
+            "name": "far",
+            "tri": 18957,
+            "vert": 8425
+          },
+          "close": {
+            "name": "close",
+            "tri": 241730,
+            "vert": 162232
+          },
+          "onScreen": true,
+          "screenFraction": 0.1971342333692276,
+          "moving": true
+        },
+        {
+          "id": 1,
+          "distance": 118.27777303096266,
+          "base": {
+            "name": "far",
+            "tri": 7487,
+            "vert": 4714
+          },
+          "far": {
+            "name": "far",
+            "tri": 7487,
+            "vert": 4714
+          },
+          "close": {
+            "name": "close",
+            "tri": 84208,
+            "vert": 47239
+          },
+          "onScreen": false,
+          "screenFraction": 0.0831842960473544,
+          "moving": true
+        }
+      ],
+      "sourceHeadroom": true,
+      "sourceEMA": 16.660000029682347
+    },
+    "bmwClose": true
+  },
+  {
+    "i": 5,
+    "distance": 9.47512863534937,
+    "drawn": [
+      225342,
+      7487,
+      16388
+    ],
+    "policy": {
+      "budget": {
+        "focus": 0,
+        "donors": [],
+        "shown": [
+          0,
+          1
+        ],
+        "switched": 2.8,
+        "items": [
+          {
+            "id": 0,
+            "model": "close",
+            "tri": 241730,
+            "vert": 162232
+          },
+          {
+            "id": 1,
+            "model": "far",
+            "tri": 7487,
+            "vert": 4714
+          }
+        ],
+        "base": [
+          56272,
+          30502
+        ],
+        "total": [
+          249217,
+          166946
+        ],
+        "cap": [
+          585420,
+          348072
+        ],
+        "reason": "source focus"
+      },
+      "specs": [
+        {
+          "id": 0,
+          "distance": 9.47512863534937,
+          "base": {
+            "name": "near",
+            "tri": 48785,
+            "vert": 25788
+          },
+          "far": {
+            "name": "far",
+            "tri": 18957,
+            "vert": 8425
+          },
+          "close": {
+            "name": "close",
+            "tri": 241730,
+            "vert": 162232
+          },
+          "onScreen": true,
+          "screenFraction": 0.9159393731867984,
+          "moving": true
+        },
+        {
+          "id": 1,
+          "distance": 87.7510842327883,
+          "base": {
+            "name": "far",
+            "tri": 7487,
+            "vert": 4714
+          },
+          "far": {
+            "name": "far",
+            "tri": 7487,
+            "vert": 4714
+          },
+          "close": {
+            "name": "close",
+            "tri": 84208,
+            "vert": 47239
+          },
+          "onScreen": false,
+          "screenFraction": 0.12703519705393884,
+          "moving": true
+        }
+      ],
+      "sourceHeadroom": true,
+      "sourceEMA": 16.660000029682347
+    },
+    "bmwClose": true
+  },
+  {
+    "i": 6,
+    "distance": 72.95384334886444,
+    "drawn": [
+      225342,
+      7487,
+      16388
+    ],
+    "policy": {
+      "budget": {
+        "focus": 0,
+        "donors": [],
+        "shown": [
+          0,
+          1
+        ],
+        "switched": 2.8,
+        "items": [
+          {
+            "id": 0,
+            "model": "close",
+            "tri": 241730,
+            "vert": 162232
+          },
+          {
+            "id": 1,
+            "model": "far",
+            "tri": 7487,
+            "vert": 4714
+          }
+        ],
+        "base": [
+          26444,
+          13139
+        ],
+        "total": [
+          249217,
+          166946
+        ],
+        "cap": [
+          585420,
+          348072
+        ],
+        "reason": "source focus"
+      },
+      "specs": [
+        {
+          "id": 0,
+          "distance": 72.95384334886444,
+          "base": {
+            "name": "far",
+            "tri": 18957,
+            "vert": 8425
+          },
+          "far": {
+            "name": "far",
+            "tri": 18957,
+            "vert": 8425
+          },
+          "close": {
+            "name": "close",
+            "tri": 241730,
+            "vert": 162232
+          },
+          "onScreen": true,
+          "screenFraction": 0.1214522004430398,
+          "moving": true
+        },
+        {
+          "id": 1,
+          "distance": 143.9885408875244,
+          "base": {
+            "name": "far",
+            "tri": 7487,
+            "vert": 4714
+          },
+          "far": {
+            "name": "far",
+            "tri": 7487,
+            "vert": 4714
+          },
+          "close": {
+            "name": "close",
+            "tri": 84208,
+            "vert": 47239
+          },
+          "onScreen": false,
+          "screenFraction": 0.06585707091960298,
+          "moving": true
+        }
+      ],
+      "sourceHeadroom": true,
+      "sourceEMA": 16.660000029682347
+    },
+    "bmwClose": true
+  },
+  {
+    "i": 7,
+    "distance": 92.5577018188381,
+    "drawn": [
+      18957,
+      7487
+    ],
+    "policy": {
+      "budget": {
+        "focus": null,
+        "donors": [],
+        "shown": [
+          0,
+          1
+        ],
+        "switched": 7.3,
+        "items": [
+          {
+            "id": 0,
+            "model": "far",
+            "tri": 18957,
+            "vert": 8425
+          },
+          {
+            "id": 1,
+            "model": "far",
+            "tri": 7487,
+            "vert": 4714
+          }
+        ],
+        "base": [
+          26444,
+          13139
+        ],
+        "total": [
+          26444,
+          13139
+        ],
+        "cap": [
+          585420,
+          348072
+        ],
+        "reason": "not ready or late visible upgrade blocked"
+      },
+      "specs": [
+        {
+          "id": 0,
+          "distance": 92.5577018188381,
+          "base": {
+            "name": "far",
+            "tri": 18957,
+            "vert": 8425
+          },
+          "far": {
+            "name": "far",
+            "tri": 18957,
+            "vert": 8425
+          },
+          "close": {
+            "name": "close",
+            "tri": 241730,
+            "vert": 162232
+          },
+          "onScreen": true,
+          "screenFraction": 0.09571774960220895,
+          "moving": true
+        },
+        {
+          "id": 1,
+          "distance": 162.43822390327705,
+          "base": {
+            "name": "far",
+            "tri": 7487,
+            "vert": 4714
+          },
+          "far": {
+            "name": "far",
+            "tri": 7487,
+            "vert": 4714
+          },
+          "close": {
+            "name": "close",
+            "tri": 84208,
+            "vert": 47239
+          },
+          "onScreen": false,
+          "screenFraction": 0.0574777120655187,
+          "moving": true
+        }
+      ],
+      "sourceHeadroom": true,
+      "sourceEMA": 16.660000029682347
+    },
+    "bmwClose": false
+  }
+]
