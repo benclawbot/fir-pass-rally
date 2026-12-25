@@ -4533,8 +4533,22 @@ void main(){
  float variation=clamp(.5+(large.r-.48)*1.73+(large.b-.47)*.73,.0,1.);
  float broken=.63*large.g+.37*rough.r;
  vec2 st=P.xy*${glFloat(scale)}+.15*large.rb;
- vec3 scan=texture(roadScan,st,-.32).rgb;
- vec3 chips=texture(roadScan,mat2(.481,.873,-.873,.481)*st*.472+.076*rough.rg,-.41).rgb;
+ // The 1K scan packs tangent normals in RB and photographed albedo/AO in
+ // G. Retain the small grain at its true mip; the independent, larger
+ // material lobe resolves groups of stones, rather than magnifying noise.
+ // World metres anchor both scales. Packed snow follows the route instead
+ // of painting crosswise lines on corners. Continuous phase breaks tiling.
+ vec3 scan=texture(roadScan,st).rgb;
+ const mat2 chipBasis=mat2(.481,.877,-.877,.481);
+ vec2 chipUV=${k==="swe"?"p*vec2(.32,.156)":"chipBasis*P.xy*"+({fir:".148",fin:".176",por:".185",sar:".143",wal:".16",ger:".145",alp:".161"}[k])};
+ chipUV+=vec2(.17,.419)+.19*large.gb+.055*rough.rg;
+ vec3 chips=texture(roadScan,chipUV).rgb;
+ // Projected metres per pixel. Keep coverage continuous as a road changes
+ // angle or resolution; do not sharpen an unresolved distant surface.
+ vec2 mdx=dFdx(p),mdy=dFdy(p);
+ float footprintM=max(length(mdx),length(mdy));
+ float visibleStone=1.-smoothstep(.026,.129,footprintM);
+ float visibleBeds=1.-smoothstep(.068,.235,footprintM);
  float grain=.71*scan.g+.29*chips.g;
  vec3 chippings=texture(shingleMap,P.xy*.294+.041*rough.rg,-.3).rgb;
  float scatter=luminance(chippings)*1.32;
@@ -4598,9 +4612,90 @@ void main(){
  water=max(water,.985*puddle);
  smoothFilm=mix(smoothFilm,.985,puddle);
  `:""}
- // Normal-map gradients and the diffuse cavity response survive grazing
- // angles via hardware anisotropy. Shadow taps use the geometric normal.
- vec2 bump=(scan.rb-.5)*.93+(chips.rb-.5)*.46;
+ // Embedded chips, recessed binder and tyre-swept beds are different
+ // responses of this stage's mineral scan. There is no animated noise,
+ // extra texture read, new geometry, or distant negative-LOD sharpening.
+ float drySolid=${k==="wal"?"(1.-ford)*(1.-puddle)*(1.-.48*smoothFilm)":raining?"(1.-puddle)*(1.-.48*smoothFilm)":k==="alp"?"(1.-.57*crust)":k==="swe"?"(1.-.45*C.g)":"1."};
+ if(visibleBeds>.001 && drySolid>.001){
+ float contactBed=clamp(.61*rut+.37*swept+.08*threads,0.,1.);
+ float stoneField=chips.g-.5;
+ float stoneLift=smoothstep(.010,.112,stoneField);
+ float cavity=smoothstep(.014,.115,-stoneField);
+ float meso=visibleBeds*(stoneLift-${k==="swe"?".73":".78"}*cavity);
+ // Resolved angular grains: jittered size, orientation and occupancy within
+ // metre-anchored cells. Only an occasional coarse inclusion is rendered;
+ // the scanned surface (not a noise field) still supplies continuous texture.
+ // Both sides of the shallow facet and its contact edge integrate out with
+ // pixel footprint; no flashing subpixel stones at the horizon.
+ const float grainCells=${k==="fir"||k==="ger"||k==="alp"?"10.4":k==="swe"?"5.7":k==="sar"?"4.8":"6.3"};
+ vec2 grid=mat2(.9397,.342,-.342,.9397)*P.xy*grainCells;
+ vec2 id=floor(grid);
+ vec3 h=fract(vec3(id.xyx)*vec3(.1031,.1030,.0973));
+ h+=dot(h,h.yxz+33.33);h=fract((h.xxy+h.yzz)*h.zyx);
+ vec2 q=fract(grid)-(.26+.48*h.xy);
+ // A sheared, chamfered profile avoids equal-sized round dots.
+ q.x+=(h.z-.5)*1.12*q.y;
+ vec2 rockHalf=vec2(.104+.105*h.z,.058+.079*h.x);
+ float rockDist=max(max(abs(q.x)-rockHalf.x,abs(q.y)-rockHalf.y),
+                    .73*abs(q.x)+.73*abs(q.y)-.66*(rockHalf.x+rockHalf.y));
+ float coverage=clamp(footprintM*grainCells*.64,.013,.39);
+ float grainA=1.-smoothstep(-coverage,coverage,rockDist);
+ float rockPop=(1.-smoothstep(.17,.68,footprintM*grainCells))*smoothstep(.28,.81,h.y);
+ float litFacet=smoothstep(-.06-coverage,.037+coverage,q.x*.76+q.y*.57+.055*(h.x-.5));
+ float smallGrain=grainA*rockPop*(litFacet*1.03-.20);
+ ${k==="fir"||k==="alp"||k==="ger"||k==="por"?`
+ // Open, shallow, branching weather fractures only in select stretches of
+ // exposed tar. Finite, irregular lengths; no uniform road-width stripes.
+ float atY=p.y*.081+2.37;
+ float bend=.44*sin(atY*.81+.54*sin(atY*1.71))+.16*(rough.r-.5)+.055*(streak.g-.5);
+ float trunk=p.x-.53-1.18*sin(atY*.276)+bend;
+ float leg=trunk-.23-.21*sin(atY*2.73);
+ float lineW=clamp(footprintM*1.23,.002,.11);
+ float crack=1.-smoothstep(.010,.025+.70*lineW,abs(trunk));
+ crack=max(crack,(1.-smoothstep(.005,.014+.60*lineW,abs(leg)))*smoothstep(.49,.78,rough.b));
+ float paved=${k==="por"?"black":k==="ger"?"smoothstep(.38,.63,C.g+.15*(rough.g-.49))":k==="alp"?"1.-crust":"1."};
+ float fissure=crack*smoothstep(.47,.72,large.b+.15*(rough.r-.5))*visibleBeds*drySolid*paved;
+ c*=1.-.51*fissure;
+ `:""}
+ ${k==="swe"?`
+ // Snow breaks into rounded crumbs between the polished lanes. Crumb
+ // shadows are blue-grey, not black pinholes; compacted tracks stay quiet.
+ float crustRelief=visibleStone*(.49+.43*(1.-contactBed));
+ c*=1.+drySolid*crustRelief*(.16*meso+.15*(scan.g-.5)+.18*smallGrain);
+ `:gravel?`
+ // Compression pushes angular stones into the bed. Broken aggregate accumulates
+ // beside and between the ruts, instead of a flat layer of photographic grain.
+ float shoulderStone=clamp(.37+.63*(1.-contactBed)+.25*deposits,0.,1.);
+ c*=1.+drySolid*(meso*(.31+.33*shoulderStone)+visibleStone*(scan.g-.5)*.57+(.26+.60*shoulderStone)*smallGrain${k==="por"?"*(1.-.72*black)":""});
+ `:`
+ // Weathered paving reads as dark binder interrupted by exposed mineral
+ // facets, not white speckle. The tyre-polished bands retain less relief.
+ float hardRelief=(.78+.22*(1.-contactBed))*drySolid;
+ ${k==="ger"?"hardRelief*=mix(.33,.63,smoothstep(.38,.63,C.g+.15*(rough.g-.49)));":""}
+ // The two swept contact paths compact aggregate against a crumbly rim.
+ // Irregular lengths and varying lateral sweep avoid painted-on tyre stripes.
+ float shoulder=1.-smoothstep(.019,.071+footprintM,abs(band-.182-.046*(streak.r-.5)));
+ float patchWear=smoothstep(.30,.66,.49*rough.r+.32*large.b+.24*streak.g);
+ float worn=(.15+.85*patchWear)*visibleBeds*(.14*shoulder-.155*contactBed);
+ c*=1.+hardRelief*(.73*meso+.54*visibleStone*(scan.g-.5)+.61*smallGrain+worn);
+ `}
+ ${raining?`
+ // Thin film breaks over protruding aggregate, but a standing puddle
+ // carries its own smooth, uninterrupted mirror all the way across.
+ water*=1.-.41*visibleStone*stoneLift*drySolid;
+ `:""}
+ }
+ // Restore packed normals to world XY after rotating the texture lookup.
+ // Lighting/shadow and the puddle mirror retain the geometric normal.
+ ${k==="swe"?`
+ // The normal of the packed snow grooves follows the road's own tangent
+ // basis too. Use the full Jacobian; heading and camber can change along it.
+ float uvDet=mdx.x*mdy.y-mdx.y*mdy.x;
+ vec2 roadX=(dFdx(P.xy)*mdy.y-dFdy(P.xy)*mdx.y)*sign(uvDet);
+ roadX/=max(length(roadX),.000001);
+ vec2 coarseNormal=mat2(roadX,vec2(-roadX.y,roadX.x))*(chips.rb-.5);`:
+ "vec2 coarseNormal=transpose(chipBasis)*(chips.rb-.5);"}
+ vec2 bump=(scan.rb-.5)*(.77+.23*visibleStone)+coarseNormal*(.34+.56*visibleStone*drySolid);
  vec3 micro=normalize(n+vec3(bump*(1.-.938*smoothFilm),0.));
  float shadow=sceneryVisibility(P,n,passKind);
  c=sceneryDiffuse(c,incident(P,micro,shadow,.16));
@@ -4779,6 +4874,15 @@ function terrainMaterial(k){
    c*=.80+.35*detailLum+.17*broad;
    c=mix(c,landSample*vec3(.91,1.13,.88)*(.68+.28*detailLum),.24*turfMask*(1.-steep));
   `}
+  // Preserve individual leaf edges, mineral clusters and clumps at the near
+  // verge, where the earlier wide colour blends lost their local contrast.
+  // Reuse the two independently oriented scans above. No screen-space noise,
+  // negative mip bias, or additional fragment fetch is involved.
+  vec2 grdX=dFdx(P.xy),grdY=dFdy(P.xy);
+  float bankCoverage=1.-smoothstep(.030,.162,max(length(grdX),length(grdY)));
+  float mineral=luminance(clods);
+  float actualEdge=clamp((detailLum-coarse)*1.17+(mineral-.37)*(.24+.32*exposed),-.28,.38);
+  c*=1.+bankCoverage*actualEdge*${k==="swe"?".29":k==="fir"?".91":k==="alp"?".54":".72"};
   // Relief from the actual filtered scan height response, evaluated in the
   // surface tangent plane. Smooth shoulder with distance; no displaced road,
   // new collision or noisy screen-space normals. Near per-pixel rock/soil
@@ -5119,13 +5223,13 @@ void main(){
   c*=1.-.076*ao;
  }
  vec2 away=uv-vec2(.5,.57);
- float shutter=clamp(eye.w*.0054/max(z,2.8),0.,.038);
+ float shutter=clamp(abs(eye.w)*.0031/max(z,2.8),0.,.027);
  vec2 delta=away*shutter;
- if(cinematic==0&&shutter>.003&&frame.a>.83){
+ if(cinematic==0&&abs(eye.w)>9.&&shutter>.003&&frame.a>.83){
    vec4 a1=texture(frameTex,uv-delta*.53),b1=texture(frameTex,uv-delta*.242);
    vec4 a2=texture(frameTex,uv+delta*.45),b2=texture(frameTex,uv+delta*.246);
    vec3 v=(a1.rgb+b1.rgb+a2.rgb+b2.rgb)*.25;
-   c=mix(c,v,.566*min(min(a1.a,b1.a),min(a2.a,b2.a))*smoothstep(.002,.01,length(delta)));
+   c=mix(c,v,.44*min(min(a1.a,b1.a),min(a2.a,b2.a))*smoothstep(.002,.012,length(delta))*smoothstep(9.,29.,abs(eye.w)));
  }
  vec3 glow=textureLod(frameTex,uv,3.65).rgb;
  vec3 wide=textureLod(frameTex,uv,5.14).rgb;
@@ -5778,12 +5882,12 @@ const vehicleVS=`#version 300 es
 precision highp float;
 layout(location=0) in vec3 vertex;
 layout(location=1) in vec4 normal;
-out float irradiance;
+centroid out float irradiance;
 layout(location=3) in vec2 liveryUV;
-out vec2 paintUV;
+centroid out vec2 paintUV;
 layout(location=2) in vec4 paint;
 uniform mat4 vp,body,wheel0,wheel1,wheel2,wheel3;
-out vec3 P,N,C,rest;
+centroid out vec3 P,N,C,rest;
 flat out int part;
 void main(){
  int code=int(paint.a*255.+.5);
@@ -5844,12 +5948,12 @@ function vehicleFS(k){
  `:"";
  return `#version 300 es
 precision highp float;
-in float irradiance;
-in vec2 paintUV;
+centroid in float irradiance;
+centroid in vec2 paintUV;
 uniform sampler2D livery;
 uniform sampler2D probe,oldProbe;
 uniform vec4 probeBlend,previousOrigin,currentOrigin;
-in vec3 P,N,C,rest;
+centroid in vec3 P,N,C,rest;
 flat in int part;
 uniform vec4 eye,info,state;
 uniform sampler2D grit;
@@ -5899,9 +6003,9 @@ vec3 garageSample(sampler2D tex,vec3 centre,vec3 dir,float level){
  float travel=max(.15,sqrt(max(.04,radius*radius-dot(off,off)+d*d))-d);
  return textureLod(tex,garageProbeCoord(off+dir*travel,level,probeBlend.y),level).rgb;
 }
-vec3 localIBL(vec3 dir,float rough){
+vec3 localIBL(vec3 dir,float rough,float pixelMip){
  if(probeBlend.y<1.)return tourLandscape(dir);
- float level=.45+rough*3.25+probeBlend.w;
+ float level=max(.45+rough*3.25+probeBlend.w,pixelMip);
  level=min(level,4.);
  vec3 a=garageSample(oldProbe,previousOrigin.xyz,dir,level);
  vec3 b=garageSample(probe,currentOrigin.xyz,dir,level);
@@ -5926,6 +6030,10 @@ void main(){
  if(dot(n,V)<0.)n=-n;
  float nV=max(.035,dot(n,V));
  vec3 R=reflect(-V,n),H=normalize(V+sunlight);
+ // Match the filtered world-probe footprint to the pixel's reflection ray.
+ // Keep resolved paint highlights, but avoid sparkling at a curved seam.
+ float reflectedFootprint=max(length(dFdx(R)),length(dFdy(R)))*probeBlend.y*.30;
+ float reflectionMip=max(0.,log2(max(1.,reflectedFootprint)));
  float nL=max(dot(n,sunlight),0.),nH=max(dot(n,H),0.),vH=max(dot(V,H),.02);
  float sunShadow=shelter(P,n),selfShadow=carOcclusion(P+n*.008,.0026);
  float shade=sunShadow*selfShadow;
@@ -5968,7 +6076,7 @@ void main(){
  if(part==6||part==7)ao*=.52;
  // Keep diffuse/coat energies distinct: diffuse uses both sky and floor
  // bounce, whereas the glossy coat mirrors the REAL local scenery.
- vec3 env=linearColour(localIBL(R,rough));
+ vec3 env=linearColour(localIBL(R,filteredLobe(rough,n),reflectionMip));
  vec3 skyIrradiance=bodyHemisphere(normalize(vec3(.60*n.xy,.87+.06*n.z)));
  vec3 roadIrradiance=bodyHemisphere(normalize(vec3(.46*n.xy,-.82)));
  float skySide=smoothstep(-.79,.93,n.z);
@@ -5996,7 +6104,7 @@ void main(){
    // Use the same complete, parallax-corrected world probes at a finer mip
    // for the coat. Restore the compressed bright-sky range, without adding
    // a fixed color or a screen-space highlight to the livery.
-   vec3 coatEnv=linearColour(localIBL(R,clearRough*.64));
+   vec3 coatEnv=linearColour(localIBL(R,clearRough*.64,reflectionMip));
    float bright=max(coatEnv.r,max(coatEnv.g,coatEnv.b));
    #ifdef RALLY_HDR
    // The float probe already contains unclipped sky/sun radiance.
@@ -6043,7 +6151,7 @@ void main(){
    col+=vec3(2.85,.062,.019)*stopCell*stop;
    if(part==10)col+=state.y*vec3(.80,.84,.90);
    if(part==16)col+=vec3(${night?"1.5":wet?".27":".016"});
-   float fluting=smoothstep(.55,.93,sin(rest.x*470.))*(1.-smoothstep(.004,.022,fwidth(rest.x)));
+   float fluting=smoothstep(.55,.93,sin(rest.x*470.))*(1.-smoothstep(.0015,.008,fwidth(rest.x)));
    col+=fluting*.052*env;
  }else if(part==13)col+=albedo*${night?".23":".045"};
  // No camera-facing blue or amber night rim. A rim must come from a real
@@ -8695,9 +8803,9 @@ function rallyPixelBudget(width,height,dpr,software,touch,maxSize,scale){
  const effective=Math.min(scale,capW/outputW,capH/outputH);
  return {outputW,outputH,sceneW:Math.max(1,Math.round(outputW*effective)),sceneH:Math.max(1,Math.round(outputH*effective))};
 }
-function rallyResolutionStep(state,ms,touch,software){
+function rallyResolutionStep(state,ms,touch,software,preferSharp=false){
  const max=software?1:touch?1.04:1.16,min=software?.76:touch?.80:.84;
- if(!state)state={scale:1,fast:0,slow:0,avg:16.67,msaa:false,cooldown:0};
+ if(!state)state={scale:1,fast:0,slow:0,avg:16.67,msaa:preferSharp&&!touch&&!software,cooldown:0};
  if(!(ms>0&&ms<=250))return {...state,fast:0,slow:0};
  const avg=state.avg+(ms-state.avg)*.075;
  let {scale,fast,slow,msaa,cooldown}=state;
@@ -8707,7 +8815,7 @@ function rallyResolutionStep(state,ms,touch,software){
  if(avg>19.8){slow++;fast=0;}else if(avg<16.95){fast++;slow=0;}else{fast=0;slow=0;}
  // First remove optional multisample cost, not resolution. Try it again
  // only after a long stable recovery, avoiding repeated visual oscillations.
- if(slow>=48&&msaa){msaa=false;cooldown=900;slow=fast=0;}
+ if(slow>=48&&msaa&&!preferSharp){msaa=false;cooldown=900;slow=fast=0;}
  if(slow>=72){scale=Math.max(min,Math.round((scale-.08)*100)/100);slow=fast=0;}
  if(fast>=210){
   if(!touch&&!software&&!msaa&&cooldown===0)msaa=true;
@@ -8751,12 +8859,96 @@ vec3 rallyEdgeResolve(vec2 p,vec2 texel,vec3 centre){
  return mix(centre,edge,smoothstep(max(.026,hi*.084),max(.075,hi*.21),range));
 }
 `;
+// V48: use the exterior coverage channel and perceptual colour edges as
+// additional signals. Blue-on-dark panel gaps and red lamp trims can have
+// similar luma, so luma-only FXAA misses them even at native resolution.
+const rallyCarAA=`
+vec4 rallyCarSignal(vec4 v){
+ vec3 rgb=max(v.rgb,vec3(0.));
+#ifdef RALLY_HDR
+ rgb=sqrt(rgb);
+#endif
+ return vec4(rgb,1.-v.a);
+}
+float rallySignal(vec4 v,int channel){
+ return channel==3?v.a:channel==0?v.r:channel==1?v.g:channel==2?v.b:dot(v.rgb,vec3(.256,.657,.087));
+}
+vec3 rallyChaseResolve(vec2 p,vec2 texel,vec4 centre){
+ vec4 nw=texture(frameTex,p+texel*vec2(-.70,-.70));
+ vec4 ne=texture(frameTex,p+texel*vec2( .70,-.70));
+ vec4 sw=texture(frameTex,p+texel*vec2(-.70, .70));
+ vec4 se=texture(frameTex,p+texel*vec2( .70, .70));
+ vec4 m=rallyCarSignal(centre),a=rallyCarSignal(nw),b=rallyCarSignal(ne),d=rallyCarSignal(sw),e=rallyCarSignal(se);
+ vec4 high=max(m,max(max(a,b),max(d,e))),low=min(m,min(min(a,b),min(d,e)));
+ bool car=high.a>.22;
+ vec4 north=m,south=m,west=m,east=m;
+ vec3 crossColour=centre.rgb;
+ if(car){
+  vec4 n=texture(frameTex,p+vec2(0.,-.83)*texel),s=texture(frameTex,p+vec2(0.,.83)*texel);
+  vec4 w=texture(frameTex,p+vec2(-.83,0.)*texel),e0=texture(frameTex,p+vec2(.83,0.)*texel);
+  north=rallyCarSignal(n);south=rallyCarSignal(s);west=rallyCarSignal(w);east=rallyCarSignal(e0);
+  high=max(high,max(max(north,south),max(west,east)));low=min(low,min(min(north,south),min(west,east)));
+  crossColour=(n.rgb+s.rgb+w.rgb+e0.rgb)*.25;
+ }
+ // Preserve the original low-contrast road/foliage threshold outside the
+ // car. On the car use the strongest perceptual chroma or coverage edge.
+ int channel=4;
+ if(car){
+  vec4 range=high-low;
+  channel=range.r>range.g?0:1;
+  if(range.b>range[channel])channel=2;
+  if(range.a>.20&&range.a>range[channel]*.85)channel=3;
+ }
+ float av=rallySignal(a,channel),bv=rallySignal(b,channel),dv=rallySignal(d,channel),ev=rallySignal(e,channel),mv=rallySignal(m,channel);
+ float nv=rallySignal(north,channel),sv=rallySignal(south,channel),wv=rallySignal(west,channel),ev2=rallySignal(east,channel);
+ float hi=max(max(mv,max(max(av,bv),max(dv,ev))),max(max(nv,sv),max(wv,ev2)));
+ float lo=min(min(mv,min(min(av,bv),min(dv,ev))),min(min(nv,sv),min(wv,ev2)));
+ float range=hi-lo;
+ float threshold=car?max(.017,hi*.065):max(.035,hi*.105);
+ if(range<threshold)return centre.rgb;
+ vec2 dir=vec2(dv+ev-av-bv,av+dv-bv-ev);
+ if(car)dir+=vec2(sv-nv,wv-ev2);
+ float reduce=max(car?.012:.018,(av+bv+dv+ev)*.026);
+ dir=clamp(dir/(min(abs(dir.x),abs(dir.y))+reduce),vec2(-4.),vec2(4.))*texel;
+ vec4 i=.5*(texture(frameTex,p-dir/6.)+texture(frameTex,p+dir/6.));
+ vec4 o=.5*i+.25*(texture(frameTex,p-dir*.5)+texture(frameTex,p+dir*.5));
+ float v=rallySignal(rallyCarSignal(o),channel);
+ vec3 edge=(v<lo||v>hi)?i.rgb:o.rgb;
+ float neighbours=(av+bv+dv+ev)*.25;
+ float sub=clamp(abs(mv-neighbours)/max(range,.001),0.,1.);
+ float isolated=1.-smoothstep(.12,.62,length(dir/texel));
+ vec3 ring=(nw.rgb+ne.rgb+sw.rgb+se.rgb)*.25;
+ if(car)ring=mix(ring,crossColour,.5);
+ edge=mix(edge,ring,(car?.43:.33)*sub*sub*isolated);
+ float strength=car?smoothstep(threshold,max(.055,hi*.17),range):smoothstep(max(.026,hi*.084),max(.075,hi*.21),range);
+ return mix(centre.rgb,edge,strength);
+}
+`;
+// Both colour and depth can be resolved between equal-format, equal-size
+// buffers, but some browser/GPU combinations reject multisample depth blits.
+// Test once per target allocation before any real chase rendering.
+function rallyChaseDepthResolve(gl,msaa,target,w,h){
+ gl.bindFramebuffer(gl.READ_FRAMEBUFFER,msaa);
+ gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,target);
+ gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.DEPTH_BUFFER_BIT,gl.NEAREST);
+ const available=gl.getError()===0;
+ gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+ return available;
+}
+function rallyCentroid(name,vertex,fragment){
+ if(!["Forest floor","Foliage","Asphalt","Forest edge"].includes(name))return [vertex,fragment];
+ // Interpolate inside covered pixels when chase MSAA is active; never
+ // extrapolate tiny triangles into implausibly bright HDR fireflies.
+ const v=vertex.replace(/^out (vec[234]|float) ([A-Za-z0-9_,]+);/gm,"centroid out $1 $2;");
+ const f=fragment.replace(/^in (vec[234]|float) ([A-Za-z0-9_,]+);/gm,"centroid in $1 $2;");
+ return [v,f];
+}
 function rallyLensAA(name,source){
  if(name!=="Lens"&&name!=="Chase lens")return source;
  const marker='void main(){';
  const pos=source.lastIndexOf(marker);
  if(pos<0)throw Error('Missing lens entrance');
- source=source.slice(0,pos)+rallyEdgeAA+source.slice(pos);
+ source=source.slice(0,pos)+(name==="Chase lens"?rallyCarAA:rallyEdgeAA)+source.slice(pos);
  if(name==="Lens"){
   const start=source.indexOf(' vec2 spread=texel*.586;',pos),end=source.indexOf(' vec3 halo=',start);
   if(start<0||end<0)throw Error('Unexpected cockpit lens');
@@ -8764,7 +8956,18 @@ function rallyLensAA(name,source){
  }
  const start=source.indexOf(' vec3 nw=texture(frameTex,uv-.71*texel).rgb;',pos),end=source.indexOf(' float z=metres(uv);',start);
  if(start<0||end<0)throw Error('Unexpected chase lens');
- return source.slice(0,start)+' c=rallyEdgeResolve(uv,texel,c);\n'+source.slice(end);
+ return source.slice(0,start)+' c=rallyChaseResolve(uv,texel,frame);\n'+source.slice(end);
+}
+// Preserve an available native-size geometric AA mode when an incremental
+// supersample would exceed its sample-pixel budget. Slow frames still fall
+// back to smaller internal scenes through the existing frame-time controller.
+function rallyPreserveMsaaBudget(gl,format,budget,software,touch){
+ const base=rallyMsaaSamples(gl,format,budget.outputW,budget.outputH,software,touch);
+ if(!base)return budget;
+ const desired=rallyMsaaSamples(gl,format,budget.sceneW,budget.sceneH,software,touch);
+ if(desired>=base)return budget;
+ const factor=Math.min(1,Math.sqrt(8400000/(base*budget.sceneW*budget.sceneH)));
+ return {...budget,sceneW:Math.max(1,Math.floor(budget.sceneW*factor)),sceneH:Math.max(1,Math.floor(budget.sceneH*factor))};
 }
 // WebGL2 multisample storage support is format-dependent, notably for HDR.
 // Never downgrade colour format just to get AA. Limit the extra transient
@@ -8778,7 +8981,7 @@ function rallyMsaaSamples(gl,format,width,height,software,touch){
   return [4,2].find(n=>color.includes(n)&&depth.includes(n)&&width*height*n<=8400000)||0;
  }catch(_){return 0;}
 }
-function Hs(r,e){RallyStage.prepareBackdrop(e);let t=r.getContext("webgl2",{antialias:!1,alpha:!1,powerPreference:"high-performance",depth:!1,stencil:!1});if(!t)throw Error("This game needs WebGL2. Enable hardware acceleration or try a different browser.");let n=t.getExtension("EXT_texture_filter_anisotropic"),i=t.getExtension("WEBGL_debug_renderer_info"),s=!!i&&/swiftshader|llvmpipe|software rasterizer|microsoft basic render/i.test(t.getParameter(i.UNMASKED_RENDERER_WEBGL)),a=t.getParameter(t.MAX_TEXTURE_SIZE),o=matchMedia("(pointer:coarse)").matches||a<=4096,l=s||o,hdr=!!t.getExtension("EXT_color_buffer_float"),terrain=e["course.json"]?.stage,extra=RallyStage.maps(terrain),c=[...Object.keys(An),"outsideTex","displayTex","mirrorTex","probe","frameTex","drops","wiperTex","cabinProbe","oldProbe","probeScratch",...Object.keys(extra),"sunDepth","carDepth","sceneDepth","livery"],h=(x,L,E)=>{E=RallyStage.shade(x,E,e["course.json"]?.stage);E=rallyLensAA(x,rallyHdrShader(x,E,hdr));let R=t.createProgram();for(let[A,N]of[[t.VERTEX_SHADER,L],[t.FRAGMENT_SHADER,E]]){let z=t.createShader(A);if(t.shaderSource(z,N),t.compileShader(z),!t.getShaderParameter(z,t.COMPILE_STATUS))throw Error(x+" shader "+t.getShaderInfoLog(z));t.attachShader(R,z),t.deleteShader(z)}if(t.linkProgram(R),!t.getProgramParameter(R,t.LINK_STATUS))throw Error(x+" program "+t.getProgramInfoLog(R));let P={};t.useProgram(R);for(let A=0;A<t.getProgramParameter(R,t.ACTIVE_UNIFORMS);A++){let{name:N}=t.getActiveUniform(R,A);P[N]=t.getUniformLocation(R,N),c.includes(N)&&t.uniform1i(P[N],c.indexOf(N))}return{p:R,u:P}},u=h("Forest floor",Ci,Pi),f=h("Foliage",Is,Pi),d=h("Asphalt",Ci,Fs),p=h("Clouds",Ls,Us),g=h("Water",Ds,Ns),m=h("Cockpit",Ps,Os),cabinCapture=h("Static cabin reflection",Ps,cabinCaptureFS),_=h("Windscreen",Ii.replace("pt*2.-1.,0.,1.","pt*2.-1.,1.,1."),Bs),y=h("Lens",Ii,zs),tracking=h("Chase lens",Ii,RallyStage.chaseLens),b=h("Forest edge",Rs,Cs),S=[u,b,f,d,p,g,m,_,y,tracking],M=(x,L)=>t.uniformMatrix4fv(x,!1,L);let probePrograms=[u,b,f,d,p];function I(x,which=S){for(let{p:L,u:E}of which){t.useProgram(L);for(let R of["eye","info","drive","plane"])E[R]&&t.uniform4fv(E[R],x[R]);if(E.vSun)M(E.vSun,solar.matrix);
+function Hs(r,e){RallyStage.prepareBackdrop(e);let t=r.getContext("webgl2",{antialias:!1,alpha:!1,powerPreference:"high-performance",depth:!1,stencil:!1});if(!t)throw Error("This game needs WebGL2. Enable hardware acceleration or try a different browser.");let n=t.getExtension("EXT_texture_filter_anisotropic"),i=t.getExtension("WEBGL_debug_renderer_info"),s=!!i&&/swiftshader|llvmpipe|software rasterizer|microsoft basic render/i.test(t.getParameter(i.UNMASKED_RENDERER_WEBGL)),a=t.getParameter(t.MAX_TEXTURE_SIZE),o=matchMedia("(pointer:coarse)").matches||a<=4096,l=s||o,hdr=!!t.getExtension("EXT_color_buffer_float"),terrain=e["course.json"]?.stage,extra=RallyStage.maps(terrain),c=[...Object.keys(An),"outsideTex","displayTex","mirrorTex","probe","frameTex","drops","wiperTex","cabinProbe","oldProbe","probeScratch",...Object.keys(extra),"sunDepth","carDepth","sceneDepth","livery"],h=(x,L,E)=>{E=RallyStage.shade(x,E,e["course.json"]?.stage);E=rallyLensAA(x,rallyHdrShader(x,E,hdr));[L,E]=rallyCentroid(x,L,E);let R=t.createProgram();for(let[A,N]of[[t.VERTEX_SHADER,L],[t.FRAGMENT_SHADER,E]]){let z=t.createShader(A);if(t.shaderSource(z,N),t.compileShader(z),!t.getShaderParameter(z,t.COMPILE_STATUS))throw Error(x+" shader "+t.getShaderInfoLog(z));t.attachShader(R,z),t.deleteShader(z)}if(t.linkProgram(R),!t.getProgramParameter(R,t.LINK_STATUS))throw Error(x+" program "+t.getProgramInfoLog(R));let P={};t.useProgram(R);for(let A=0;A<t.getProgramParameter(R,t.ACTIVE_UNIFORMS);A++){let{name:N}=t.getActiveUniform(R,A);P[N]=t.getUniformLocation(R,N),c.includes(N)&&t.uniform1i(P[N],c.indexOf(N))}return{p:R,u:P}},u=h("Forest floor",Ci,Pi),f=h("Foliage",Is,Pi),d=h("Asphalt",Ci,Fs),p=h("Clouds",Ls,Us),g=h("Water",Ds,Ns),m=h("Cockpit",Ps,Os),cabinCapture=h("Static cabin reflection",Ps,cabinCaptureFS),_=h("Windscreen",Ii.replace("pt*2.-1.,0.,1.","pt*2.-1.,1.,1."),Bs),y=h("Lens",Ii,zs),tracking=h("Chase lens",Ii,RallyStage.chaseLens),b=h("Forest edge",Rs,Cs),S=[u,b,f,d,p,g,m,_,y,tracking],M=(x,L)=>t.uniformMatrix4fv(x,!1,L);let probePrograms=[u,b,f,d,p];function I(x,which=S){for(let{p:L,u:E}of which){t.useProgram(L);for(let R of["eye","info","drive","plane"])E[R]&&t.uniform4fv(E[R],x[R]);if(E.vSun)M(E.vSun,solar.matrix);
 if(E.vCarSun)exterior.cast(E,x);
 if(E.flare){
  const station=x.s<518?303:x.s<1140?732:1548;
@@ -8808,7 +9011,7 @@ const plantBounds=Je.map((W,A)=>{
  return {sizes,pages};
 });
 let Ct=e["ranges.json"],Le=cockpit.groups,$e=x=>t.activeTexture(t.TEXTURE0+c.indexOf(x));function at(x,L=!1,E=!1){$e(x);let R=t.createTexture();t.bindTexture(U,R);for(let P of[t.TEXTURE_WRAP_S,t.TEXTURE_WRAP_T])t.texParameteri(U,P,E?t.REPEAT:t.CLAMP_TO_EDGE);return t.texParameteri(U,t.TEXTURE_MIN_FILTER,L?t.LINEAR_MIPMAP_LINEAR:t.LINEAR),t.texParameteri(U,t.TEXTURE_MAG_FILTER,t.LINEAR),R}const textures={...An,...extra};if(RallyStage.sedan.paint)textures.livery=RallyStage.sedan.paint;
-for(let[x,L]of Object.entries(textures)){let E=e[L];at(x,!0,!0),t.texImage2D(U,0,t.RGBA,t.RGBA,t.UNSIGNED_BYTE,E),n&&["trees","asphalt","bark","soil","flock","roadScan","groundMap","shingleMap","rockMap","fibre","grit"].includes(x)&&!s&&t.texParameterf(U,n.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,t.getParameter(n.MAX_TEXTURE_MAX_ANISOTROPY_EXT))),t.generateMipmap(U)}
+for(let[x,L]of Object.entries(textures)){let E=e[L];at(x,!0,!0),t.texImage2D(U,0,t.RGBA,t.RGBA,t.UNSIGNED_BYTE,E),n&&["trees","asphalt","bark","soil","flock","roadScan","groundMap","shingleMap","rockMap","fibre","grit","livery"].includes(x)&&!s&&t.texParameterf(U,n.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(x==="livery"?8:4,t.getParameter(n.MAX_TEXTURE_MAX_ANISOTROPY_EXT))),t.generateMipmap(U)}
 for(const file of new Set(Object.values(textures)))e[file].close();
 const solar=RallyStage.makeSun(t,terrain,l,$e,h,Ci,Is,Ct,ce,Ve,Je,be,src=>{
  t.bindBuffer(w,He);t.bufferSubData(w,0,src);
@@ -8816,13 +9019,13 @@ const solar=RallyStage.makeSun(t,terrain,l,$e,h,Ci,Is,Ct,ce,Ve,Je,be,src=>{
 },landscape);
 const exterior=RallyStage.makeVehicle(t,e[RallyStage.sedan.file],terrain,l,$e,h);
 function Ge(x,L=!0,E=!1){let R=at(x,E),P=t.createFramebuffer(),sampleDepth=x==="frameTex",A=sampleDepth?null:L?t.createRenderbuffer():null,N=0,z=0;
-let depthMap=null,msaa=null,msaaColor=null,msaaDepth=null,msaaCount=0,msaaW=0,msaaH=0,msaaDrawing=false;
+let depthMap=null,msaa=null,msaaColor=null,msaaDepth=null,msaaCount=0,msaaW=0,msaaH=0,msaaDrawing=false,msaaDepthOK=false,msaaNeedDepth=false;
 function prepMsaa(){
  if(!sampleDepth||msaaW===N&&msaaH===z)return;
  msaaW=N;msaaH=z;
  const format=hdr?t.RGBA16F:t.RGBA8;
  const number=rallyMsaaSamples(t,format,N,z,s,o);
- if(!number){msaaCount=0;return;}
+ if(!number){msaaCount=0;msaaDepthOK=false;return;}
  if(!msaa){msaa=t.createFramebuffer();msaaColor=t.createRenderbuffer();msaaDepth=t.createRenderbuffer();}
  t.bindFramebuffer(t.FRAMEBUFFER,msaa);
  t.bindRenderbuffer(t.RENDERBUFFER,msaaColor);
@@ -8832,12 +9035,13 @@ function prepMsaa(){
  t.renderbufferStorageMultisample(t.RENDERBUFFER,number,t.DEPTH_COMPONENT24,N,z);
  t.framebufferRenderbuffer(t.FRAMEBUFFER,t.DEPTH_ATTACHMENT,t.RENDERBUFFER,msaaDepth);
  msaaCount=t.checkFramebufferStatus(t.FRAMEBUFFER)===t.FRAMEBUFFER_COMPLETE?number:0;
- msaaW=N;msaaH=z;t.bindFramebuffer(t.FRAMEBUFFER,P);
+ msaaW=N;msaaH=z;t.bindFramebuffer(t.FRAMEBUFFER,P);msaaDepthOK=msaaCount>0&&rallyChaseDepthResolve(t,msaa,P,N,z);
 }
 function resolve(){
  if(!msaaDrawing)return;msaaDrawing=false;
  t.bindFramebuffer(t.READ_FRAMEBUFFER,msaa);t.bindFramebuffer(t.DRAW_FRAMEBUFFER,P);
  t.blitFramebuffer(0,0,N,z,0,0,N,z,t.COLOR_BUFFER_BIT,t.NEAREST);
+ if(msaaNeedDepth)t.blitFramebuffer(0,0,N,z,0,0,N,z,t.DEPTH_BUFFER_BIT,t.NEAREST);
  t.bindFramebuffer(t.FRAMEBUFFER,P);
 }
 if(sampleDepth){
@@ -8848,15 +9052,16 @@ if(sampleDepth){
 function attachDepth(){
  $e("sceneDepth");t.bindTexture(U,depthMap);t.texImage2D(U,0,t.DEPTH_COMPONENT24,N,z,0,t.DEPTH_COMPONENT,t.UNSIGNED_INT,null);
  t.framebufferTexture2D(t.FRAMEBUFFER,t.DEPTH_ATTACHMENT,U,depthMap,0);
-}function Z(W,j){if(!(W===N&&j===z)&&(N=W,z=j,$e(x),t.texImage2D(U,0,hdr&&rallyHdrTargets.has(x)?t.RGBA16F:t.RGBA8,N,z,0,t.RGBA,hdr&&rallyHdrTargets.has(x)?t.HALF_FLOAT:t.UNSIGNED_BYTE,null),E&&t.generateMipmap(U),t.bindFramebuffer(t.FRAMEBUFFER,P),t.framebufferTexture2D(t.FRAMEBUFFER,t.COLOR_ATTACHMENT0,U,R,0),sampleDepth&&attachDepth(),A&&(t.bindRenderbuffer(t.RENDERBUFFER,A),t.renderbufferStorage(t.RENDERBUFFER,t.DEPTH_COMPONENT24,N,z),t.framebufferRenderbuffer(t.FRAMEBUFFER,t.DEPTH_ATTACHMENT,t.RENDERBUFFER,A)),t.checkFramebufferStatus(t.FRAMEBUFFER)!==t.FRAMEBUFFER_COMPLETE))throw Error("Could not allocate "+x)}function de(W=0,j=!0,multi=!1){if(multi)prepMsaa();msaaDrawing=multi&&msaaCount>0;t.bindFramebuffer(t.FRAMEBUFFER,msaaDrawing?msaa:P),t.viewport(0,0,N,z),j&&(t.clearColor(W,W,0,0),t.clear(t.COLOR_BUFFER_BIT|(A||sampleDepth?t.DEPTH_BUFFER_BIT:0)))}function ht(){resolve();$e(x),t.generateMipmap(U)}return{resize:Z,use:de,filter:ht,get samples(){return msaaCount}}}let It=Ge("outsideTex"),Qe=Ge("mirrorTex",!0,!0),Un=Ge("probe",!0,!0),UnB=Ge("oldProbe",!0,!0),UnC=Ge("probeScratch",!0,!0),cabinAtlas=Ge("cabinProbe",!0,!0),Nn=Ge("frameTex",!0,!0),Fn=Ge("drops",!1,!0),Ni=Ge("wiperTex");at("displayTex",!0);let Jt=document.createElement("canvas");Jt.width=384,Jt.height=192;let Q=Jt.getContext("2d",{alpha:!1}),Fi="";function Js(x){if(activeCockpitVariant){const car=activeCockpitVariant,gear=x.gear<0?"R":String(x.gear),speed=Math.round(Math.abs(x.vel)*3.6),rpm=Math.max(0,Math.round((x.rpm||0)/125)*125),vkey=car+"/"+gear+"/"+Math.round(speed/2)+"/"+rpm;if(vkey===Fi)return;Fi=vkey;
+}function Z(W,j){if(!(W===N&&j===z)&&(N=W,z=j,$e(x),t.texImage2D(U,0,hdr&&rallyHdrTargets.has(x)?t.RGBA16F:t.RGBA8,N,z,0,t.RGBA,hdr&&rallyHdrTargets.has(x)?t.HALF_FLOAT:t.UNSIGNED_BYTE,null),E&&t.generateMipmap(U),t.bindFramebuffer(t.FRAMEBUFFER,P),t.framebufferTexture2D(t.FRAMEBUFFER,t.COLOR_ATTACHMENT0,U,R,0),sampleDepth&&attachDepth(),A&&(t.bindRenderbuffer(t.RENDERBUFFER,A),t.renderbufferStorage(t.RENDERBUFFER,t.DEPTH_COMPONENT24,N,z),t.framebufferRenderbuffer(t.FRAMEBUFFER,t.DEPTH_ATTACHMENT,t.RENDERBUFFER,A)),t.checkFramebufferStatus(t.FRAMEBUFFER)!==t.FRAMEBUFFER_COMPLETE))throw Error("Could not allocate "+x)}function de(W=0,j=!0,multi=!1,needsDepth=!1){if(multi)prepMsaa();msaaNeedDepth=needsDepth;msaaDrawing=multi&&msaaCount>0&&(!needsDepth||msaaDepthOK);t.bindFramebuffer(t.FRAMEBUFFER,msaaDrawing?msaa:P),t.viewport(0,0,N,z),j&&(t.clearColor(W,W,0,0),t.clear(t.COLOR_BUFFER_BIT|(A||sampleDepth?t.DEPTH_BUFFER_BIT:0)))}function ht(){resolve();$e(x),t.generateMipmap(U)}return{resize:Z,use:de,filter:ht,get samples(){return msaaCount},get chaseSamples(){return msaaDepthOK?msaaCount:0}}}let It=Ge("outsideTex"),Qe=Ge("mirrorTex",!0,!0),Un=Ge("probe",!0,!0),UnB=Ge("oldProbe",!0,!0),UnC=Ge("probeScratch",!0,!0),cabinAtlas=Ge("cabinProbe",!0,!0),Nn=Ge("frameTex",!0,!0),Fn=Ge("drops",!1,!0),Ni=Ge("wiperTex");at("displayTex",!0);let Jt=document.createElement("canvas");Jt.width=384,Jt.height=192;let Q=Jt.getContext("2d",{alpha:!1}),Fi="";function Js(x){if(activeCockpitVariant){const car=activeCockpitVariant,gear=x.gear<0?"R":String(x.gear),speed=Math.round(Math.abs(x.vel)*3.6),rpm=Math.max(0,Math.round((x.rpm||0)/125)*125),vkey=car+"/"+gear+"/"+Math.round(speed/2)+"/"+rpm;if(vkey===Fi)return;Fi=vkey;
  const accent=car==="i20"?"#4ec0ee":car==="gr"?"#df4144":"#f4e6d7",ink="#dbe5ed";
  Q.fillStyle="#172128";Q.fillRect(0,0,384,192);Q.fillStyle="#252f38";Q.fillRect(0,0,384,28);Q.textAlign="left";Q.font="bold 21px monospace";Q.fillStyle=accent;Q.fillText(car==="i20"?"WRC  /  I20":car==="gr"?"RALLY1  /  GR":"PEGASUS  /  A3",12,23);
  Q.font="bold 128px monospace";Q.fillStyle=ink;Q.fillText(gear,16,153);Q.font="bold 68px monospace";Q.fillText(String(speed).padStart(2,"0"),150,101);Q.font="bold 24px monospace";Q.fillStyle="#93a5b0";Q.fillText("KM/H",285,101);Q.font="bold 32px monospace";Q.fillStyle=ink;Q.fillText(String(rpm),151,147);Q.font="bold 19px monospace";Q.fillText("RPM",294,147);
  for(let k=0;k<14;k++){Q.fillStyle=rpm/9000*14>k?(k>10?"#ee4d48":k>7?"#ffc44e":accent):"#35434c";Q.fillRect(10+k*26,168,22,13)}
  $e("displayTex");t.texImage2D(U,0,t.RGBA,t.RGBA,t.UNSIGNED_BYTE,Jt);t.generateMipmap(U);return}
- let L=x.s>350?"89":"88",E=x.s>400?"104":"103",R=x.gear+"-"+L+E;if(R===Fi)return;Fi=R,Q.fillStyle="#20272f",Q.fillRect(0,0,384,192),Q.textAlign="left",Q.font="bold 196px monospace",Q.fillStyle="#bed1d9",Q.strokeStyle=Q.fillStyle,Q.lineWidth=6,Q.lineJoin="round";let P=x.gear<0?"R":x.gear;Q.fillText(P,10,166),Q.strokeText(P,10,166);for(let[A,N,z]of[[L,"H\u2082O",4],[E,"OIL",99]])Q.fillStyle="#47535f",Q.fillRect(167,z,216,29),Q.textAlign="left",Q.font="bold 25px monospace",Q.fillStyle="#94a8b8",Q.fillText(N,176,z+24),Q.textAlign="right",Q.font="bold 58px monospace",Q.fillStyle="#bdd0dc",Q.fillText(A,370,z+83);$e("displayTex"),t.texImage2D(U,0,t.RGBA,t.RGBA,t.UNSIGNED_BYTE,Jt),t.generateMipmap(U)}let ot,lt,renderW,renderH,resolution=rallyResolutionStep(null,0,o,s),On=resolution.scale,Bn=0,We=s?96:o?128:192,wing=Math.min(We,160);for(let a of [Un,UnB,UnC])a.resize(We*6,We);cabinAtlas.resize(wing*6,wing);const dryDrops=At===RallyStage.dryRain;
+ let L=x.s>350?"89":"88",E=x.s>400?"104":"103",R=x.gear+"-"+L+E;if(R===Fi)return;Fi=R,Q.fillStyle="#20272f",Q.fillRect(0,0,384,192),Q.textAlign="left",Q.font="bold 196px monospace",Q.fillStyle="#bed1d9",Q.strokeStyle=Q.fillStyle,Q.lineWidth=6,Q.lineJoin="round";let P=x.gear<0?"R":x.gear;Q.fillText(P,10,166),Q.strokeText(P,10,166);for(let[A,N,z]of[[L,"H\u2082O",4],[E,"OIL",99]])Q.fillStyle="#47535f",Q.fillRect(167,z,216,29),Q.textAlign="left",Q.font="bold 25px monospace",Q.fillStyle="#94a8b8",Q.fillText(N,176,z+24),Q.textAlign="right",Q.font="bold 58px monospace",Q.fillStyle="#bdd0dc",Q.fillText(A,370,z+83);$e("displayTex"),t.texImage2D(U,0,t.RGBA,t.RGBA,t.UNSIGNED_BYTE,Jt),t.generateMipmap(U)}let ot,lt,renderW,renderH,preferSharp=new URLSearchParams(location.search).get("graphics")==="sharp",resolution=rallyResolutionStep(null,0,o,s,preferSharp),On=resolution.scale,Bn=0,We=s?96:o?128:192,wing=Math.min(We,160);for(let a of [Un,UnB,UnC])a.resize(We*6,We);cabinAtlas.resize(wing*6,wing);const dryDrops=At===RallyStage.dryRain;
 if(dryDrops){Fn.resize(1,1);Fn.use(.5);Fn.filter();}function $t(){
- const b=rallyPixelBudget(innerWidth,innerHeight,devicePixelRatio,s,o,a,On);
+ let b=rallyPixelBudget(innerWidth,innerHeight,devicePixelRatio,s,o,a,On);
+ if(resolution.msaa)b=rallyPreserveMsaaBudget(t,hdr?t.RGBA16F:t.RGBA8,b,s,o);
  if(r.width!==b.outputW)r.width=b.outputW;if(r.height!==b.outputH)r.height=b.outputH;
  ot=b.outputW;lt=b.outputH;renderW=b.sceneW;renderH=b.sceneH;
  const L=Math.max(1,Math.floor(renderW*(s?.724:1))),E=Math.max(1,Math.floor(renderH*(s?.724:1)));
@@ -9010,7 +9215,7 @@ let photoExposure=null;const syncYielding=RallyBarriers.propRenderer(t,earthVBO,
  if(x.chase){
   exterior.prepare(x);advanceProbe(x,cut||!je?.chase);
   if(!terrain||["fir","wal","swe","alp"].includes(terrain.typ)){Qe.use();kn(x,x.mirror,2);Qe.filter()}
-  Nn.use();kn(x,x.world,0);exterior.paint(x,solar.matrix,cut||!je?.chase);
+  Nn.use(0,!0,resolution.msaa,!0);kn(x,x.world,0);exterior.paint(x,solar.matrix,cut||!je?.chase);
  }else{
  Js(x);captureCabin(x);
  advanceProbe(x,cut||!!je?.chase);if(!terrain||["fir","wal","swe","alp"].includes(terrain.typ)){Qe.use();kn(x,x.mirror,2);Qe.filter()}
@@ -9026,7 +9231,7 @@ let photoExposure=null;const syncYielding=RallyBarriers.propRenderer(t,earthVBO,
  const focus=photoFocusDepth(x),blur=Math.max(1.25,Math.min(l?3.1:5.2,Math.min(ot,lt)*.008));
  t.useProgram(output.p);
  t.uniform4f(output.u.photoOptics,Math.pow(2,photoExposure.ev/2.2),night?1:0,focus,blur);
- zn(output);je=x;Bn++;}return{paint:js,cpu:s,resize:$t,scale(x){On!==x&&(On=x,resolution={...resolution,scale:x},$t())},observe(ms){const next=rallyResolutionStep(resolution,ms,o,s);resolution=next;if(On!==next.scale){On=next.scale;$t()}},error:()=>t.getError(),get stats(){return{width:ot,height:lt,renderWidth:renderW,renderHeight:renderH,renderScale:On,msaa:resolution.msaa?Nn.samples:0,cpu:s,hdr,probes:Bn,drops:At.beads.length}}}}// The original no-metadata Fir Pass intentionally keeps its V7 mix bit for bit.
+ zn(output);je=x;Bn++;}return{paint:js,cpu:s,resize:$t,scale(x){On!==x&&(On=x,resolution={...resolution,scale:x},$t())},observe(ms){const next=rallyResolutionStep(resolution,ms,o,s,preferSharp),changed=next.msaa!==resolution.msaa;if(changed&&!next.msaa)next.scale=Math.min(next.scale,Math.round(100*renderW/Math.max(1,ot))/100);resolution=next;if(On!==next.scale||changed){On=next.scale;$t()}},error:()=>t.getError(),get stats(){return{width:ot,height:lt,renderWidth:renderW,renderHeight:renderH,renderScale:On,msaa:resolution.msaa?(je?.chase?Nn.chaseSamples:Nn.samples):0,cpu:s,hdr,probes:Bn,drops:At.beads.length}}}}// The original no-metadata Fir Pass intentionally keeps its V7 mix bit for bit.
 function rallyStageTyres(stage,d){
  if(!stage||stage.typ==='fir'||typeof RallyStage==='undefined')return null;
  const m=RallyStage.surface(stage,Number.isFinite(d)?d:0);

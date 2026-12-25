@@ -4,7 +4,7 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V47 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V48 · Desktop and mobile
 
 Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to the driver or behind-driver cockpit view fitted to the selected car.
 
@@ -27,6 +27,16 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V48 · Exterior anti-aliasing and richer ground materials
+
+- Compatible HDR multisampled geometry in chase as well as cockpit, color/coverage-aware fallback, and steadier reflected highlights. Automatic frame-time budgeting; [sharp-priority desktop mode](https://fir-pass-rally.benclawbot.chatgpt.site/?graphics=sharp).
+- More clearly resolved road aggregate, tyre-bed marks, snow grooves and rough shoulders, while preserving smooth puddle reflections.
+- Less aggressive low-speed chase motion blur. V47 handling unchanged.
+
+![Matched actual V47/V48 exterior chase renders](docs/v48-qa/chase-comparison.jpg)
+
+[Native validation, performance and material audit](docs/v48-qa/exterior-and-ground.md).
 
 ### V47 · Higher-resolution adaptive rendering and cockpit anti-aliasing
 

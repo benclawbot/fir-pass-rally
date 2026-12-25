@@ -122,8 +122,22 @@ void main(){
  float variation=clamp(.5+(large.r-.48)*1.73+(large.b-.47)*.73,.0,1.);
  float broken=.63*large.g+.37*rough.r;
  vec2 st=P.xy*${glFloat(scale)}+.15*large.rb;
- vec3 scan=texture(roadScan,st,-.32).rgb;
- vec3 chips=texture(roadScan,mat2(.481,.873,-.873,.481)*st*.472+.076*rough.rg,-.41).rgb;
+ // The 1K scan packs tangent normals in RB and photographed albedo/AO in
+ // G. Retain the small grain at its true mip; the independent, larger
+ // material lobe resolves groups of stones, rather than magnifying noise.
+ // World metres anchor both scales. Packed snow follows the route instead
+ // of painting crosswise lines on corners. Continuous phase breaks tiling.
+ vec3 scan=texture(roadScan,st).rgb;
+ const mat2 chipBasis=mat2(.481,.877,-.877,.481);
+ vec2 chipUV=${k==="swe"?"p*vec2(.32,.156)":"chipBasis*P.xy*"+({fir:".148",fin:".176",por:".185",sar:".143",wal:".16",ger:".145",alp:".161"}[k])};
+ chipUV+=vec2(.17,.419)+.19*large.gb+.055*rough.rg;
+ vec3 chips=texture(roadScan,chipUV).rgb;
+ // Projected metres per pixel. Keep coverage continuous as a road changes
+ // angle or resolution; do not sharpen an unresolved distant surface.
+ vec2 mdx=dFdx(p),mdy=dFdy(p);
+ float footprintM=max(length(mdx),length(mdy));
+ float visibleStone=1.-smoothstep(.026,.129,footprintM);
+ float visibleBeds=1.-smoothstep(.068,.235,footprintM);
  float grain=.71*scan.g+.29*chips.g;
  vec3 chippings=texture(shingleMap,P.xy*.294+.041*rough.rg,-.3).rgb;
  float scatter=luminance(chippings)*1.32;
@@ -187,9 +201,90 @@ void main(){
  water=max(water,.985*puddle);
  smoothFilm=mix(smoothFilm,.985,puddle);
  `:""}
- // Normal-map gradients and the diffuse cavity response survive grazing
- // angles via hardware anisotropy. Shadow taps use the geometric normal.
- vec2 bump=(scan.rb-.5)*.93+(chips.rb-.5)*.46;
+ // Embedded chips, recessed binder and tyre-swept beds are different
+ // responses of this stage's mineral scan. There is no animated noise,
+ // extra texture read, new geometry, or distant negative-LOD sharpening.
+ float drySolid=${k==="wal"?"(1.-ford)*(1.-puddle)*(1.-.48*smoothFilm)":raining?"(1.-puddle)*(1.-.48*smoothFilm)":k==="alp"?"(1.-.57*crust)":k==="swe"?"(1.-.45*C.g)":"1."};
+ if(visibleBeds>.001 && drySolid>.001){
+ float contactBed=clamp(.61*rut+.37*swept+.08*threads,0.,1.);
+ float stoneField=chips.g-.5;
+ float stoneLift=smoothstep(.010,.112,stoneField);
+ float cavity=smoothstep(.014,.115,-stoneField);
+ float meso=visibleBeds*(stoneLift-${k==="swe"?".73":".78"}*cavity);
+ // Resolved angular grains: jittered size, orientation and occupancy within
+ // metre-anchored cells. Only an occasional coarse inclusion is rendered;
+ // the scanned surface (not a noise field) still supplies continuous texture.
+ // Both sides of the shallow facet and its contact edge integrate out with
+ // pixel footprint; no flashing subpixel stones at the horizon.
+ const float grainCells=${k==="fir"||k==="ger"||k==="alp"?"10.4":k==="swe"?"5.7":k==="sar"?"4.8":"6.3"};
+ vec2 grid=mat2(.9397,.342,-.342,.9397)*P.xy*grainCells;
+ vec2 id=floor(grid);
+ vec3 h=fract(vec3(id.xyx)*vec3(.1031,.1030,.0973));
+ h+=dot(h,h.yxz+33.33);h=fract((h.xxy+h.yzz)*h.zyx);
+ vec2 q=fract(grid)-(.26+.48*h.xy);
+ // A sheared, chamfered profile avoids equal-sized round dots.
+ q.x+=(h.z-.5)*1.12*q.y;
+ vec2 rockHalf=vec2(.104+.105*h.z,.058+.079*h.x);
+ float rockDist=max(max(abs(q.x)-rockHalf.x,abs(q.y)-rockHalf.y),
+                    .73*abs(q.x)+.73*abs(q.y)-.66*(rockHalf.x+rockHalf.y));
+ float coverage=clamp(footprintM*grainCells*.64,.013,.39);
+ float grainA=1.-smoothstep(-coverage,coverage,rockDist);
+ float rockPop=(1.-smoothstep(.17,.68,footprintM*grainCells))*smoothstep(.28,.81,h.y);
+ float litFacet=smoothstep(-.06-coverage,.037+coverage,q.x*.76+q.y*.57+.055*(h.x-.5));
+ float smallGrain=grainA*rockPop*(litFacet*1.03-.20);
+ ${k==="fir"||k==="alp"||k==="ger"||k==="por"?`
+ // Open, shallow, branching weather fractures only in select stretches of
+ // exposed tar. Finite, irregular lengths; no uniform road-width stripes.
+ float atY=p.y*.081+2.37;
+ float bend=.44*sin(atY*.81+.54*sin(atY*1.71))+.16*(rough.r-.5)+.055*(streak.g-.5);
+ float trunk=p.x-.53-1.18*sin(atY*.276)+bend;
+ float leg=trunk-.23-.21*sin(atY*2.73);
+ float lineW=clamp(footprintM*1.23,.002,.11);
+ float crack=1.-smoothstep(.010,.025+.70*lineW,abs(trunk));
+ crack=max(crack,(1.-smoothstep(.005,.014+.60*lineW,abs(leg)))*smoothstep(.49,.78,rough.b));
+ float paved=${k==="por"?"black":k==="ger"?"smoothstep(.38,.63,C.g+.15*(rough.g-.49))":k==="alp"?"1.-crust":"1."};
+ float fissure=crack*smoothstep(.47,.72,large.b+.15*(rough.r-.5))*visibleBeds*drySolid*paved;
+ c*=1.-.51*fissure;
+ `:""}
+ ${k==="swe"?`
+ // Snow breaks into rounded crumbs between the polished lanes. Crumb
+ // shadows are blue-grey, not black pinholes; compacted tracks stay quiet.
+ float crustRelief=visibleStone*(.49+.43*(1.-contactBed));
+ c*=1.+drySolid*crustRelief*(.16*meso+.15*(scan.g-.5)+.18*smallGrain);
+ `:gravel?`
+ // Compression pushes angular stones into the bed. Broken aggregate accumulates
+ // beside and between the ruts, instead of a flat layer of photographic grain.
+ float shoulderStone=clamp(.37+.63*(1.-contactBed)+.25*deposits,0.,1.);
+ c*=1.+drySolid*(meso*(.31+.33*shoulderStone)+visibleStone*(scan.g-.5)*.57+(.26+.60*shoulderStone)*smallGrain${k==="por"?"*(1.-.72*black)":""});
+ `:`
+ // Weathered paving reads as dark binder interrupted by exposed mineral
+ // facets, not white speckle. The tyre-polished bands retain less relief.
+ float hardRelief=(.78+.22*(1.-contactBed))*drySolid;
+ ${k==="ger"?"hardRelief*=mix(.33,.63,smoothstep(.38,.63,C.g+.15*(rough.g-.49)));":""}
+ // The two swept contact paths compact aggregate against a crumbly rim.
+ // Irregular lengths and varying lateral sweep avoid painted-on tyre stripes.
+ float shoulder=1.-smoothstep(.019,.071+footprintM,abs(band-.182-.046*(streak.r-.5)));
+ float patchWear=smoothstep(.30,.66,.49*rough.r+.32*large.b+.24*streak.g);
+ float worn=(.15+.85*patchWear)*visibleBeds*(.14*shoulder-.155*contactBed);
+ c*=1.+hardRelief*(.73*meso+.54*visibleStone*(scan.g-.5)+.61*smallGrain+worn);
+ `}
+ ${raining?`
+ // Thin film breaks over protruding aggregate, but a standing puddle
+ // carries its own smooth, uninterrupted mirror all the way across.
+ water*=1.-.41*visibleStone*stoneLift*drySolid;
+ `:""}
+ }
+ // Restore packed normals to world XY after rotating the texture lookup.
+ // Lighting/shadow and the puddle mirror retain the geometric normal.
+ ${k==="swe"?`
+ // The normal of the packed snow grooves follows the road's own tangent
+ // basis too. Use the full Jacobian; heading and camber can change along it.
+ float uvDet=mdx.x*mdy.y-mdx.y*mdy.x;
+ vec2 roadX=(dFdx(P.xy)*mdy.y-dFdy(P.xy)*mdx.y)*sign(uvDet);
+ roadX/=max(length(roadX),.000001);
+ vec2 coarseNormal=mat2(roadX,vec2(-roadX.y,roadX.x))*(chips.rb-.5);`:
+ "vec2 coarseNormal=transpose(chipBasis)*(chips.rb-.5);"}
+ vec2 bump=(scan.rb-.5)*(.77+.23*visibleStone)+coarseNormal*(.34+.56*visibleStone*drySolid);
  vec3 micro=normalize(n+vec3(bump*(1.-.938*smoothFilm),0.));
  float shadow=sceneryVisibility(P,n,passKind);
  c=sceneryDiffuse(c,incident(P,micro,shadow,.16));

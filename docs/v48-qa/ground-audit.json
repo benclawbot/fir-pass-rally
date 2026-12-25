@@ -1,0 +1,103 @@
+{
+  "baseline": "ed29a653a14e22d19a97d2724770d58de98ec332",
+  "mode": "actual GLES3 llvmpipe, final SDR framebuffer, isolated material change",
+  "stages": {
+    "fir": {
+      "nativePassed": true,
+      "dimensions": [
+        960,
+        540
+      ]
+    },
+    "ouninpohja": {
+      "nativePassed": true,
+      "dimensions": [
+        640,
+        360
+      ]
+    },
+    "fafe": {
+      "nativePassed": true,
+      "dimensions": [
+        640,
+        360
+      ]
+    },
+    "monte-lerno": {
+      "nativePassed": true,
+      "dimensions": [
+        640,
+        360
+      ]
+    },
+    "turini-entrevaux": {
+      "nativePassed": true,
+      "dimensions": [
+        640,
+        360
+      ]
+    },
+    "vargasen": {
+      "nativePassed": true,
+      "dimensions": [
+        640,
+        360
+      ]
+    },
+    "panzerplatte": {
+      "nativePassed": true,
+      "dimensions": [
+        640,
+        360
+      ]
+    },
+    "sweet-lamb": {
+      "nativePassed": true,
+      "dimensions": [
+        640,
+        360
+      ]
+    }
+  },
+  "roi": {
+    "near-left-road": {
+      "xywh": [
+        205,
+        451,
+        81,
+        52
+      ],
+      "beforeHighpassStd": 2.8626,
+      "afterHighpassStd": 3.7056,
+      "afterBeforeRatio": 1.294,
+      "meanAbsDiffU8": 2.0136,
+      "maxAbsDiffU8": 33.0
+    },
+    "near-right-road": {
+      "xywh": [
+        638,
+        416,
+        65,
+        80
+      ],
+      "beforeHighpassStd": 2.2163,
+      "afterHighpassStd": 3.265,
+      "afterBeforeRatio": 1.473,
+      "meanAbsDiffU8": 2.0274,
+      "maxAbsDiffU8": 33.0
+    },
+    "sky-in-puddle": {
+      "xywh": [
+        520,
+        164,
+        26,
+        14
+      ],
+      "beforeHighpassStd": 3.7126,
+      "afterHighpassStd": 3.7135,
+      "afterBeforeRatio": 1.0,
+      "meanAbsDiffU8": 0.0348,
+      "maxAbsDiffU8": 1.0
+    }
+  }
+}

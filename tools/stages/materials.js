@@ -80,6 +80,15 @@ function terrainMaterial(k){
    c*=.80+.35*detailLum+.17*broad;
    c=mix(c,landSample*vec3(.91,1.13,.88)*(.68+.28*detailLum),.24*turfMask*(1.-steep));
   `}
+  // Preserve individual leaf edges, mineral clusters and clumps at the near
+  // verge, where the earlier wide colour blends lost their local contrast.
+  // Reuse the two independently oriented scans above. No screen-space noise,
+  // negative mip bias, or additional fragment fetch is involved.
+  vec2 grdX=dFdx(P.xy),grdY=dFdy(P.xy);
+  float bankCoverage=1.-smoothstep(.030,.162,max(length(grdX),length(grdY)));
+  float mineral=luminance(clods);
+  float actualEdge=clamp((detailLum-coarse)*1.17+(mineral-.37)*(.24+.32*exposed),-.28,.38);
+  c*=1.+bankCoverage*actualEdge*${k==="swe"?".29":k==="fir"?".91":k==="alp"?".54":".72"};
   // Relief from the actual filtered scan height response, evaluated in the
   // surface tangent plane. Smooth shoulder with distance; no displaced road,
   // new collision or noisy screen-space normals. Near per-pixel rock/soil

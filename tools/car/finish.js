@@ -4,12 +4,12 @@ const vehicleVS=`#version 300 es
 precision highp float;
 layout(location=0) in vec3 vertex;
 layout(location=1) in vec4 normal;
-out float irradiance;
+centroid out float irradiance;
 layout(location=3) in vec2 liveryUV;
-out vec2 paintUV;
+centroid out vec2 paintUV;
 layout(location=2) in vec4 paint;
 uniform mat4 vp,body,wheel0,wheel1,wheel2,wheel3;
-out vec3 P,N,C,rest;
+centroid out vec3 P,N,C,rest;
 flat out int part;
 void main(){
  int code=int(paint.a*255.+.5);
@@ -70,12 +70,12 @@ function vehicleFS(k){
  `:"";
  return `#version 300 es
 precision highp float;
-in float irradiance;
-in vec2 paintUV;
+centroid in float irradiance;
+centroid in vec2 paintUV;
 uniform sampler2D livery;
 uniform sampler2D probe,oldProbe;
 uniform vec4 probeBlend,previousOrigin,currentOrigin;
-in vec3 P,N,C,rest;
+centroid in vec3 P,N,C,rest;
 flat in int part;
 uniform vec4 eye,info,state;
 uniform sampler2D grit;
@@ -125,9 +125,9 @@ vec3 garageSample(sampler2D tex,vec3 centre,vec3 dir,float level){
  float travel=max(.15,sqrt(max(.04,radius*radius-dot(off,off)+d*d))-d);
  return textureLod(tex,garageProbeCoord(off+dir*travel,level,probeBlend.y),level).rgb;
 }
-vec3 localIBL(vec3 dir,float rough){
+vec3 localIBL(vec3 dir,float rough,float pixelMip){
  if(probeBlend.y<1.)return tourLandscape(dir);
- float level=.45+rough*3.25+probeBlend.w;
+ float level=max(.45+rough*3.25+probeBlend.w,pixelMip);
  level=min(level,4.);
  vec3 a=garageSample(oldProbe,previousOrigin.xyz,dir,level);
  vec3 b=garageSample(probe,currentOrigin.xyz,dir,level);
@@ -152,6 +152,10 @@ void main(){
  if(dot(n,V)<0.)n=-n;
  float nV=max(.035,dot(n,V));
  vec3 R=reflect(-V,n),H=normalize(V+sunlight);
+ // Match the filtered world-probe footprint to the pixel's reflection ray.
+ // Keep resolved paint highlights, but avoid sparkling at a curved seam.
+ float reflectedFootprint=max(length(dFdx(R)),length(dFdy(R)))*probeBlend.y*.30;
+ float reflectionMip=max(0.,log2(max(1.,reflectedFootprint)));
  float nL=max(dot(n,sunlight),0.),nH=max(dot(n,H),0.),vH=max(dot(V,H),.02);
  float sunShadow=shelter(P,n),selfShadow=carOcclusion(P+n*.008,.0026);
  float shade=sunShadow*selfShadow;
@@ -194,7 +198,7 @@ void main(){
  if(part==6||part==7)ao*=.52;
  // Keep diffuse/coat energies distinct: diffuse uses both sky and floor
  // bounce, whereas the glossy coat mirrors the REAL local scenery.
- vec3 env=linearColour(localIBL(R,rough));
+ vec3 env=linearColour(localIBL(R,filteredLobe(rough,n),reflectionMip));
  vec3 skyIrradiance=bodyHemisphere(normalize(vec3(.60*n.xy,.87+.06*n.z)));
  vec3 roadIrradiance=bodyHemisphere(normalize(vec3(.46*n.xy,-.82)));
  float skySide=smoothstep(-.79,.93,n.z);
@@ -222,7 +226,7 @@ void main(){
    // Use the same complete, parallax-corrected world probes at a finer mip
    // for the coat. Restore the compressed bright-sky range, without adding
    // a fixed color or a screen-space highlight to the livery.
-   vec3 coatEnv=linearColour(localIBL(R,clearRough*.64));
+   vec3 coatEnv=linearColour(localIBL(R,clearRough*.64,reflectionMip));
    float bright=max(coatEnv.r,max(coatEnv.g,coatEnv.b));
    #ifdef RALLY_HDR
    // The float probe already contains unclipped sky/sun radiance.
@@ -269,7 +273,7 @@ void main(){
    col+=vec3(2.85,.062,.019)*stopCell*stop;
    if(part==10)col+=state.y*vec3(.80,.84,.90);
    if(part==16)col+=vec3(${night?"1.5":wet?".27":".016"});
-   float fluting=smoothstep(.55,.93,sin(rest.x*470.))*(1.-smoothstep(.004,.022,fwidth(rest.x)));
+   float fluting=smoothstep(.55,.93,sin(rest.x*470.))*(1.-smoothstep(.0015,.008,fwidth(rest.x)));
    col+=fluting*.052*env;
  }else if(part==13)col+=albedo*${night?".23":".045"};
  // No camera-facing blue or amber night rim. A rim must come from a real

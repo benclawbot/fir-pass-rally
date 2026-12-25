@@ -1,0 +1,51 @@
+1883 actual draw/state commands; 31 MiB buffers; 960 540
+Native GLES: llvmpipe (LLVM 19.1.7, 256 bits) OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1
+linked 17 programs; 1883 commands without GL errors
+HDR environment peak 0.54296875 over-white pixels 0
+HDR colour peak 2.3671875 over-white pixels 79
+HDR cabin peak 0.0 over-white pixels 0
+1617 actual draw/state commands; 38 MiB buffers; 960 540
+Native GLES: llvmpipe (LLVM 19.1.7, 256 bits) OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1
+linked 17 programs; 1617 commands without GL errors
+HDR environment peak 2.0546875 over-white pixels 3377
+HDR colour peak 4.609375 over-white pixels 7100
+HDR cabin peak 0.0 over-white pixels 0
+1649 actual draw/state commands; 40 MiB buffers; 960 540
+Native GLES: llvmpipe (LLVM 19.1.7, 256 bits) OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1
+linked 17 programs; 1649 commands without GL errors
+HDR environment peak 7.28515625 over-white pixels 95389
+HDR colour peak 12.5703125 over-white pixels 99643
+HDR cabin peak 0.0 over-white pixels 0
+1625 actual draw/state commands; 34 MiB buffers; 960 540
+Native GLES: llvmpipe (LLVM 19.1.7, 256 bits) OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1
+linked 17 programs; 1625 commands without GL errors
+HDR environment peak 8.8671875 over-white pixels 98583
+HDR colour peak 11.2890625 over-white pixels 123756
+HDR cabin peak 0.0 over-white pixels 0
+1890 actual draw/state commands; 41 MiB buffers; 960 540
+Native GLES: llvmpipe (LLVM 19.1.7, 256 bits) OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1
+linked 17 programs; 1890 commands without GL errors
+HDR environment peak 1.82421875 over-white pixels 67
+HDR colour peak 60.59375 over-white pixels 3484
+HDR cabin peak 0.0 over-white pixels 0
+1855 actual draw/state commands; 40 MiB buffers; 960 540
+Native GLES: llvmpipe (LLVM 19.1.7, 256 bits) OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1
+linked 17 programs; 1855 commands without GL errors
+HDR environment peak 1.830078125 over-white pixels 3962
+HDR colour peak 2.21484375 over-white pixels 32520
+HDR cabin peak 0.0 over-white pixels 0
+1664 actual draw/state commands; 35 MiB buffers; 960 540
+Native GLES: llvmpipe (LLVM 19.1.7, 256 bits) OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1
+linked 17 programs; 1664 commands without GL errors
+HDR environment peak 1.033203125 over-white pixels 1
+HDR colour peak 2.8828125 over-white pixels 198
+HDR cabin peak 0.0 over-white pixels 0
+1695 actual draw/state commands; 37 MiB buffers; 960 540
+Native GLES: llvmpipe (LLVM 19.1.7, 256 bits) OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1
+linked 17 programs; 1695 commands without GL errors
+HDR environment peak 0.74365234375 over-white pixels 0
+HDR colour peak 1.48046875 over-white pixels 11
+HDR cabin peak 0.0 over-white pixels 0
+Final attenuated Panzerplatte concrete re-render: 17 linked programs; zero native GL errors.
+Mobile SDR chase fixture: 844×390; 17 linked programs; 1616 commands; zero native GL errors.
+Matched 1920×1080 Fir V47 and V48: 17 programs, zero GL errors. V48 scene 1931×1086 with actual four-sample MSAA color and depth resolve.

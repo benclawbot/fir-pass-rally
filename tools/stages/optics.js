@@ -75,13 +75,13 @@ void main(){
   c*=1.-.076*ao;
  }
  vec2 away=uv-vec2(.5,.57);
- float shutter=clamp(eye.w*.0054/max(z,2.8),0.,.038);
+ float shutter=clamp(abs(eye.w)*.0031/max(z,2.8),0.,.027);
  vec2 delta=away*shutter;
- if(cinematic==0&&shutter>.003&&frame.a>.83){
+ if(cinematic==0&&abs(eye.w)>9.&&shutter>.003&&frame.a>.83){
    vec4 a1=texture(frameTex,uv-delta*.53),b1=texture(frameTex,uv-delta*.242);
    vec4 a2=texture(frameTex,uv+delta*.45),b2=texture(frameTex,uv+delta*.246);
    vec3 v=(a1.rgb+b1.rgb+a2.rgb+b2.rgb)*.25;
-   c=mix(c,v,.566*min(min(a1.a,b1.a),min(a2.a,b2.a))*smoothstep(.002,.01,length(delta)));
+   c=mix(c,v,.44*min(min(a1.a,b1.a),min(a2.a,b2.a))*smoothstep(.002,.012,length(delta))*smoothstep(9.,29.,abs(eye.w)));
  }
  vec3 glow=textureLod(frameTex,uv,3.65).rgb;
  vec3 wide=textureLod(frameTex,uv,5.14).rgb;
