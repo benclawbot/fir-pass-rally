@@ -12,7 +12,7 @@ for(const id of ['works','a3','gr','i20']){
  let l=0,r=0;
  for(let k=0;k<n;k++){
   const i=24+k*stride,x=mesh.readFloatLE(i),y=mesh.readFloatLE(i+4),z=mesh.readFloatLE(i+8),tag=mesh[i+23]%32,cR=mesh[i+20],cG=mesh[i+21],cB=mesh[i+22];
-  const lamp=id==='works'?tag===9&&y<-2.12:tag===18&&y<-.9&&z>.65&&cR>Math.max(cG,cB)*1.2;
+  const lamp=id==='works'?tag===9&&y<-1.50&&z>.65:tag===18&&y<-.9&&z>.65&&cR>Math.max(cG,cB)*1.2;
   if(lamp){if(x<-.2)l++;if(x>.2)r++;}
  }
  assert(l>10&&r>10,id+' actual rear lamp vertices missing');

@@ -142,7 +142,7 @@ function rallyChaseDepthResolve(gl,msaa,target,w,h){
  return available;
 }
 function rallyCentroid(name,vertex,fragment){
- if(!["Forest floor","Foliage","Asphalt","Forest edge"].includes(name))return [vertex,fragment];
+ if(!["Foliage","Forest edge"].includes(name))return [vertex,fragment];
  // Interpolate inside covered pixels when chase MSAA is active; never
  // extrapolate tiny triangles into implausibly bright HDR fireflies.
  const v=vertex.replace(/^out (vec[234]|float) ([A-Za-z0-9_,]+);/gm,"centroid out $1 $2;");

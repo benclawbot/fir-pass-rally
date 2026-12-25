@@ -1,0 +1,12 @@
+{
+  "file": "subaru-f5f341ffb98a7f58.bin.gz",
+  "vertices": 131336,
+  "triangles": 234719,
+  "bytes": 2890312,
+  "sha256": "f5f341ffb98a7f587e771a19c5eb421e887674907bd8583e41fc2efde90822ee",
+  "paint": "subaru-paint-2d554dea599d3d8b.webp",
+  "paintSha": "2d554dea599d3d8bb63de17b480ea1d8c96764cf2b2214f8f03251c933c88794",
+  "track": 0.785,
+  "half": 1.275,
+  "radius": 0.339
+}

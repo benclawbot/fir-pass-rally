@@ -3,21 +3,19 @@
 function stageUI(){
  const current=RallyStage.active(),catalog=RallyStage.all,menu=V("stage-tour"),list=V("stage-list"),choose=V("stage-confirm");
  let picked=current,wasPaused=false,returnTo=null,listed=false;
- // First two values are fingerprints of this stage's real V43 renderer capture,
- // never concept art. Fir/Fin/Por/Ita/Alp/Swe/Deu/Wal use start stations
- // 250/440/1580/750/266/875/295/720 m in trace_stage.cjs. Replay capture times
- // are 14.2/6.5/14.2/6.5/chase/14.2/2.3/6.5 s. The final two values give the
+ // First two values are fingerprints of the actual V50 Subaru chase renders.
+ // The final two values give the
  // actual full-stage vertical range (metres) and 65 equally spaced z samples
  // from the physical driving road, normalized to 0–35. No pack fetch for browsing.
  const artwork={
-  "fir-pass":["d6be30879d49","3ba420520108",10,"clsjcbdffeddgkjhfeehjjjmrqmhdcgnvzytmiea659eijie82015afjmnmhb8aej"],
-  "ouninpohja":["c3e8f5c83ba9","24644df76801",22,"036aemjjkkkijd988a668bliknqtxsqnljkd99bdgjmpwwsqnlihhb876654579cf"],
-  "fafe":["c0e0a984802a","0774140eb190",43,"dgikllmnopomkjhgec9865421001368bdgikmpstuwxyzzzzywtqonmlkihgjfeed"],
-  "monte-lerno":["84a5e5fd6b3e","e6bb5b3a63c1",46,"47adgiknomkjhfdcbcdfimqtwxywvtqnljhfdc9766789bdeeb741001344579bei"],
-  "turini-entrevaux":["a0da510e0301","51ab73fe7f9c",159,"011233445566778899abbcddefghhiijjkklmmnopqqrrssstttuuvvvvwwxxxyyz"],
-  "vargasen":["b5a2c09c43a5","ab0fd334ec57",23,"0358bdfgjmpoligda74346789bdgnjkkkjheccdb99begijlortxzxvvtronmkhfd"],
-  "panzerplatte":["00c0b4e0bc8e","777ea2a7a126",14,"16bgjlmptvsnifdb95200269diouxxvtrpnkjklmptwxzzxsle96688888abbbcfk"],
-  "sweet-lamb":["2553b725d738","3cf5388a3afe",44,"suvwxyyzzyywvuqmjgeca8953222210001235679bdeghijlnqtwxyzzzyxvusqol"]
+  "fir-pass":["7d923266a56f","c0f8665dd4ab",10,"clsjcbdffeddgkjhfeehjjjmrqmhdcgnvzytmiea659eijie82015afjmnmhb8aej"],
+  "ouninpohja":["6e376132a7aa","c50abf8fac6c",22,"036aemjjkkkijd988a668bliknqtxsqnljkd99bdgjmpwwsqnlihhb876654579cf"],
+  "fafe":["e39688ba18d7","ff1589bd71f4",43,"dgikllmnopomkjhgec9865421001368bdgikmpstuwxyzzzzywtqonmlkihgjfeed"],
+  "monte-lerno":["4218bed76a9e","8bbc428fb46d",46,"47adgiknomkjhfdcbcdfimqtwxywvtqnljhfdc9766789bdeeb741001344579bei"],
+  "turini-entrevaux":["bc04d81adb6e","fa0fcb17d813",159,"011233445566778899abbcddefghhiijjkklmmnopqqrrssstttuuvvvvwwxxxyyz"],
+  "vargasen":["ba3f83f484ee","6e55d2c305d3",23,"0358bdfgjmpoligda74346789bdgnjkkkjheccdb99begijlortxzxvvtronmkhfd"],
+  "panzerplatte":["457841bdcaef","58d5a97d3015",14,"16bgjlmptvsnifdb95200269diouxxvtrpnkjklmptwxzzxsle96688888abbbcfk"],
+  "sweet-lamb":["f138afd52a2e","5a24da3d19f4",44,"suvwxyyzzyywvuqmjgeca8953222210001235679bdeghijlnqtwxyzzzyxvusqol"]
  };
  const seq=it=>String(catalog.indexOf(it)+1).padStart(2,"0"),stageNumber=it=>"SS "+seq(it),dist=it=>(it.length/1000).toFixed(2)+" km";
  const photo=(it,size)=>artwork[it.id]?"assets/stage-tour/roadbook/"+it.id+"-"+size+"-"+artwork[it.id][size==="scene"?0:1]+".webp":"";

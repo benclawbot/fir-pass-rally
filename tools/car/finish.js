@@ -160,7 +160,9 @@ void main(){
  float sunShadow=shelter(P,n),selfShadow=carOcclusion(P+n*.008,.0026);
  float shade=sunShadow*selfShadow;
  float sky=smoothstep(-.32,.32,R.z);
- vec3 tint=part==17?texture(livery,paintUV).rgb:C;
+ vec4 sampledPaint=part==17?texture(livery,paintUV):vec4(C,1.);
+ if(part==17&&sampledPaint.a<.48)discard;
+ vec3 tint=sampledPaint.rgb;
  vec2 st=vec2(rest.x+rest.y*.884,rest.z+rest.y*.37);
  vec3 cloud=texture(grit,st*.97).rgb;
  vec3 fine=texture(grit,st*4.1+cloud.rb*.078).rgb;
@@ -249,6 +251,10 @@ void main(){
    // sunlight travels with the real world sun rather than a painted streak.
    col=env*(.29+.86*fg)+vec3(.0033)+spec;
    alpha=.65+.23*pow(1.-nV,3.)+.065*sky;
+   ${id==="works"?`// The stock STI's transparent lens shell must reveal its real lamp
+   // reflector and emitter; keep the cabin windows laminated/tinted.
+   float lampCover=smoothstep(1.47,1.73,abs(rest.y))*(1.-smoothstep(.99,1.06,rest.z));
+   alpha=mix(alpha,.24,lampCover);`:""}
  }
  // Analogue pedal pressure controls only real stop emitters. Keep the
  // existing red running lights, lens reflections, and unbraked livery.
@@ -270,7 +276,7 @@ void main(){
    float activeLight=${night?".48":wet?".25":".05"};
    col+=vec3(.88,.027,.009)*brake*activeLight;
    float stopCell=part==9?1.:part==8?.44*smoothstep(.49,.57,rest.z):0.;
-   col+=vec3(2.85,.062,.019)*stopCell*stop;
+   col+=vec3(2.85,.062,.019)*stopCell*stop${id==="works"?"*1.45":""};
    if(part==10)col+=state.y*vec3(.80,.84,.90);
    if(part==16)col+=vec3(${night?"1.5":wet?".27":".016"});
    float fluting=smoothstep(.55,.93,sin(rest.x*470.))*(1.-smoothstep(.0015,.008,fwidth(rest.x)));

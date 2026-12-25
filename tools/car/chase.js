@@ -4,11 +4,11 @@ function unpackSedan(bytes){
  const view=new DataView(bytes);
  if(bytes.byteLength<24||String.fromCharCode(...new Uint8Array(bytes,0,8))!=="FIRCAR01")throw Error("Unknown works car format");
  const n=view.getUint32(8,true),count=view.getUint32(12,true),solid=view.getUint32(16,true),stride=view.getUint32(20,true);
- if(n!==sedan.vertices||stride!==24||count!==3*sedan.triangles||solid%3||solid>=count||24+n*stride+4*count!==bytes.byteLength)
+ if(n!==sedan.vertices||stride!==(sedan.paint?32:24)||count!==3*sedan.triangles||solid%3||solid>=count||24+n*stride+4*count!==bytes.byteLength)
   throw Error("Incomplete works car");
  const index=new Uint32Array(bytes,24+n*stride,count);
  for(let i=0;i<count;i++)if(index[i]>=n)throw Error("Invalid works car indices");
- return {vertices:new Uint8Array(bytes,24,n*stride),index,solid};
+ return {vertices:new Uint8Array(bytes,24,n*stride),index,solid,stride};
 }
 // Independent visual camera preferences; no right-stick values enter physics.
 const chaseDefaults=Object.freeze({yaw:0,pitch:0,distance:1,offset:0});
@@ -531,14 +531,18 @@ function makeVehicle(gl,mesh,stage,small,bind,compile){
  gl.bufferData(gl.ARRAY_BUFFER,buffers.vertices,gl.STATIC_DRAW);
  for(const [index,count,type,offset] of [[0,3,gl.FLOAT,0],[1,4,gl.SHORT,12],[2,4,gl.UNSIGNED_BYTE,20]]){
   gl.enableVertexAttribArray(index);
-  gl.vertexAttribPointer(index,count,type,index!==0,24,offset);
+  gl.vertexAttribPointer(index,count,type,index!==0,buffers.stride,offset);
  }
+ if(sedan.paint){gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,2,gl.FLOAT,false,32,24);}
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,buffers.index,gl.STATIC_DRAW);
  const car=compile("Works paint",vehicleVS,vehicleFS(k));
  const depthPass=compile("Works shadow",vehicleVS,`#version 300 es
  precision highp float;
- void main(){}`);
+ centroid in vec2 paintUV;
+ flat in int part;
+ uniform sampler2D livery;
+ void main(){if(part==17&&texture(livery,paintUV).a<.48)discard;}`);
  const dust=makeTrail(gl,k,small,compile),marks=makeTracks(gl,k,compile);
  const target=gl.createFramebuffer(),depth=gl.createTexture();
  bind("carDepth");gl.bindTexture(gl.TEXTURE_2D,depth);

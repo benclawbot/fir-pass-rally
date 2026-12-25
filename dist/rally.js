@@ -5260,11 +5260,16 @@ void main(){
 
 // +Y forward, +Z up. Render poses never feed values back into the tyre model.
 const works={
-  "file": "works-9ba4924b0e0e37bc.bin.gz",
-  "vertices": 81857,
-  "triangles": 94810,
-  "bytes": 1281265,
-  "sha256": "9ba4924b0e0e37bc501ab112e8e27eec27bf4eb33ace7b275238463894bd3d44"
+  "file": "subaru-f5f341ffb98a7f58.bin.gz",
+  "vertices": 131336,
+  "triangles": 234719,
+  "bytes": 2890312,
+  "sha256": "f5f341ffb98a7f587e771a19c5eb421e887674907bd8583e41fc2efde90822ee",
+  "paint": "subaru-paint-2d554dea599d3d8b.webp",
+  "paintSha": "2d554dea599d3d8bb63de17b480ea1d8c96764cf2b2214f8f03251c933c88794",
+  "track": 0.785,
+  "half": 1.275,
+  "radius": 0.339
 };
 const fleet={works,...{"i20": {"file": "i20-2db412106d90.bin.gz", "vertices": 36672, "triangles": 37647, "sha256": "2db412106d90cea80da7174664e644fd3a36da9ba035cc4e252934531e109a69", "paint": "i20-paint.webp", "track": 0.758, "half": 1.2525, "radius": 0.327}, "a3": {"file": "a3-158bed89f3da.bin.gz", "vertices": 173225, "triangles": 225142, "sha256": "158bed89f3da9e6de87a155ad91ec376d8b96a1e7c10dcce81c1a55cf1268754", "paint": "a3-paint.webp", "track": 0.848, "half": 1.3245, "radius": 0.321}, "gr": {"file": "gr-9d1c7f9d772a.bin.gz", "vertices": 124543, "triangles": 146734, "sha256": "9d1c7f9d772a9137ce49edcdeb8e36fe3fd4358a6a1fa2503af71d2e3bfb1326", "paint": "gr-paint.webp", "track": 0.795, "half": 1.2725, "radius": 0.343}}};
 // WORKS_A3_GEAR_PACE_V35: shared Audi forward power only.
@@ -5821,7 +5826,10 @@ function makeVehicle(gl,mesh,stage,small,bind,compile){
  const car=compile("Works paint",vehicleVS,vehicleFS(k));
  const depthPass=compile("Works shadow",vehicleVS,`#version 300 es
  precision highp float;
- void main(){}`);
+ centroid in vec2 paintUV;
+ flat in int part;
+ uniform sampler2D livery;
+ void main(){if(part==17&&texture(livery,paintUV).a<.48)discard;}`);
  const dust=makeTrail(gl,k,small,compile),marks=makeTracks(gl,k,compile);
  const target=gl.createFramebuffer(),depth=gl.createTexture();
  bind("carDepth");gl.bindTexture(gl.TEXTURE_2D,depth);
@@ -6054,7 +6062,9 @@ void main(){
  float sunShadow=shelter(P,n),selfShadow=carOcclusion(P+n*.008,.0026);
  float shade=sunShadow*selfShadow;
  float sky=smoothstep(-.32,.32,R.z);
- vec3 tint=part==17?texture(livery,paintUV).rgb:C;
+ vec4 sampledPaint=part==17?texture(livery,paintUV):vec4(C,1.);
+ if(part==17&&sampledPaint.a<.48)discard;
+ vec3 tint=sampledPaint.rgb;
  vec2 st=vec2(rest.x+rest.y*.884,rest.z+rest.y*.37);
  vec3 cloud=texture(grit,st*.97).rgb;
  vec3 fine=texture(grit,st*4.1+cloud.rb*.078).rgb;
@@ -6143,6 +6153,10 @@ void main(){
    // sunlight travels with the real world sun rather than a painted streak.
    col=env*(.29+.86*fg)+vec3(.0033)+spec;
    alpha=.65+.23*pow(1.-nV,3.)+.065*sky;
+   ${id==="works"?`// The stock STI's transparent lens shell must reveal its real lamp
+   // reflector and emitter; keep the cabin windows laminated/tinted.
+   float lampCover=smoothstep(1.47,1.73,abs(rest.y))*(1.-smoothstep(.99,1.06,rest.z));
+   alpha=mix(alpha,.24,lampCover);`:""}
  }
  // Analogue pedal pressure controls only real stop emitters. Keep the
  // existing red running lights, lens reflections, and unbraked livery.
@@ -6164,7 +6178,7 @@ void main(){
    float activeLight=${night?".48":wet?".25":".05"};
    col+=vec3(.88,.027,.009)*brake*activeLight;
    float stopCell=part==9?1.:part==8?.44*smoothstep(.49,.57,rest.z):0.;
-   col+=vec3(2.85,.062,.019)*stopCell*stop;
+   col+=vec3(2.85,.062,.019)*stopCell*stop${id==="works"?"*1.45":""};
    if(part==10)col+=state.y*vec3(.80,.84,.90);
    if(part==16)col+=vec3(${night?"1.5":wet?".27":".016"});
    float fluting=smoothstep(.55,.93,sin(rest.x*470.))*(1.-smoothstep(.0015,.008,fwidth(rest.x)));
@@ -8523,7 +8537,7 @@ void main(){
   const compressed=await (await ks(r)).arrayBuffer();
   if(globalThis.crypto?.subtle){
    const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",compressed));
-   if(Array.from(digest,x=>x.toString(16).padStart(2,"0")).join("")!==RallyStage.sedan.sha256)throw Error("Works car file failed its integrity check");
+   if(Array.from(digest,x=>x.toString(16).padStart(2,"0")).join("")!==RallyStage.sedan.sha256)throw Error("Car model failed its integrity check");
   }
   return new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
  }
@@ -8952,7 +8966,7 @@ function rallyChaseDepthResolve(gl,msaa,target,w,h){
  return available;
 }
 function rallyCentroid(name,vertex,fragment){
- if(!["Forest floor","Foliage","Asphalt","Forest edge"].includes(name))return [vertex,fragment];
+ if(!["Foliage","Forest edge"].includes(name))return [vertex,fragment];
  // Interpolate inside covered pixels when chase MSAA is active; never
  // extrapolate tiny triangles into implausibly bright HDR fireflies.
  const v=vertex.replace(/^out (vec[234]|float) ([A-Za-z0-9_,]+);/gm,"centroid out $1 $2;");
@@ -10096,7 +10110,7 @@ let garageAxis=0;
 /* GARAGE_STUDIO */
 // The same current fleet descriptors, packs and atlas bytes that drive races.
 // Thumbnails are generated by this renderer; see tools/trace_garage.cjs.
-const garageIdentity={"i20":{"mesh":"2db412106d90cea80da7174664e644fd3a36da9ba035cc4e252934531e109a69","paint":"ef8f552b8bebd04289f44a35a556b7ac9dac825f7ff637fe657a499fa4f2c8a3","thumb":"i20-view-840c7c37ea2072f7.webp","thumbSha":"840c7c37ea2072f72b06801da2ee3ba1677da1092650d8c41584b11d045cafe3"},"a3":{"mesh":"158bed89f3da9e6de87a155ad91ec376d8b96a1e7c10dcce81c1a55cf1268754","paint":"3d24ad26ea71610505a1da6ee8c66fe62d9e9ce3fea5d68501c057cee0f1ed3a","thumb":"a3-view-8995f0df08b25911.webp","thumbSha":"8995f0df08b25911dc564ea6bfe700496ee2c731226224e16b9e226ac5fb8f38"},"gr":{"mesh":"9d1c7f9d772a9137ce49edcdeb8e36fe3fd4358a6a1fa2503af71d2e3bfb1326","paint":"9f253aedfc157329059592324d0fcd228ebe9e68a5709bafb15001e0e475f435","thumb":"gr-view-83e9b37801d0eb62.webp","thumbSha":"83e9b37801d0eb62235299071513956ecaa6ea99440dddc84b4cf1b57819202d"},"works":{"mesh":"9ba4924b0e0e37bc501ab112e8e27eec27bf4eb33ace7b275238463894bd3d44","paint":null,"thumb":"works-view-b77e432fecadb40c.webp","thumbSha":"b77e432fecadb40c89e32e9499c0a22f565861fe3ad84cc26de50eb2129d2753"}};
+const garageIdentity={"i20":{"mesh":"2db412106d90cea80da7174664e644fd3a36da9ba035cc4e252934531e109a69","paint":"ef8f552b8bebd04289f44a35a556b7ac9dac825f7ff637fe657a499fa4f2c8a3","thumb":"i20-view-840c7c37ea2072f7.webp","thumbSha":"840c7c37ea2072f72b06801da2ee3ba1677da1092650d8c41584b11d045cafe3"},"a3":{"mesh":"158bed89f3da9e6de87a155ad91ec376d8b96a1e7c10dcce81c1a55cf1268754","paint":"3d24ad26ea71610505a1da6ee8c66fe62d9e9ce3fea5d68501c057cee0f1ed3a","thumb":"a3-view-8995f0df08b25911.webp","thumbSha":"8995f0df08b25911dc564ea6bfe700496ee2c731226224e16b9e226ac5fb8f38"},"gr":{"mesh":"9d1c7f9d772a9137ce49edcdeb8e36fe3fd4358a6a1fa2503af71d2e3bfb1326","paint":"9f253aedfc157329059592324d0fcd228ebe9e68a5709bafb15001e0e475f435","thumb":"gr-view-83e9b37801d0eb62.webp","thumbSha":"83e9b37801d0eb62235299071513956ecaa6ea99440dddc84b4cf1b57819202d"},"works":{"mesh":"f5f341ffb98a7f587e771a19c5eb421e887674907bd8583e41fc2efde90822ee","paint":"2d554dea599d3d8bb63de17b480ea1d8c96764cf2b2214f8f03251c933c88794","thumb":"subaru-view-21dc7469fec0a292.webp","thumbSha":"21dc7469fec0a292248f5af3bc5097f368690e9f6bbbdd3d31d6b6b860cb8dc9"}};
 const studioProj=`
 uniform vec4 view;
 vec3 cameraAxis(){return normalize(vec3(view.xy,.31));}
@@ -10181,7 +10195,9 @@ void main(){
  vec3 V=normalize(cameraEye()-P),n=normalize(N);if(dot(n,V)<0.)n=-n;
  float nV=max(.04,dot(n,V)),nL=max(0.,dot(n,studioKey()));vec3 H=normalize(V+studioKey()),R=reflect(-V,n);
  float nH=max(dot(n,H),0.),vH=max(.025,dot(V,H));
- vec3 tint=part==17&&hasPaint!=0?texture(paint,st).rgb:C;
+ vec4 sampledPaint=part==17&&hasPaint!=0?texture(paint,st):vec4(C,1.);
+ if(part==17&&sampledPaint.a<.48)discard;
+ vec3 tint=sampledPaint.rgb;
  bool paintLike=part==0||part==12||part==13||part==17;
  bool metal=part==3||part==14||part==5;
  bool glass=part==2,rubber=part==4,lens=part>=8&&part<=11||part==15||part==16||part==18;
@@ -10206,7 +10222,8 @@ void main(){
   // tinted pane. Geometry is composited in a separate sorted glass pass.
   vec3 fg=fresnel(vec3(.041),nV);
   col=studioIBL(R,.13)*(.15+.80*fg)+linearColour(tint)*.19;
-  float alpha=(hasPaint!=0?.75:.62)+.18*pow(1.-nV,2.5)+.045*smoothstep(-.2,.6,R.z);
+  float alpha=(hasPaint==2?.65:hasPaint!=0?.75:.62)+.18*pow(1.-nV,2.5)+.045*smoothstep(-.2,.6,R.z);
+  if(hasPaint==2){float lampCover=smoothstep(1.47,1.73,abs(P.y))*(1.-smoothstep(.99,1.06,P.z));alpha=mix(alpha,.24,lampCover);}
   pixel=vec4(displayColour(col),alpha);return;
  }
  // Preserve tyre tread, carbon slots and black wheel spokes in the neutral fill.
@@ -10218,11 +10235,17 @@ void main(){
 const studioDepthVS=`#version 300 es
 precision highp float;
 layout(location=0) in vec3 p;
+layout(location=2) in vec4 color;
+layout(location=3) in vec2 uv;
+out vec2 st;flat out int part;
 ${studioShadow}
-void main(){gl_Position=vec4(shadowCoords(p)*2.-1.,1.);}`;
+void main(){gl_Position=vec4(shadowCoords(p)*2.-1.,1.);st=uv;part=int(color.a*255.+.5)%32;}`;
 const studioDepthFS=`#version 300 es
 precision highp float;
-void main(){}`;
+in vec2 st;flat in int part;
+uniform sampler2D paint;
+uniform int hasPaint;
+void main(){if(hasPaint!=0&&part==17&&texture(paint,st).a<.48)discard;}`;
 const studioFloorVS=`#version 300 es
 precision highp float;
 out vec3 P;
@@ -10308,9 +10331,9 @@ function turntable(menu){
   gl.useProgram(program);gl.uniform1i(gl.getUniformLocation(program,"paint"),0);gl.uniform1i(gl.getUniformLocation(program,"studioDepth"),1);
   gl.useProgram(floorProgram);gl.uniform1i(gl.getUniformLocation(floorProgram,"studioDepth"),1);
  }
- function shadows(){
+ function shadows(hasPaint){
   gl.bindFramebuffer(gl.FRAMEBUFFER,shadowTarget);gl.viewport(0,0,512,512);
-  gl.useProgram(shadowProgram);gl.bindVertexArray(vao);gl.disable(gl.BLEND);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(shadowProgram);gl.uniform1i(gl.getUniformLocation(shadowProgram,"paint"),0);gl.uniform1i(gl.getUniformLocation(shadowProgram,"hasPaint"),hasPaint?1:0);gl.bindVertexArray(vao);gl.disable(gl.BLEND);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);
   gl.drawElements(gl.TRIANGLES,buffers.solid,gl.UNSIGNED_INT,0);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
  }
@@ -10341,7 +10364,7 @@ function turntable(menu){
   gl.bindVertexArray(floorVao);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
   gl.depthMask(true);gl.disable(gl.BLEND);
   gl.useProgram(program);view(program);gl.bindVertexArray(vao);
-  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(gl.getUniformLocation(program,"hasPaint"),model.paint?1:0);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(gl.getUniformLocation(program,"hasPaint"),model===RallyStage.fleet.works?2:model.paint?1:0);
   gl.drawElements(gl.TRIANGLES,buffers.solid,gl.UNSIGNED_INT,0);
   sortedGlass();gl.enable(gl.BLEND);gl.depthMask(false);
   gl.drawElements(gl.TRIANGLES,buffers.indices.length-buffers.solid,gl.UNSIGNED_INT,buffers.solid*4);
@@ -10374,7 +10397,7 @@ function turntable(menu){
    if(bitmap){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bitmap);bitmap.close();}
    else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));
    gl.generateMipmap(gl.TEXTURE_2D);
-   buffers=data;shadows();model=g;drawn=null;last=performance.now();canvas.style.opacity=1;hint.textContent="";
+   buffers=data;shadows(!!g.paint);model=g;drawn=null;last=performance.now();canvas.style.opacity=1;hint.textContent="";
    if(!frame)frame=requestAnimationFrame(render);
   }catch(err){if(ticket===serial){hint.textContent="3D preview unavailable";gl=null;}console.warn(err);}
  };
@@ -10384,7 +10407,7 @@ function turntable(menu){
 function garageUI(){
  const menu=V("garage"),cards=V("cars"),active=RallyStage.sedan.id;
  const choices=[
- ["works","Works Sedan","Balanced","Even steering and predictable grip."],
+ ["works","Subaru Impreza WRX STI","Balanced","Even steering and predictable grip."],
  ["i20","Hyundai i20 WRC","Agile","Quick turn-in with gentler acceleration."],
  ["gr","Toyota GR Yaris Rally1","Attack","Strong acceleration and extra cornering grip."],
  ["a3","Audi A3 Sportback","Pegasus 3 · Concept","Steadier at speed with slower rotation."]];
@@ -10418,21 +10441,19 @@ function garageUI(){
 function stageUI(){
  const current=RallyStage.active(),catalog=RallyStage.all,menu=V("stage-tour"),list=V("stage-list"),choose=V("stage-confirm");
  let picked=current,wasPaused=false,returnTo=null,listed=false;
- // First two values are fingerprints of this stage's real V43 renderer capture,
- // never concept art. Fir/Fin/Por/Ita/Alp/Swe/Deu/Wal use start stations
- // 250/440/1580/750/266/875/295/720 m in trace_stage.cjs. Replay capture times
- // are 14.2/6.5/14.2/6.5/chase/14.2/2.3/6.5 s. The final two values give the
+ // First two values are fingerprints of the actual V50 Subaru chase renders.
+ // The final two values give the
  // actual full-stage vertical range (metres) and 65 equally spaced z samples
  // from the physical driving road, normalized to 0–35. No pack fetch for browsing.
  const artwork={
-  "fir-pass":["d6be30879d49","3ba420520108",10,"clsjcbdffeddgkjhfeehjjjmrqmhdcgnvzytmiea659eijie82015afjmnmhb8aej"],
-  "ouninpohja":["c3e8f5c83ba9","24644df76801",22,"036aemjjkkkijd988a668bliknqtxsqnljkd99bdgjmpwwsqnlihhb876654579cf"],
-  "fafe":["c0e0a984802a","0774140eb190",43,"dgikllmnopomkjhgec9865421001368bdgikmpstuwxyzzzzywtqonmlkihgjfeed"],
-  "monte-lerno":["84a5e5fd6b3e","e6bb5b3a63c1",46,"47adgiknomkjhfdcbcdfimqtwxywvtqnljhfdc9766789bdeeb741001344579bei"],
-  "turini-entrevaux":["a0da510e0301","51ab73fe7f9c",159,"011233445566778899abbcddefghhiijjkklmmnopqqrrssstttuuvvvvwwxxxyyz"],
-  "vargasen":["b5a2c09c43a5","ab0fd334ec57",23,"0358bdfgjmpoligda74346789bdgnjkkkjheccdb99begijlortxzxvvtronmkhfd"],
-  "panzerplatte":["00c0b4e0bc8e","777ea2a7a126",14,"16bgjlmptvsnifdb95200269diouxxvtrpnkjklmptwxzzxsle96688888abbbcfk"],
-  "sweet-lamb":["2553b725d738","3cf5388a3afe",44,"suvwxyyzzyywvuqmjgeca8953222210001235679bdeghijlnqtwxyzzzyxvusqol"]
+  "fir-pass":["7d923266a56f","c0f8665dd4ab",10,"clsjcbdffeddgkjhfeehjjjmrqmhdcgnvzytmiea659eijie82015afjmnmhb8aej"],
+  "ouninpohja":["6e376132a7aa","c50abf8fac6c",22,"036aemjjkkkijd988a668bliknqtxsqnljkd99bdgjmpwwsqnlihhb876654579cf"],
+  "fafe":["e39688ba18d7","ff1589bd71f4",43,"dgikllmnopomkjhgec9865421001368bdgikmpstuwxyzzzzywtqonmlkihgjfeed"],
+  "monte-lerno":["4218bed76a9e","8bbc428fb46d",46,"47adgiknomkjhfdcbcdfimqtwxywvtqnljhfdc9766789bdeeb741001344579bei"],
+  "turini-entrevaux":["bc04d81adb6e","fa0fcb17d813",159,"011233445566778899abbcddefghhiijjkklmmnopqqrrssstttuuvvvvwwxxxyyz"],
+  "vargasen":["ba3f83f484ee","6e55d2c305d3",23,"0358bdfgjmpoligda74346789bdgnjkkkjheccdb99begijlortxzxvvtronmkhfd"],
+  "panzerplatte":["457841bdcaef","58d5a97d3015",14,"16bgjlmptvsnifdb95200269diouxxvtrpnkjklmptwxzzxsle96688888abbbcfk"],
+  "sweet-lamb":["f138afd52a2e","5a24da3d19f4",44,"suvwxyyzzyywvuqmjgeca8953222210001235679bdeghijlnqtwxyzzzyxvusqol"]
  };
  const seq=it=>String(catalog.indexOf(it)+1).padStart(2,"0"),stageNumber=it=>"SS "+seq(it),dist=it=>(it.length/1000).toFixed(2)+" km";
  const photo=(it,size)=>artwork[it.id]?"assets/stage-tour/roadbook/"+it.id+"-"+size+"-"+artwork[it.id][size==="scene"?0:1]+".webp":"";

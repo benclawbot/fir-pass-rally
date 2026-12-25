@@ -19,7 +19,9 @@ const calls=[],stub={READ_FRAMEBUFFER:1,DRAW_FRAMEBUFFER:2,FRAMEBUFFER:3,DEPTH_B
 assert(depth(stub,'msaa','resolved',80,50));
 assert.deepEqual(calls,[['bind',1,'msaa'],['bind',2,'resolved'],['blit',0,0,80,50,0,0,80,50,4,5],['bind',3,'resolved']]);
 assert(!depth({...stub,getError:()=>1282},'msaa','resolved',80,50));
-const [v,f]=centroid('Asphalt','#version 300 es\nout vec3 P,N,C;','#version 300 es\nin vec3 P,N,C;');
+const [v,f]=centroid('Foliage','#version 300 es\nout vec3 P,N,C;','#version 300 es\nin vec3 P,N,C;');
+assert(!centroid('Asphalt','out vec3 P,N,C;','in vec3 P,N,C;')[0].includes('centroid'));
+assert(!centroid('Forest floor','out vec3 P,N,C;','in vec3 P,N,C;')[0].includes('centroid'));
 assert(v.includes('centroid out vec3 P,N,C;')&&f.includes('centroid in vec3 P,N,C;'));
 assert(runtime.includes('Nn.use(0,!0,resolution.msaa,!0)')&&runtime.includes('msaaDrawing=multi&&msaaCount>0&&(!needsDepth||msaaDepthOK)'));
 assert(runtime.includes('if(msaaNeedDepth)t.blitFramebuffer(0,0,N,z,0,0,N,z,t.DEPTH_BUFFER_BIT,t.NEAREST)'));

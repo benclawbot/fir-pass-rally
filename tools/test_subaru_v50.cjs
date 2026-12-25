@@ -1,0 +1,11 @@
+'use strict';
+const fs=require('node:fs'),zlib=require('node:zlib'),crypto=require('node:crypto'),assert=require('node:assert/strict'),vm=require('node:vm');
+const src=fs.readFileSync('dist/rally.js','utf8'),m=require('./car/subaru-current.json'),manifest=require('./car/subaru-conversion.json');
+const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+const packed=fs.readFileSync('dist/assets/'+m.file),paint=fs.readFileSync('dist/assets/'+m.paint);
+assert.equal(sha(packed),m.sha256);assert.equal(sha(paint),m.paintSha);assert.equal(manifest.model.sha256,m.sha256);
+const b=zlib.gunzipSync(packed);assert.equal(b.toString('ascii',0,8),'FIRCAR01');assert.equal(b.readUInt32LE(8),m.vertices);assert.equal(b.readUInt32LE(12),m.triangles*3);assert.equal(b.readUInt32LE(20),32);assert(m.triangles<235000);
+const c={TextDecoder,URLSearchParams,console,location:{search:'?car=works'}};vm.runInNewContext(src.slice(0,src.indexOf(';function Es(r,e,t)'))+';globalThis.qa=RallyStage.sedan;})();',c);assert.equal(c.qa.file,m.file);
+for (const s of [m.file,m.paint,'Subaru Impreza WRX STI','subaru-view-21dc7469fec0a292.webp'])assert(src.includes(s),s);
+assert(fs.readFileSync('dist/assets/car-credits.txt','utf8').includes('lubomircenovsky'));
+console.log('PASS verified supplied Subaru content hashes, exact format/triangle budget, playable selection and attribution.');

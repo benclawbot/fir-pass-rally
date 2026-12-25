@@ -1,6 +1,16 @@
 Fir Pass Rally / Car models
 
-Works Sedan — original project model.
+Subaru Impreza WRX STI (2008) — exterior
+lubomircenovsky (Blend Swap)
+https://www.blendswap.com/blends/view/47523
+Creative Commons Attribution-ShareAlike 3.0 Unported
+https://creativecommons.org/licenses/by-sa/3.0/
+Converted from the owner's supplied Blender file. Visible body, lights,
+wheels and source texture atlas adapted for the game's material system;
+wheel poses neutralized and detail optimized. Derived exterior mesh, atlas
+and its previews are CC BY-SA 3.0. The existing driving cockpit is the
+original project cockpit, retained unmodified. Full supplied license notice:
+subaru-BLENDSWAP_LICENSE.txt.
 
 2013 hyundai i20 wrc
 amogusstrikesback2 (https://sketchfab.com/amogusstrikesback2)
@@ -17,4 +27,4 @@ Ddiaz Design (https://sketchfab.com/ddiaz-design)
 https://sketchfab.com/3d-models/2025-audi-a3-sportback-pegasus-3-rally-car-c011c3de96d0439eafc27351db386dbb
 CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)
 
-Converted from supplied GLBs. Adjusted coordinates, materials, wheel joints and mesh detail. Baked lighting and rendered previews. Adapted models and previews retain each source licence. Audi assets are noncommercial and share-alike.
+Converted from supplied GLBs and a Blender model. Adjusted coordinates, materials, wheel joints and mesh detail. Baked lighting and rendered previews. Adapted models and previews retain each source licence. Audi assets are noncommercial and share-alike.

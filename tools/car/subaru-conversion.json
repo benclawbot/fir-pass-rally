@@ -1,0 +1,637 @@
+{
+  "source": "Subaru Impreza WRX STI by lubomircenovsky, Blend Swap 47523, CC BY-SA 3.0",
+  "inputSha256": "562de65fd97589c7f46ea2268a7e9585fe64be4bf4d304ba644a3da99b6437e3",
+  "model": {
+    "file": "subaru-f5f341ffb98a7f58.bin.gz",
+    "vertices": 131336,
+    "triangles": 234719,
+    "bytes": 2890312,
+    "sha256": "f5f341ffb98a7f587e771a19c5eb421e887674907bd8583e41fc2efde90822ee",
+    "paint": "subaru-paint-2d554dea599d3d8b.webp",
+    "paintSha": "2d554dea599d3d8bb63de17b480ea1d8c96764cf2b2214f8f03251c933c88794",
+    "track": 0.785,
+    "half": 1.275,
+    "radius": 0.339
+  },
+  "bodyTransform": [
+    [
+      -1.035620093345642,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      -0.9729111194610596,
+      0.0,
+      0.07248187810182571
+    ],
+    [
+      0.0,
+      0.0,
+      0.9970588088035583,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "components": [
+    {
+      "object": "subaru_arch_front",
+      "joint": 0,
+      "triangles": 8752,
+      "materials": {
+        "chrome_strip_arch_front": 1984,
+        "subaru_carpaint": 4880,
+        "black_plast": 1888
+      },
+      "min": [
+        -0.9272,
+        0.6862,
+        0.2265
+      ],
+      "max": [
+        0.9272,
+        1.7902,
+        1.0254
+      ]
+    },
+    {
+      "object": "subaru_back_doors",
+      "joint": 0,
+      "triangles": 26056,
+      "materials": {
+        "licence_plate": 416,
+        "subaru_carpaint": 12544,
+        "subaru_sign": 464,
+        "black_plast": 224,
+        "lights_back_interior_3": 160,
+        "glass_pure": 160,
+        "chrome": 4640,
+        "break_lights": 7448
+      },
+      "min": [
+        -0.6466,
+        -2.006,
+        0.6906
+      ],
+      "max": [
+        0.6466,
+        -1.2919,
+        1.4376
+      ]
+    },
+    {
+      "object": "subaru_bumper_back",
+      "joint": 0,
+      "triangles": 8704,
+      "materials": {
+        "subaru_carpaint": 3024,
+        "black_plast": 5472,
+        "red_glossy": 208
+      },
+      "min": [
+        -0.9355,
+        -2.0694,
+        0.2943
+      ],
+      "max": [
+        0.9355,
+        -1.4954,
+        0.8889
+      ]
+    },
+    {
+      "object": "subaru_bumper_front",
+      "joint": 0,
+      "triangles": 19088,
+      "materials": {
+        "subaru_carpaint": 5520,
+        "black_plast": 8560,
+        "expanded_metal": 128,
+        "chrome_mate": 1536,
+        "chrome": 576,
+        "car_light": 1232,
+        "glass": 1120,
+        "licence_plate": 416
+      },
+      "min": [
+        -0.9244,
+        1.5758,
+        0.2221
+      ],
+      "max": [
+        0.9244,
+        2.2196,
+        0.7132
+      ]
+    },
+    {
+      "object": "subaru_doors",
+      "joint": 0,
+      "triangles": 10256,
+      "materials": {
+        "subaru_carpaint": 10128,
+        "chrome_mate": 128
+      },
+      "min": [
+        -0.9353,
+        -1.1545,
+        0.3117
+      ],
+      "max": [
+        0.9353,
+        0.8135,
+        1.0478
+      ]
+    },
+    {
+      "object": "subaru_exhaust",
+      "joint": 0,
+      "triangles": 3972,
+      "materials": {
+        "chrome": 3972
+      },
+      "min": [
+        -0.5687,
+        -1.9998,
+        0.2845
+      ],
+      "max": [
+        0.5687,
+        -1.3565,
+        0.4722
+      ]
+    },
+    {
+      "object": "subaru_hood",
+      "joint": 0,
+      "triangles": 7792,
+      "materials": {
+        "subaru_carpaint": 3312,
+        "black_plast": 4480
+      },
+      "min": [
+        -0.7656,
+        0.8987,
+        0.7438
+      ],
+      "max": [
+        0.7656,
+        2.0701,
+        1.0178
+      ]
+    },
+    {
+      "object": "subaru_interior",
+      "joint": 0,
+      "triangles": 4564,
+      "materials": {
+        "interior": 4564
+      },
+      "min": [
+        -0.8881,
+        -1.9313,
+        0.3117
+      ],
+      "max": [
+        0.8881,
+        1.0692,
+        1.4917
+      ]
+    },
+    {
+      "object": "subaru_interior_steering_wheel",
+      "joint": 0,
+      "triangles": 244,
+      "materials": {
+        "interior": 244
+      },
+      "min": [
+        -0.6167,
+        0.3848,
+        0.7136
+      ],
+      "max": [
+        -0.2004,
+        0.8741,
+        1.0752
+      ]
+    },
+    {
+      "object": "subaru_lights_back",
+      "joint": 0,
+      "triangles": 18540,
+      "materials": {
+        "glass_pure": 3480,
+        "lights_back_interior": 659,
+        "lights_back_interior_2": 1043,
+        "lights_back_interior_3": 1354,
+        "red_glossy": 484,
+        "chrome": 5992,
+        "break_lights": 5096,
+        "car_light_orange": 432
+      },
+      "min": [
+        -0.8183,
+        -1.9681,
+        0.8112
+      ],
+      "max": [
+        0.8183,
+        -1.5997,
+        0.9914
+      ]
+    },
+    {
+      "object": "subaru_lights_front",
+      "joint": 0,
+      "triangles": 11232,
+      "materials": {
+        "glass_pure": 2214,
+        "black_plast": 2634,
+        "chrome": 4964,
+        "car_light": 1036,
+        "car_light_orange": 384
+      },
+      "min": [
+        -0.7697,
+        1.6457,
+        0.6232
+      ],
+      "max": [
+        0.7697,
+        2.1079,
+        0.794
+      ]
+    },
+    {
+      "object": "subaru_marks",
+      "joint": 0,
+      "triangles": 92,
+      "materials": {
+        "subaru_marks": 92
+      },
+      "min": [
+        -0.317,
+        -1.9654,
+        0.6384
+      ],
+      "max": [
+        0.5343,
+        2.0766,
+        0.8326
+      ]
+    },
+    {
+      "object": "subaru_mask_expanded_metal",
+      "joint": 0,
+      "triangles": 464,
+      "materials": {
+        "expanded_metal": 464
+      },
+      "min": [
+        -0.4291,
+        1.8969,
+        0.3267
+      ],
+      "max": [
+        0.7304,
+        2.1376,
+        0.7564
+      ]
+    },
+    {
+      "object": "subaru_mask_front",
+      "joint": 0,
+      "triangles": 6240,
+      "materials": {
+        "black_plast": 2304,
+        "chrome_mate": 3104,
+        "chrome": 576,
+        "subaru_sign": 256
+      },
+      "min": [
+        -0.4519,
+        1.8719,
+        0.5821
+      ],
+      "max": [
+        0.4519,
+        2.1882,
+        0.7788
+      ]
+    },
+    {
+      "object": "subaru_rearview_mirror",
+      "joint": 0,
+      "triangles": 9276,
+      "materials": {
+        "black_plast": 1966,
+        "subaru_carpaint": 6528,
+        "white_plast": 688,
+        "mirror": 94
+      },
+      "min": [
+        -1.0274,
+        0.5115,
+        0.9327
+      ],
+      "max": [
+        1.0274,
+        0.7788,
+        1.1126
+      ]
+    },
+    {
+      "object": "subaru_rim",
+      "joint": 0,
+      "triangles": 5520,
+      "materials": {
+        "subaru_carpaint": 5520
+      },
+      "min": [
+        -0.9356,
+        -0.9295,
+        0.2079
+      ],
+      "max": [
+        0.9356,
+        0.9035,
+        0.4254
+      ]
+    },
+    {
+      "object": "subaru_roof_and_arch_back",
+      "joint": 0,
+      "triangles": 11872,
+      "materials": {
+        "subaru_carpaint": 9568,
+        "black_plast": 2304
+      },
+      "min": [
+        -0.9356,
+        -1.8824,
+        0.2101
+      ],
+      "max": [
+        0.9356,
+        0.7487,
+        1.5102
+      ]
+    },
+    {
+      "object": "subaru_undercarriage",
+      "joint": 0,
+      "triangles": 276,
+      "materials": {
+        "subaru_undercarriage": 276
+      },
+      "min": [
+        -0.9216,
+        -1.8964,
+        0.2146
+      ],
+      "max": [
+        0.9216,
+        2.2155,
+        0.4674
+      ]
+    },
+    {
+      "object": "subaru_wheel.B.L",
+      "joint": 1,
+      "triangles": 6593,
+      "materials": {
+        "chrome_yellow": 5347,
+        "black_painted_metal": 608,
+        "wheel_center": 48,
+        "chrome_mate": 590
+      },
+      "min": [
+        -0.9262,
+        -1.5246,
+        0.0903
+      ],
+      "max": [
+        -0.6498,
+        -1.0258,
+        0.5889
+      ]
+    },
+    {
+      "object": "subaru_wheel.B.R",
+      "joint": 2,
+      "triangles": 6593,
+      "materials": {
+        "chrome_yellow": 5347,
+        "black_painted_metal": 608,
+        "wheel_center": 48,
+        "chrome_mate": 590
+      },
+      "min": [
+        0.6498,
+        -1.5242,
+        0.0903
+      ],
+      "max": [
+        0.9262,
+        -1.0254,
+        0.5889
+      ]
+    },
+    {
+      "object": "subaru_wheel.F.L",
+      "joint": 3,
+      "triangles": 6593,
+      "materials": {
+        "chrome_yellow": 5347,
+        "black_painted_metal": 608,
+        "wheel_center": 48,
+        "chrome_mate": 590
+      },
+      "min": [
+        -0.9243,
+        1.0256,
+        0.0898
+      ],
+      "max": [
+        -0.6479,
+        1.5244,
+        0.5885
+      ]
+    },
+    {
+      "object": "subaru_wheel.F.R",
+      "joint": 4,
+      "triangles": 6593,
+      "materials": {
+        "chrome_yellow": 5347,
+        "black_painted_metal": 608,
+        "wheel_center": 48,
+        "chrome_mate": 590
+      },
+      "min": [
+        0.6479,
+        1.0256,
+        0.0898
+      ],
+      "max": [
+        0.9243,
+        1.5244,
+        0.5885
+      ]
+    },
+    {
+      "object": "subaru_wheel_tire",
+      "joint": 3,
+      "triangles": 8720,
+      "materials": {
+        "rubber": 8720
+      },
+      "min": [
+        -0.9277,
+        0.9362,
+        0.0002
+      ],
+      "max": [
+        -0.6423,
+        1.6138,
+        0.6778
+      ]
+    },
+    {
+      "object": "subaru_wheel_tire.001",
+      "joint": 4,
+      "triangles": 8720,
+      "materials": {
+        "rubber": 8720
+      },
+      "min": [
+        0.6423,
+        0.9362,
+        0.0002
+      ],
+      "max": [
+        0.9277,
+        1.6138,
+        0.6778
+      ]
+    },
+    {
+      "object": "subaru_wheel_tire.002",
+      "joint": 1,
+      "triangles": 8720,
+      "materials": {
+        "rubber": 8720
+      },
+      "min": [
+        -0.9277,
+        -1.6138,
+        0.0002
+      ],
+      "max": [
+        -0.6423,
+        -0.9362,
+        0.6778
+      ]
+    },
+    {
+      "object": "subaru_wheel_tire.003",
+      "joint": 2,
+      "triangles": 8720,
+      "materials": {
+        "rubber": 8720
+      },
+      "min": [
+        0.6423,
+        -1.6138,
+        0.0002
+      ],
+      "max": [
+        0.9277,
+        -0.9362,
+        0.6778
+      ]
+    },
+    {
+      "object": "subaru_window_back",
+      "joint": 0,
+      "triangles": 3808,
+      "materials": {
+        "glass": 3808
+      },
+      "min": [
+        -0.6593,
+        -1.9511,
+        1.0367
+      ],
+      "max": [
+        0.6593,
+        -1.2892,
+        1.4347
+      ]
+    },
+    {
+      "object": "subaru_windows",
+      "joint": 0,
+      "triangles": 8560,
+      "materials": {
+        "black_plast": 3972,
+        "glass": 4588
+      },
+      "min": [
+        -0.8239,
+        -1.3857,
+        0.9216
+      ],
+      "max": [
+        0.8239,
+        0.7754,
+        1.4291
+      ]
+    },
+    {
+      "object": "subaru_windshield",
+      "joint": 0,
+      "triangles": 3360,
+      "materials": {
+        "glass": 2592,
+        "black_plast": 768
+      },
+      "min": [
+        -0.7266,
+        0.1688,
+        0.9412
+      ],
+      "max": [
+        0.7266,
+        1.2345,
+        1.4191
+      ]
+    },
+    {
+      "object": "subaru_wipers",
+      "joint": 0,
+      "triangles": 4799,
+      "materials": {
+        "black_plast": 4799
+      },
+      "min": [
+        -0.5872,
+        -1.9203,
+        0.9481
+      ],
+      "max": [
+        0.6946,
+        1.0866,
+        1.1162
+      ]
+    }
+  ],
+  "notes": "Visible source exterior geometry and packed materials only. Four wheel assemblies neutralized to existing pivots; hidden reference/background/backup objects excluded. Source interior geometry only visible through exterior windows, existing FIRCOCK6 cockpit remains the playable view."
+}
