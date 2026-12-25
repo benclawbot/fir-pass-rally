@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFont
 import numpy as np
 root=Path(__file__).resolve().parents[1];assets=root/'dist/assets';src=root/'dist/rally.js';source=src.read_text();captures=Path(sys.argv[1])
 identity=json.loads(re.search(r'const garageIdentity=(\{[^\n]+\});',source)[1])
-names={'works':'Subaru Impreza WRX STI','i20':'Hyundai i20 WRC','gr':'Toyota GR Yaris Rally1','a3':'Audi A3 Sportback · Pegasus 3 Concept'}
+names={'works':'Subaru Impreza 22B STi','i20':'Hyundai i20 WRC','gr':'Toyota GR Yaris Rally1','a3':'Audi A3 Sportback · Pegasus 3 Concept'}
 # Native frame's transparent pixels remain transparent in the tile. The car
 # is centered using the opaque silhouette (not the floor's extended shadow).
 for id in names:

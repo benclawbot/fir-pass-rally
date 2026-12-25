@@ -5260,13 +5260,13 @@ void main(){
 
 // +Y forward, +Z up. Render poses never feed values back into the tyre model.
 const works={
-  "file": "subaru-f5f341ffb98a7f58.bin.gz",
-  "vertices": 131336,
-  "triangles": 234719,
-  "bytes": 2890312,
-  "sha256": "f5f341ffb98a7f587e771a19c5eb421e887674907bd8583e41fc2efde90822ee",
-  "paint": "subaru-paint-2d554dea599d3d8b.webp",
-  "paintSha": "2d554dea599d3d8bb63de17b480ea1d8c96764cf2b2214f8f03251c933c88794",
+  "file": "subaru22b-c0345e61e7ecbf4f.bin.gz",
+  "vertices": 65496,
+  "triangles": 74534,
+  "bytes": 1213962,
+  "sha256": "c0345e61e7ecbf4fb560ff01f464f5f2f626c10264db427cc99fa92a2267a2ed",
+  "paint": "subaru22b-paint-0b433aa3d5c9898a.webp",
+  "paintSha": "0b433aa3d5c9898a44550632f40ddea9f6ed050e561b283a36e655d509e124aa",
   "track": 0.785,
   "half": 1.275,
   "radius": 0.339
@@ -7331,7 +7331,7 @@ var Mi=[[-.5184,.39092,.00653,-.3979,-.1667,-.08534],[-.51893,.39092,.01127,-.39
 // receive the same rigid map: gloves stay attached at every wheel angle, and
 // the original IK and skin weights are preserved. Windscreen/wipers untouched.
 let activeCockpitVariant=null;
-const cabinRigOffsets={i20:[-.018,-.024,-.014,.025],gr:[.009,.022,.010,-.032],a3:[.023,.015,-.018,.036]};
+const cabinRigOffsets={works:[.828,0,0,0],i20:[-.018,-.024,-.014,.025],gr:[.009,.022,.010,-.032],a3:[.023,.015,-.018,.036]};
 function cabinSeatingMatrix(profile){
  const fit=cabinRigOffsets[profile];if(!fit)return new O();
  const [x,y,z,pitch]=fit;return it(x,y,z).multiply(bs(-.518,1,-.315,Re(wi,pitch)));
@@ -7405,7 +7405,7 @@ var{sin:le,cos:vs,abs:xl,sqrt:om,PI:ys,exp:Ms}=Math,wi=new C(1,0,0),Ss=new C(0,1
  this.rearSpin=(this.rearSpin-(this.burnSpeed?e*this.burnSpeed/.339:this.skid?e*this.skid.wheel/.339:travel*(1-this.rearLock)))%6.283185307179586;
  this.rev=ne(this.rev,Math.min(8900,this.burnSpeed?Mt(this.burnSpeed,this.gear):Mt(this.vel,this.gear)+(this.shift>0&&this.dir<0?320:0)+(this.airborne?this.gas*700:0)),1-Ms(-e*20));
  this.limiting=!this.demo&&!this.done&&this.gas>.25&&this.shift<=0&&this.rev>=(this.limiting?8390:8600);
- }}frame(e,t=!1){const cinema=t==="cinematic",chase=t==="chase"||cinema;if(chase)t=false;let[n,i,s,a,o]=ie(this.c,this.d),l=ie(this.c,this.d+1.24),c=ie(this.c,this.d-1.24),h=Math.atan((l[2]-c[2])/2.48),u=this.t,f=xl(this.vel),feedback=RallyStage.roadFeelProfile(this,Math.hypot(this.vel,this.side)),d=Math.min(1,f/14)*feedback.visual,p=feedback.lift+d*(.004*le(this.d*.84)+.002*le(this.d*2.04)+.0028*le(this.d*.45))+.018*this.crash*le(u*85)+.025*(this.landingShake||0)*le(u*47),g=d*(.0024*le(49*u)+.002*le(69*u)+.0036*le(17.7*u))+.019*this.crash*le(u*71)+.022*(this.landingShake||0)*le(u*58),m=h+this.grade+this.pitch*.62+g*.6+(this.airTrim||0),_=it(n+vs(a)*this.lat,i-le(a)*this.lat,s+1.334+o*this.lat+p+this.heave+this.rough+(this.air||0)-(this.bump||0)).multiply(Re(Mn,-a-this.yaw)).multiply(Re(wi,m)).multiply(Re(Ss,-o-this.crossfall+this.roll+this.rough*.76+g*.6)).multiply(it(.137,-.43,0)),y=null,b=this.d+50,S=Math.floor(b),M=this.c.lights?ne(this.c.lights[S],this.c.lights[S+1],b-S):1,I=t?new C(-.518+.014*le(u*3)*d,.463,.026+p):new C(0,0,p*.28),w=t?this.steer*.052+g*1.2:-.18+(y?-y.dx/1420:g+.004*le(u*3.2)*d),D=t?-.179+g*1.6:-.124+(y?y.dy/1400:g*.65),icView=t?"driver":"behind",icPose=chase?null:interiorCameraPose(icView,I,w,D,this.interiorSettings?.[icView]),U=it(...I.toArray()).multiply(Re(Mn,-(icPose?.yaw??w))).multiply(Re(wi,ys/2+(icPose?.pitch??D))).multiply(Re(Mn,g*.53)),J=new O,X=.043,q=t?.51:.414;e<1.68&&(q*=Math.min(1.68/e,1.53)),J.makePerspective(-q*e*X,q*e*X,q*X,-q*X,X,4096);let $=J.clone().multiply(U.clone().invert()),k=$.clone().multiply(_.clone().invert()),ce=bs(-.518,1,-.315,Re(ws(vs(.237),-le(.237)),this.steer+(this.rackTrim||0))),he=Y(this.steer*.8+this.slip*.29,-.43,.87),[be,Ie,Ve,we,He,qt]=y?.head??[-.517+.03*he+.0025*d*le(u*3),.395-.018*he,.004+1.36*p,-.411-.39*he-.034*d*le(u*2),-.165+this.pitch*.65+.019*le(u*4)*d,-.069+.223*he+this.roll],Pe=it(be,Ie,Ve).multiply(Re(Mn,we)).multiply(Re(wi,He)).multiply(Re(Ss,qt)),{angle:Yt,extension:Ke,rate:Zt}=this.c.stage?.rain===false?rallyWiperRest():nt(u),Kt=bs(-.072,1.546,-.329,Re(ws(.822,.57),Yt)),At=y?y.press:le(ys*Y(this.shift/.182,0,1)),Dn=adaptCockpitPose([new O,ce,Pe,Kt,...xs(ce,y?y.hand:this.dir,At),Kt.clone().multiply(it(0,-.57*Ke,.822*Ke))]),Je=I.clone().applyMatrix4(_),Rt=$.clone().invert(),Ct=Qe=>Qe.applyMatrix4($),Le=Ct(new C(0,1e3,0)),$e=Ct(new C(1e3,1e3,0)),at=($e.y-Le.y)/($e.x-Le.x),Ge=(1+Le.y-Le.x*at)*.5,It={s:this.d,t:u,gear:this.gear,rpm:this.rev,gas:this.gas,vel:f,shift:this.shift,dir:this.dir,cam:U.elements,chassis:_.elements,eye:[...Je.toArray(),f],local:[...I.toArray(),Yt],info:[u,this.d,Ge,at],ambient:this.c.stage?((this.c.stage.typ==="alp"?.37:.20)+(this.c.stage.typ==="alp"?.18:.82)*M):(y?.light??.26+.81*M),led:y?Math.min(14,Math.floor((y.led+8)/23)):Y(Math.floor((this.rev-5500)/214),0,14),press:At,rate:Zt,extension:Ke,world:k.elements,view:$.elements,inv:Rt.elements,parts:Dn.map(Qe=>Qe.elements),fp:t,drive:[Le.x*.5+.5,Le.y*.5+.5,this.steer,M],yaw:this.yaw};if(chase)RallyStage.chaseFrame(It,this,e,feedback);if(cinema)RallyStage.cinematicFrame(It,this,e);It.propRun=this._propRun||this.replayTimeline?.propRun;return Object.assign(It,cs(It,this.c,this.d,this.yaw,this.lat))}};/* PLAYER_RUN_TAPE */
+ }}frame(e,t=!1){const cinema=t==="cinematic",chase=t==="chase"||cinema;if(chase)t=false;let[n,i,s,a,o]=ie(this.c,this.d),l=ie(this.c,this.d+1.24),c=ie(this.c,this.d-1.24),h=Math.atan((l[2]-c[2])/2.48),u=this.t,f=xl(this.vel),feedback=RallyStage.roadFeelProfile(this,Math.hypot(this.vel,this.side)),d=Math.min(1,f/14)*feedback.visual,p=feedback.lift+d*(.004*le(this.d*.84)+.002*le(this.d*2.04)+.0028*le(this.d*.45))+.018*this.crash*le(u*85)+.025*(this.landingShake||0)*le(u*47),g=d*(.0024*le(49*u)+.002*le(69*u)+.0036*le(17.7*u))+.019*this.crash*le(u*71)+.022*(this.landingShake||0)*le(u*58),m=h+this.grade+this.pitch*.62+g*.6+(this.airTrim||0),_=it(n+vs(a)*this.lat,i-le(a)*this.lat,s+1.334+o*this.lat+p+this.heave+this.rough+(this.air||0)-(this.bump||0)).multiply(Re(Mn,-a-this.yaw)).multiply(Re(wi,m)).multiply(Re(Ss,-o-this.crossfall+this.roll+this.rough*.76+g*.6)).multiply(it(.137,-.43,0)),y=null,b=this.d+50,S=Math.floor(b),M=this.c.lights?ne(this.c.lights[S],this.c.lights[S+1],b-S):1,I=t?new C(-.518+.014*le(u*3)*d,.463,.026+p):new C(0,0,p*.28),w=t?this.steer*.052+g*1.2:-.18+(y?-y.dx/1420:g+.004*le(u*3.2)*d),D=t?-.179+g*1.6:-.124+(y?y.dy/1400:g*.65),icView=t?"driver":"behind",sourceRhd=activeCockpitVariant==="works"&&!chase,icPose=chase?null:interiorCameraPose(icView,(sourceRhd&&t?I.x+=.828:I.x,I),sourceRhd&&!t?w+.36:w,D,this.interiorSettings?.[icView]),U=it(...I.toArray()).multiply(Re(Mn,-(icPose?.yaw??w))).multiply(Re(wi,ys/2+(icPose?.pitch??D))).multiply(Re(Mn,g*.53)),J=new O,X=.043,q=t?.51:.414;e<1.68&&(q*=Math.min(1.68/e,1.53)),J.makePerspective(-q*e*X,q*e*X,q*X,-q*X,X,4096);let $=J.clone().multiply(U.clone().invert()),k=$.clone().multiply(_.clone().invert()),ce=bs(-.518,1,-.315,Re(ws(vs(.237),-le(.237)),this.steer+(this.rackTrim||0))),he=Y(this.steer*.8+this.slip*.29,-.43,.87),[be,Ie,Ve,we,He,qt]=y?.head??[-.517+.03*he+.0025*d*le(u*3),.395-.018*he,.004+1.36*p,-.411-.39*he-.034*d*le(u*2),-.165+this.pitch*.65+.019*le(u*4)*d,-.069+.223*he+this.roll],Pe=it(be,Ie,Ve).multiply(Re(Mn,we)).multiply(Re(wi,He)).multiply(Re(Ss,qt)),{angle:Yt,extension:Ke,rate:Zt}=this.c.stage?.rain===false?rallyWiperRest():nt(u),Kt=bs(-.072,1.546,-.329,Re(ws(.822,.57),Yt)),At=y?y.press:le(ys*Y(this.shift/.182,0,1)),Dn=adaptCockpitPose([new O,ce,Pe,Kt,...xs(ce,y?y.hand:this.dir,At),Kt.clone().multiply(it(0,-.57*Ke,.822*Ke))]),Je=I.clone().applyMatrix4(_),Rt=$.clone().invert(),Ct=Qe=>Qe.applyMatrix4($),Le=Ct(new C(0,1e3,0)),$e=Ct(new C(1e3,1e3,0)),at=($e.y-Le.y)/($e.x-Le.x),Ge=(1+Le.y-Le.x*at)*.5,It={s:this.d,t:u,gear:this.gear,rpm:this.rev,gas:this.gas,vel:f,shift:this.shift,dir:this.dir,cam:U.elements,chassis:_.elements,eye:[...Je.toArray(),f],local:[...I.toArray(),Yt],info:[u,this.d,Ge,at],ambient:this.c.stage?((this.c.stage.typ==="alp"?.37:.20)+(this.c.stage.typ==="alp"?.18:.82)*M):(y?.light??.26+.81*M),led:y?Math.min(14,Math.floor((y.led+8)/23)):Y(Math.floor((this.rev-5500)/214),0,14),press:At,rate:Zt,extension:Ke,world:k.elements,view:$.elements,inv:Rt.elements,parts:Dn.map(Qe=>Qe.elements),fp:t,drive:[Le.x*.5+.5,Le.y*.5+.5,this.steer,M],yaw:this.yaw};if(chase)RallyStage.chaseFrame(It,this,e,feedback);if(cinema)RallyStage.cinematicFrame(It,this,e);It.propRun=this._propRun||this.replayTimeline?.propRun;return Object.assign(It,cs(It,this.c,this.d,this.yaw,this.lat))}};/* PLAYER_RUN_TAPE */
 /* Player-run recorder. Raw physics state, not the canned attract film.
  * Nothing in playback calls tick/recover/change or writes the live Sn object.
  * The compact chunked tape has a 48 MiB ceiling (roughly 30+ minutes at 120Hz).
@@ -7747,6 +7747,7 @@ layout(location=3) in vec3 color;
 layout(location=4) in float surface;
 layout(location=5) in vec4 skin;
 uniform mat4 vp,model,bindPose,finger;
+uniform vec4 sourceGauges;
 uniform int groupID;
 centroid out vec3 P,N,C,rest;
 centroid out vec2 uv,occlusion;
@@ -7757,8 +7758,18 @@ void main(){
    M=bindPose*(1.-skin.x)+model*skin.x;
    if(groupID<8) M=M*(1.-skin.y)+finger*skin.y;
  }
- P=(M*vec4(point,1.)).xyz;
- N=mat3(M)*norm;
+ vec3 pp=point,nn=norm;
+ int material=int(surface+.5);
+ if(material==38||material==39){
+  vec3 pivot=material==38?vec3(0.32081552,1.33527826,-0.29831565):vec3(0.41997331,1.33296966,-0.30435133);
+  vec3 axis=normalize(material==38?vec3(0.00000000,1.01186120,-0.34140072):vec3(0.00000000,1.01506440,-0.33211782));
+  float frac=material==38?clamp(sourceGauges.x/8000.,0.,1.):clamp(sourceGauges.y/240.,0.,1.);
+  float ang=-2.35619+4.71239*frac;float co=cos(ang),si=sin(ang);
+  vec3 d=point-pivot;pp=pivot+d*co+cross(axis,d)*si+axis*dot(axis,d)*(1.-co);
+  nn=norm*co+cross(axis,norm)*si+axis*dot(axis,norm)*(1.-co);
+ }
+ P=(M*vec4(pp,1.)).xyz;
+ N=mat3(M)*nn;
  rest=point;
  C=color;
  uv=coord;
@@ -7952,7 +7963,7 @@ centroid in vec3 P,N,C,rest;
 centroid in vec2 uv,occlusion;
 flat in int tag;
 uniform vec4 localEye,info,drive,lighting,eye;
-uniform sampler2D probe,oldProbe,cabinProbe,grit,flock,displayTex,fibre,leather,outsideTex;
+uniform sampler2D probe,oldProbe,cabinProbe,grit,flock,displayTex,fibre,leather,outsideTex,livery;
 uniform mat4 reflectionBody,liveReflectionView;
 uniform vec4 probeBlend,previousOrigin,currentOrigin;
 uniform int groupID;
@@ -8174,7 +8185,17 @@ void main(){
  diffuse*=1.-.34*under;
  vec3 c=C*diffuse;
  float spec=.013*up+.03*f+.042*shine;
- if(tag>=20&&tag<34){
+ if(tag>=34&&tag<=39){
+  vec3 texel=(tag==34||tag>=37)?texture(livery,uv).rgb:C;
+  vec2 xy=cabinMaterialUV(rest,n);vec3 finish=cabinFinish(xy);
+  float sc=cabinWearMark(xy,vec2(.18,.13),.46,.00038);
+  float pat=tag==35?(.77+.42*texture(flock,uv*.95).b):(.93+.16*finish.x+.27*finish.y);
+  c=texel*(.39+.43*up+.31*facing+.15*rim)*pat+vec3(.073,.077,.081)*(sc*.22+finish.z*.027);
+  glints=reflection(r,tag==35?3.6:2.85)*(.025+.046*narrow);
+  spec=tag==35?.005+.011*shine:.007+.035*shine;
+  if(tag==37){c=reflection(r,1.35)*.63+vec3(.025,.027,.030);glints=vec3(0.);spec=.006;ao=1.;}
+  if(tag>=38){c=max(c,vec3(.52,.12,.08));glints=vec3(0.);spec=0.;ao=1.;}
+ }else if(tag>=20&&tag<34){
   int index=tag-20;
   vec3 light=index<2?vec3(.41,.99,.151):index<5?vec3(1.,.51,.091):vec3(1.,.195,.071);
   pixel=vec4(float(index)<lighting.y?light*(.6+.39*dot(view,n)):vec3(.119,.137,.126)+.024*shine,1.);
@@ -8360,7 +8381,7 @@ precision highp int;
 centroid in vec3 P,N,C;
 centroid in vec2 uv,occlusion;
 flat in int tag;
-uniform sampler2D flock,displayTex;
+uniform sampler2D flock,displayTex,livery;
 out vec4 pixel;
 void main(){
  vec3 n=normalize(N);
@@ -8373,6 +8394,7 @@ void main(){
  if(tag==16)paint=C*(.40+.43*sky)*ao;
  if(tag==6){paint=texture(displayTex,uv).rgb*.73;}
  if(tag>=20&&tag<34){paint=vec3(.07,.08,.063);}
+ if(tag>=34&&tag<=39){paint=((tag==34||tag>=37)?texture(livery,uv).rgb:C)*(.32+.52*sky)*ao;}
  pixel=vec4(paint+vec3(.009,.010,.012),1.);
 }`;
 var Bs=`#version 300 es
@@ -8568,7 +8590,7 @@ function parseCockpitPack(buf){
  const groups=Array.from({length:12},(_,i)=>view.getUint32(24+4*i,true));
  return checkCockpitMesh(buf.slice(72,vEnd),buf.slice(vEnd,end),groups);
 }
-const cockpitVariants={"i20":{"file":"cabin-variant-i20-00dc0992d1490fbe.bin.gz","sha256":"00dc0992d1490fbe041bdcad7ed02ba99100083ee1c6023845a92ae8b3645215","vertices":8198,"triangles":5473,"bytes":101212},"gr":{"file":"cabin-variant-gr-132a3af31f8d679c.bin.gz","sha256":"132a3af31f8d679cc8b1a54b19c21b0aec977430e1a72be361bf4c76bdc19fe6","vertices":10982,"triangles":8782,"bytes":171890},"a3":{"file":"cabin-variant-a3-c816afb9717732f9.bin.gz","sha256":"c816afb9717732f930111817ee97dd2e0d7d3faf86471865463930539ced3903","vertices":17798,"triangles":18559,"bytes":385217}};
+const cockpitVariants={"i20":{"file":"cabin-variant-i20-00dc0992d1490fbe.bin.gz","sha256":"00dc0992d1490fbe041bdcad7ed02ba99100083ee1c6023845a92ae8b3645215","vertices":8198,"triangles":5473,"bytes":101212},"gr":{"file":"cabin-variant-gr-132a3af31f8d679c.bin.gz","sha256":"132a3af31f8d679cc8b1a54b19c21b0aec977430e1a72be361bf4c76bdc19fe6","vertices":10982,"triangles":8782,"bytes":171890},"a3":{"file":"cabin-variant-a3-c816afb9717732f9.bin.gz","sha256":"c816afb9717732f930111817ee97dd2e0d7d3faf86471865463930539ced3903","vertices":17798,"triangles":18559,"bytes":385217},"works":{"file":"cabin-variant-works22b-22a72c4942deff44.bin.gz","sha256":"22a72c4942deff4444b045d3d23ad8cbc98dbb5ebb069e18c69c56104ca1925e","vertices":22835,"triangles":29490,"bytes":575118}};
 function parseCockpitVariant(buf,id){
  const d=cockpitVariants[id];if(!d||buf.byteLength<24)throw Error("Invalid cockpit addendum header");
  const dv=new DataView(buf),magic=String.fromCharCode(...new Uint8Array(buf,0,8));
@@ -8578,8 +8600,8 @@ function parseCockpitVariant(buf,id){
  for(const f of vertices)if(!Number.isFinite(f))throw Error("Invalid cockpit addendum vertex");
  for(let k=0;k<indices.length;k++){
   const i=indices[k];if(i>=n)throw Error("Invalid cockpit addendum index");
-  const tag=vertices[i*16+11];if(![0,1,2,5,6,9,11,12,13,15,16,17].includes(tag))throw Error("Invalid cockpit addendum material");
-  if(k>=counts[0]&&![0,1,2,9,11,12,15,16,17].includes(tag))throw Error("Invalid wheel addendum material");
+  const tag=vertices[i*16+11];if(!(id==="works"?[34,35,36,37,38,39].includes(tag):[0,1,2,5,6,9,11,12,13,15,16,17].includes(tag)))throw Error("Invalid cockpit addendum material");
+  if(k>=counts[0]&&!(id==="works"?[34,35,36,37,38,39].includes(tag):[0,1,2,9,11,12,15,16,17].includes(tag)))throw Error("Invalid wheel addendum material");
  }
  return {id,vertices,indices,counts};
 }
@@ -8708,7 +8730,36 @@ function cabinView(assets){
  kept.set(src.subarray(groups[0]),n);
  const count=n+src.length-groups[0];groups[0]=n;
  const variant=assets["cabin.variant"];
- if(!variant)return {indices:kept.subarray(0,count),groups};
+ if(variant?.id==="works"){
+  const baseCount=v.length/16,combined=new Float32Array(v.length+variant.vertices.length);
+  combined.set(v);combined.set(variant.vertices,v.length);
+  const mount=inspectCabinMount(v,src);
+  if(!mount){console.warn("Using original cockpit: unexpected Subaru mounting geometry");activeCockpitVariant=null;return {indices:kept.subarray(0,count),groups}}
+  // Rigid right-hand mount preserving measured shaft/hub overlap. Retain the
+  // rally display to keep live instrumentation separate from stock gauge art.
+  for(const set of [mount.shaft,mount.receiver,mount.pod])for(const id of set)combined[id*16]+=.828;
+  const staticIndices=[],rotatingIndices=[],axisY=Math.cos(.237),axisZ=-Math.sin(.237);
+  for(let k=0;k<n;k+=3){
+   const a=kept[k]*16,b=kept[k+1]*16,c=kept[k+2]*16,tag=v[a+11];
+   const z=(v[a+2]+v[b+2]+v[c+2])/3,y=(v[a+1]+v[b+1]+v[c+1])/3;
+   // Keep the original structural roof, cage and underbody/backing, remove
+   // only the cockpit trim in the volume occupied by the supplied interior.
+   if(k<cabinMountRanges.podEnd||tag!==13&&(z>-.23||y<.23||y>1.70||z<-.98))staticIndices.push(kept[k],kept[k+1],kept[k+2]);
+  }
+  // Retain only the original hidden concentric rear hub, not the old rim.
+  const isHub=id=>{const p=id*16,x=v[p]+.518,y=v[p+1]-1,z=v[p+2]+.315;
+   const a=axisY*y+axisZ*z,r=Math.hypot(x,-axisZ*y+axisY*z);
+   return v[p+11]===12&&a>.018&&a<.09&&r<.061};
+  for(let k=n;k<n+groups[1];k+=3)if(isHub(kept[k])&&isHub(kept[k+1])&&isHub(kept[k+2]))rotatingIndices.push(kept[k],kept[k+1],kept[k+2]);
+  const newGroups=groups.slice(),idx=[];
+  for(let k=0;k<variant.counts[0];k++)staticIndices.push(variant.indices[k]+baseCount);
+  for(let k=variant.counts[0];k<variant.indices.length;k++)rotatingIndices.push(variant.indices[k]+baseCount);
+  newGroups[0]=staticIndices.length;newGroups[1]=rotatingIndices.length;
+  const result=new Uint32Array(newGroups.reduce((x,y)=>x+y,0));result.set(staticIndices);result.set(rotatingIndices,staticIndices.length);
+  result.set(kept.subarray(n+groups[1],count),staticIndices.length+rotatingIndices.length);
+  activeCockpitVariant="works";return {vertices:combined,indices:result,groups:newGroups};
+ }
+ if(!variant){activeCockpitVariant=null;return {indices:kept.subarray(0,count),groups};}
  const mount=inspectCabinMount(v,src);
  if(!mount){console.warn("Using original cockpit: unexpected steering-mount geometry");return {indices:kept.subarray(0,count),groups}}
  const profile=variant.id,baseCount=v.length/16,combinedInput=new Float32Array(v.length+variant.vertices.length);combinedInput.set(v);combinedInput.set(variant.vertices,v.length);
@@ -9020,7 +9071,7 @@ if(E.flare){
   Math.abs(station-x.s)<96?.94+.075*Math.sin(22*x.t):0);
 }
 if(E.beamOrigin&&x.chassis){const a=x.chassis;t.uniform4f(E.beamOrigin,a[12]+a[4]*1.63,a[13]+a[5]*1.63,a[14]-.565+a[6]*1.63,1)}
-E.stageAim&&x.chassis&&t.uniform4f(E.stageAim,x.chassis[4],x.chassis[5],x.chassis[6],1),E.localEye&&t.uniform4fv(E.localEye,x.local),E.inv&&M(E.inv,x.inv),E.mirror&&M(E.mirror,x.mirror),E.lighting&&t.uniform4f(E.lighting,.846+.883*(x.ambient-.904),x.led,x.rate,x.extension)}}let w=t.ARRAY_BUFFER,D=t.ELEMENT_ARRAY_BUFFER,U=t.TEXTURE_2D;function J(x,L=w,E=!1){let R=t.createBuffer();return t.bindBuffer(L,R),t.bufferData(L,x,E?t.DYNAMIC_DRAW:t.STATIC_DRAW),R}function X(x,L,E=0,R=0,P=0){let A=P;for(let[N,z]of x.entries())t.enableVertexAttribArray(N+E),t.vertexAttribPointer(N+E,z,t.FLOAT,!1,L,A),t.vertexAttribDivisor(N+E,R),A+=4*z}let earthVBO;function q(x,L,E=null){let R=t.createVertexArray();return t.bindVertexArray(R),x===e["earth.raw"]?(earthVBO=J(x)):J(x),X(L,L.reduce((P,A)=>P+A)*4),E&&J(E,D),R}let $=[3,3,2,3,1],k=new Uint32Array(e["earth.raw"].byteLength/48*1.5);for(let x=0,L=0;x<k.length;x+=6,L+=4)k[x]=k[x+3]=L,k[x+1]=L+1,k[x+2]=k[x+4]=L+2,k[x+5]=L+3;let ce=q(e["earth.raw"],$,k),cockpit=cabinView(e),he=q(cockpit.vertices||e["cabin.raw"],[...$,4],cockpit.indices),compactPlants=RallyStage.compactTreeMeshes(e["plants.raw"],e["plants.json"]),be=compactPlants.meta,Ie=e["grove.json"],Ve=q(compactPlants.data,$),we=new Float32Array(16384*12),He=J(we.byteLength,w,!0);X([4,4,4],48,5,1);let qt=t.createVertexArray();t.bindVertexArray(qt);let Pe=new Float32Array((16384+Ie.reduce((a,b)=>a+b,0))*16),Yt=J(Pe.byteLength,w,!0);X([4,4,4,4],64,5,1);let Ke=e["forest.json"].slice(),Zt=t.createVertexArray();t.bindVertexArray(Zt);let Kt=J(Ht*32,w,!0);X([4,4],32,0,1);let At=e["course.json"]?.stage?.rain===false?RallyStage.dryRain:new Tn;t.bindVertexArray(null);let Dn=new Float32Array(e["grove.raw"]),Je=[],Rt=0;for(let x of Ie)Je.push(Dn.subarray(Rt,Rt+x*12)),Rt+=x*12;
+E.sourceGauges&&t.uniform4f(E.sourceGauges,x.rpm||0,Math.abs(x.vel||0)*3.6,0,0),E.stageAim&&x.chassis&&t.uniform4f(E.stageAim,x.chassis[4],x.chassis[5],x.chassis[6],1),E.localEye&&t.uniform4fv(E.localEye,x.local),E.inv&&M(E.inv,x.inv),E.mirror&&M(E.mirror,x.mirror),E.lighting&&t.uniform4f(E.lighting,.846+.883*(x.ambient-.904),x.led,x.rate,x.extension)}}let w=t.ARRAY_BUFFER,D=t.ELEMENT_ARRAY_BUFFER,U=t.TEXTURE_2D;function J(x,L=w,E=!1){let R=t.createBuffer();return t.bindBuffer(L,R),t.bufferData(L,x,E?t.DYNAMIC_DRAW:t.STATIC_DRAW),R}function X(x,L,E=0,R=0,P=0){let A=P;for(let[N,z]of x.entries())t.enableVertexAttribArray(N+E),t.vertexAttribPointer(N+E,z,t.FLOAT,!1,L,A),t.vertexAttribDivisor(N+E,R),A+=4*z}let earthVBO;function q(x,L,E=null){let R=t.createVertexArray();return t.bindVertexArray(R),x===e["earth.raw"]?(earthVBO=J(x)):J(x),X(L,L.reduce((P,A)=>P+A)*4),E&&J(E,D),R}let $=[3,3,2,3,1],k=new Uint32Array(e["earth.raw"].byteLength/48*1.5);for(let x=0,L=0;x<k.length;x+=6,L+=4)k[x]=k[x+3]=L,k[x+1]=L+1,k[x+2]=k[x+4]=L+2,k[x+5]=L+3;let ce=q(e["earth.raw"],$,k),cockpit=cabinView(e),he=q(cockpit.vertices||e["cabin.raw"],[...$,4],cockpit.indices),compactPlants=RallyStage.compactTreeMeshes(e["plants.raw"],e["plants.json"]),be=compactPlants.meta,Ie=e["grove.json"],Ve=q(compactPlants.data,$),we=new Float32Array(16384*12),He=J(we.byteLength,w,!0);X([4,4,4],48,5,1);let qt=t.createVertexArray();t.bindVertexArray(qt);let Pe=new Float32Array((16384+Ie.reduce((a,b)=>a+b,0))*16),Yt=J(Pe.byteLength,w,!0);X([4,4,4,4],64,5,1);let Ke=e["forest.json"].slice(),Zt=t.createVertexArray();t.bindVertexArray(Zt);let Kt=J(Ht*32,w,!0);X([4,4],32,0,1);let At=e["course.json"]?.stage?.rain===false?RallyStage.dryRain:new Tn;t.bindVertexArray(null);let Dn=new Float32Array(e["grove.raw"]),Je=[],Rt=0;for(let x of Ie)Je.push(Dn.subarray(Rt,Rt+x*12)),Rt+=x*12;
 const cover=RallyStage.groundCover(e,Je);
 const cardCapacity=Je.reduce((n,w)=>n+w.length/12,0)+cover.length/12;
 if(Pe.length<cardCapacity*16){Pe=new Float32Array(cardCapacity*16);t.bindBuffer(w,Yt);t.bufferData(w,Pe.byteLength,t.DYNAMIC_DRAW);}
@@ -10110,7 +10161,7 @@ let garageAxis=0;
 /* GARAGE_STUDIO */
 // The same current fleet descriptors, packs and atlas bytes that drive races.
 // Thumbnails are generated by this renderer; see tools/trace_garage.cjs.
-const garageIdentity={"i20":{"mesh":"2db412106d90cea80da7174664e644fd3a36da9ba035cc4e252934531e109a69","paint":"ef8f552b8bebd04289f44a35a556b7ac9dac825f7ff637fe657a499fa4f2c8a3","thumb":"i20-view-840c7c37ea2072f7.webp","thumbSha":"840c7c37ea2072f72b06801da2ee3ba1677da1092650d8c41584b11d045cafe3"},"a3":{"mesh":"158bed89f3da9e6de87a155ad91ec376d8b96a1e7c10dcce81c1a55cf1268754","paint":"3d24ad26ea71610505a1da6ee8c66fe62d9e9ce3fea5d68501c057cee0f1ed3a","thumb":"a3-view-8995f0df08b25911.webp","thumbSha":"8995f0df08b25911dc564ea6bfe700496ee2c731226224e16b9e226ac5fb8f38"},"gr":{"mesh":"9d1c7f9d772a9137ce49edcdeb8e36fe3fd4358a6a1fa2503af71d2e3bfb1326","paint":"9f253aedfc157329059592324d0fcd228ebe9e68a5709bafb15001e0e475f435","thumb":"gr-view-83e9b37801d0eb62.webp","thumbSha":"83e9b37801d0eb62235299071513956ecaa6ea99440dddc84b4cf1b57819202d"},"works":{"mesh":"f5f341ffb98a7f587e771a19c5eb421e887674907bd8583e41fc2efde90822ee","paint":"2d554dea599d3d8bb63de17b480ea1d8c96764cf2b2214f8f03251c933c88794","thumb":"subaru-view-21dc7469fec0a292.webp","thumbSha":"21dc7469fec0a292248f5af3bc5097f368690e9f6bbbdd3d31d6b6b860cb8dc9"}};
+const garageIdentity={"i20":{"mesh":"2db412106d90cea80da7174664e644fd3a36da9ba035cc4e252934531e109a69","paint":"ef8f552b8bebd04289f44a35a556b7ac9dac825f7ff637fe657a499fa4f2c8a3","thumb":"i20-view-840c7c37ea2072f7.webp","thumbSha":"840c7c37ea2072f72b06801da2ee3ba1677da1092650d8c41584b11d045cafe3"},"a3":{"mesh":"158bed89f3da9e6de87a155ad91ec376d8b96a1e7c10dcce81c1a55cf1268754","paint":"3d24ad26ea71610505a1da6ee8c66fe62d9e9ce3fea5d68501c057cee0f1ed3a","thumb":"a3-view-8995f0df08b25911.webp","thumbSha":"8995f0df08b25911dc564ea6bfe700496ee2c731226224e16b9e226ac5fb8f38"},"gr":{"mesh":"9d1c7f9d772a9137ce49edcdeb8e36fe3fd4358a6a1fa2503af71d2e3bfb1326","paint":"9f253aedfc157329059592324d0fcd228ebe9e68a5709bafb15001e0e475f435","thumb":"gr-view-83e9b37801d0eb62.webp","thumbSha":"83e9b37801d0eb62235299071513956ecaa6ea99440dddc84b4cf1b57819202d"},"works":{"mesh":"c0345e61e7ecbf4fb560ff01f464f5f2f626c10264db427cc99fa92a2267a2ed","paint":"0b433aa3d5c9898a44550632f40ddea9f6ed050e561b283a36e655d509e124aa","thumb":"subaru22b-view-9cf4afa5d2e2d991.webp","thumbSha":"9cf4afa5d2e2d991a4c3922a414574f2f21947946a20f2edc7a861f22c7433dd"}};
 const studioProj=`
 uniform vec4 view;
 vec3 cameraAxis(){return normalize(vec3(view.xy,.31));}
@@ -10407,7 +10458,7 @@ function turntable(menu){
 function garageUI(){
  const menu=V("garage"),cards=V("cars"),active=RallyStage.sedan.id;
  const choices=[
- ["works","Subaru Impreza WRX STI","Balanced","Even steering and predictable grip."],
+ ["works","Subaru Impreza 22B STi","Balanced","Even steering and predictable grip."],
  ["i20","Hyundai i20 WRC","Agile","Quick turn-in with gentler acceleration."],
  ["gr","Toyota GR Yaris Rally1","Attack","Strong acceleration and extra cornering grip."],
  ["a3","Audi A3 Sportback","Pegasus 3 · Concept","Steadier at speed with slower rotation."]];
@@ -10441,19 +10492,19 @@ function garageUI(){
 function stageUI(){
  const current=RallyStage.active(),catalog=RallyStage.all,menu=V("stage-tour"),list=V("stage-list"),choose=V("stage-confirm");
  let picked=current,wasPaused=false,returnTo=null,listed=false;
- // First two values are fingerprints of the actual V50 Subaru chase renders.
+ // First two values are fingerprints of the actual V51 Subaru 22B chase renders.
  // The final two values give the
  // actual full-stage vertical range (metres) and 65 equally spaced z samples
  // from the physical driving road, normalized to 0–35. No pack fetch for browsing.
  const artwork={
-  "fir-pass":["7d923266a56f","c0f8665dd4ab",10,"clsjcbdffeddgkjhfeehjjjmrqmhdcgnvzytmiea659eijie82015afjmnmhb8aej"],
-  "ouninpohja":["6e376132a7aa","c50abf8fac6c",22,"036aemjjkkkijd988a668bliknqtxsqnljkd99bdgjmpwwsqnlihhb876654579cf"],
-  "fafe":["e39688ba18d7","ff1589bd71f4",43,"dgikllmnopomkjhgec9865421001368bdgikmpstuwxyzzzzywtqonmlkihgjfeed"],
-  "monte-lerno":["4218bed76a9e","8bbc428fb46d",46,"47adgiknomkjhfdcbcdfimqtwxywvtqnljhfdc9766789bdeeb741001344579bei"],
-  "turini-entrevaux":["bc04d81adb6e","fa0fcb17d813",159,"011233445566778899abbcddefghhiijjkklmmnopqqrrssstttuuvvvvwwxxxyyz"],
-  "vargasen":["ba3f83f484ee","6e55d2c305d3",23,"0358bdfgjmpoligda74346789bdgnjkkkjheccdb99begijlortxzxvvtronmkhfd"],
-  "panzerplatte":["457841bdcaef","58d5a97d3015",14,"16bgjlmptvsnifdb95200269diouxxvtrpnkjklmptwxzzxsle96688888abbbcfk"],
-  "sweet-lamb":["f138afd52a2e","5a24da3d19f4",44,"suvwxyyzzyywvuqmjgeca8953222210001235679bdeghijlnqtwxyzzzyxvusqol"]
+  "fir-pass":["f5ff0988883f","ba87c74cb42a",10,"clsjcbdffeddgkjhfeehjjjmrqmhdcgnvzytmiea659eijie82015afjmnmhb8aej"],
+  "ouninpohja":["522700e32527","eb9fae0db7cd",22,"036aemjjkkkijd988a668bliknqtxsqnljkd99bdgjmpwwsqnlihhb876654579cf"],
+  "fafe":["8d840bb91997","aefb5d740c63",43,"dgikllmnopomkjhgec9865421001368bdgikmpstuwxyzzzzywtqonmlkihgjfeed"],
+  "monte-lerno":["6847b8c962aa","e90104178987",46,"47adgiknomkjhfdcbcdfimqtwxywvtqnljhfdc9766789bdeeb741001344579bei"],
+  "turini-entrevaux":["2cc876ab4a38","3c0763371974",159,"011233445566778899abbcddefghhiijjkklmmnopqqrrssstttuuvvvvwwxxxyyz"],
+  "vargasen":["5bdfb694b5c7","2c78ac666f41",23,"0358bdfgjmpoligda74346789bdgnjkkkjheccdb99begijlortxzxvvtronmkhfd"],
+  "panzerplatte":["f0ad2dfa4445","89024a5a39b7",14,"16bgjlmptvsnifdb95200269diouxxvtrpnkjklmptwxzzxsle96688888abbbcfk"],
+  "sweet-lamb":["57c566e08800","d55223d314ed",44,"suvwxyyzzyywvuqmjgeca8953222210001235679bdeghijlnqtwxyzzzyxvusqol"]
  };
  const seq=it=>String(catalog.indexOf(it)+1).padStart(2,"0"),stageNumber=it=>"SS "+seq(it),dist=it=>(it.length/1000).toFixed(2)+" km";
  const photo=(it,size)=>artwork[it.id]?"assets/stage-tour/roadbook/"+it.id+"-"+size+"-"+artwork[it.id][size==="scene"?0:1]+".webp":"";

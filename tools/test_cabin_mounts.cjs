@@ -34,10 +34,13 @@ for(const id of ['works','i20','gr','a3']){
  }
  for(const k of mount.shaft){const from=point(v,k),to=point(fitted,k),u=axial(from);
   if(u<=.18)assert(diff(to,from.clone().applyMatrix4(G))<2e-7,'shaft front detached');
-  if(u>=.320)maxRearError=Math.max(maxRearError,diff(to,from));
+  if(u>=.320)maxRearError=Math.max(maxRearError,diff(to,id==="works"?from.clone().applyMatrix4(G):from));
  }
  assert(maxReceiverError<2e-7);assert(maxRearError<2e-7);
- if(desc){
+ if(desc&&id==="works"){
+  for(const k of mount.pod)assert(diff(point(fitted,k),point(v,k).applyMatrix4(G))<2e-7);
+  assert.equal(fitted.length-v.length,desc.vertices*16);
+ }else if(desc){
   const d=qa.cabinPodFit[id];
   for(const k of mount.pod){assert(diff(point(fitted,k),point(v,k).add(new qa.C(...d)))<2e-7,'pod components split');}
   assert.equal(fitted.length-v.length-desc.vertices*16,96*16);

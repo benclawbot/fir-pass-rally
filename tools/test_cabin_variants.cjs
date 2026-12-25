@@ -57,9 +57,9 @@ const factory=new Function('require','process',pre+';return context;')(require,p
   const t=factory(slug,car,corrupt);
   for(let k=0;k<200&&!t.c.stageTest&&!t.log.some(x=>x.startsWith('ERROR'));k++)await new Promise(r=>setTimeout(r,15));
   assert.ok(t.c.stageTest,'boot failed '+car+' '+t.log.filter(x=>x.startsWith('ERROR')));
-  assert.equal(t.log.filter(f=>f.includes('assets/cabin-variant-')).length,car==='works'?0:1);
+  assert.equal(t.log.filter(f=>f.includes('assets/cabin-variant-')).length,1);
   assert.equal(t.log.filter(f=>f.includes('assets/cockpit-')).length,1);
-  if(car!=='works')assert.ok(t.log.includes('assets/'+manifest[car].file));
+  assert.ok(t.log.includes('assets/'+qa.cockpitVariants[car].file));
   assert.equal(t.c.stageTest.game.error(),0);
   if(corrupt){const actual=t.c.stageTest.run,f=actual.frame(16/9,false);qa.activate(null);game.steer=actual.steer;const expected=game.frame(16/9,false);assert.ok(maxdiff(f.parts[1],expected.parts[1])<1e-10,'Corrupted variant must restore exact original wheel pose');}
   console.log('Entry',car,slug||'fir-pass',corrupt?'corrupted addendum fallback':'selected cabin loaded',t.log.filter(x=>x.startsWith('assets/')).length,'resources');

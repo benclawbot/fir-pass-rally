@@ -4,13 +4,13 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V50 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V51 · Desktop and mobile
 
 Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to the driver or behind-driver cockpit view fitted to the selected car.
 
 ## Choose your car
 
-![Current race meshes in the updated rotating garage](docs/v50-qa/garage-fleet.jpg)
+![Current race meshes in the updated rotating garage](docs/v51-qa/garage-fleet.jpg)
 
 Open **Cars** from the stage preview, pause menu or finish screen. Drag the 3D model, use the right stick or turn on automatic rotation. Changing cars restarts the stage in chase view. The browser remembers your pick.
 
@@ -21,14 +21,20 @@ Select a screenshot to drive that car and stage.
 | [![Toyota at Monte Lerno](docs/gr.jpg)](https://fir-pass-rally.benclawbot.chatgpt.site/?car=gr&stage=monte-lerno&view=chase) | [![Hyundai on snow at Vargåsen](docs/i20.jpg)](https://fir-pass-rally.benclawbot.chatgpt.site/?car=i20&stage=vargasen&view=chase) |
 | Monte Lerno · Strong acceleration and extra grip | Vargåsen · Quick turn-in and gentler acceleration |
 
-| Audi A3 Sportback · Pegasus 3 | Subaru Impreza WRX STI |
+| Audi A3 Sportback · Pegasus 3 | Subaru Impreza 22B STi |
 |---|---|
-| [![Audi at Fafe](docs/a3.jpg)](https://fir-pass-rally.benclawbot.chatgpt.site/?car=a3&stage=fafe&view=chase) | [![Subaru Impreza WRX STI at Ouninpohja](docs/works.jpg)](https://fir-pass-rally.benclawbot.chatgpt.site/?car=works&stage=ouninpohja&view=chase) |
+| [![Audi at Fafe](docs/a3.jpg)](https://fir-pass-rally.benclawbot.chatgpt.site/?car=a3&stage=fafe&view=chase) | [![Subaru Impreza 22B STi at Ouninpohja](docs/works.jpg)](https://fir-pass-rally.benclawbot.chatgpt.site/?car=works&stage=ouninpohja&view=chase) |
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
 
-### V50 · Subaru Impreza WRX STI
+### V51 · Subaru Impreza 22B STi (1998)
+
+- The corrected supplied coupe replaces the V50 hatchback. Authentic blue body, gold wheels, original badges, front/rear lamp geometry and independently animated wheels; the old saved car key still selects the Subaru.
+- The supplied right-hand-drive cockpit now provides its original dashboard, vent and door details, steering-wheel badge, analog gauge faces and moving RPM/speed needles. The original animated race driver, attached steering hub, digital race display, helmet, paddles, wipers and worn material treatment remain. All car-specific camera settings continue to work.
+- Current hero is photorealistic concept art of the 22B; all gameplay, garage and stage images below are engine captures. [Source and validation](docs/v51-qa/subaru22b.md). The supplied model and its adaptations are by [Ddiaz Design](https://sketchfab.com/3d-models/1998-subaru-impreza-22b-sti-69fcc7e96cc74acc90daa03b0c133ea4), licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/); noncommercial.
+
+### V50 · Subaru Impreza WRX STI (superseded historical release)
 
 - Replaced the former Works sedan exterior with the supplied 2008 Subaru Blender model, including its gold rims, badges, glazing and genuine brake-lamp geometry. Existing wheel animation, driving physics, engine audio and textured cockpit retained.
 - Removed terrain triangle-edge artifacts in multisampled chase rendering.

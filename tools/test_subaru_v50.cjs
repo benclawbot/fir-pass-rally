@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),zlib=require('node:zlib'),crypto=require('node:crypto'),assert=require('node:assert/strict'),vm=require('node:vm');
-const src=fs.readFileSync('dist/rally.js','utf8'),m=require('./car/subaru-current.json'),manifest=require('./car/subaru-conversion.json');
+const src=fs.readFileSync('dist/rally-0f5ba27f3e1c3a42.js','utf8'),m=require('./car/subaru-current.json'),manifest=require('./car/subaru-conversion.json');
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const packed=fs.readFileSync('dist/assets/'+m.file),paint=fs.readFileSync('dist/assets/'+m.paint);
 assert.equal(sha(packed),m.sha256);assert.equal(sha(paint),m.paintSha);assert.equal(manifest.model.sha256,m.sha256);

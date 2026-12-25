@@ -1,6 +1,15 @@
 Fir Pass Rally / Car models
 
-Subaru Impreza WRX STI (2008) — exterior
+1998 Subaru Impreza 22B STi — CURRENT Subaru
+Ddiaz Design (https://sketchfab.com/ddiaz-design)
+https://sketchfab.com/3d-models/1998-subaru-impreza-22b-sti-69fcc7e96cc74acc90daa03b0c133ea4
+CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/)
+Converted from supplied GLB; exact source geometry and adapted textures,
+neutral wheel binds, authentic right-hand-drive dash, door trim, steering
+wheel and animated gauges. Derived geometry, textures and previews remain
+noncommercial and share-alike. Existing race driver and physics retained.
+
+Subaru Impreza WRX STI (2008) — archived V50 exterior (superseded)
 lubomircenovsky (Blend Swap)
 https://www.blendswap.com/blends/view/47523
 Creative Commons Attribution-ShareAlike 3.0 Unported
