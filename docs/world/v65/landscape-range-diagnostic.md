@@ -1,0 +1,3 @@
+# Controlled landscape workload diagnostic
+
+Default behavior stays 4100m draw range and 4470m residency (including guard margin). Explicit test values 2100, 2900 or 4100 accepted; resident base must be at least draw range. Fixed quality is opt-in using `perfFixed=1`. Pinehaven queue test: normal 959, draw-only reduction 959, draw+residency reduction 292. No physics, road geometry, textures or near LOD changes. Lower range deliberately changes distant landscape and is an experiment only, not a permanent quality setting. `perf=1` displays draw/resident radius, mesh MiB and the existing GPU and CPU times.
