@@ -53,6 +53,23 @@ for(const id of ['works','i20','gr','a3']){
  assert(Buffer.from(output.indices.subarray(output.groups[0]+output.groups[1]).buffer, output.indices.subarray(output.groups[0]+output.groups[1]).byteOffset).equals(Buffer.from(i.subarray(counts[0]+counts[1]).buffer,i.subarray(counts[0]+counts[1]).byteOffset)),'moving glove, wiper, helmet indices changed');
  assert(output.groups.reduce((a,b)=>a+b,0)===output.indices.length);
  const nv=output.referenceDetail.vertices,start=fitted.length/16-nv;
+ // All 42 live stopwatch segments reside on the static fascia, not on the
+ // rotating wheel or hands. Each is a real 24-vertex six-sided box.
+ const meter=new Map();
+ for(let k=start;k<fitted.length/16;k++){
+  const tag=fitted[k*16+11];if(tag>=60&&tag<=101){assert(staticSet.has(k));meter.set(tag,(meter.get(tag)||0)+1)}
+ }
+ assert.equal(meter.size,42);for(const n of meter.values())assert.equal(n,24);
+ const digits=source.match(/const int mask\[10\]=int\[10\]\(([^)]+)\);/)[1].split(',').map(Number);
+ const expected=['012456','25','02346','02356','1235','01356','013456','025','0123456','012356'];
+ for(let j=0;j<10;j++)assert.equal(Array.from({length:7},(_,k)=>k).filter(k=>digits[j]&(1<<k)).join(''),expected[j]);
+ for(const time of [0,.01,.99,1,9.999,12.34,59.99,60,72.34,99.99,599.99,3600.21,5999.99,7000]){
+  run.clock=time;run.demo=false;
+  for(const seat of [true,false])assert.equal(run.frame(16/9,seat).stageClock,Math.min(599999,Math.floor(time*100)));
+ }
+ run.demo=true;assert.equal(run.frame(16/9,false).stageClock,0);
+ run.reset(false);assert.equal(run.frame(16/9,false).stageClock,0);run.d=20;run.vel=18;run.t=3;run.gear=3;
+
  assert(nv>1000&&nv<25000,'new dashboard mesh too large');
  for(let k=start;k<fitted.length/16;k++){
   for(let j=0;j<16;j++)assert(Number.isFinite(fitted[k*16+j]));

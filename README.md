@@ -4,7 +4,7 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V58 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V59 · Desktop and mobile
 
 Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to the driver or behind-driver cockpit view fitted to the selected car.
 
@@ -27,6 +27,11 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V59 · Live dashboard stopwatch
+
+- The auxiliary blue instrument now displays the real stage clock in MM:SS.hh, matching HUD timing, pausing and resetting with the race, and following recorded time during replay. Six physical seven-segment digits render in all four cockpits.
+- [Actual cockpit render at 01:12.34](docs/v59-qa/audi-stage-timer.jpg).
 
 ### V58 · One-action stage selection
 

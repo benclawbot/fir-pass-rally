@@ -116,18 +116,20 @@ function rallyReferenceCabin(mesh,baseVertices,profile,mount){
  tube([mx+sign*.053,upperY-.013,-.348],[mx+sign*.053,upperY-.020,-.348],.012,red,1,24);
  for(let j=0;j<4;j++){const x=mx-.052+j*.034;toggle(x,upperY,-.390,j%2)}
  for(let j=0;j<5;j++){const x=mx-.064+j*.032;toggle(x,my,-.530,j%2);if(j===0||j===3)tube([x,my,-.507],[x,my-.004,-.507],.003,red,5,12)}
- // Upper trip meter fitted into the recessed passenger shelf, not on a stalk.
+ // Live rally stopwatch, located in the original auxiliary meter recess.
  const tx=panelX(.52),ty=1.184,tz=-.348;
- shell(tx,ty,tz,.126,.044,.060,black,12,.006);
- shell(tx,ty-.024,tz,.075,.007,.040,[.155,.24,.42],5,.004);
- // Auxiliary trip-meter is visually legible but intentionally idle; no false
- // simulation of mileage or data. Tiny genuine seven-segment glyph geometry.
+ shell(tx,ty,tz,.166,.044,.060,black,12,.006);
+ shell(tx,ty-.024,tz,.126,.007,.040,[.155,.24,.42],5,.004);
+ // Six seven-segment digits and punctuation read MM:SS.hh. Segment tags
+ // 60–101 are reserved for this clock; the cabin vertex shader illuminates
+ // the correct bars from the same elapsed hundredths used by the race HUD.
  const seg=[[0,.010,.016,.0018],[-.008,.005,.0018,.009],[.008,.005,.0018,.009],[0,0,.016,.0018],[-.008,-.005,.0018,.009],[.008,-.005,.0018,.009],[0,-.010,.016,.0018]];
- for(const x of [tx-.020,tx,tx+.020])for(const k of [0,1,2,4,5,6]){
-  const [a,b,w,h]=seg[k];box(x+a*.68,ty-.029,tz+b*.78,w*.68,.001,h*.78,[.70,.79,.99],5);
+ for(const [digit,dx] of [-.047,-.030,-.009,.008,.030,.047].entries())for(let k=0;k<7;k++){
+  const [a,b,w,h]=seg[k];box(tx+dx+a*.70,ty-.029,tz+b*.91,w*.70,.001,h*.91,[.70,.79,.99],60+digit*7+k);
  }
- box(tx-.011,ty-.029,tz-.009,.0018,.001,.0018,[.70,.79,.99],5);
- for(const side of [-1,1])for(const dz of [-.013,.013])box(tx+side*.051,ty-.026,tz+dz,.010,.004,.010,[.57,.60,.63],12);
+ for(const dz of [-.004,.004])box(tx-.0195,ty-.029,tz+dz,.0022,.001,.0022,[.70,.79,.99],5);
+ box(tx+.019,ty-.029,tz-.009,.0022,.001,.0022,[.70,.79,.99],5);
+ for(const side of [-1,1])for(const dz of [-.013,.013])box(tx+side*.072,ty-.026,tz+dz,.010,.004,.010,[.57,.60,.63],12);
  // Real-live digital instrument mesh becomes a flush part of the driver
  // binnacle: all original digit masks, LED tags and display animation retained.
  const fitted=profile==="works"?[.828,0,0]:cabinPodFit[profile],dst=V;

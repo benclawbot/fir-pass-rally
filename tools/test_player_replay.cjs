@@ -50,7 +50,7 @@ for(const st of process.argv.includes("--events")?[]:process.argv.includes("--qu
  for(const fraction of [0,.01,.34,.89,.13,1,.52,0]){
   play.seek(tape.duration*fraction);
   const actual=tape.sample(tape.duration*fraction);same(play.state,actual);
-  for(const view of ['chase','driver','behind']){play.setView(view);const frame=play.frame(19.5/9,{});finiteFrame(frame);assert.equal(frame.s,actual.d);assert.equal(frame.t,actual.t);assert.equal(frame.gear,actual.gear);assert.equal(frame.rpm,actual.rev);assert.equal(frame.fp,view==='driver');assert.equal(!!frame.chase,view==='chase');}
+  for(const view of ['chase','driver','behind']){play.setView(view);const frame=play.frame(19.5/9,{});finiteFrame(frame);assert.equal(frame.s,actual.d);assert.equal(frame.t,actual.t);assert.equal(frame.gear,actual.gear);assert.equal(frame.rpm,actual.rev);if(view!=='chase')assert.equal(frame.stageClock,Math.min(599999,Math.floor(actual.clock*100)));assert.equal(frame.fp,view==='driver');assert.equal(!!frame.chase,view==='chase');}
   assert.equal(JSON.stringify(compact(g)),sealed,'replay mutated the completed run');
  }
  play.seek(0);play.playing=true;for(let i=0;i<125;i++)assert(play.advance(.017));eps(play.time,2.125,1e-8);
