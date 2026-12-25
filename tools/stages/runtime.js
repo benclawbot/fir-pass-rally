@@ -303,9 +303,13 @@ function landscapePages(buffer, rows){
  return {road,land};
 }
 function landscapePlanes(vp,out,guard=0){
+ // A cylinder projects onto each plane by a camera-only factor. Cache it
+ // once per frustum, not six Math.hypot calls per tree per world/probe pass.
+ const xy=out.rallyXY||(out.rallyXY=new Float64Array(6));
  for(let p=0;p<6;p++){
   const a=p%3,s=p<3?1:-1,i=p*4;
   for(let j=0;j<4;j++)out[i+j]=vp[4*j+3]+s*vp[4*j+a];
+  xy[p]=Math.hypot(out[i],out[i+1]);
   if(guard)out[i+3]+=guard*Math.hypot(out[i],out[i+1],out[i+2]);
  }
  return out;
@@ -329,15 +333,16 @@ function preloadFrusta(vp,frame,course,compact){
  }
  return views;
 }
-function plantVisible(views,x,y,z,r,down,up){
- for(const q of views){
-  let inside=true;
-  for(let i=0;i<24;i+=4){
-   const a=q[i],b=q[i+1],c=q[i+2];
-   if(a*x+b*y+c*z+q[i+3]+r*Math.hypot(a,b)+(c<0?down:up)*c<-.015){inside=false;break}
-  }
-  if(inside)return true;
+function insidePlant(q,x,y,z,r,down,up){
+ const xy=q.rallyXY;
+ for(let i=0;i<24;i+=4){
+  const a=q[i],b=q[i+1],c=q[i+2];
+  if(a*x+b*y+c*z+q[i+3]+r*(xy?xy[i>>2]:Math.hypot(a,b))+(c<0?down:up)*c<-.015)return false;
  }
+ return true;
+}
+function plantVisible(views,x,y,z,r,down,up){
+ for(const q of views)if(insidePlant(q,x,y,z,r,down,up))return true;
  return false;
 }
 function insideLandscape(page,planes){
@@ -355,8 +360,8 @@ function prepareLandscape(pages,views){
 }
 function drawLandscape(pages,planes,draw){
  let first=-1,end=-1;
- const views=planes.length===24?[planes]:planes;
- for(const page of pages)if(views.some(v=>insideLandscape(page,v))){
+ const single=planes.length===24;
+ for(const page of pages)if(single?insideLandscape(page,planes):planes.some(v=>insideLandscape(page,v))){
   if(end===page[0])end=page[1];
   else{if(first>=0)draw(first,end-first);first=page[0];end=page[1];}
  }
@@ -461,5 +466,5 @@ function coverage(d,near,far){
  // Assembled from the authoring modules by install_stage_tour.py.
  __ENVIRONMENT__
  const dryRain={beads:[],empty:new Float32Array(0),advance(){return this.empty}};
- return {all,find,active,parse,fetchPack,surface,roadFeelProfile,suspension,inSight,prepareBackdrop,landscapePages,landscapePlanes,preloadFrusta,plantVisible,insideLandscape,prepareLandscape,drawLandscape,plantPages,compactTreeMeshes,treeModels,coverage,shade,maps,makeSun,groundCover,dryRain,files,sedan,chaseFrame,cinematicFrame,chaseDefaults,normalizeChase,adjustChase,makeVehicle,chaseLens}
+ return {all,find,active,parse,fetchPack,surface,roadFeelProfile,suspension,inSight,prepareBackdrop,landscapePages,landscapePlanes,preloadFrusta,plantVisible,insidePlant,insideLandscape,prepareLandscape,drawLandscape,plantPages,compactTreeMeshes,treeModels,coverage,shade,maps,makeSun,groundCover,dryRain,files,sedan,chaseFrame,cinematicFrame,chaseDefaults,normalizeChase,adjustChase,makeVehicle,chaseLens}
 })();

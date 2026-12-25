@@ -3860,9 +3860,13 @@ function landscapePages(buffer, rows){
  return {road,land};
 }
 function landscapePlanes(vp,out,guard=0){
+ // A cylinder projects onto each plane by a camera-only factor. Cache it
+ // once per frustum, not six Math.hypot calls per tree per world/probe pass.
+ const xy=out.rallyXY||(out.rallyXY=new Float64Array(6));
  for(let p=0;p<6;p++){
   const a=p%3,s=p<3?1:-1,i=p*4;
   for(let j=0;j<4;j++)out[i+j]=vp[4*j+3]+s*vp[4*j+a];
+  xy[p]=Math.hypot(out[i],out[i+1]);
   if(guard)out[i+3]+=guard*Math.hypot(out[i],out[i+1],out[i+2]);
  }
  return out;
@@ -3886,15 +3890,16 @@ function preloadFrusta(vp,frame,course,compact){
  }
  return views;
 }
-function plantVisible(views,x,y,z,r,down,up){
- for(const q of views){
-  let inside=true;
-  for(let i=0;i<24;i+=4){
-   const a=q[i],b=q[i+1],c=q[i+2];
-   if(a*x+b*y+c*z+q[i+3]+r*Math.hypot(a,b)+(c<0?down:up)*c<-.015){inside=false;break}
-  }
-  if(inside)return true;
+function insidePlant(q,x,y,z,r,down,up){
+ const xy=q.rallyXY;
+ for(let i=0;i<24;i+=4){
+  const a=q[i],b=q[i+1],c=q[i+2];
+  if(a*x+b*y+c*z+q[i+3]+r*(xy?xy[i>>2]:Math.hypot(a,b))+(c<0?down:up)*c<-.015)return false;
  }
+ return true;
+}
+function plantVisible(views,x,y,z,r,down,up){
+ for(const q of views)if(insidePlant(q,x,y,z,r,down,up))return true;
  return false;
 }
 function insideLandscape(page,planes){
@@ -3912,8 +3917,8 @@ function prepareLandscape(pages,views){
 }
 function drawLandscape(pages,planes,draw){
  let first=-1,end=-1;
- const views=planes.length===24?[planes]:planes;
- for(const page of pages)if(views.some(v=>insideLandscape(page,v))){
+ const single=planes.length===24;
+ for(const page of pages)if(single?insideLandscape(page,planes):planes.some(v=>insideLandscape(page,v))){
   if(end===page[0])end=page[1];
   else{if(first>=0)draw(first,end-first);first=page[0];end=page[1];}
  }
@@ -4322,7 +4327,7 @@ function makeSun(gl,stage,small,bind,compile,terrainVS,plantVS,batches,terrainVA
    const data=shadowScratch;
    for(let j=0;j<src.length;j+=12){
     const radius=1.15*wide*Math.hypot(src[j+4],src[j+5]),up=height*src[j+6],down=-.6*src[j+6];
-    if(!plantVisible([planes],src[j],src[j+1],src[j+2],radius,down,up))continue;
+    if(!insidePlant(planes,src[j],src[j+1],src[j+2],radius,down,up))continue;
     data.set(src.subarray(j,j+12),count*12);count++;
    }
    if(!count)continue;
@@ -6497,7 +6502,7 @@ function makeTrail(gl,k,small,compile){
 }
 
  const dryRain={beads:[],empty:new Float32Array(0),advance(){return this.empty}};
- return {all,find,active,parse,fetchPack,surface,roadFeelProfile,suspension,inSight,prepareBackdrop,landscapePages,landscapePlanes,preloadFrusta,plantVisible,insideLandscape,prepareLandscape,drawLandscape,plantPages,compactTreeMeshes,treeModels,coverage,shade,maps,makeSun,groundCover,dryRain,files,sedan,fleet,chaseFrame,cinematicFrame,chaseDefaults,normalizeChase,adjustChase,makeVehicle,chaseLens}
+ return {all,find,active,parse,fetchPack,surface,roadFeelProfile,suspension,inSight,prepareBackdrop,landscapePages,landscapePlanes,preloadFrusta,plantVisible,insidePlant,insideLandscape,prepareLandscape,drawLandscape,plantPages,compactTreeMeshes,treeModels,coverage,shade,maps,makeSun,groundCover,dryRain,files,sedan,fleet,chaseFrame,cinematicFrame,chaseDefaults,normalizeChase,adjustChase,makeVehicle,chaseLens}
 })();
 /* END_TOUR_MODULE *//* WORLD_BARRIER_CONTACTS */
 // World-space roadside contacts. Inputs are the *rendered* earth faces and grove
@@ -7605,8 +7610,8 @@ layout(location=4) in float surface;
 layout(location=5) in vec4 skin;
 uniform mat4 vp,model,bindPose,finger;
 uniform int groupID;
-out vec3 P,N,C,rest;
-out vec2 uv,occlusion;
+centroid out vec3 P,N,C,rest;
+centroid out vec2 uv,occlusion;
 flat out int tag;
 void main(){
  mat4 M=model;
@@ -7805,8 +7810,8 @@ void main(){
 `;var Os=`#version 300 es
 precision highp float;
 precision highp int;
-in vec3 P,N,C,rest;
-in vec2 uv,occlusion;
+centroid in vec3 P,N,C,rest;
+centroid in vec2 uv,occlusion;
 flat in int tag;
 uniform vec4 localEye,info,drive,lighting,eye;
 uniform sampler2D probe,oldProbe,cabinProbe,grit,flock,displayTex,fibre,leather,outsideTex;
@@ -8015,7 +8020,9 @@ void main(){
  float facing=sat(dot(n,normalize(vec3(.31,.54,.85))));
  float rim=sat(dot(n,normalize(vec3(-.75,.17,.65))));
  float shine=lights(r,.33)*(.29+.71*smoothstep(-.19,.37,r.z));
- float glossy=lights(r,.082);
+ // Filter the narrow highlight by the projected normal/reflection footprint.
+ float cone=clamp(.65*max(length(dFdx(r)),length(dFdy(r))),0.,.14);
+ float glossy=lights(r,sqrt(.082*.082+cone*cone));
  float under=1.-smoothstep(-.64,-.25,P.z);
  float tight=occlusion.x,occ=occlusion.y;
  float ao=(.26+.74*tight)*(.47+.53*occ);
@@ -8212,8 +8219,8 @@ void main(){
 `;var cabinCaptureFS=`#version 300 es
 precision highp float;
 precision highp int;
-in vec3 P,N,C;
-in vec2 uv,occlusion;
+centroid in vec3 P,N,C;
+centroid in vec2 uv,occlusion;
 flat in int tag;
 uniform sampler2D flock,displayTex;
 out vec4 pixel;
@@ -8256,6 +8263,7 @@ vec2 project(vec2 p){
  vec4 q=vp*vec4(O+vec3(p.x,0.,0.)+V*p.y,1.);
  return .5+.5*q.xy/q.w;
 }
+vec3 windRadiance(sampler2D source,vec2 p){return texture(source,p).rgb;}
 void main(){
  vec4 back=inv*vec4(uv*2.-1.,.1,1.);
  vec3 ray=normalize(back.xyz/back.w-localEye.xyz);
@@ -8300,10 +8308,16 @@ void main(){
  vec2 offset=streak-fringe*vec2(.003,.007)*sign(ridge);
  vec2 center=uv+offset;
  // Radial shutter, shorter at the point the road disappears.
- vec3 raw=texture(outsideTex,center).rgb;
+ vec3 raw=windRadiance(outsideTex,center);
  vec3 blur=vec3(.0);
- for(int i=0;i<7;i++)blur+=texture(outsideTex,center+(float(i)-3.5+jitter)*(extent/7.)).rgb;
+ // A projected shutter footprint below one eighth of a pixel is already
+ // integrated by bilinear sampling; skip indistinguishable duplicate taps.
+ if(length(extent*vec2(textureSize(outsideTex,0)))<.125)blur=raw*7.;
+ else for(int i=0;i<7;i++)blur+=windRadiance(outsideTex,center+(float(i)-3.5+jitter)*(extent/7.));
  vec3 c=mix(raw,blur/7.,.754);
+#ifdef RALLY_HDR
+ c=pow(max(c,vec3(0.)),vec3(1./2.2));
+#endif
  float sky=smoothstep(.732,.969,c.b)*smoothstep(.051,.39,uv.y-info.z);
  c*=1.-.124*sky;
  c=c*.947+vec3(.016,.018,.018);
@@ -8670,7 +8684,101 @@ function rallyHdrShader(name,src,enabled){
  return src.replace("void main()","void rallyLayer()")+
   "\nvoid main(){rallyLayer();pixel.rgb=pow(max(pixel.rgb,vec3(0.)),vec3(2.2));}\n";
 }
-function Hs(r,e){RallyStage.prepareBackdrop(e);let t=r.getContext("webgl2",{antialias:!1,alpha:!1,powerPreference:"high-performance",depth:!1,stencil:!1});if(!t)throw Error("This game needs WebGL2. Enable hardware acceleration or try a different browser.");let n=t.getExtension("EXT_texture_filter_anisotropic"),i=t.getExtension("WEBGL_debug_renderer_info"),s=!!i&&/swiftshader|llvmpipe|software rasterizer|microsoft basic render/i.test(t.getParameter(i.UNMASKED_RENDERER_WEBGL)),a=t.getParameter(t.MAX_TEXTURE_SIZE),o=matchMedia("(pointer:coarse)").matches||a<=4096,l=s||o,hdr=!!t.getExtension("EXT_color_buffer_float"),terrain=e["course.json"]?.stage,extra=RallyStage.maps(terrain),c=[...Object.keys(An),"outsideTex","displayTex","mirrorTex","probe","frameTex","drops","wiperTex","cabinProbe","oldProbe","probeScratch",...Object.keys(extra),"sunDepth","carDepth","sceneDepth","livery"],h=(x,L,E)=>{E=RallyStage.shade(x,E,e["course.json"]?.stage);E=rallyHdrShader(x,E,hdr);let R=t.createProgram();for(let[A,N]of[[t.VERTEX_SHADER,L],[t.FRAGMENT_SHADER,E]]){let z=t.createShader(A);if(t.shaderSource(z,N),t.compileShader(z),!t.getShaderParameter(z,t.COMPILE_STATUS))throw Error(x+" shader "+t.getShaderInfoLog(z));t.attachShader(R,z),t.deleteShader(z)}if(t.linkProgram(R),!t.getProgramParameter(R,t.LINK_STATUS))throw Error(x+" program "+t.getProgramInfoLog(R));let P={};t.useProgram(R);for(let A=0;A<t.getProgramParameter(R,t.ACTIVE_UNIFORMS);A++){let{name:N}=t.getActiveUniform(R,A);P[N]=t.getUniformLocation(R,N),c.includes(N)&&t.uniform1i(P[N],c.indexOf(N))}return{p:R,u:P}},u=h("Forest floor",Ci,Pi),f=h("Foliage",Is,Pi),d=h("Asphalt",Ci,Fs),p=h("Clouds",Ls,Us),g=h("Water",Ds,Ns),m=h("Cockpit",Ps,Os),cabinCapture=h("Static cabin reflection",Ps,cabinCaptureFS),_=h("Windscreen",Ii,Bs),y=h("Lens",Ii,zs),tracking=h("Chase lens",Ii,RallyStage.chaseLens),b=h("Forest edge",Rs,Cs),S=[u,b,f,d,p,g,m,_,y,tracking],M=(x,L)=>t.uniformMatrix4fv(x,!1,L);let probePrograms=[u,b,f,d,p];function I(x,which=S){for(let{p:L,u:E}of which){t.useProgram(L);for(let R of["eye","info","drive","plane"])E[R]&&t.uniform4fv(E[R],x[R]);if(E.vSun)M(E.vSun,solar.matrix);
+// V47: output stays at device-pixel resolution; render scale is a separate
+// budget, allowed to supersample, and changes only after sustained pressure.
+// The cap bounds memory at very large/high-DPI window sizes.
+function rallyPixelBudget(width,height,dpr,software,touch,maxSize,scale){
+ const capW=Math.min(maxSize,software?1000:touch?1920:2880);
+ const capH=Math.min(maxSize,software?680:touch?1200:1800);
+ const pixel=Math.min(Math.max(1,dpr||1),capW/width,capH/height);
+ const outputW=Math.max(1,Math.floor(width*pixel)),outputH=Math.max(1,Math.floor(height*pixel));
+ const effective=Math.min(scale,capW/outputW,capH/outputH);
+ return {outputW,outputH,sceneW:Math.max(1,Math.round(outputW*effective)),sceneH:Math.max(1,Math.round(outputH*effective))};
+}
+function rallyResolutionStep(state,ms,touch,software){
+ const max=software?1:touch?1.04:1.16,min=software?.76:touch?.80:.84;
+ if(!state)state={scale:1,fast:0,slow:0,avg:16.67,msaa:false,cooldown:0};
+ if(!(ms>0&&ms<=250))return {...state,fast:0,slow:0};
+ const avg=state.avg+(ms-state.avg)*.075;
+ let {scale,fast,slow,msaa,cooldown}=state;
+ cooldown=Math.max(0,cooldown-1);
+ // 60 fps is the target, not the display refresh rate. Ignore isolated
+ // stalls; require a sustained run of frames, then allow recovery.
+ if(avg>19.8){slow++;fast=0;}else if(avg<16.95){fast++;slow=0;}else{fast=0;slow=0;}
+ // First remove optional multisample cost, not resolution. Try it again
+ // only after a long stable recovery, avoiding repeated visual oscillations.
+ if(slow>=48&&msaa){msaa=false;cooldown=900;slow=fast=0;}
+ if(slow>=72){scale=Math.max(min,Math.round((scale-.08)*100)/100);slow=fast=0;}
+ if(fast>=210){
+  if(!touch&&!software&&!msaa&&cooldown===0)msaa=true;
+  else if(scale<max)scale=Math.min(max,Math.round((scale+.04)*100)/100);
+  slow=fast=0;
+ }
+ return {scale,fast,slow,avg,msaa,cooldown};
+}
+// Directional edge resolve, evaluated in approximately perceptual luma even
+// when the input is linear HDR. Flat and low-contrast material detail is
+// returned untouched instead of the V46 global diagonal blur.
+const rallyEdgeAA=`
+float rallyEdgeLuma(vec3 v){
+#ifdef RALLY_HDR
+ v=sqrt(max(v,vec3(0.)));
+#endif
+ return dot(v,vec3(.256,.657,.087));
+}
+vec3 rallyEdgeResolve(vec2 p,vec2 texel,vec3 centre){
+ vec3 nw=texture(frameTex,p+texel*vec2(-.70,-.70)).rgb;
+ vec3 ne=texture(frameTex,p+texel*vec2( .70,-.70)).rgb;
+ vec3 sw=texture(frameTex,p+texel*vec2(-.70, .70)).rgb;
+ vec3 se=texture(frameTex,p+texel*vec2( .70, .70)).rgb;
+ float a=rallyEdgeLuma(nw),b=rallyEdgeLuma(ne),d=rallyEdgeLuma(sw),e=rallyEdgeLuma(se),m=rallyEdgeLuma(centre);
+ float hi=max(m,max(max(a,b),max(d,e))),lo=min(m,min(min(a,b),min(d,e)));
+ float range=hi-lo;
+ if(range<max(.035,hi*.105))return centre;
+ vec2 dir=vec2(d+e-a-b,a+d-b-e);
+ float reduce=max(.018,(a+b+d+e)*.026);
+ dir=clamp(dir/(min(abs(dir.x),abs(dir.y))+reduce),vec2(-4.),vec2(4.))*texel;
+ vec3 inner=.5*(texture(frameTex,p-dir/6.).rgb+texture(frameTex,p+dir/6.).rgb);
+ vec3 outer=.5*inner+.25*(texture(frameTex,p-dir*.5).rgb+texture(frameTex,p+dir*.5).rgb);
+ float v=rallyEdgeLuma(outer);
+ vec3 edge=(v<lo||v>hi)?inner:outer;
+ // A point or a nearly horizontal subpixel highlight has little directional
+ // gradient. Recover fractional coverage instead of leaving a dashed line.
+ float neighbours=(a+b+d+e)*.25;
+ float sub=clamp(abs(m-neighbours)/max(range,.001),0.,1.);
+ float isolated=1.-smoothstep(.12,.62,length(dir/texel));
+ edge=mix(edge,(nw+ne+sw+se)*.25,.33*sub*sub*isolated);
+ return mix(centre,edge,smoothstep(max(.026,hi*.084),max(.075,hi*.21),range));
+}
+`;
+function rallyLensAA(name,source){
+ if(name!=="Lens"&&name!=="Chase lens")return source;
+ const marker='void main(){';
+ const pos=source.lastIndexOf(marker);
+ if(pos<0)throw Error('Missing lens entrance');
+ source=source.slice(0,pos)+rallyEdgeAA+source.slice(pos);
+ if(name==="Lens"){
+  const start=source.indexOf(' vec2 spread=texel*.586;',pos),end=source.indexOf(' vec3 halo=',start);
+  if(start<0||end<0)throw Error('Unexpected cockpit lens');
+  return source.slice(0,start)+' vec3 raw=texture(frameTex,uv).rgb;\n vec3 c=rallyEdgeResolve(uv,texel,raw);\n'+source.slice(end);
+ }
+ const start=source.indexOf(' vec3 nw=texture(frameTex,uv-.71*texel).rgb;',pos),end=source.indexOf(' float z=metres(uv);',start);
+ if(start<0||end<0)throw Error('Unexpected chase lens');
+ return source.slice(0,start)+' c=rallyEdgeResolve(uv,texel,c);\n'+source.slice(end);
+}
+// WebGL2 multisample storage support is format-dependent, notably for HDR.
+// Never downgrade colour format just to get AA. Limit the extra transient
+// renderbuffer storage to a fixed sample-pixel budget, and leave mobile on
+// the fast directional resolve. MSAA is optional, not a start-up dependency.
+function rallyMsaaSamples(gl,format,width,height,software,touch){
+ if(software||touch||width*height>3200000)return 0;
+ try{
+  const color=Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER,format,gl.SAMPLES)||[]);
+  const depth=Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,gl.SAMPLES)||[]);
+  return [4,2].find(n=>color.includes(n)&&depth.includes(n)&&width*height*n<=8400000)||0;
+ }catch(_){return 0;}
+}
+function Hs(r,e){RallyStage.prepareBackdrop(e);let t=r.getContext("webgl2",{antialias:!1,alpha:!1,powerPreference:"high-performance",depth:!1,stencil:!1});if(!t)throw Error("This game needs WebGL2. Enable hardware acceleration or try a different browser.");let n=t.getExtension("EXT_texture_filter_anisotropic"),i=t.getExtension("WEBGL_debug_renderer_info"),s=!!i&&/swiftshader|llvmpipe|software rasterizer|microsoft basic render/i.test(t.getParameter(i.UNMASKED_RENDERER_WEBGL)),a=t.getParameter(t.MAX_TEXTURE_SIZE),o=matchMedia("(pointer:coarse)").matches||a<=4096,l=s||o,hdr=!!t.getExtension("EXT_color_buffer_float"),terrain=e["course.json"]?.stage,extra=RallyStage.maps(terrain),c=[...Object.keys(An),"outsideTex","displayTex","mirrorTex","probe","frameTex","drops","wiperTex","cabinProbe","oldProbe","probeScratch",...Object.keys(extra),"sunDepth","carDepth","sceneDepth","livery"],h=(x,L,E)=>{E=RallyStage.shade(x,E,e["course.json"]?.stage);E=rallyLensAA(x,rallyHdrShader(x,E,hdr));let R=t.createProgram();for(let[A,N]of[[t.VERTEX_SHADER,L],[t.FRAGMENT_SHADER,E]]){let z=t.createShader(A);if(t.shaderSource(z,N),t.compileShader(z),!t.getShaderParameter(z,t.COMPILE_STATUS))throw Error(x+" shader "+t.getShaderInfoLog(z));t.attachShader(R,z),t.deleteShader(z)}if(t.linkProgram(R),!t.getProgramParameter(R,t.LINK_STATUS))throw Error(x+" program "+t.getProgramInfoLog(R));let P={};t.useProgram(R);for(let A=0;A<t.getProgramParameter(R,t.ACTIVE_UNIFORMS);A++){let{name:N}=t.getActiveUniform(R,A);P[N]=t.getUniformLocation(R,N),c.includes(N)&&t.uniform1i(P[N],c.indexOf(N))}return{p:R,u:P}},u=h("Forest floor",Ci,Pi),f=h("Foliage",Is,Pi),d=h("Asphalt",Ci,Fs),p=h("Clouds",Ls,Us),g=h("Water",Ds,Ns),m=h("Cockpit",Ps,Os),cabinCapture=h("Static cabin reflection",Ps,cabinCaptureFS),_=h("Windscreen",Ii.replace("pt*2.-1.,0.,1.","pt*2.-1.,1.,1."),Bs),y=h("Lens",Ii,zs),tracking=h("Chase lens",Ii,RallyStage.chaseLens),b=h("Forest edge",Rs,Cs),S=[u,b,f,d,p,g,m,_,y,tracking],M=(x,L)=>t.uniformMatrix4fv(x,!1,L);let probePrograms=[u,b,f,d,p];function I(x,which=S){for(let{p:L,u:E}of which){t.useProgram(L);for(let R of["eye","info","drive","plane"])E[R]&&t.uniform4fv(E[R],x[R]);if(E.vSun)M(E.vSun,solar.matrix);
 if(E.vCarSun)exterior.cast(E,x);
 if(E.flare){
  const station=x.s<518?303:x.s<1140?732:1548;
@@ -8686,8 +8794,21 @@ if(Pe.length<cardCapacity*16){Pe=new Float32Array(cardCapacity*16);t.bindBuffer(
 
 Je.push(cover);be.push([0,0,0,1.72,1.67]);Ke.push([1,1,0]);
 const landscape=RallyStage.landscapePages(e["earth.raw"],e["ranges.json"]),worldPlanes=new Float64Array(24),rootPages=Je.map(RallyStage.plantPages),fixedTrees=RallyStage.treeModels(Je,e["course.json"],l);
+// Stage roots do not change scale/position during a run. Reuse precisely
+// the same conservative double-precision bounds in every reflected view.
+const plantBounds=Je.map((W,A)=>{
+ const shape=be[A],card=Ke[A],rScale=1.16*Math.max(shape[4],card[0]);
+ const hi=Math.max(shape[3],card[1]),lo=Math.min(-.65,card[2]-.5*card[1]);
+ const sizes=new Float64Array(W.length/4);
+ for(let k=0,j=0;k<W.length;k+=12){
+  sizes[j++]=rScale*Math.hypot(W[k+4],W[k+5]);sizes[j++]=W[k+6]*hi;sizes[j++]=W[k+6]*lo;
+ }
+ const pages=rootPages[A].map(([begin,end,bx,by,Bx,By,bz,Bz,bxy,bsz])=>
+  [begin,end,bx-rScale*bxy,by-rScale*bxy,bz+bsz*lo,Bx+rScale*bxy,By+rScale*bxy,Bz+bsz*hi]);
+ return {sizes,pages};
+});
 let Ct=e["ranges.json"],Le=cockpit.groups,$e=x=>t.activeTexture(t.TEXTURE0+c.indexOf(x));function at(x,L=!1,E=!1){$e(x);let R=t.createTexture();t.bindTexture(U,R);for(let P of[t.TEXTURE_WRAP_S,t.TEXTURE_WRAP_T])t.texParameteri(U,P,E?t.REPEAT:t.CLAMP_TO_EDGE);return t.texParameteri(U,t.TEXTURE_MIN_FILTER,L?t.LINEAR_MIPMAP_LINEAR:t.LINEAR),t.texParameteri(U,t.TEXTURE_MAG_FILTER,t.LINEAR),R}const textures={...An,...extra};if(RallyStage.sedan.paint)textures.livery=RallyStage.sedan.paint;
-for(let[x,L]of Object.entries(textures)){let E=e[L];at(x,!0,!0),t.texImage2D(U,0,t.RGBA,t.RGBA,t.UNSIGNED_BYTE,E),n&&["trees","asphalt","bark","soil","flock","roadScan","groundMap","shingleMap","rockMap"].includes(x)&&!s&&t.texParameterf(U,n.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,t.getParameter(n.MAX_TEXTURE_MAX_ANISOTROPY_EXT))),t.generateMipmap(U)}
+for(let[x,L]of Object.entries(textures)){let E=e[L];at(x,!0,!0),t.texImage2D(U,0,t.RGBA,t.RGBA,t.UNSIGNED_BYTE,E),n&&["trees","asphalt","bark","soil","flock","roadScan","groundMap","shingleMap","rockMap","fibre","grit"].includes(x)&&!s&&t.texParameterf(U,n.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,t.getParameter(n.MAX_TEXTURE_MAX_ANISOTROPY_EXT))),t.generateMipmap(U)}
 for(const file of new Set(Object.values(textures)))e[file].close();
 const solar=RallyStage.makeSun(t,terrain,l,$e,h,Ci,Is,Ct,ce,Ve,Je,be,src=>{
  t.bindBuffer(w,He);t.bufferSubData(w,0,src);
@@ -8695,7 +8816,30 @@ const solar=RallyStage.makeSun(t,terrain,l,$e,h,Ci,Is,Ct,ce,Ve,Je,be,src=>{
 },landscape);
 const exterior=RallyStage.makeVehicle(t,e[RallyStage.sedan.file],terrain,l,$e,h);
 function Ge(x,L=!0,E=!1){let R=at(x,E),P=t.createFramebuffer(),sampleDepth=x==="frameTex",A=sampleDepth?null:L?t.createRenderbuffer():null,N=0,z=0;
-let depthMap=null;
+let depthMap=null,msaa=null,msaaColor=null,msaaDepth=null,msaaCount=0,msaaW=0,msaaH=0,msaaDrawing=false;
+function prepMsaa(){
+ if(!sampleDepth||msaaW===N&&msaaH===z)return;
+ msaaW=N;msaaH=z;
+ const format=hdr?t.RGBA16F:t.RGBA8;
+ const number=rallyMsaaSamples(t,format,N,z,s,o);
+ if(!number){msaaCount=0;return;}
+ if(!msaa){msaa=t.createFramebuffer();msaaColor=t.createRenderbuffer();msaaDepth=t.createRenderbuffer();}
+ t.bindFramebuffer(t.FRAMEBUFFER,msaa);
+ t.bindRenderbuffer(t.RENDERBUFFER,msaaColor);
+ t.renderbufferStorageMultisample(t.RENDERBUFFER,number,format,N,z);
+ t.framebufferRenderbuffer(t.FRAMEBUFFER,t.COLOR_ATTACHMENT0,t.RENDERBUFFER,msaaColor);
+ t.bindRenderbuffer(t.RENDERBUFFER,msaaDepth);
+ t.renderbufferStorageMultisample(t.RENDERBUFFER,number,t.DEPTH_COMPONENT24,N,z);
+ t.framebufferRenderbuffer(t.FRAMEBUFFER,t.DEPTH_ATTACHMENT,t.RENDERBUFFER,msaaDepth);
+ msaaCount=t.checkFramebufferStatus(t.FRAMEBUFFER)===t.FRAMEBUFFER_COMPLETE?number:0;
+ msaaW=N;msaaH=z;t.bindFramebuffer(t.FRAMEBUFFER,P);
+}
+function resolve(){
+ if(!msaaDrawing)return;msaaDrawing=false;
+ t.bindFramebuffer(t.READ_FRAMEBUFFER,msaa);t.bindFramebuffer(t.DRAW_FRAMEBUFFER,P);
+ t.blitFramebuffer(0,0,N,z,0,0,N,z,t.COLOR_BUFFER_BIT,t.NEAREST);
+ t.bindFramebuffer(t.FRAMEBUFFER,P);
+}
 if(sampleDepth){
  $e("sceneDepth");depthMap=t.createTexture();t.bindTexture(U,depthMap);
  for(const name of [t.TEXTURE_WRAP_S,t.TEXTURE_WRAP_T])t.texParameteri(U,name,t.CLAMP_TO_EDGE);
@@ -8704,14 +8848,28 @@ if(sampleDepth){
 function attachDepth(){
  $e("sceneDepth");t.bindTexture(U,depthMap);t.texImage2D(U,0,t.DEPTH_COMPONENT24,N,z,0,t.DEPTH_COMPONENT,t.UNSIGNED_INT,null);
  t.framebufferTexture2D(t.FRAMEBUFFER,t.DEPTH_ATTACHMENT,U,depthMap,0);
-}function Z(W,j){if(!(W===N&&j===z)&&(N=W,z=j,$e(x),t.texImage2D(U,0,hdr&&rallyHdrTargets.has(x)?t.RGBA16F:t.RGBA8,N,z,0,t.RGBA,hdr&&rallyHdrTargets.has(x)?t.HALF_FLOAT:t.UNSIGNED_BYTE,null),E&&t.generateMipmap(U),t.bindFramebuffer(t.FRAMEBUFFER,P),t.framebufferTexture2D(t.FRAMEBUFFER,t.COLOR_ATTACHMENT0,U,R,0),sampleDepth&&attachDepth(),A&&(t.bindRenderbuffer(t.RENDERBUFFER,A),t.renderbufferStorage(t.RENDERBUFFER,t.DEPTH_COMPONENT24,N,z),t.framebufferRenderbuffer(t.FRAMEBUFFER,t.DEPTH_ATTACHMENT,t.RENDERBUFFER,A)),t.checkFramebufferStatus(t.FRAMEBUFFER)!==t.FRAMEBUFFER_COMPLETE))throw Error("Could not allocate "+x)}function de(W=0,j=!0){t.bindFramebuffer(t.FRAMEBUFFER,P),t.viewport(0,0,N,z),j&&(t.clearColor(W,W,0,0),t.clear(t.COLOR_BUFFER_BIT|(A||sampleDepth?t.DEPTH_BUFFER_BIT:0)))}function ht(){$e(x),t.generateMipmap(U)}return{resize:Z,use:de,filter:ht}}let It=Ge("outsideTex"),Qe=Ge("mirrorTex",!0,!0),Un=Ge("probe",!0,!0),UnB=Ge("oldProbe",!0,!0),UnC=Ge("probeScratch",!0,!0),cabinAtlas=Ge("cabinProbe",!0,!0),Nn=Ge("frameTex",!0,!0),Fn=Ge("drops",!1,!0),Ni=Ge("wiperTex");at("displayTex");let Jt=document.createElement("canvas");Jt.width=384,Jt.height=192;let Q=Jt.getContext("2d",{alpha:!1}),Fi="";function Js(x){if(activeCockpitVariant){const car=activeCockpitVariant,gear=x.gear<0?"R":String(x.gear),speed=Math.round(Math.abs(x.vel)*3.6),rpm=Math.max(0,Math.round((x.rpm||0)/125)*125),vkey=car+"/"+gear+"/"+Math.round(speed/2)+"/"+rpm;if(vkey===Fi)return;Fi=vkey;
+}function Z(W,j){if(!(W===N&&j===z)&&(N=W,z=j,$e(x),t.texImage2D(U,0,hdr&&rallyHdrTargets.has(x)?t.RGBA16F:t.RGBA8,N,z,0,t.RGBA,hdr&&rallyHdrTargets.has(x)?t.HALF_FLOAT:t.UNSIGNED_BYTE,null),E&&t.generateMipmap(U),t.bindFramebuffer(t.FRAMEBUFFER,P),t.framebufferTexture2D(t.FRAMEBUFFER,t.COLOR_ATTACHMENT0,U,R,0),sampleDepth&&attachDepth(),A&&(t.bindRenderbuffer(t.RENDERBUFFER,A),t.renderbufferStorage(t.RENDERBUFFER,t.DEPTH_COMPONENT24,N,z),t.framebufferRenderbuffer(t.FRAMEBUFFER,t.DEPTH_ATTACHMENT,t.RENDERBUFFER,A)),t.checkFramebufferStatus(t.FRAMEBUFFER)!==t.FRAMEBUFFER_COMPLETE))throw Error("Could not allocate "+x)}function de(W=0,j=!0,multi=!1){if(multi)prepMsaa();msaaDrawing=multi&&msaaCount>0;t.bindFramebuffer(t.FRAMEBUFFER,msaaDrawing?msaa:P),t.viewport(0,0,N,z),j&&(t.clearColor(W,W,0,0),t.clear(t.COLOR_BUFFER_BIT|(A||sampleDepth?t.DEPTH_BUFFER_BIT:0)))}function ht(){resolve();$e(x),t.generateMipmap(U)}return{resize:Z,use:de,filter:ht,get samples(){return msaaCount}}}let It=Ge("outsideTex"),Qe=Ge("mirrorTex",!0,!0),Un=Ge("probe",!0,!0),UnB=Ge("oldProbe",!0,!0),UnC=Ge("probeScratch",!0,!0),cabinAtlas=Ge("cabinProbe",!0,!0),Nn=Ge("frameTex",!0,!0),Fn=Ge("drops",!1,!0),Ni=Ge("wiperTex");at("displayTex",!0);let Jt=document.createElement("canvas");Jt.width=384,Jt.height=192;let Q=Jt.getContext("2d",{alpha:!1}),Fi="";function Js(x){if(activeCockpitVariant){const car=activeCockpitVariant,gear=x.gear<0?"R":String(x.gear),speed=Math.round(Math.abs(x.vel)*3.6),rpm=Math.max(0,Math.round((x.rpm||0)/125)*125),vkey=car+"/"+gear+"/"+Math.round(speed/2)+"/"+rpm;if(vkey===Fi)return;Fi=vkey;
  const accent=car==="i20"?"#4ec0ee":car==="gr"?"#df4144":"#f4e6d7",ink="#dbe5ed";
  Q.fillStyle="#172128";Q.fillRect(0,0,384,192);Q.fillStyle="#252f38";Q.fillRect(0,0,384,28);Q.textAlign="left";Q.font="bold 21px monospace";Q.fillStyle=accent;Q.fillText(car==="i20"?"WRC  /  I20":car==="gr"?"RALLY1  /  GR":"PEGASUS  /  A3",12,23);
  Q.font="bold 128px monospace";Q.fillStyle=ink;Q.fillText(gear,16,153);Q.font="bold 68px monospace";Q.fillText(String(speed).padStart(2,"0"),150,101);Q.font="bold 24px monospace";Q.fillStyle="#93a5b0";Q.fillText("KM/H",285,101);Q.font="bold 32px monospace";Q.fillStyle=ink;Q.fillText(String(rpm),151,147);Q.font="bold 19px monospace";Q.fillText("RPM",294,147);
  for(let k=0;k<14;k++){Q.fillStyle=rpm/9000*14>k?(k>10?"#ee4d48":k>7?"#ffc44e":accent):"#35434c";Q.fillRect(10+k*26,168,22,13)}
- $e("displayTex");t.texImage2D(U,0,t.RGBA,t.RGBA,t.UNSIGNED_BYTE,Jt);return}
- let L=x.s>350?"89":"88",E=x.s>400?"104":"103",R=x.gear+"-"+L+E;if(R===Fi)return;Fi=R,Q.fillStyle="#20272f",Q.fillRect(0,0,384,192),Q.textAlign="left",Q.font="bold 196px monospace",Q.fillStyle="#bed1d9",Q.strokeStyle=Q.fillStyle,Q.lineWidth=6,Q.lineJoin="round";let P=x.gear<0?"R":x.gear;Q.fillText(P,10,166),Q.strokeText(P,10,166);for(let[A,N,z]of[[L,"H\u2082O",4],[E,"OIL",99]])Q.fillStyle="#47535f",Q.fillRect(167,z,216,29),Q.textAlign="left",Q.font="bold 25px monospace",Q.fillStyle="#94a8b8",Q.fillText(N,176,z+24),Q.textAlign="right",Q.font="bold 58px monospace",Q.fillStyle="#bdd0dc",Q.fillText(A,370,z+83);$e("displayTex"),t.texImage2D(U,0,t.RGBA,t.RGBA,t.UNSIGNED_BYTE,Jt)}let ot,lt,On=1,Bn=0,We=s?96:o?128:192,wing=Math.min(We,160);for(let a of [Un,UnB,UnC])a.resize(We*6,We);cabinAtlas.resize(wing*6,wing),Fn.resize(s?1830:o?2448:3360,s?616:o?822:1128);function $t(){let x=Math.min(devicePixelRatio,(s?944:o?1440:2216)/innerWidth,(s?650:o?980:1410)/innerHeight)*On;ot=r.width=Math.max(1,Math.floor(innerWidth*x)),lt=r.height=Math.max(1,Math.floor(innerHeight*x));let L=Math.max(1,Math.floor(ot*(s?.724:1))),E=Math.max(1,Math.floor(lt*(s?.724:1)));It.resize(L,E),Nn.resize(ot,lt),Ni.resize(ot,lt),Qe.resize(Math.max(148,Math.floor(L*.38)),Math.max(112,Math.floor(E*.38))),t.bindFramebuffer(t.FRAMEBUFFER,null)}$t(),addEventListener("resize",$t);let xe=new Float32Array(36),ct=new Int32Array(Je.length*3),Oi=new Int32Array(3e3),$s=new O;const readyHistory=[];function Qs(x,L,E,preload,readyPlants,drawPlane){
- const views=preload||[RallyStage.landscapePlanes(L,new Float64Array(24),E===0?5:2)],visible=[drawPlane||views[0]];
+ $e("displayTex");t.texImage2D(U,0,t.RGBA,t.RGBA,t.UNSIGNED_BYTE,Jt);t.generateMipmap(U);return}
+ let L=x.s>350?"89":"88",E=x.s>400?"104":"103",R=x.gear+"-"+L+E;if(R===Fi)return;Fi=R,Q.fillStyle="#20272f",Q.fillRect(0,0,384,192),Q.textAlign="left",Q.font="bold 196px monospace",Q.fillStyle="#bed1d9",Q.strokeStyle=Q.fillStyle,Q.lineWidth=6,Q.lineJoin="round";let P=x.gear<0?"R":x.gear;Q.fillText(P,10,166),Q.strokeText(P,10,166);for(let[A,N,z]of[[L,"H\u2082O",4],[E,"OIL",99]])Q.fillStyle="#47535f",Q.fillRect(167,z,216,29),Q.textAlign="left",Q.font="bold 25px monospace",Q.fillStyle="#94a8b8",Q.fillText(N,176,z+24),Q.textAlign="right",Q.font="bold 58px monospace",Q.fillStyle="#bdd0dc",Q.fillText(A,370,z+83);$e("displayTex"),t.texImage2D(U,0,t.RGBA,t.RGBA,t.UNSIGNED_BYTE,Jt),t.generateMipmap(U)}let ot,lt,renderW,renderH,resolution=rallyResolutionStep(null,0,o,s),On=resolution.scale,Bn=0,We=s?96:o?128:192,wing=Math.min(We,160);for(let a of [Un,UnB,UnC])a.resize(We*6,We);cabinAtlas.resize(wing*6,wing);const dryDrops=At===RallyStage.dryRain;
+if(dryDrops){Fn.resize(1,1);Fn.use(.5);Fn.filter();}function $t(){
+ const b=rallyPixelBudget(innerWidth,innerHeight,devicePixelRatio,s,o,a,On);
+ if(r.width!==b.outputW)r.width=b.outputW;if(r.height!==b.outputH)r.height=b.outputH;
+ ot=b.outputW;lt=b.outputH;renderW=b.sceneW;renderH=b.sceneH;
+ const L=Math.max(1,Math.floor(renderW*(s?.724:1))),E=Math.max(1,Math.floor(renderH*(s?.724:1)));
+ It.resize(L,E);Nn.resize(renderW,renderH);Ni.resize(renderW,renderH);
+ if(!dryDrops){
+  const full=s?1830:o?2448:3360,rainW=Math.min(full,Math.max(1280,Math.ceil(ot*2.15/16)*16));
+  Fn.resize(rainW,Math.round(rainW*.336));
+ }
+ // Keep the existing reflection resolution relative to the full output.
+ Qe.resize(Math.max(148,Math.floor(L*.38)),Math.max(112,Math.floor(E*.38)));
+ t.bindFramebuffer(t.FRAMEBUFFER,null);
+}$t(),addEventListener("resize",$t);let xe=new Float32Array(36),ct=new Int32Array(Je.length*3),Oi=new Int32Array(3e3),$s=new O;const readyHistory=[];function Qs(x,L,E,preload,readyPlants,drawPlane){
+ const views=preload||[RallyStage.landscapePlanes(L,new Float64Array(24),E===0?5:2)],visible=drawPlane||views[0];
  let R=0,P=0,treeCards=0,crownCards=0;
  for(let A=0;A<Je.length;A++){
   if(E===1&&A===19)continue;
@@ -8725,24 +8883,22 @@ function attachDepth(){
       (A<10?(l?230:340):smallPlant?(l?76:110):(l?105:155));
   const fadeStart=Math.max(0,far-(E===0?61:A<10?65:41));
   let Hn=R,zi=0;
-  for(const box of rootPages[A]){
-   const [begin,end,bx,by,Bx,By,bz,Bz,bxy,bsz]=box;
-   const rPad=1.16*Math.max(ht,card[0])*bxy,zPad=bsz*Math.max(de,card[1]),down=bsz*Math.min(-.65,card[2]-.5*card[1]);
-   const page=[0,0,bx-rPad,by-rPad,bz+down,Bx+rPad,By+rPad,Bz+zPad];
-   // Prepare future pages, retaining inexpensive references; visible
-   // instance vertices alone are uploaded this frame. A late camera cut
-   // falls back to the already-resident complete root data immediately.
-   if(!views.some(v=>RallyStage.insideLandscape(page,v)))continue;
-   if(E===0){readyPlants?.[A].add(box);if(!RallyStage.insideLandscape(page,visible[0]))continue;}
+  const {sizes,pages}=plantBounds[A];
+  for(const page of pages){
+   const begin=page[0],end=page[1];
+   if(readyPlants){
+    if(!views.some(v=>RallyStage.insideLandscape(page,v)))continue;
+    readyPlants[A].add(page);
+   }
+   if(!RallyStage.insideLandscape(page,visible))continue;
    e:for(let K=begin;K<end;K+=12){
     const jt=W[K],ut=W[K+1],nr=W[K+2],Gn=(jt-x.eye[0])**2+(ut-x.eye[1])**2;
     const model=stable?fixedTrees[A][K/12]:0;
     // Selected meshes are never distance-culled. Cheap distant small cards
     // can be omitted only outside the fully faded plus lookahead envelope.
     if(limited&&model===0&&Gn>=far*far)continue;
-    const ir=1.16*Math.max(ht,card[0])*Math.hypot(W[K+4],W[K+5]),
-      sr=W[K+6]*Math.max(de,card[1]),lo=W[K+6]*Math.min(-.65,card[2]-.5*card[1]);
-    if(!RallyStage.plantVisible(visible,jt,ut,nr,ir,lo,sr))continue e;
+    const j=K/4;
+    if(!RallyStage.insidePlant(visible,jt,ut,nr,sizes[j],sizes[j+2],sizes[j+1]))continue e;
     if(stable?model===0:true){
      for(let re=0;re<12;re++)Pe[P++]=W[K+re];
      Pe[P++]=card[0];Pe[P++]=card[1];Pe[P++]=card[2];
@@ -8764,24 +8920,31 @@ function attachDepth(){
  bindCard(0);if(crownCards)t.drawArraysInstanced(t.TRIANGLES,0,E===0?(l?36:48):24,crownCards);
  if(treeCards>crownCards){bindCard(crownCards*64);t.drawArraysInstanced(t.TRIANGLE_STRIP,0,10,treeCards-crownCards);}
  if(P/16>treeCards){bindCard(treeCards*64);t.drawArraysInstanced(t.TRIANGLE_STRIP,0,4,P/16-treeCards);}
- })(),t.useProgram(f.p)),R!==0){t.bindVertexArray(Ve),t.bindBuffer(w,He),t.bufferSubData(w,0,we,0,R);for(let A=0;A<Je.length;A++){let[N,z,Z]=be[A],de=ct[A*3],ht=ct[A*3+1],W=ct[A*3+2];if(W){for(let j=0;j<3;j++)t.vertexAttribPointer(5+j,4,t.FLOAT,!1,48,de+16*j);t.drawArraysInstanced(t.TRIANGLES,N,z,W),ht&&Z&&t.drawArraysInstanced(t.TRIANGLES,N+z,Z,ht)}}}}function zn(x){t.useProgram(x.p),t.bindVertexArray(null),t.drawArrays(t.TRIANGLES,0,3)}function kn(x,L,E){let R=$s.fromArray(L).invert().elements;for(let N=0;N<3;N++){let z=R[8+N]/R[11];for(let Z=0;Z<4;Z++)R[4*Z+N]-=z*R[4*Z+3]}t.disable(t.DEPTH_TEST),t.useProgram(p.p),M(p.u.skyRay,R),zn(p),t.enable(t.DEPTH_TEST);function A(N){t.useProgram(N.p),M(N.u.vp,L),t.uniform1i(N.u.passKind,E)}t.bindVertexArray(ce);
- const planes=E===0?RallyStage.preloadFrusta(L,x,e["course.json"],l):[RallyStage.landscapePlanes(L,new Float64Array(24),E===1?2.2:3.5)];
+ })(),t.useProgram(f.p)),R!==0){t.bindVertexArray(Ve),t.bindBuffer(w,He),t.bufferSubData(w,0,we,0,R);for(let A=0;A<Je.length;A++){let[N,z,Z]=be[A],de=ct[A*3],ht=ct[A*3+1],W=ct[A*3+2];if(W){for(let j=0;j<3;j++)t.vertexAttribPointer(5+j,4,t.FLOAT,!1,48,de+16*j);t.drawArraysInstanced(t.TRIANGLES,N,z,W),ht&&Z&&t.drawArraysInstanced(t.TRIANGLES,N+z,Z,ht)}}}}function zn(x){t.useProgram(x.p),t.bindVertexArray(null),t.drawArrays(t.TRIANGLES,0,3)}function kn(x,L,E){let R=$s.fromArray(L).invert().elements;for(let N=0;N<3;N++){let z=R[8+N]/R[11];for(let Z=0;Z<4;Z++)R[4*Z+N]-=z*R[4*Z+3]}t.enable(t.DEPTH_TEST);function A(N){t.useProgram(N.p),M(N.u.vp,L),t.uniform1i(N.u.passKind,E)}t.bindVertexArray(ce);
+ const drawPlane=RallyStage.landscapePlanes(L,new Float64Array(24),E===0?(l?2.4:3.5):E===1?2.2:3.5);
+ const retain=E===0&&(!readyHistory.length||x.t<readyHistory.at(-1).time||x.t-readyHistory.at(-1).time>.18);
+ const planes=retain?RallyStage.preloadFrusta(L,x,e["course.json"],l):[drawPlane];
  const draw=(first,count)=>t.drawElements(t.TRIANGLES,count*1.5,t.UNSIGNED_INT,first*6);
- const drawPlane=E===0?RallyStage.landscapePlanes(L,new Float64Array(24),l?2.4:3.5):planes[0];
  let road=landscape.road,land=landscape.land,readyPlants=null;
- if(E===0){
+ // Resident geometry is always classified against the current view. Refresh
+ // the retained one-second lookahead set at its original 0.18s cadence;
+ // building unused duplicate prediction sets on intermediate frames was waste.
+ if(retain){
   road=RallyStage.prepareLandscape(road,planes);land=RallyStage.prepareLandscape(land,planes);
   readyPlants=rootPages.map(()=>new Set());
-  // Keep the most recent predicted working sets for a full second; all
-  // original GPU buffers remain allocated throughout the stage.
-  if(!readyHistory.length||x.t<readyHistory.at(-1).time||x.t-readyHistory.at(-1).time>.18){
-   if(readyHistory.length&&x.t<readyHistory.at(-1).time)readyHistory.length=0;
-   readyHistory.push({time:x.t,road,land,plants:readyPlants});
-   while(readyHistory.length>1&&x.t-readyHistory[0].time>1.12)readyHistory.shift();
-  }
+  if(readyHistory.length&&x.t<readyHistory.at(-1).time)readyHistory.length=0;
+  readyHistory.push({time:x.t,road,land,plants:readyPlants});
+  while(readyHistory.length>1&&x.t-readyHistory[0].time>1.12)readyHistory.shift();
  }
  if(E!==2){A(d);RallyStage.drawLandscape(road,drawPlane,draw);}
- A(u);RallyStage.drawLandscape(land,drawPlane,draw);A(f);Qs(x,L,E,planes,readyPlants,drawPlane)}
+ A(u);RallyStage.drawLandscape(land,drawPlane,draw);A(f);Qs(x,L,E,planes,readyPlants,drawPlane);
+ t.useProgram(p.p);M(p.u.skyRay,R);background(p);
+}
+function background(program){
+ // Sky/windshield occupy only pixels not already covered by opaque geometry.
+ // Far depth, LEQUAL, and disabled writes preserve the untouched depth image.
+ t.depthFunc(t.LEQUAL);t.depthMask(false);zn(program);t.depthMask(true);t.depthFunc(t.LESS);
+}
 function Bi(x,L){let E=m.u;t.useProgram(m.p),M(E.vp,x.view),t.bindVertexArray(he),t.enable(t.DEPTH_TEST);let R=0;for(let P=0;P<Le.length;P++){let A=Le[P];(P===3||P===11)===L&&(!x.fp||P!==2&&P!==10)&&(P>=6&&P<=9&&(M(E.bindPose,x.parts[P<8?1:P]),M(E.finger,x.parts[4+(P&1)])),M(E.model,x.parts[P===8||P===9?P-2:P]),t.uniform1i(E.groupID,P),t.drawElements(t.TRIANGLES,A,t.UNSIGNED_INT,R)),R+=4*A}}let cachedCabinEye=null;
 function captureCabin(x){
  if(x.fp)return;
@@ -8845,19 +9008,25 @@ let photoExposure=null;const syncYielding=RallyBarriers.propRenderer(t,earthVBO,
  solar.update(x);
  const cut=!!x.replayReset||!je||x.t<je.t||x.t-je.t>.40||Math.hypot(...x.probeWorldOrigin.map((v,i)=>v-je.probeWorldOrigin[i]))>6;
  if(x.chase){
-  exterior.prepare(x);advanceProbe(x,cut||!je?.chase);I(x);
+  exterior.prepare(x);advanceProbe(x,cut||!je?.chase);
   if(!terrain||["fir","wal","swe","alp"].includes(terrain.typ)){Qe.use();kn(x,x.mirror,2);Qe.filter()}
   Nn.use();kn(x,x.world,0);exterior.paint(x,solar.matrix,cut||!je?.chase);
  }else{
  Js(x);captureCabin(x);
  advanceProbe(x,cut||!!je?.chase);if(!terrain||["fir","wal","swe","alp"].includes(terrain.typ)){Qe.use();kn(x,x.mirror,2);Qe.filter()}
- It.use(),kn(x,x.world,0),Ni.use(),Bi(x,!0),Fn.use(.5),t.disable(t.DEPTH_TEST),t.useProgram(g.p),t.bindVertexArray(Zt),t.bindBuffer(w,Kt),L.length&&(t.bufferSubData(w,0,L),t.drawArraysInstanced(t.TRIANGLE_STRIP,0,4,L.length/8)),Fn.filter(),Nn.use(),t.useProgram(_.p),M(_.u.vp,x.view),zn(_),Bi(x,!1)}Nn.filter(),t.bindFramebuffer(t.FRAMEBUFFER,null),t.viewport(0,0,ot,lt),t.disable(t.DEPTH_TEST),(t.useProgram(tracking.p),t.uniform1i(tracking.u.cinematic,x.cinematic?1:0));
+ It.use();kn(x,x.world,0);Ni.use();Bi(x,!0);
+ if(!dryDrops){Fn.use(.5);t.disable(t.DEPTH_TEST);t.useProgram(g.p);t.bindVertexArray(Zt);t.bindBuffer(w,Kt);
+  if(L.length){t.bufferSubData(w,0,L);t.drawArraysInstanced(t.TRIANGLE_STRIP,0,4,L.length/8);}
+  Fn.filter();
+ }
+ Nn.use(0,!0,resolution.msaa);Bi(x,!1);t.useProgram(_.p);M(_.u.vp,x.view);background(_);
+}Nn.filter(),t.bindFramebuffer(t.FRAMEBUFFER,null),t.viewport(0,0,ot,lt),t.disable(t.DEPTH_TEST),(t.useProgram(tracking.p),t.uniform1i(tracking.u.cinematic,x.cinematic?1:0));
  const output=x.chase?tracking:y,night=terrain?.typ==="alp";
  photoExposure=photoExposureStep(photoExposure,x,night,cut);
  const focus=photoFocusDepth(x),blur=Math.max(1.25,Math.min(l?3.1:5.2,Math.min(ot,lt)*.008));
  t.useProgram(output.p);
  t.uniform4f(output.u.photoOptics,Math.pow(2,photoExposure.ev/2.2),night?1:0,focus,blur);
- zn(output);je=x;Bn++;}return{paint:js,cpu:s,resize:$t,scale(x){On!==x&&(On=x,$t())},error:()=>t.getError(),get stats(){return{width:ot,height:lt,cpu:s,hdr,probes:Bn,drops:At.beads.length}}}}// The original no-metadata Fir Pass intentionally keeps its V7 mix bit for bit.
+ zn(output);je=x;Bn++;}return{paint:js,cpu:s,resize:$t,scale(x){On!==x&&(On=x,resolution={...resolution,scale:x},$t())},observe(ms){const next=rallyResolutionStep(resolution,ms,o,s);resolution=next;if(On!==next.scale){On=next.scale;$t()}},error:()=>t.getError(),get stats(){return{width:ot,height:lt,renderWidth:renderW,renderHeight:renderH,renderScale:On,msaa:resolution.msaa?Nn.samples:0,cpu:s,hdr,probes:Bn,drops:At.beads.length}}}}// The original no-metadata Fir Pass intentionally keeps its V7 mix bit for bit.
 function rallyStageTyres(stage,d){
  if(!stage||stage.typ==='fir'||typeof RallyStage==='undefined')return null;
  const m=RallyStage.surface(stage,Number.isFinite(d)?d:0);
@@ -10220,15 +10389,15 @@ function installReplayUI(){
  for(const view of rallyReplayViews)V("replay-view-"+view).onclick=()=>replayView(view);
 }
 /* END_PLAYER_REPLAY_UI */
-function Hl(){for(let[r,e]of Object.entries({camera:"KeyC",sound:"KeyM",full:"KeyF",mode:"KeyG",pause:"Escape",drive:"Enter",resume:"Escape",recover:"Backspace",roadside:"Backspace",restart:"KeyR",again:"KeyR"}))V(r).onclick=t=>{t.currentTarget.blur(),wt(e)};V("watch").onclick=()=>bt(!0);installReplayUI();installCameraPanel();installHandlingSettings();V("menu-music-enable").onclick=()=>unlockMenuMusic();V("mode-pause").onclick=t=>{t.currentTarget.blur();toggleGearbox()};V("brake-assist").onclick=t=>{t.currentTarget.blur();toggleBrakeAssist()};V("vibration").onclick=()=>cycleVibration();addEventListener("keydown",r=>{if(handlingSettingsKey(r)||cameraPanelKey(r)||replayKey(r))return;let e=Gs[r.code]||r.code;r.altKey||r.ctrlKey||r.metaKey||r.repeat||e==="Enter"&&r.target.tagName==="BUTTON"||(["Space","Backspace","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(r.code)&&r.preventDefault(),["KeyW","KeyA","KeyS","KeyD","KeyZ","KeyQ","KeyE","Space","KeyR","Backspace","KeyP","KeyV","KeyF","KeyM","KeyG","KeyC","KeyH","KeyJ","Escape","Enter"].includes(e)&&(ke=!1,clearPadFocus(),fe.add(e),wt(e)))}),addEventListener("keyup",r=>fe.delete(Gs[r.code]||r.code)),addEventListener("blur",()=>{fe.clear(),T.demo||rt(!0)}),document.addEventListener("visibilitychange",()=>{document.hidden&&(fe.clear(),!T.demo&&rt(!0))}),addEventListener("resize",()=>Xt=!0),document.addEventListener("fullscreenchange",()=>Xt=!0),document.addEventListener("webkitfullscreenchange",()=>Xt=!0),addEventListener("pointerdown",r=>{if(r.pointerType==="touch"&&!Pn&&(Pn=!0,ke=!1,Ce()),r.target===V("road")){if(rallyReplay)return;if(!T.demo)ee.wake();let e=Ei(Cn,r.clientX,r.clientY);e&&!T.demo?wt(e):Ce()}}),V("road").addEventListener("pointermove",r=>{let e=T.demo||rallyReplay?null:Ei(Cn,r.clientX,r.clientY);V("road").style.cursor=e?"pointer":"default",V("road").title=e?e==="KeyQ"?"Downshift (Q)":"Upshift (E)":""});for(let r of document.querySelectorAll("[data-key]")){let e=r.dataset.key;r.onpointerdown=t=>{r.setPointerCapture(t.pointerId),fe.add(e),r.classList.add("down"),wt(e)},r.onlostpointercapture=()=>{fe.delete(e),r.classList.remove("down")}}V("road").addEventListener("webglcontextlost",r=>{r.preventDefault(),rt(!0),st("Graphics interrupted")}),V("road").addEventListener("webglcontextrestored",()=>location.reload())}var Li=0,qs=0;function Ks(r){let e=Zs(),elapsed=Math.max(0,(r-Tt)*.001),t=Math.min(elapsed,.115);
+function Hl(){for(let[r,e]of Object.entries({camera:"KeyC",sound:"KeyM",full:"KeyF",mode:"KeyG",pause:"Escape",drive:"Enter",resume:"Escape",recover:"Backspace",roadside:"Backspace",restart:"KeyR",again:"KeyR"}))V(r).onclick=t=>{t.currentTarget.blur(),wt(e)};V("watch").onclick=()=>bt(!0);installReplayUI();installCameraPanel();installHandlingSettings();V("menu-music-enable").onclick=()=>unlockMenuMusic();V("mode-pause").onclick=t=>{t.currentTarget.blur();toggleGearbox()};V("brake-assist").onclick=t=>{t.currentTarget.blur();toggleBrakeAssist()};V("vibration").onclick=()=>cycleVibration();addEventListener("keydown",r=>{if(handlingSettingsKey(r)||cameraPanelKey(r)||replayKey(r))return;let e=Gs[r.code]||r.code;r.altKey||r.ctrlKey||r.metaKey||r.repeat||e==="Enter"&&r.target.tagName==="BUTTON"||(["Space","Backspace","ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(r.code)&&r.preventDefault(),["KeyW","KeyA","KeyS","KeyD","KeyZ","KeyQ","KeyE","Space","KeyR","Backspace","KeyP","KeyV","KeyF","KeyM","KeyG","KeyC","KeyH","KeyJ","Escape","Enter"].includes(e)&&(ke=!1,clearPadFocus(),fe.add(e),wt(e)))}),addEventListener("keyup",r=>fe.delete(Gs[r.code]||r.code)),addEventListener("blur",()=>{fe.clear(),T.demo||rt(!0)}),document.addEventListener("visibilitychange",()=>{document.hidden&&(fe.clear(),!T.demo&&rt(!0))}),addEventListener("resize",()=>Xt=!0),document.addEventListener("fullscreenchange",()=>Xt=!0),document.addEventListener("webkitfullscreenchange",()=>Xt=!0),addEventListener("pointerdown",r=>{if(r.pointerType==="touch"&&!Pn&&(Pn=!0,ke=!1,Ce()),r.target===V("road")){if(rallyReplay)return;if(!T.demo)ee.wake();let e=Ei(Cn,r.clientX,r.clientY);e&&!T.demo?wt(e):Ce()}}),V("road").addEventListener("pointermove",r=>{let e=T.demo||rallyReplay?null:Ei(Cn,r.clientX,r.clientY);V("road").style.cursor=e?"pointer":"default",V("road").title=e?e==="KeyQ"?"Downshift (Q)":"Upshift (E)":""});for(let r of document.querySelectorAll("[data-key]")){let e=r.dataset.key;r.onpointerdown=t=>{r.setPointerCapture(t.pointerId),fe.add(e),r.classList.add("down"),wt(e)},r.onlostpointercapture=()=>{fe.delete(e),r.classList.remove("down")}}V("road").addEventListener("webglcontextlost",r=>{r.preventDefault(),rt(!0),st("Graphics interrupted")}),V("road").addEventListener("webglcontextrestored",()=>location.reload())}function Ks(r){let e=Zs(),elapsed=Math.max(0,(r-Tt)*.001),t=Math.min(elapsed,.115);
  if(rallyReplay){
   Tt=r;stopRoad();const replay=rallyReplay;pollChaseCamera(Oe,t,r);
   if(replay.advance(elapsed))Xt=true; // Replay keeps real time even if a graphics frame is late.
   if(Xt){
    if(replay.audioReset){replayAudioBaseline(replay.state);replay.audioReset=false}
    const frame=replay.frame(innerWidth/innerHeight,cameraTunings.chase,cameraTunings);
-   Cn=[];Et.paint(frame);Xt=false;ee.update(replay.state,!replay.playing);replaySync();
+   Cn=[];if(replay.playing)Et.observe(elapsed*1000);Et.paint(frame);Xt=false;ee.update(replay.state,!replay.playing);replaySync();
   }
   requestAnimationFrame(Ks);return;
  }
- pollChaseCamera(Oe,t,r);T.chaseSettings=cameraTunings.chase;T.interiorSettings=cameraTunings;if(Tt=r,!Se&&!T.done&&!V("garage").open){let n=T.hits,land=T.landingCount||0,i=Math.max(1,Math.ceil(t*120)),contact=0;for(let s=0;s<i&&!T.done;s++){const serial=T.impactSerial||0;T.tick(t/i,e);if((T.impactSerial||0)!==serial)contact=Math.max(contact,Y(T.lastImpactStrength||0,0,1));rallyTape?.capture(T)}contact>0?Ln(contact,65+115*contact):T.hits>n&&Ln(.94,180);T.landingCount>land&&Ln(Math.min(.85,.17*T.lastLanding),Math.min(180,70+T.lastLanding*15)),T.done&&Vl(),Xt=!0}updateRoad(performance.now());if(Xt){let n=T.frame(innerWidth/innerHeight,ze);Cn=n.chase?[]:Es(n,innerWidth,innerHeight),Et.paint(n),Xt=!1,ee.update(T,Se||T.done||T.demo),T.demo||(V("gear").textContent=T.gear<0?"R":T.gear,V("gear").style.color=T.rev>(T.demo?7420:8250)?"#ff614a":"var(--gold)",V("speed").textContent=Math.round(Math.hypot(T.vel,T.side)*3.6),V("clock").textContent=Di(T.clock),V("distance").textContent=T.d<0?Math.round(-T.d)+" m before start":(T.d/1e3).toFixed(2)+" / "+(T.c.length/1e3).toFixed(2)+" km",se("roadside",T.off>.86&&Math.abs(T.vel)<2.5&&T.gear>0),V("roadside").textContent=ke?"D-pad \u2193   Recover car":Pn?"Recover car":"Backspace   Recover car",Ui("#progress i").style.width=100*Math.max(0,T.d)/T.c.length+"%"),Li<60&&Li>4&&(qs+=t),++Li===60&&qs>2.3&&!Et.cpu&&Et.scale(.78)}requestAnimationFrame(Ks)}async function Gl(){let selectedStage=RallyStage.active();if(selectedStage.id!=="fir-pass"){Ui("#boot h1").textContent=selectedStage.name;Ui("#boot .stamp").textContent=selectedStage.event.toUpperCase()}let r=await Vs(e=>Ui("#load i").style.width=Math.round(e*100)+"%");V("message").textContent="Preparing the cockpit\u2026",T=new Sn(r["course.json"]),Et=Hs(V("road"),r),Hl(),stageUI(),garageUI(),Ce(),se("boot",!1),location.search.includes("qa=1")&&(window.stageTest={run:T,game:Et,action:wt,controls:Zs,get levers(){return Cn},get chase(){return{...cameraTunings.chase,mode:cameraModes.chase}},get cameras(){return Object.fromEntries(Object.keys(cameraTunings).map(view=>[view,{...cameraTunings[view],mode:cameraModes[view]}]))},get replay(){return rallyReplay?{time:rallyReplay.time,duration:rallyReplay.tape.duration,playing:rallyReplay.playing,view:rallyReplay.view,s:rallyReplay.state.d,clock:rallyReplay.state.clock,hitCount:rallyReplay.state.hits,gear:rallyReplay.state.gear,rpm:rallyReplay.state.rev,length:rallyReplay.tape.length}:null},get tape(){return rallyTape?{length:rallyTape.length,duration:rallyTape.duration,playable:rallyTape.playable,bytes:rallyTape.bytes}:null},get data(){return{fp:ze===true,view:cameraName(),auto:Be,brakeAssist,feel,handling:{...handlingSettings},paused:Se,hits:T.hits,yaw:T.yaw,off:T.off,lat:T.lat,recoveries:T.recoveries,gear:T.gear,speed:T.vel,rpm:T.rev,d:T.d,demo:T.demo,live:ee.live,hud:In,joy:!!Oe,error:Et.error(),audio:ee.ctx?.state,node:ee.node?.constructor.name}}}),Tt=performance.now(),Ks(Tt)}installMenuMusic();Gl().catch(r=>{menuMusic.sync(false);console.error(r),V("message").textContent=r.message,se("boot",!0)});})();
+ pollChaseCamera(Oe,t,r);T.chaseSettings=cameraTunings.chase;T.interiorSettings=cameraTunings;if(Tt=r,!Se&&!T.done&&!V("garage").open){let n=T.hits,land=T.landingCount||0,i=Math.max(1,Math.ceil(t*120)),contact=0;for(let s=0;s<i&&!T.done;s++){const serial=T.impactSerial||0;T.tick(t/i,e);if((T.impactSerial||0)!==serial)contact=Math.max(contact,Y(T.lastImpactStrength||0,0,1));rallyTape?.capture(T)}contact>0?Ln(contact,65+115*contact):T.hits>n&&Ln(.94,180);T.landingCount>land&&Ln(Math.min(.85,.17*T.lastLanding),Math.min(180,70+T.lastLanding*15)),T.done&&Vl(),Xt=!0}updateRoad(performance.now());if(Xt){if(!Se&&!T.done&&!V("garage").open)Et.observe(elapsed*1000);let n=T.frame(innerWidth/innerHeight,ze);Cn=n.chase?[]:Es(n,innerWidth,innerHeight),Et.paint(n),Xt=!1,ee.update(T,Se||T.done||T.demo),T.demo||(V("gear").textContent=T.gear<0?"R":T.gear,V("gear").style.color=T.rev>(T.demo?7420:8250)?"#ff614a":"var(--gold)",V("speed").textContent=Math.round(Math.hypot(T.vel,T.side)*3.6),V("clock").textContent=Di(T.clock),V("distance").textContent=T.d<0?Math.round(-T.d)+" m before start":(T.d/1e3).toFixed(2)+" / "+(T.c.length/1e3).toFixed(2)+" km",se("roadside",T.off>.86&&Math.abs(T.vel)<2.5&&T.gear>0),V("roadside").textContent=ke?"D-pad \u2193   Recover car":Pn?"Recover car":"Backspace   Recover car",Ui("#progress i").style.width=100*Math.max(0,T.d)/T.c.length+"%")}requestAnimationFrame(Ks)}async function Gl(){let selectedStage=RallyStage.active();if(selectedStage.id!=="fir-pass"){Ui("#boot h1").textContent=selectedStage.name;Ui("#boot .stamp").textContent=selectedStage.event.toUpperCase()}let r=await Vs(e=>Ui("#load i").style.width=Math.round(e*100)+"%");V("message").textContent="Preparing the cockpit\u2026",T=new Sn(r["course.json"]),Et=Hs(V("road"),r),Hl(),stageUI(),garageUI(),Ce(),se("boot",!1),location.search.includes("qa=1")&&(window.stageTest={run:T,game:Et,action:wt,controls:Zs,get levers(){return Cn},get chase(){return{...cameraTunings.chase,mode:cameraModes.chase}},get cameras(){return Object.fromEntries(Object.keys(cameraTunings).map(view=>[view,{...cameraTunings[view],mode:cameraModes[view]}]))},get replay(){return rallyReplay?{time:rallyReplay.time,duration:rallyReplay.tape.duration,playing:rallyReplay.playing,view:rallyReplay.view,s:rallyReplay.state.d,clock:rallyReplay.state.clock,hitCount:rallyReplay.state.hits,gear:rallyReplay.state.gear,rpm:rallyReplay.state.rev,length:rallyReplay.tape.length}:null},get tape(){return rallyTape?{length:rallyTape.length,duration:rallyTape.duration,playable:rallyTape.playable,bytes:rallyTape.bytes}:null},get data(){return{fp:ze===true,view:cameraName(),auto:Be,brakeAssist,feel,handling:{...handlingSettings},paused:Se,hits:T.hits,yaw:T.yaw,off:T.off,lat:T.lat,recoveries:T.recoveries,gear:T.gear,speed:T.vel,rpm:T.rev,d:T.d,demo:T.demo,live:ee.live,hud:In,joy:!!Oe,error:Et.error(),audio:ee.ctx?.state,node:ee.node?.constructor.name}}}),Tt=performance.now(),Ks(Tt)}installMenuMusic();Gl().catch(r=>{menuMusic.sync(false);console.error(r),V("message").textContent=r.message,se("boot",!0)});})();

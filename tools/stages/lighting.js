@@ -304,7 +304,7 @@ function makeSun(gl,stage,small,bind,compile,terrainVS,plantVS,batches,terrainVA
    const data=shadowScratch;
    for(let j=0;j<src.length;j+=12){
     const radius=1.15*wide*Math.hypot(src[j+4],src[j+5]),up=height*src[j+6],down=-.6*src[j+6];
-    if(!plantVisible([planes],src[j],src[j+1],src[j+2],radius,down,up))continue;
+    if(!insidePlant(planes,src[j],src[j+1],src[j+2],radius,down,up))continue;
     data.set(src.subarray(j,j+12),count*12);count++;
    }
    if(!count)continue;

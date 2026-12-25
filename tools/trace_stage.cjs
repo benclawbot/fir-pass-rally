@@ -7,8 +7,8 @@ const scene=Number(process.argv[2]||0),out=process.argv[3]||'/tmp/rally-frame';
 const srcPath=process.argv[4]||'dist/rally.js',src=fs.readFileSync(srcPath,'utf8');
 const words='ACTIVE_UNIFORMS 8B86 ARRAY_BUFFER 8892 CLAMP_TO_EDGE 812F COLOR_ATTACHMENT0 8CE0 COLOR_BUFFER_BIT 4000 COMPILE_STATUS 8B81 DEPTH_ATTACHMENT 8D00 DEPTH_BUFFER_BIT 0100 DEPTH_COMPONENT24 81A6 DEPTH_TEST 0B71 DYNAMIC_DRAW 88E8 ELEMENT_ARRAY_BUFFER 8893 FLOAT 1406 FRAGMENT_SHADER 8B30 FRAMEBUFFER 8D40 FRAMEBUFFER_COMPLETE 8CD5 LINEAR 2601 LINEAR_MIPMAP_LINEAR 2703 LINK_STATUS 8B82 MAX_TEXTURE_SIZE 0D33 RENDERBUFFER 8D41 REPEAT 2901 RGBA 1908 RGBA8 8058 RGBA16F 881A HALF_FLOAT 140B SCISSOR_TEST 0C11 STATIC_DRAW 88E4 TEXTURE0 84C0 TEXTURE_2D 0DE1 TEXTURE_MAG_FILTER 2800 TEXTURE_MIN_FILTER 2801 TEXTURE_WRAP_S 2802 TEXTURE_WRAP_T 2803 TRIANGLES 0004 TRIANGLE_STRIP 0005 UNSIGNED_BYTE 1401 UNSIGNED_INT 1405 VERTEX_SHADER 8B31'.split(' ');
 const constants={};for(let i=0;i<words.length;i+=2)constants[words[i]]=parseInt(words[i+1],16);
-Object.assign(constants,{DEPTH_COMPONENT:0x1902,TEXTURE_COMPARE_MODE:0x884c,COMPARE_REF_TO_TEXTURE:0x884e,TEXTURE_COMPARE_FUNC:0x884d,LEQUAL:0x203,
- NONE:0,BLEND:0x0be2,SRC_ALPHA:0x0302,ONE_MINUS_SRC_ALPHA:0x0303,SHORT:0x1402,NEAREST:0x2600});
+Object.assign(constants,{DEPTH_COMPONENT:0x1902,TEXTURE_COMPARE_MODE:0x884c,COMPARE_REF_TO_TEXTURE:0x884e,TEXTURE_COMPARE_FUNC:0x884d,LEQUAL:0x203,LESS:0x201,
+ READ_FRAMEBUFFER:0x8ca8,DRAW_FRAMEBUFFER:0x8ca9,SAMPLES:0x80a9,NONE:0,BLEND:0x0be2,SRC_ALPHA:0x0302,ONE_MINUS_SRC_ALPHA:0x0303,SHORT:0x1402,NEAREST:0x2600});
 const commands=[],fd=fs.openSync(out+'.bin','w');let written=0,id=0;const obj=(kind)=>({i:++id,k:kind});
 const bin=data=>{const b=ArrayBuffer.isView(data)?Buffer.from(data.buffer,data.byteOffset,data.byteLength):Buffer.from(data);let o=written;written+=b.length;fs.writeSync(fd,b);return{b:o,n:b.length};};
 const rec=(name,args)=>commands.push([name,...args]);const typed=a=>Array.from(a),wrappers={};
@@ -20,6 +20,7 @@ const gl=new Proxy(constants,{get(t,k){
   // Override only the game’s capability decision for controlled comparisons.
   // The EGL replay still names its actual device and is not a phone benchmark.
   if(k==='getParameter')return a[0]===0x9246?(process.env.RALLY_GPU_PROFILE==='hardware'?'QA hardware capability profile':'llvmpipe'):16384;
+  if(k==='getInternalformatParameter')return process.env.RALLY_MSAA_PROFILE==='4'?new Int32Array([4]):new Int32Array([]);
   if(k==='getShaderParameter')return true;
   if(k==='getProgramParameter')return a[1]===constants.ACTIVE_UNIFORMS?a[0].names.length:true;
   if(k==='getShaderInfoLog'||k==='getProgramInfoLog')return '';
@@ -74,8 +75,20 @@ const game=new ctx.qa.Sn(assets['course.json']);game.reset(false);game.d=scene;g
 if(process.env.RALLY_PADDLE_SIDE){game.dir=Math.sign(Number(process.env.RALLY_PADDLE_SIDE));game.shift=Math.asin(Math.max(0,Math.min(1,Number(process.env.RALLY_PADDLE_PRESS||1))))*.182/Math.PI;}
 if(process.env.RALLY_CHASE_SETTINGS)game.chaseSettings=JSON.parse(process.env.RALLY_CHASE_SETTINGS);
 if(process.env.RALLY_INTERIOR_SETTINGS)game.interiorSettings=JSON.parse(process.env.RALLY_INTERIOR_SETTINGS);
-const canvas={getContext:()=>gl},renderer=ctx.qa.Hs(canvas,assets),frame=game.frame(aspect,process.env.RALLY_SEAT==="chase"?"chase":process.env.RALLY_SEAT==="driver"?true:false);
-if(process.env.RALLY_WIPER_TRACE){
+const canvas={getContext:()=>gl},renderer=ctx.qa.Hs(canvas,assets);if(process.env.RALLY_MSAA_PROFILE==="4"&&renderer.observe)for(let k=0;k<210;k++)renderer.observe(16.66);if(process.env.RALLY_RENDER_SCALE)renderer.scale(Number(process.env.RALLY_RENDER_SCALE));const frame=game.frame(aspect,process.env.RALLY_SEAT==="chase"?"chase":process.env.RALLY_SEAT==="driver"?true:false);
+if(process.env.RALLY_RENDER_BENCH){
+ // Record contiguous *real* render poses. No geometry, shaders or passes mocked.
+ // Use replay_stage.py to time native presentation separately from GL submission.
+ const count=Number(process.env.RALLY_RENDER_BENCH);
+ if(!Number.isInteger(count)||count<8||count>240)throw Error('8–240 render samples required');
+ const seat=process.env.RALLY_SEAT==='chase'?'chase':process.env.RALLY_SEAT==='driver'?true:false;
+ game.vel=22;game.gear=3;
+ commands.push(['qaPerfStart',-1]);
+ for(let i=0;i<count;i++){
+  game.d=scene+22*i/60;game.t=1+i/60;game.rev=5100;
+  renderer.paint(game.frame(aspect,seat));commands.push(['qaPerfEnd',i]);
+ }
+}else if(process.env.RALLY_WIPER_TRACE){
  const cases=JSON.parse(process.env.RALLY_WIPER_TRACE);
  for(const [label,time,view] of cases){
   game.t=time;game.rev=1300;game.vel=10;
@@ -223,5 +236,5 @@ if(process.env.RALLY_WIPER_TRACE){
   console.log(mode,JSON.stringify({aim:angle,origin}));
  }
 }else renderer.paint(frame);
-fs.closeSync(fd);fs.writeFileSync(out+'.json',JSON.stringify({commands,width:canvas.width,height:canvas.height,eye:frame.eye,d:scene,probeOrigin:frame.probeOrigin||null,car:ctx.qa.RallyStage.sedan.id,stage:assets["course.json"].stage?.id||"fir-pass",aspect}));
+fs.closeSync(fd);fs.writeFileSync(out+'.json',JSON.stringify({commands,width:canvas.width,height:canvas.height,eye:frame.eye,d:scene,probeOrigin:frame.probeOrigin||null,car:ctx.qa.RallyStage.sedan.id,stage:assets["course.json"].stage?.id||"fir-pass",aspect,stats:renderer.stats}));
 console.log(commands.length,'actual draw/state commands;',Math.ceil(written/1024/1024),'MiB buffers;',canvas.width,canvas.height);

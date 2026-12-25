@@ -18,7 +18,11 @@ function load(f){
  const fixed=src.slice(cut,endQs).includes('const model=stable?');let qs=src.slice(cut,endQs);
  const site=fixed?'if(stable?model===0:':'if(A===19||Gn>Lt*Lt){';assert.equal(qs.split(site).length,2);
  qs=qs.replace(site,'observe(A,K,'+(fixed?'model':'Gn>Lt*Lt?0:(Gn>Pt*Pt?1:2)')+',Gn);'+site);
- return {...ctx.qa,qs,fixed};
+ // Track the candidate's own once-per-stage bound construction. Do not
+ // duplicate the transformed cylinder/page math in this regression harness.
+ const bounds=src.match(/const plantBounds=(Je\.map\(\(W,A\)=>\{[\s\S]*?\n\}\));/);
+ if(qs.includes('plantBounds['))assert(bounds,'missing production bound builder');
+ return {...ctx.qa,qs,fixed,bounds:bounds&&bounds[1]};
 }
 const candidate=load(file),before=old?load(old):null;assert.ok(candidate.fixed);if(old)assert.ok(!before.fixed);
 const dir='dist/assets/',json=f=>JSON.parse(fs.readFileSync(dir+f)),raw=f=>{const bytes=zlib.gunzipSync(fs.readFileSync(dir+f));return bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);};
@@ -39,6 +43,7 @@ function tracker(build,assets,param){
  const context={Je,be,Ke,t,xe:new Float64Array(36),ct:new Uint32Array(60),Pe:new Float32Array(16384*16),Oi:new Uint32Array(16384),we:new Float32Array(16384*12),
   M:no,b:{u:{},p:1},f:{p:2},Ve:0,He:0,Yt:0,qt:0,w:0,RallyStage,fixedTrees,rootPages,terrain:assets['course.json'].stage,
   l:param.soft||param.touch,o:param.touch,s:param.soft,observe:tr};
+ if(build.bounds)context.plantBounds=Function('Je','be','Ke','rootPages','return '+build.bounds)(Je,be,Ke,rootPages);
  const run=Function(...Object.keys(context),'return '+build.qs+';')(...Object.values(context));
  return {Je,frame(x){seen=new Map();verts=0;run(x,x.world,0);return {seen,verts};}};
 }

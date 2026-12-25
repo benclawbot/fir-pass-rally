@@ -1,0 +1,404 @@
+{
+  "scope": "V46 (5125054) vs the isolated V47 submission/pass optimization component, identical render resolution and quality settings; these are not measurements of the final additional AA/resolution changes.",
+  "reference": "dist/rally-27d91ba6ae05c5a3.js",
+  "cpuMethod": "Production Hs.paint/Sn.frame in Node VM. No-op GL dispatch; only JS render submission measured. 20 warmup + 100 measured; two runs each in alternating baseline-candidate-candidate-baseline order. Touch profile; 960x540, 22 m/s moving from 530 m; synthetic fixture not physical hardware FPS.",
+  "nativeMethod": "17 real GLSL programs in Mesa 25.0.7 llvmpipe (two render threads), HDR 960x540, GR cockpit; same asset/shader/textures. Production moving pose command stream rendered 24 consecutive frames per run x two runs; first 8 frames in each discarded; CPU + GL via Python dispatch (its validation overhead included), synchronous full GL completion. No physical device, compositor, or display FPS claim.",
+  "cpuSubmission": {
+    "fir-pass-driver": {
+      "base": {
+        "runMedianMs": [
+          30.792679,
+          30.013496
+        ],
+        "runP90Ms": [
+          44.804609,
+          40.155265
+        ],
+        "medianOfRunMediansMs": 30.403087499999998
+      },
+      "new": {
+        "runMedianMs": [
+          8.463778,
+          7.943801
+        ],
+        "runP90Ms": [
+          9.992048,
+          9.492856
+        ],
+        "medianOfRunMediansMs": 8.2037895
+      },
+      "percentLowerMedianMs": 73.02
+    },
+    "fir-pass-chase": {
+      "base": {
+        "runMedianMs": [
+          25.330341,
+          25.123109
+        ],
+        "runP90Ms": [
+          30.408355,
+          29.206788
+        ],
+        "medianOfRunMediansMs": 25.226725000000002
+      },
+      "new": {
+        "runMedianMs": [
+          5.228602,
+          5.219178
+        ],
+        "runP90Ms": [
+          6.76047,
+          6.545165
+        ],
+        "medianOfRunMediansMs": 5.223890000000001
+      },
+      "percentLowerMedianMs": 79.29
+    },
+    "fafe-driver": {
+      "base": {
+        "runMedianMs": [
+          8.27448,
+          8.450237
+        ],
+        "runP90Ms": [
+          8.890173,
+          10.318384
+        ],
+        "medianOfRunMediansMs": 8.3623585
+      },
+      "new": {
+        "runMedianMs": [
+          1.908237,
+          1.890531
+        ],
+        "runP90Ms": [
+          2.292178,
+          3.391612
+        ],
+        "medianOfRunMediansMs": 1.899384
+      },
+      "percentLowerMedianMs": 77.29
+    },
+    "fafe-chase": {
+      "base": {
+        "runMedianMs": [
+          9.582279,
+          9.419734
+        ],
+        "runP90Ms": [
+          12.548017,
+          13.960906
+        ],
+        "medianOfRunMediansMs": 9.501006499999999
+      },
+      "new": {
+        "runMedianMs": [
+          3.569992,
+          3.450161
+        ],
+        "runP90Ms": [
+          5.327481,
+          4.816989
+        ],
+        "medianOfRunMediansMs": 3.5100765000000003
+      },
+      "percentLowerMedianMs": 63.06
+    },
+    "vargasen-driver": {
+      "base": {
+        "runMedianMs": [
+          6.766099,
+          6.94557
+        ],
+        "runP90Ms": [
+          7.631808,
+          8.98077
+        ],
+        "medianOfRunMediansMs": 6.8558345
+      },
+      "new": {
+        "runMedianMs": [
+          0.87891,
+          0.866311
+        ],
+        "runP90Ms": [
+          1.56639,
+          1.487842
+        ],
+        "medianOfRunMediansMs": 0.8726105
+      },
+      "percentLowerMedianMs": 87.27
+    },
+    "vargasen-chase": {
+      "base": {
+        "runMedianMs": [
+          7.886795,
+          7.680322
+        ],
+        "runP90Ms": [
+          11.775669,
+          10.01898
+        ],
+        "medianOfRunMediansMs": 7.7835585
+      },
+      "new": {
+        "runMedianMs": [
+          2.742029,
+          2.912908
+        ],
+        "runP90Ms": [
+          4.34847,
+          5.647316
+        ],
+        "medianOfRunMediansMs": 2.8274685
+      },
+      "percentLowerMedianMs": 63.67
+    }
+  },
+  "nativeCompletedFrames": {
+    "fir-pass": {
+      "base": {
+        "pooledMedianMs": 486.5627740000491,
+        "pooledP90Ms": 537.7199715999723,
+        "msAfterWarmupByRun": [
+          [
+            467.27327600001445,
+            488.34396100005506,
+            452.00003199988714,
+            485.4253460000564,
+            556.3228789999357,
+            522.2644600000876,
+            537.9234419999648,
+            476.56603600012204,
+            507.06281899988426,
+            544.7236280001562,
+            601.8051089999972,
+            514.5384219999869,
+            494.19717899991156,
+            499.88845999996556,
+            496.63474700014376,
+            472.5089769999613
+          ],
+          [
+            441.73756500003947,
+            505.0648530000217,
+            467.77633200008495,
+            470.15779999992446,
+            440.58531500013487,
+            435.40550299985625,
+            524.8535430000629,
+            468.27602400003343,
+            460.3470389999984,
+            468.6623589998362,
+            465.052402000083,
+            456.3622220000525,
+            445.2124649999405,
+            535.8887380000397,
+            487.7002020000418,
+            498.86186100002305
+          ]
+        ]
+      },
+      "new": {
+        "pooledMedianMs": 446.5356544999395,
+        "pooledP90Ms": 486.758545600037,
+        "msAfterWarmupByRun": [
+          [
+            469.3214019998777,
+            429.7416520000752,
+            462.2595060000094,
+            442.0459559999017,
+            489.0775440001107,
+            478.2128169999851,
+            487.70807100004276,
+            461.11337899992577,
+            441.5154190000976,
+            405.66857199996775,
+            425.4736129998946,
+            419.77043300016703,
+            441.78662899980736,
+            427.5182070000483,
+            433.8947270000517,
+            466.2371100000655
+          ],
+          [
+            448.4238780000851,
+            449.56922200003646,
+            440.4109069998867,
+            446.33335100002114,
+            446.29435599995304,
+            434.40121900016493,
+            446.7379579998578,
+            493.90376199994535,
+            490.34992500014596,
+            450.28019200003655,
+            477.4202349999541,
+            442.1460789999401,
+            455.71717400002854,
+            423.08521700010715,
+            456.68698599979507,
+            443.1631859999925
+          ]
+        ]
+      },
+      "percentHigherNativeThroughputAtPooledMedian": 8.96392462656419
+    },
+    "fafe": {
+      "base": {
+        "pooledMedianMs": 239.62619700000687,
+        "pooledP90Ms": 266.0589216999938,
+        "msAfterWarmupByRun": [
+          [
+            286.6690820000031,
+            234.9028509999016,
+            242.59717200004616,
+            260.380629999986,
+            259.9098389999881,
+            236.3066750000371,
+            234.57916999996087,
+            233.90210600007322,
+            257.5452399998994,
+            236.69294900003024,
+            254.51272200007224,
+            233.3238909999409,
+            238.98852199999965,
+            239.9026650000451,
+            241.38235700002042,
+            239.34972899996865
+          ],
+          [
+            252.29387000013048,
+            322.59769200004484,
+            266.68984299999465,
+            307.9229469999518,
+            230.78693499996916,
+            246.59568599986414,
+            235.9036330001345,
+            237.0343979998779,
+            237.79906700019637,
+            246.35980899984133,
+            228.74083900001096,
+            254.19873200007714,
+            252.21445900001527,
+            237.35164899994743,
+            228.13779600005546,
+            225.46746600005463
+          ]
+        ]
+      },
+      "new": {
+        "pooledMedianMs": 217.0129159999874,
+        "pooledP90Ms": 240.36266560001422,
+        "msAfterWarmupByRun": [
+          [
+            228.17607499996484,
+            217.68541800008734,
+            223.51799799992023,
+            225.3004100000453,
+            239.2380310000135,
+            214.39007399999355,
+            215.21847299993624,
+            215.89530900007503,
+            214.7943469999518,
+            216.7892510000229,
+            211.0325630000034,
+            212.49999899998784,
+            214.13644699998713,
+            208.9718319999747,
+            211.32595200003834,
+            210.9428950000165
+          ],
+          [
+            210.65555400002722,
+            231.7282049999676,
+            214.05473700008315,
+            216.78599899996698,
+            209.80322399998386,
+            241.30978200003028,
+            217.2365809999519,
+            233.5129059999872,
+            231.0110410001016,
+            240.4876250000143,
+            243.5516309999457,
+            230.811064999898,
+            234.21633400016617,
+            229.80574299981527,
+            253.40640400008851,
+            215.3300750001108
+          ]
+        ]
+      },
+      "percentHigherNativeThroughputAtPooledMedian": 10.42024659952534
+    }
+  },
+  "pixelParity": {
+    "fir-pass-driver": {
+      "size": [
+        960,
+        540
+      ],
+      "differentOutputPixels": 0,
+      "v46RgbaSha256": "c6d86d7c55255576f0abae50612bf749047815fe18cbcf71d0fa7516a6a58a53",
+      "v47PerfRgbaSha256": "c6d86d7c55255576f0abae50612bf749047815fe18cbcf71d0fa7516a6a58a53"
+    },
+    "fir-pass-chase": {
+      "size": [
+        960,
+        540
+      ],
+      "differentOutputPixels": 0,
+      "v46RgbaSha256": "1a6d7245dbe8aede402aac84a032b6090c46f7ddc358e4b6c9d286dfd97d9112",
+      "v47PerfRgbaSha256": "1a6d7245dbe8aede402aac84a032b6090c46f7ddc358e4b6c9d286dfd97d9112"
+    },
+    "fir-pass-moving-driver-end": {
+      "size": [
+        960,
+        540
+      ],
+      "differentOutputPixels": 0,
+      "v46RgbaSha256": "c552fd5ce0d43b1114db718b48927f6d84ca4c46fa23b3871772a74af70b4280",
+      "v47PerfRgbaSha256": "c552fd5ce0d43b1114db718b48927f6d84ca4c46fa23b3871772a74af70b4280"
+    },
+    "fafe-driver": {
+      "size": [
+        960,
+        540
+      ],
+      "differentOutputPixels": 0,
+      "v46RgbaSha256": "3502442f1154a886a9e01546cbc75ec9eacfafbbbeb88bae134e6c6375d49a5e",
+      "v47PerfRgbaSha256": "3502442f1154a886a9e01546cbc75ec9eacfafbbbeb88bae134e6c6375d49a5e"
+    },
+    "fafe-chase": {
+      "size": [
+        960,
+        540
+      ],
+      "differentOutputPixels": 0,
+      "v46RgbaSha256": "dc9d12f3f7d7f7bbd57c1d8fc7aba5abaedc7fcfa97a8ae7edead6c6071442f5",
+      "v47PerfRgbaSha256": "dc9d12f3f7d7f7bbd57c1d8fc7aba5abaedc7fcfa97a8ae7edead6c6071442f5"
+    },
+    "fafe-moving-driver-end": {
+      "size": [
+        960,
+        540
+      ],
+      "differentOutputPixels": 0,
+      "v46RgbaSha256": "2189deb21851c414dac0f74973eec9a7a2e03c77b92d2efe9209da62bbe1b393",
+      "v47PerfRgbaSha256": "2189deb21851c414dac0f74973eec9a7a2e03c77b92d2efe9209da62bbe1b393"
+    }
+  },
+  "lookAhead": {
+    "frames": 3056,
+    "currentQuads": 80287226,
+    "missingNow": 0,
+    "futureQuads": 72065958,
+    "newPrepared": 71226590,
+    "newPercent": 98.83527809343768
+  },
+  "foliageContinuity": {
+    "frames": 10650,
+    "repeatObservations": 11818917,
+    "modelSwaps": 0,
+    "lateInteriorStarts": 0
+  }
+}

@@ -25,7 +25,7 @@ ctx=eg('CreateContext',P,'pppp')(d,cfg,None,ints([0x3098,3,0x3038]))
 assert surf and ctx and eg('MakeCurrent',I,'pppp')(d,surf,surf,ctx)
 def gf(name,args,ret=None):return sig(gl,'gl'+name,ret,args)
 print('Native GLES:',gf('GetString','u',S)(0x1f01).decode(),gf('GetString','u',S)(0x1f02).decode(),flush=True)
-desc={'DrawBuffers':'ip','ReadBuffer':'u','BlendFunc':'uu','DepthMask':'b','ActiveTexture':'u','AttachShader':'uu','BindBuffer':'uu','BindFramebuffer':'uu','BindRenderbuffer':'uu','BindTexture':'uu','BindVertexArray':'u','BufferData':'ulpu','BufferSubData':'ullp','Clear':'u','ClearColor':'ffff','CompileShader':'u','DeleteShader':'u','Disable':'u','DrawArrays':'uii','DrawArraysInstanced':'uiii','DrawElements':'uiup','Enable':'u','EnableVertexAttribArray':'u','FramebufferRenderbuffer':'uuuu','FramebufferTexture2D':'uuuui','GenerateMipmap':'u','LinkProgram':'u','RenderbufferStorage':'uuii','Scissor':'iiii','TexImage2D':'uiiiiiuup','TexParameterf':'uuf','TexParameteri':'uui','Uniform1i':'ii','Uniform4f':'iffff','Uniform4fv':'iip','UniformMatrix4fv':'iibp','UseProgram':'u','VertexAttribDivisor':'uu','VertexAttribPointer':'uiubip','Viewport':'iiii'}
+desc={'DrawBuffers':'ip','ReadBuffer':'u','BlendFunc':'uu','DepthMask':'b','DepthFunc':'u','ActiveTexture':'u','AttachShader':'uu','BindBuffer':'uu','BindFramebuffer':'uu','BindRenderbuffer':'uu','BindTexture':'uu','BindVertexArray':'u','BufferData':'ulpu','BufferSubData':'ullp','Clear':'u','ClearColor':'ffff','CompileShader':'u','DeleteShader':'u','Disable':'u','DrawArrays':'uii','DrawArraysInstanced':'uiii','DrawElements':'uiup','Enable':'u','EnableVertexAttribArray':'u','FramebufferRenderbuffer':'uuuu','FramebufferTexture2D':'uuuui','GenerateMipmap':'u','LinkProgram':'u','RenderbufferStorage':'uuii','RenderbufferStorageMultisample':'uiuii','BlitFramebuffer':'iiiiiiiiuu','Scissor':'iiii','TexImage2D':'uiiiiiuup','TexParameterf':'uuf','TexParameteri':'uui','Uniform1i':'ii','Uniform4f':'iffff','Uniform4fv':'iip','UniformMatrix4fv':'iibp','UseProgram':'u','VertexAttribDivisor':'uu','VertexAttribPointer':'uiubip','Viewport':'iiii'}
 fn={n.lower()[0]+n[1:]:gf(n,t) for n,t in desc.items()};gens={k:gf('Gen'+k+'s','ip') for k in ('Texture','Buffer','VertexArray','Renderbuffer','Framebuffer')}
 shaderSource=gf('ShaderSource','uipp');getloc=gf('GetUniformLocation','us',I);geterr=gf('GetError','',U);read=gf('ReadPixels','iiiiuup')
 binary=lambda d:P(C.addressof(C.c_char.from_buffer(stream,d['b'])))
@@ -53,10 +53,19 @@ def registered_samplers(pr):
   if typ.value in (0x8B5E,0x8B60,0x8DC1,0x8B62):
    loc=getloc(pr,name.value);result[loc]=0
  return result
+# Optional renderer timings: real completed GLES work in an isolated EGL
+# pbuffer, with per-command Python dispatch/validation. Not handset/display FPS.
+import time
+finish=gf('Finish','');perf=[];perfLast=None
 for step,cmd in enumerate(trace['commands']):
  name,*aa=cmd
+ if name in ('qaPerfStart','qaPerfEnd'):
+  finish();stamp=time.perf_counter()
+  if name=='qaPerfEnd':perf.append(1000*(stamp-perfLast))
+  perfLast=stamp
+  continue
  if name=='qaStageFrame':
-  d,label=aa;canvasTex=txref[13];w,h=sizes[canvasTex];pixels=np.empty((h,w,4),'u1')
+  d,label=aa;canvasTex=txref[13];w,h=(W,H) if formats.get(canvasTex)==0x881a else sizes[canvasTex];pixels=np.empty((h,w,4),'u1')
   # The HDR game has already presented a tone-mapped default framebuffer.
   # Read that output, not the unexposed half-float render target.
   fn['bindFramebuffer'](0x8d40,0 if formats.get(canvasTex)==0x881a else fbref[canvasTex]);read(0,0,w,h,0x1908,0x1401,pixels.ctypes.data)
@@ -64,7 +73,7 @@ for step,cmd in enumerate(trace['commands']):
   fn['bindFramebuffer'](0x8d40,fbo);assert geterr()==0
   continue
  if name=='qaFrame':
-  idx,label,samplers=aa;canvasTex=txref[13];w,h=sizes[canvasTex];pixels=np.empty((h,w,4),'u1')
+  idx,label,samplers=aa;canvasTex=txref[13];w,h=(W,H) if formats.get(canvasTex)==0x881a else sizes[canvasTex];pixels=np.empty((h,w,4),'u1')
   fn['bindFramebuffer'](0x8d40,0 if formats.get(canvasTex)==0x881a else fbref[canvasTex]);read(0,0,w,h,0x1908,0x1401,pixels.ctypes.data)
   # Parked chase camera is constant in body space throughout this fixture.
   # Include entire projected helmet and a small windshield/road reference area.
@@ -120,7 +129,7 @@ for step,cmd in enumerate(trace['commands']):
   feedback_checks+=1
  if name=='activeTexture':unit=a[0]-0x84c0
  if name=='bindTexture':texture=a[1];txref[unit]=texture
- if name=='bindFramebuffer':fbo=a[1]
+ if name=='bindFramebuffer' and a[0] in (0x8d40,0x8ca9):fbo=a[1]
  if name=='framebufferTexture2D':fbref[a[3]]=fbo;active_attachments.setdefault(fbo,set()).add(a[3])
  if name=='texImage2D':
   if len(a)==6:
@@ -136,6 +145,11 @@ for step,cmd in enumerate(trace['commands']):
  fn[name](*a)
  er=geterr()
  if er:raise AssertionError(('native GL error',hex(er),step,name,aa[:2]))
+if perf:
+ warm=max(3,len(perf)//3)
+ times=np.array(perf[warm:]);result=dict(frames=len(perf),warmup=warm,medianMs=float(np.median(times)),p90Ms=float(np.quantile(times,.9)),perFrameMs=perf)
+ Path(prefix+'-perf.json').write_text(json.dumps(result))
+ print('Native completed replay frames (includes Python dispatch)',result['medianMs'],'ms median;',result['p90Ms'],'ms p90',flush=True)
 if frames:
  np.savez_compressed(prefix+'-'+mode+'-sequence.npz',frames=np.array(frames),atlas=np.array(env_key))
  print('Stored',len(frames),'actual native frames;',feedback_checks,'active framebuffer/sampler checks',flush=True)
