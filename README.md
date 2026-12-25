@@ -4,9 +4,17 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play V68](https://fir-pass-rally.benclawbot.chatgpt.site/?v=68)** · Desktop and mobile
+**[Play V69](https://fir-pass-rally.benclawbot.chatgpt.site/?v=69)** · Desktop and mobile
 
 Explore a 576 km² open world based on the supplied map's traced road network, or race eight timed WRC-inspired stages from Welsh mud to Swedish snow. Formerly Fir Pass Rally; the original public URL remains valid.
+
+## V69: Graphics presets and mobile performance
+
+Choose Auto, Low, Medium, High or Ultra from Graphics in the main menu or while paused. Auto targets 30 FPS on phones and 60 FPS on desktop, lowering render resolution under sustained pressure (including the severe frame times previously ignored). Low uses optimized distant geometry, simpler optics and a memory-saving texture tier; High/Ultra retain source texture detail. Exact selected-roof frustum culling preserves the original BMW shape.
+
+![Native software graphics comparison](docs/world/v69/mobile-graphics-comparison.jpg)
+
+[Mobile performance verification](docs/world/v69/release-audit.md) · [Direct Auto hardware test](https://fir-pass-rally.benclawbot.chatgpt.site/?v=69&mode=world&car=bmw&view=roof&graphics=auto&x=-3778&z=89&start=1). Matched software replay average of two median frame times: 99.14→43.36ms. Physical Android FPS remains to be measured.
 
 ## V68: Original BMW source shape, grille and glass
 

@@ -290,6 +290,21 @@ td:last-child,#pad{color:var(--gold)}
 @media(max-width:580px){#world-map-panel{gap:8px;padding:12px}#world-map-panel header{flex-wrap:wrap;gap:4px}#world-map-stats{margin:0;width:100%}#world-map-canvas{width:100%;max-height:100%;height:auto}#world-map-panel footer{align-items:flex-start;flex-direction:column}#world-map-panel #world-map-spawn{width:100%}}
 @media(max-height:500px) and (orientation:landscape){#world-map-panel{padding:7px 13px;gap:5px}#world-map-panel h1{font-size:24px}#world-map-canvas{width:min(100%,calc((100dvh - 103px)*1.77778))}#world-map-panel button{min-height:33px;padding:6px 12px}#world-map-panel footer p{font-size:10px}#world-map-location{font-size:11px}}
 
+#graphics-main{height:32px;padding:0 12px;background:#101619d9;border:1px solid #ffffff55;border-radius:5px;font:700 11px var(--mono)}
+#graphics-panel{position:fixed;inset:0;z-index:50;background:#02070bdc;display:grid;place-items:center;padding:12px;pointer-events:auto}
+#graphics-panel *{touch-action:pan-y}
+.graphics-card{background:#141d22;border:1px solid #70808470;border-radius:14px;width:min(680px,96vw);max-height:calc(100dvh - 24px);overflow:auto;padding:clamp(13px,2.5vw,24px);box-shadow:0 22px 70px #0008}
+.graphics-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.graphics-heading p{margin:0;color:#ffdb77}.graphics-heading h2{margin:3px 0;font-size:clamp(21px,4vw,31px)}#graphics-current{font:700 12px var(--mono);color:var(--gold);text-align:right}
+.graphics-choices{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.graphics-choices button{display:grid;text-align:left;justify-content:start;gap:3px;border:1px solid #ffffff28;border-radius:7px;background:#1c272e;padding:9px 12px;min-height:56px}
+.graphics-choices button:first-child{grid-column:1/-1}.graphics-choices button[aria-pressed=true]{border-color:#ffd255;background:#4e421a;color:#fff7df}
+.graphics-choices strong{font-size:15px}.graphics-choices small{font-size:12px;color:#e4e6de;line-height:1.25}
+#graphics-note{font-size:13px;color:#c0cbd0;margin:10px 0}.graphics-actions{display:flex;gap:8px;justify-content:flex-end}
+.graphics-actions button{min-height:42px;padding:0 15px;border:1px solid #fff3;border-radius:6px;background:#26343b;font-weight:bold}
+#graphics-apply{background:var(--gold);color:#15191b;border:0}
+@media(max-height:500px) and (orientation:landscape){.graphics-card{padding:11px 16px}.graphics-heading{margin-bottom:5px}.graphics-choices{grid-template-columns:repeat(3,1fr);gap:5px}.graphics-choices button:first-child{grid-column:auto}.graphics-choices button{min-height:48px;padding:5px 8px}#graphics-note{margin:5px 0}.graphics-actions button{min-height:34px}}
+
 </style></head>
 <body><audio id="menu-track" preload="auto" loop src="assets/nightly-build-sprint-7b55dc3ddca6999b.mp3"></audio><canvas id="road" aria-label="Rally World 3D driving simulator"></canvas>
 <div id="boot"><section><div class="stamp">OPEN WORLD &nbsp; / &nbsp; WRC STAGES</div><h1>Rally World</h1><div id="load"><i></i></div><p id="message">Loading Rally World…</p></section></div>
@@ -306,7 +321,7 @@ td:last-child,#pad{color:var(--gold)}
 <div id="touch" hidden><div class="row"><button data-key="KeyA">◀</button><button data-key="KeyD">▶</button><button class="shift" data-key="KeyQ">−</button></div>
 <div class="row pedals"><div class="stack"><button class="shift" data-key="KeyE">+</button><button class="shift" data-key="Space" aria-label="Hold rear handbrake" title="Hold rear handbrake">HB</button></div><div class="stack"><button class="shift" data-key="KeyZ">REV</button><button class="shift" data-key="KeyS">BRK</button></div><button data-key="KeyW">GAS</button></div></div>
 <footer>
-<div id="demo"><label><i class="dot"></i>Choose your mode</label><div class="stage-actions"><button class="primary" id="drive">Open World <svg viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button><button id="menu-music-enable" hidden>Enter rally</button><button id="stage-open">WRC Stages</button><button class="secondary" id="garage-open">CARS</button><button id="install-app" type="button" hidden>INSTALL APP</button></div><div id="menu-music-line"><span>Music: <a href="https://neonhusky.dev/tracks/nightly-build-sprint/" target="_blank" rel="noopener noreferrer">Nightly Build Sprint · Neon Husky</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span></div></div>
+<div id="demo"><label><i class="dot"></i>Choose your mode</label><div class="stage-actions"><button class="primary" id="drive">Open World <svg viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button><button id="menu-music-enable" hidden>Enter rally</button><button id="stage-open">WRC Stages</button><button class="secondary" id="garage-open">CARS</button><button class="secondary" id="graphics-main" type="button">Graphics: Auto</button><button id="install-app" type="button" hidden>INSTALL APP</button></div><div id="menu-music-line"><span>Music: <a href="https://neonhusky.dev/tracks/nightly-build-sprint/" target="_blank" rel="noopener noreferrer">Nightly Build Sprint · Neon Husky</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span></div></div>
 <div id="instruments" hidden><div id="gear">1</div><div class="readout"><b id="speed">0</b>km/h</div></div>
 <div id="hints"><span><kbd>WASD</kbd> Drive</span><span><kbd>Q</kbd><kbd>E</kbd> Shift</span><span><kbd>C</kbd> View</span><span><kbd>Esc</kbd> Controls</span></div>
 <div id="stat" hidden><span id="world-time" hidden></span><span id="clock">00:00.00</span><span id="distance" class="mono"></span></div>
@@ -336,7 +351,7 @@ td:last-child,#pad{color:var(--gold)}
         <div class="actions pause-setup">
           <button class="secondary" id="mode-pause">Gearbox: auto</button>
           <button class="secondary" id="brake-assist" aria-pressed="true" title="Threshold braking assistance; off gives direct brake pressure">Brake assist: on</button>
-          <button class="secondary" id="vibration" title="Full / Low / Off road feedback; compatible controller or phone">Vibration: Full</button>
+          <button class="secondary" id="vibration" title="Full / Low / Off road feedback; compatible controller or phone">Vibration: Full</button><button class="secondary" id="graphics-pause" type="button">Graphics: Auto</button>
         </div>
         <fieldset class="handling-settings"><legend>03 / Handling</legend>
           <label for="steering-sensitivity">Steering sensitivity <output id="steering-sensitivity-value" for="steering-sensitivity">Normal</output></label>
@@ -399,6 +414,19 @@ td:last-child,#pad{color:var(--gold)}
  <label for="camera-tune-offset">Pan <span id="camera-tune-offset-value">Center</span></label><input id="camera-tune-offset" type="range" min="-.07" max=".07" step=".001" value="0">
  <div class="camera-tune-foot"><small>Saved for this view</small><button id="camera-tune-reset" type="button">Reset view</button></div>
 </section>
+<section id="graphics-panel" role="dialog" aria-modal="true" aria-labelledby="graphics-title" hidden>
+  <div class="graphics-card">
+    <div class="graphics-heading"><div><p class="stamp">RALLY WORLD / DISPLAY</p><h2 id="graphics-title">Graphics quality</h2></div><span id="graphics-current"></span></div>
+    <div class="graphics-choices">
+      <button id="graphics-auto" type="button" aria-pressed="true"><strong>Auto</strong><small>Adaptive resolution · phone: 30 FPS target · desktop: 60</small></button>
+      <button id="graphics-low" type="button" aria-pressed="false"><strong>Low</strong><small>Fastest · simplified effects and distant detail</small></button>
+      <button id="graphics-medium" type="button" aria-pressed="false"><strong>Medium</strong><small>Reduced resolution · full scenery and effects</small></button>
+      <button id="graphics-high" type="button" aria-pressed="false"><strong>High</strong><small>Original game detail and reflections</small></button>
+      <button id="graphics-ultra" type="button" aria-pressed="false"><strong>Ultra</strong><small>Maximum resolution and supported antialiasing</small></button>
+    </div>
+    <p id="graphics-note"></p><div class="graphics-actions"><button id="graphics-cancel" type="button">Cancel</button><button id="graphics-apply" type="button">Apply</button></div>
+  </div>
+</section>
 <dialog id="garage" aria-labelledby="garage-title">
 <header><h2 id="garage-title">Choose your car</h2><button id="close-car">Back</button></header>
 <div id="bay"><canvas id="showroom" tabindex="0" aria-label="3D car preview. Drag or use left and right arrows to rotate."></canvas><span id="car-status" role="status"></span>
@@ -452,5 +480,5 @@ td:last-child,#pad{color:var(--gold)}
  <div class="atlas-frame"><div id="world-map-zoom"><button id="world-map-zoom-out" type="button" aria-label="Zoom out" disabled>−</button><span id="world-map-zoom-level">1×</span><button id="world-map-zoom-in" type="button" aria-label="Zoom in">+</button></div><canvas id="world-map-canvas" width="1280" height="720" tabindex="0" aria-label="World map. Select any point to drive there. Use arrow keys to move the marker and Enter to spawn."></canvas></div>
  <footer><div><strong id="world-map-location"></strong><p>Pick a car, then tap the map or drive at the marker. Controller: LB/RB selects car, A drives.</p></div><div id="world-map-actions"><label for="world-map-car">CAR <select id="world-map-car"><optgroup label="Rally cars"><option value="works">Subaru Impreza 22B STi</option><option value="i20">Hyundai i20 WRC</option><option value="gr">Toyota GR Yaris Rally1</option><option value="a3">Audi A3 Sportback</option></optgroup><optgroup label="Road cars"><option value="bmw">BMW M4 F82</option><option value="ferrari">LaFerrari concept</option></optgroup></select></label><button id="world-map-spawn" type="button">Drive at marker</button></div></footer>
 </section>
-<script src="rally-e4fbc7eec5591bdb.js"></script>
+<script src="rally-3f6a6d949b46d363.js"></script>
 </body></html>

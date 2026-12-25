@@ -1,0 +1,8 @@
+'use strict';const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'graphics-settings.js'),'utf8');
+function load(query,mobile,stored=null){const g={URLSearchParams,location:{search:query},navigator:{userAgent:mobile?'Android':'Desktop'},matchMedia:()=>({matches:mobile}),localStorage:{getItem:()=>stored}};vm.runInNewContext(source,g);return g.GraphicsSettings}
+const auto=load('?mode=world',true);assert.equal(auto.level(),0);assert.equal(auto.requested(),'auto');let s=auto.initial();for(let i=0;i<12;i++)s=auto.step(s,298.4);assert.equal(s.scale,.45);assert(s.avg>250);let frozen=auto.step(s,10000,false);assert.equal(frozen,s); const b=auto.budget(2048,925,1,16384,s.scale);assert(b.outputW<=960&&b.outputH<=540);assert(b.sceneW<=432&&b.sceneH<=243);for(let i=0;i<380;i++)s=auto.step(s,12);assert(s.scale>.45);
+const high=load('?mode=world&graphics=high',true);assert.equal(high.level(),2);assert.equal(high.step(high.initial(),298.4).scale,1);assert.equal(high.budget(2048,925,1,16384,1).outputW,1920);
+assert.equal(load('?mode=world',false).level(),2);assert.equal(load('?stage=fafe',true).level(),2);assert.equal(load('?mode=world&graphics=sharp',false).level(),3);assert.equal(load('?mode=world',false,'medium').level(),1);
+const portrait=auto.budget(925,2048,1,4096,1);assert(portrait.outputW<=540&&portrait.outputH<=960);
+console.log('PASS severe 269–298ms stalls now trigger actual resolution reduction; all presets, storage, URL override, mobile/desktop, portrait, hidden-tab and recovery checked.');

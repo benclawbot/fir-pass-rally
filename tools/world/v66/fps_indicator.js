@@ -6,7 +6,7 @@ const RallyFPSIndicator=(()=>{
  const enabled=query?.get('perf')!=='0'&&query?.get('perf')!=='1';
  let box=null,start=NaN,count=0,last=NaN,wasActive=false;
  function hide(){if(wasActive){wasActive=false;start=NaN;count=0;last=NaN;if(box)box.hidden=true;}}
- function tick(now,active){
+ function tick(now,active,renderer){
   if(!enabled||typeof document==='undefined')return;
   if(!active||document.hidden){hide();return;}
   if(!Number.isFinite(now))return;
@@ -26,7 +26,7 @@ const RallyFPSIndicator=(()=>{
   const elapsed=now-start;
   if(elapsed<1000)return;
   const fps=count*1000/elapsed,ms=elapsed/count;
-  if(box)box.textContent=fps.toFixed(1)+' FPS · '+ms.toFixed(1)+' ms';
+  if(box){const q=renderer?.stats;box.textContent=fps.toFixed(1)+' FPS · '+ms.toFixed(1)+' ms';if(q?.renderWidth&&q?.renderHeight){box.textContent+='\n'+(q.graphics==='auto'?'AUTO / ':'')+(q.graphicsLevel||'').toUpperCase()+' · '+q.renderWidth+'×'+q.renderHeight;box.style.whiteSpace='pre-line';box.style.textAlign='center';}}
   start=now;count=0;
  }
  return{tick,hide};

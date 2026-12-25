@@ -1,0 +1,25 @@
+'use strict';
+const fs=require('fs'),assert=require('node:assert/strict');
+const harness=fs.readFileSync('tools/test_stage_entry.cjs','utf8');
+const boundary=harness.indexOf('(async()=>');assert(boundary>0);
+const base=harness.slice(0,boundary).replace("+'&z='+worldSpawn.z:''", "+'&z='+worldSpawn.z+'&worldRange=2100&worldResident=2100':''");
+const context=new Function('require',base+';return context;')(require);
+const ready=async sys=>{const deadline=Date.now()+240000;while(Date.now()<deadline&&!sys.c.stageTest&&!sys.log.some(x=>x.startsWith('ERROR')))await new Promise(r=>setTimeout(r,10));assert(sys.c.stageTest,sys.log.filter(x=>x.startsWith('ERROR')).join(';'));};
+(async()=>{
+ let main=context('',{'rallyWorld.graphics':'medium'});await ready(main);
+ assert.equal(main.c.GraphicsSettings.requested(),'medium');assert.match(main.node('#graphics-main').textContent,/Medium/);
+ main.node('#graphics-main').click();assert(!main.node('#graphics-panel').hidden);
+ assert.equal(main.node('#graphics-medium').getAttribute('aria-pressed'),'true');
+ main.node('#graphics-low').click();assert.equal(main.node('#graphics-low').getAttribute('aria-pressed'),'true');
+ assert.equal(main.node('#graphics-medium').getAttribute('aria-pressed'),'false');
+ main.keyEvent('keydown','Escape',{tagName:'BUTTON',id:'graphics-low'});assert(main.node('#graphics-panel').hidden);assert.equal(main.store.get('rallyWorld.graphics'),'medium');
+ main.node('#graphics-main').click();main.node('#graphics-ultra').click();main.node('#graphics-apply').click();
+ assert.equal(main.store.get('rallyWorld.graphics'),'ultra');assert.equal(new URL(main.nav).searchParams.get('graphics'),'ultra');
+ let world=context('',{'firPass.car':'bmw','rallyWorld.graphics':'auto'},true,{x:-10177,z:-3702});await ready(world);
+ assert.equal(world.c.GraphicsSettings.level(),0);const run=world.c.stageTest.run;assert(run.c.world&&!run.demo);
+ world.node('#pause').click();world.node('#graphics-pause').click();assert(!world.node('#graphics-panel').hidden);
+ world.node('#graphics-high').click();assert.match(world.node('#graphics-apply').textContent,/reload/i);world.node('#graphics-apply').click();
+ let u=new URL(world.nav);assert.equal(u.searchParams.get('mode'),'world');assert.equal(u.searchParams.get('car'),'bmw');assert.equal(u.searchParams.get('start'),'1');assert.equal(u.searchParams.get('graphics'),'high');assert(Math.abs(Number(u.searchParams.get('x'))-run.c.pose.x)<.002);
+ assert(Math.abs(Number(u.searchParams.get('z'))-run.c.pose.y)<.002);
+ console.log('PASS main-menu preset, cancel, persistent selection, paused World reload retains car and position; mobile Auto Low.');
+})().catch(e=>{console.error(e);process.exitCode=1});
