@@ -9423,8 +9423,8 @@ void main(){
   int idx=(material-60)/7,bar=(material-60)%7;
   int minute=elapsed/6000,second=(elapsed/100)%60,cs=elapsed%100;
   int digit=idx==0?minute/10:idx==1?minute%10:idx==2?second/10:idx==3?second%10:idx==4?cs/10:cs%10;
-  const int mask[10]=int[10](119,36,93,109,46,107,123,37,127,111);
-  C=(mask[digit]&(1<<bar))!=0?color:vec3(.155,.24,.42);
+  int digitMask=digit==0?119:digit==1?36:digit==2?93:digit==3?109:digit==4?46:digit==5?107:digit==6?123:digit==7?37:digit==8?127:111;
+  C=(digitMask&(1<<bar))!=0?color:vec3(.155,.24,.42);
   tag=5;
  }
  occlusion=skin.zw;
@@ -12244,8 +12244,8 @@ vec4 worldScan4(vec2 p,int tile){
  vec2 cell=vec2(float(tile%6),float(tile/6)),atlas=vec2(3072.,2048.);
  vec2 span=vec2(496.)/atlas,q=(cell*512.+8.+fract(p)*496.)/atlas;
  vec2 gx=dFdx(p),gy=dFdy(p);float f=max(length(gx),length(gy)),k=min(1.,.015/max(.001,f));
- const vec4 averages[24]=vec4[24](vec4(.500,.501,.501,1.),vec4(.500,.502,.500,1.),vec4(.505,.502,.498,1.),vec4(.503,.502,.498,1.),vec4(.588,.502,.600,1.),vec4(.615,.607,.586,1.),vec4(.446,.382,.142,1.),vec4(.449,.344,.189,1.),vec4(.583,.453,.307,1.),vec4(.425,.419,.340,1.),vec4(.469,.502,.469,1.),vec4(.501,.502,.499,1.),vec4(.451,.421,.360,1.),vec4(.362,.522,.519,1.),vec4(.495,.496,.351,1.),vec4(.507,.485,.540,1.),vec4(0.485844,0.323549,0.193616,0.960396),vec4(0.501886,0.861453,0.464171,1.000000),vec4(0.313295,0.307512,0.110083,0.958478),vec4(0.502067,0.959007,0.495518,1.000000),vec4(0.647871,0.585605,0.435579,0.859074),vec4(0.444785,0.989445,0.445158,1.000000),vec4(0.647823,0.647455,0.655307,0.549484),vec4(0.575924,0.801302,0.576942,1.000000));
- /* PERF_ZERO_WEIGHT_V64 */ if(f>=.17)return averages[tile];return mix(textureGrad(roadScan,q,gx*span*k,gy*span*k),averages[tile],smoothstep(.025,.17,f));
+ vec4 average= tile==0?vec4(.500,.501,.501,1.):tile==1?vec4(.500,.502,.500,1.):tile==2?vec4(.505,.502,.498,1.):tile==3?vec4(.503,.502,.498,1.):tile==4?vec4(.588,.502,.600,1.):tile==5?vec4(.615,.607,.586,1.):tile==6?vec4(.446,.382,.142,1.):tile==7?vec4(.449,.344,.189,1.):tile==8?vec4(.583,.453,.307,1.):tile==9?vec4(.425,.419,.340,1.):tile==10?vec4(.469,.502,.469,1.):tile==11?vec4(.501,.502,.499,1.):tile==12?vec4(.451,.421,.360,1.):tile==13?vec4(.362,.522,.519,1.):tile==14?vec4(.495,.496,.351,1.):tile==15?vec4(.507,.485,.540,1.):tile==16?vec4(0.485844,0.323549,0.193616,0.960396):tile==17?vec4(0.501886,0.861453,0.464171,1.000000):tile==18?vec4(0.313295,0.307512,0.110083,0.958478):tile==19?vec4(0.502067,0.959007,0.495518,1.000000):tile==20?vec4(0.647871,0.585605,0.435579,0.859074):tile==21?vec4(0.444785,0.989445,0.445158,1.000000):tile==22?vec4(0.647823,0.647455,0.655307,0.549484):vec4(0.575924,0.801302,0.576942,1.000000);
+ /* PERF_ZERO_WEIGHT_V64 */ if(f>=.17)return average;return mix(textureGrad(roadScan,q,gx*span*k,gy*span*k),average,smoothstep(.025,.17,f));
 }
 vec3 worldScan(vec2 p,int tile){return worldScan4(p,tile).rgb;}
 vec3 worldTri(vec3 p,vec3 n,float scale,int tile){
@@ -12713,9 +12713,9 @@ if(passKind==0&&nearDetail>.004){
  float rut=(1.-smoothstep(.06,.20,trackPos+.036*(fine.g-.5)))*apron;
  float stripe=(1.-smoothstep(.009,.035+unit,abs(lateral-.50+.019*(fine.g-.5))))*apron;
  float foot=max(length(dFdx(P.xy)),length(dFdy(P.xy))),micro=1.-smoothstep(.026,.145,foot),meso=1.-smoothstep(.075,.33,foot);
- float weights[7]=float[7](worldRoadA.x,worldRoadA.y,worldRoadA.z,worldRoadA.w,worldRoadB.x,worldRoadB.y,worldRoadB.z);
+ /* MOBILE_GLSL_ARRAY_COMPAT: retain all seven weights without array constructor. */
  float total=0.;vec4 blend=vec4(0.);
- for(int i=0;i<7;i++){float w=max(0.,weights[i]);if(w>.0003){blend+=w*worldRoadLayer(i,q,route,warp,variation,edge,unit,rut,stripe,meso,micro,verge,fine,mineral,apron);total+=w;}}
+ for(int i=0;i<7;i++){float w=max(0.,i==0?worldRoadA.x:i==1?worldRoadA.y:i==2?worldRoadA.z:i==3?worldRoadA.w:i==4?worldRoadB.x:i==5?worldRoadB.y:worldRoadB.z);if(w>.0003){blend+=w*worldRoadLayer(i,q,route,warp,variation,edge,unit,rut,stripe,meso,micro,verge,fine,mineral,apron);total+=w;}}
  if(total<.0001){blend=worldRoadLayer(clamp(tag-50,0,6),q,route,warp,variation,edge,unit,rut,stripe,meso,micro,verge,fine,mineral,apron);total=1.;}
  blend/=total;c=blend.rgb;
  if(passKind==0&&meso>.005&&!verge)n=worldRelief(n,P,blend.a,meso);
@@ -12724,7 +12724,7 @@ if(passKind==0&&nearDetail>.004){
  float broken=smoothstep(.16,.30,fract(uv.y/11.5))*(1.-smoothstep(.68,.78,fract(uv.y/11.5)));
  float halfWidth=max(3.,abs(C.r)),px=uv.x*halfWidth,aa=max(.015,fwidth(px));
  float lane=(1.-smoothstep(.043,.071+aa,abs(px)))*broken*clamp(C.b,0.,1.),side=(1.-smoothstep(.038,.065+aa,abs(abs(px)-(halfWidth-.25))))*clamp(C.b,0.,1.);
- float asphaltWeight=clamp((weights[0]+weights[1])/total,0.,1.);
+ float asphaltWeight=clamp((worldRoadA.x+worldRoadA.y)/total,0.,1.);
  float wear=smoothstep(.03,.92,asphaltWeight+.14*(variation-.5));
  c=mix(c,vec3(.84,.83,.76)*(.85+.23*fine.g),max(lane,side)*wear*(.75+.24*fine.g)*float(!verge));
  }else if(tag==59){

@@ -1,0 +1,3 @@
+# V65 mobile compatibility hotfix
+
+Physical Android user reported `Forest floor shader 0:2744: S0032: no default precision defined for variable 'float[7]'` at Open World startup. Avoid explicit GLSL ES array constructors in the road blend, scanned-world texture means, and cockpit stopwatch mask. Retain the original scalar weights, constants and arithmetic. All 19 actual GLES programs link; 42,581 commands replay with no GL errors; all five output buffers exactly match the fixed V65 Redstone frame. Desktop Mesa test is not a physical Android confirmation. Current runtime SHA-256 `86491766160db68f994a49fe240c42675d8ec85572f8e92a1645b99d6499cc6a`.
