@@ -5,6 +5,7 @@ surface zones, road samples, preview path and physics must stay bit identical.
 """
 import math
 import numpy as np
+from house_meshes import append_lookout
 
 UP=np.array([0.,0.,1.])
 CREAM=[.91,.903,.855]
@@ -140,32 +141,8 @@ def decorate(spec,center,point,quad,box,turbine,flag,buckets,cid,qmake,counts):
             prev=cur;old=h
         counts['wrapped bales']+=1
     def lookout(s,t):
-        # The forestry lookout on the left bank of Micky's Jump has rendered
-        # walls, a stone foot, narrow shutters, four roof slopes and a chimney.
-        x,y=frame(s)
-        origin=point(s,t)
-        r=2.06
-        def p(i,j,z):return origin+x*i+y*j+UP*z
-        def ring(a,z):return [p(i*a,j*a,z) for i,j in [(-1,-1),(1,-1),(1,1),(-1,1),(-1,-1)]]
-        for h,z,a,b,tag,col in [(-1.55,.47,r+.071,r+.071,36,[.532,.456,.347]),(.47,5.78,r,r,44,[.731,.593,.415]),
-                                 (5.76,5.975,2.369,2.368,26,[.311,.223,.158]),(5.975,7.158,2.368,0,24,[.496,.235,.163])]:
-            bottom=ring(a,h);top=ring(b,z)
-            for i in range(4):
-                quad(s,[bottom[i],bottom[i+1],top[i+1],top[i]],col,tag,[[0,0],[a*2,0],[a*2,z-h],[0,z-h]])
-        for axis,normal in [(x,-y),(y,x),(x,y),(y,-x)]:
-            def window(mid,w,h,z,color,tag,lev):
-                center=origin+normal*(r+lev)+axis*mid+UP*z
-                a=axis*w*.5
-                quad(s,[center-a,center+a,center+a+UP*h,center-a+UP*h],color,tag,[[0,0],[w,0],[w,h],[0,h]])
-            for u in (-.88,.88):
-                window(u,1.023,1.36,3.33,[.91,.816,.66],26,.025)
-                window(u,.84,1.209,3.406,[.145,.219,.227],25,.048)
-                window(u,.061,1.216,3.407,[.305,.339,.266],26,.06)
-                window(u,.937,.104,3.301,[.599,.471,.342],26,.067)
-            window(.41,.87,1.997,.412,[.259,.312,.233],27,.038)
-        box(s+.52,t-.94,.408,.356,1.35,[.586,.398,.292],6.103)
-        pole(s,t,6.91,1.46,.035)
-        counts['fire lookout']+=1
+        # Replace the original authored fire lookout in place with a real recessed-window model.
+        append_lookout(s,t,point,center,buckets,cid,counts)
     if k=='fin':
         for a,b in [(117,196),(496,534),(1015,1083),(1173,1210),(1650,1747)]:
             for s in range(a,b,25):

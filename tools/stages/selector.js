@@ -8,14 +8,14 @@ function stageUI(){
  // actual full-stage vertical range (metres) and 65 equally spaced z samples
  // from the physical driving road, normalized to 0–35. No pack fetch for browsing.
  const artwork={
-  "fir-pass":["b7a8d79221fa","600598090bf5",10,"clsjcbdffeddgkjhfeehjjjmrqmhdcgnvzytmiea659eijie82015afjmnmhb8aej"],
-  "ouninpohja":["a7481202991b","125e0971e3a9",22,"036aemjjkkkijd988a668bliknqtxsqnljkd99bdgjmpwwsqnlihhb876654579cf"],
-  "fafe":["3dcfa370a571","fffed63d05be",43,"dgikllmnopomkjhgec9865421001368bdgikmpstuwxyzzzzywtqonmlkihgjfeed"],
-  "monte-lerno":["af68009c74b0","ac5cee03f70b",46,"47adgiknomkjhfdcbcdfimqtwxywvtqnljhfdc9766789bdeeb741001344579bei"],
-  "turini-entrevaux":["7d012d31e16d","4b9be6416a71",159,"011233445566778899abbcddefghhiijjkklmmnopqqrrssstttuuvvvvwwxxxyyz"],
-  "vargasen":["62a2190e2dbd","488c4ce3fc8e",23,"0358bdfgjmpoligda74346789bdgnjkkkjheccdb99begijlortxzxvvtronmkhfd"],
-  "panzerplatte":["f305de66a4ce","86013e470ce5",14,"16bgjlmptvsnifdb95200269diouxxvtrpnkjklmptwxzzxsle96688888abbbcfk"],
-  "sweet-lamb":["c5a0555d9007","c2ab6985a3fa",44,"suvwxyyzzyywvuqmjgeca8953222210001235679bdeghijlnqtwxyzzzyxvusqol"]
+  "fir-pass":["aa5fe83a8ddc","65337fc2142f",10,"clsjcbdffeddgkjhfeehjjjmrqmhdcgnvzytmiea659eijie82015afjmnmhb8aej"],
+  "ouninpohja":["54b5bd819ca6","5540f7671b71",22,"036aemjjkkkijd988a668bliknqtxsqnljkd99bdgjmpwwsqnlihhb876654579cf"],
+  "fafe":["26fcfd89540d","f1eb5b2b61b7",43,"dgikllmnopomkjhgec9865421001368bdgikmpstuwxyzzzzywtqonmlkihgjfeed"],
+  "monte-lerno":["081524921a81","9576f239465d",46,"47adgiknomkjhfdcbcdfimqtwxywvtqnljhfdc9766789bdeeb741001344579bei"],
+  "turini-entrevaux":["01c76ada5c97","529361ceb697",159,"011233445566778899abbcddefghhiijjkklmmnopqqrrssstttuuvvvvwwxxxyyz"],
+  "vargasen":["054aca5a5975","f8556224bd6d",23,"0358bdfgjmpoligda74346789bdgnjkkkjheccdb99begijlortxzxvvtronmkhfd"],
+  "panzerplatte":["ed8c00d5ac0f","934434f110c8",14,"16bgjlmptvsnifdb95200269diouxxvtrpnkjklmptwxzzxsle96688888abbbcfk"],
+  "sweet-lamb":["970f39431c7c","5f9be024b408",44,"suvwxyyzzyywvuqmjgeca8953222210001235679bdeghijlnqtwxyzzzyxvusqol"]
  };
  const seq=it=>String(catalog.indexOf(it)+1).padStart(2,"0"),stageNumber=it=>"SS "+seq(it),dist=it=>(it.length/1000).toFixed(2)+" km";
  const photo=(it,size)=>artwork[it.id]?"assets/stage-tour/roadbook/"+it.id+"-"+size+"-"+artwork[it.id][size==="scene"?0:1]+".webp":"";

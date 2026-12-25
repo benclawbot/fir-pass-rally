@@ -1,44 +1,69 @@
    }else if(tag==22||tag==27){
-    // Painted timber boards, antialiased seams and wood grain.
-    float width=tag==27?.16:.188;vec2 q=vec2(uv.x/width,uv.y);
-    float id=floor(q.x),ed=min(fract(q.x),1.-fract(q.x)),aa=max(.004,fwidth(q.x)*.45);
-    float seam=1.-smoothstep(max(0.,.022-aa),.055+aa,ed);
-    float lip=(1.-smoothstep(.04,.16,fract(q.x)))*.11*(1.-seam);
-    float grain=texture(bark,vec2(uv.x*2.6,uv.y*.21)+vec2(id*.071,.13)).r;
-    float weather=texture(grit,uv*vec2(.91,.46)).g;
-    float shift=.86+.26*fract(sin(id*127.21)*43758.54);
-    c=C*shift*(.76+.39*grain+.20*weather)*(1.-.39*seam+lip);
-    c*=.82+.18*abs(n.z)+.15*n.x;
-    if(tag==27&&uv.x>10.)c=C*(.75+.18*weather+.31*texture(bark,uv.yx*vec2(1.251,.17)).r);
-    else if(tag==27)c*=.88+.12*smoothstep(.15,.35,abs(uv.y-.82));
+    // Physical timber panel UVs (metres) and scanned weathered painted wood.
+    vec2 q=vec2(uv.x*.58,uv.y*.58);
+    vec3 sampleWood=houseDetail(q,0);
+    float weather=texture(grit,uv*vec2(1.04,.39)+P.xy*.051).g;
+    float waterline=texture(grit,uv*vec2(5.7,.29)+P.xy*.014).r;
+    float boardId=floor(uv.x/(tag==27?.16:.188));
+    float board=.95+.11*fract(sin(boardId*127.21+floor(P.x*.12))*43758.54);
+    // Fine seams and grain are already part of the real scan. Grime follows
+    // gravity; fibre exposure remains restricted to weathered worn flecks.
+    c=C*board*(.66+.68*sampleWood.g)*(.93+.15*weather);
+    float chip=smoothstep(.66,.82,weather)*smoothstep(.16,.31,.5-sampleWood.g);
+    c=mix(c,vec3(.36,.285,.195)*(.72+.55*sampleWood.g),chip*(tag==27?.25:.32));
+    float run=smoothstep(.56,.82,waterline)*(1.-smoothstep(.46,3.1,uv.y));
+    c*=1.-.20*run*(.39+.61*houseWetness);
+    float moss=houseMoss(uv,P,n,sampleWood.g,.45);
+    c=mix(c,vec3(.23,.255,.092)*(.68+.54*sampleWood.g),moss*.48);
+    n=houseRelief(n,P,q,sampleWood,.25);
    }else if(tag==23||tag==28){
-    // Staggered masonry with mortar, beveled faces, flecked stone and stains.
-    vec2 q=uv/vec2(tag==28?.37:.43,tag==28?.235:.26);
-    q.x+=.5*mod(floor(q.y),2.);
-    vec2 id=floor(q),f=fract(q);
-    float rand=fract(sin(dot(id,vec2(44.73,91.19)))*43758.54);
-    vec2 edge=min(f,1.-f);
-    float mortar=1.-smoothstep(.035,.078+max(fwidth(q.x),fwidth(q.y))*.36,min(edge.x,edge.y));
-    float bevel=.8+.2*smoothstep(.035,.15,min(edge.x,edge.y));
-    vec3 gritTex=texture(grit,uv*1.92+vec2(rand,.12)).rgb;vec3 stain=texture(soil,uv*.72).rgb;
-    vec3 stone=C*(.72+.44*rand+.30*gritTex.r+.20*stain.g)*bevel;
-    vec3 mortarColor=mix(C,vec3(.57,.54,.47),.54)*(.74+.17*gritTex.g);
-    c=mix(stone,mortarColor,mortar);c*=.89+.17*abs(n.z)+.12*n.x;
-    c*=1.-.14*smoothstep(.5,.79,stain.b)*(1.-smoothstep(.25,1.5,uv.y));
-   }else if(tag==24){
-    // Overlapping tile/slate courses with staggered joints and weathering.
-    vec2 q=uv/vec2(.33,.265);q.x+=.5*mod(floor(q.y),2.);
-    vec2 fr=fract(q),id=floor(q);float rnd=fract(sin(dot(id,vec2(37.12,93.07)))*43758.54);
-    float cross=(1.-smoothstep(.018,.065+fwidth(q.x)*.35,min(fr.x,1.-fr.x)));
-    float course=(1.-smoothstep(.025,.092+fwidth(q.y)*.35,fr.y));
-    float curved=.89+.18*sin(fr.x*3.14159);
-    float grain=texture(grit,uv*.89+vec2(rnd,.15)).r;
-    c=C*(.72+.33*rnd+.33*grain)*curved*(1.-.33*max(cross,course))*(.85+.21*abs(n.z)+.10*n.x);
+    // Real rough fieldstone and mortar with subdued, irregular moss in joints.
+    vec2 q=uv*vec2(.61,.61);
+    vec3 tile=houseDetail(q,1);
+    float weather=texture(grit,uv*.52+P.xy*.032).r;
+    c=C*(.57+.89*tile.g)*(.84+.24*weather);
+    float moss=houseMoss(uv,P,n,tile.g,tag==28?1.:.70);
+    c=mix(c,vec3(.228,.268,.100)*(.62+.78*tile.g),moss*(tag==28?.76:.52));
+    n=houseRelief(n,P,q,tile,.35);
+   }else if(tag==24||tag==47){
+    // Regional roof slate / terracotta, weathered and chipped (real scan).
+    // The exported roof and eaves are geometry; the material adds fine relief.
+    int which=tag==47||houseSlate?3:2;
+    vec2 q=uv*(which==3?.70:.61);
+    vec3 scan=houseDetail(q,which);
+    float grain=texture(grit,uv*.43+P.xy*.035).r;
+    float patina=smoothstep(.46,.78,grain)*smoothstep(.18,.55,1.-scan.g);
+    c=C*(.59+.83*scan.g)*(.86+.24*grain);
+    c=mix(c,c*vec3(.79,.86,.68),patina*(.19+.45*houseWetness));
+    float moss=houseMoss(uv,P,n,scan.g,.58);
+    c=mix(c,vec3(.22,.25,.098)*(.65+.55*scan.g),moss*.37);
+    n=houseRelief(n,P,q,scan,.31);
+   }else if(tag==46){
+    // Standing-seam / painted galvanized metal roofing, not the guardrail tag.
+    vec2 q=uv*vec2(.52,.50);
+    vec3 metal=houseDetail(q,5);
+    float grime=texture(grit,vec2(uv.x*1.5,uv.y*.27)+P.xy*.013).g;
+    c=C*(.73+.55*metal.g)*(.85+.22*grime);
+    float rust=smoothstep(.57,.81,grime)*smoothstep(.17,.45,.51-metal.g);
+    c=mix(c,vec3(.285,.218,.146)*(.80+.45*metal.g),rust*.35);
+    n=houseRelief(n,P,q,metal,.19);
+    float glint=.055+.15*pow(1.-abs(dot(normalize(ray),n)),4.);
+    vec3 reflected=tourLandscape(reflect(normalize(ray),n));
+    c=mix(c,reflected,glint);
    }else if(tag==25){
-    // Directional glass reflection, plus real geometry panes and trim.
+    // Genuine recessed panes: Fresnel reflection, finer grime at the sill,
+    // mostly dark glass at normal incidence rather than pasted sky mirror.
+    float angle=1.-abs(dot(normalize(ray),normalize(n)));
     vec3 refl=tourLandscape(reflect(normalize(ray),normalize(n)));
-    float streak=texture(grit,uv*vec2(1.1,.27)).r;
-    float pane=smoothstep(.15,.82,fract(uv.y*.9));
-    c=mix(C*.72,refl,.28+.30*pane)*(.93+.14*streak);
+    float streak=texture(grit,uv*vec2(2.8,.39)+P.xy*.03).r;
+    float fog=smoothstep(.47,.77,streak)*(1.-smoothstep(.0,1.35,uv.y));
+    c=mix(C*.70,refl,.14+.53*pow(angle,3.0))*(.90+.15*streak);
+    c=mix(c,vec3(.35,.36,.32),fog*.08);
    }else if(tag==26){
-    float grain=texture(bark,uv*vec2(.6,.23)).r;c=C*(.83+.27*grain)*(.93+.12*abs(n.z)+.10*n.x);
+    // Timber trim and joinery preserve their light accent colours but have
+    // worn fibres and slight dirt at edges; no flat plastic-white.
+    vec2 q=uv*vec2(1.12,.84);
+    vec3 sampleWood=houseDetail(q,0);
+    float grain=texture(grit,uv*.63+P.xy*.025).r;
+    c=C*(.78+.42*sampleWood.g)*(.92+.14*grain);
+    n=houseRelief(n,P,q,sampleWood,.14);

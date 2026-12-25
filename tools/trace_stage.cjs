@@ -71,11 +71,11 @@ if(ctx.qa.RallyStage?.sedan){
 }
 const cabinId=process.env.RALLY_CAR||"works",variant=ctx.qa.cockpitVariants[cabinId];
 if(variant){const buf=zlib.gunzipSync(fs.readFileSync(base+variant.file));assets["cabin.variant"]=ctx.qa.parseCockpitVariant(buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength),cabinId);}
-const game=new ctx.qa.Sn(assets['course.json']);game.reset(false);game.d=scene;game.yaw=Number(process.env.RALLY_YAW||0);game.steer=Number(process.env.RALLY_STEER||.08);game.t=1;game.vel=10;game.brake=Math.max(0,Math.min(1,Number(process.env.RALLY_BRAKE||0)));
+const game=new ctx.qa.Sn(assets['course.json']);game.reset(false);game.d=scene;game.yaw=Number(process.env.RALLY_YAW||0);game.steer=Number(process.env.RALLY_STEER||.08);game.t=1;game.vel=Number(process.env.RALLY_SPEED||10);game.brake=Math.max(0,Math.min(1,Number(process.env.RALLY_BRAKE||0)));
 if(process.env.RALLY_PADDLE_SIDE){game.dir=Math.sign(Number(process.env.RALLY_PADDLE_SIDE));game.shift=Math.asin(Math.max(0,Math.min(1,Number(process.env.RALLY_PADDLE_PRESS||1))))*.182/Math.PI;}
 if(process.env.RALLY_CHASE_SETTINGS)game.chaseSettings=JSON.parse(process.env.RALLY_CHASE_SETTINGS);
 if(process.env.RALLY_INTERIOR_SETTINGS)game.interiorSettings=JSON.parse(process.env.RALLY_INTERIOR_SETTINGS);
-const canvas={getContext:()=>gl},renderer=ctx.qa.Hs(canvas,assets);if(process.env.RALLY_MSAA_PROFILE==="4"&&renderer.observe)for(let k=0;k<210;k++)renderer.observe(16.66);if(process.env.RALLY_RENDER_SCALE)renderer.scale(Number(process.env.RALLY_RENDER_SCALE));const frame=game.frame(aspect,process.env.RALLY_SEAT==="chase"?"chase":process.env.RALLY_SEAT==="driver"?true:false);
+const canvas={getContext:()=>gl},renderer=ctx.qa.Hs(canvas,assets);if(process.env.RALLY_MSAA_PROFILE==="4"&&renderer.observe)for(let k=0;k<210;k++)renderer.observe(16.66);if(process.env.RALLY_RENDER_SCALE)renderer.scale(Number(process.env.RALLY_RENDER_SCALE));const frame=game.frame(aspect,process.env.RALLY_SEAT==="roof"?"roof":process.env.RALLY_SEAT==="chase"?"chase":process.env.RALLY_SEAT==="driver"?true:false);
 if(process.env.RALLY_RENDER_BENCH){
  // Record contiguous *real* render poses. No geometry, shaders or passes mocked.
  // Use replay_stage.py to time native presentation separately from GL submission.
@@ -206,11 +206,11 @@ if(process.env.RALLY_RENDER_BENCH){
 }else if(sweep){
  const len=assets['course.json'].length,step=Number(process.env.RALLY_SWEEP_STEP||150);
  for(let d=0;d<=len;d+=step){
-  game.reset(false);game.d=d;game.t=d/20+1;game.vel=15;game.yaw=0;renderer.paint(game.frame(aspect,process.env.RALLY_SEAT==="chase"?"chase":process.env.RALLY_SEAT==="driver"?true:false));commands.push(['qaStageFrame',d,'ahead']);
+  game.reset(false);game.d=d;game.t=d/20+1;game.vel=15;game.yaw=0;renderer.paint(game.frame(aspect,process.env.RALLY_SEAT==="roof"?"roof":process.env.RALLY_SEAT==="chase"?"chase":process.env.RALLY_SEAT==="driver"?true:false));commands.push(['qaStageFrame',d,'ahead']);
   // At every fourth station, inspect the other side of the scenery as well.
-  if(d%(step*4)===0){game.yaw=1.15;renderer.paint(game.frame(aspect,process.env.RALLY_SEAT==="chase"?"chase":process.env.RALLY_SEAT==="driver"?true:false));commands.push(['qaStageFrame',d,'turn']);}
+  if(d%(step*4)===0){game.yaw=1.15;renderer.paint(game.frame(aspect,process.env.RALLY_SEAT==="roof"?"roof":process.env.RALLY_SEAT==="chase"?"chase":process.env.RALLY_SEAT==="driver"?true:false));commands.push(['qaStageFrame',d,'turn']);}
  }
- game.reset(false);game.d=len-1;game.t=len/20+1;renderer.paint(game.frame(aspect,process.env.RALLY_SEAT==="chase"?"chase":process.env.RALLY_SEAT==="driver"?true:false));commands.push(['qaStageFrame',len-1,'finish']);
+ game.reset(false);game.d=len-1;game.t=len/20+1;renderer.paint(game.frame(aspect,process.env.RALLY_SEAT==="roof"?"roof":process.env.RALLY_SEAT==="chase"?"chase":process.env.RALLY_SEAT==="driver"?true:false));commands.push(['qaStageFrame',len-1,'finish']);
 }else if(process.env.RALLY_HEADLAMP_VERIFY==="1"){
  // Replay the actual renderer from a FIXED camera, not a camera-local
  // fake cone. The second sampling series orbits the camera with the vehicle

@@ -8,6 +8,7 @@ from scipy.spatial import cKDTree
 import math,sys,json,struct,gzip,hashlib,collections
 from definitions import stages,variants
 from trackside import decorate,spectators_card
+from house_meshes import append_house
 base=Path(__file__).resolve().parents[2];out=base/'dist/assets/stage-tour';out.mkdir(exist_ok=True,parents=True)
 PI=np.pi
 def smooth(x):
@@ -159,65 +160,8 @@ def build(spec):
   if abs(t)<12:solids.append([round(float(s),2),round(float(t),2),round(float(r*.76),2)])
   counts['hinkelsteins' if typ=='ger' else 'boulders']+=1
  def house(s,t,wid,deep,high,wall,roof):
-  # Building-specific materials and local metre-scale UVs, no RNG consumption.
-  p=point(s,t);a=center(s)[3];ex=np.array([np.cos(a),-np.sin(a),0]);ey=np.array([np.sin(a),np.cos(a),0]);up=np.array([0.,0.,1.])
-  W,D=wid/2,deep/2;ridge=high+wid*.31;walltag=22 if typ=='fin' else 23
-  trim=np.array([.83,.80,.70] if typ=='fin' else [.43,.34,.25]);wall=np.array(wall);roof=np.array(roof)
-  def world(v):return p+ex*v[0]+ey*v[1]+up*v[2]
-  def quad(coords,col,tag,uv=None):
-   pts=np.array([world(v) for v in coords]);loc=np.asarray(coords)
-   if uv is None:
-    A=loc[1]-loc[0];B=loc[-1]-loc[0];la=max(.001,np.linalg.norm(A));lb=max(.001,np.linalg.norm(B))
-    uv=np.column_stack([(loc-loc[0])@(A/la),(loc-loc[0])@(B/lb)])
-   prop_quad(s,pts,col,tag,uv)
-  def face(which,u,z,o=0):
-   if which==0:return (-W-o,u,z)
-   if which==1:return (W+o,-u,z)
-   if which==2:return (-u,-D-o,z)
-   return (u,D+o,z)
-  def panel(which,u0,u1,z0,z1,col,tag,o=0):
-   quad([face(which,u0,z0,o),face(which,u1,z0,o),face(which,u1,z1,o),face(which,u0,z1,o)],col,tag,
-        [[u0,z0],[u1,z0],[u1,z1],[u0,z1]])
-  # Stone plinth anchors building to slopes. Real visible corner boards/eaves.
-  for which in range(4):
-   half=D if which<2 else W
-   panel(which,-half,half,-1.45,.26,[.44,.425,.38],28,.025)
-   panel(which,-half,half,.26,high,wall,walltag)
-   for u in (-half,half-.13):panel(which,u,u+.13,.24,high,trim,26,.035)
-   panel(which,-half,half,high-.12,high+.025,trim,26,.040)
-  for which in (2,3):
-   quad([face(which,-W,high),face(which,W,high),face(which,0,ridge),face(which,0,ridge)],wall,walltag,[[ -W,high],[W,high],[0,ridge],[0,ridge]])
-  O=.31;G=.30;low=high-.16
-  for sign in (-1,1):
-   v0=(sign*(W+O),-D-G,low);v1=(sign*(W+O),D+G,low);v2=(0,D+G,ridge);v3=(0,-D-G,ridge);slant=np.hypot(W+O,ridge-low)
-   quad([v0,v1,v2,v3],roof*(1 if sign<0 else .92),24,[[0,0],[deep+2*G,0],[deep+2*G,slant],[0,slant]])
-   quad([(sign*W,-D-G,low-.03),(sign*(W+O),-D-G,low-.03),(sign*(W+O),D+G,low-.03),(sign*W,D+G,low-.03)],trim*.69,26)
-   for back in (-1,1):quad([(0,back*(D+G),ridge),(sign*(W+O),back*(D+G),low),(sign*(W+O),back*(D+G),low-.14),(0,back*(D+G),ridge-.14)],trim*.88,26)
-  quad([(-.085,-D-G,ridge-.008),(.085,-D-G,ridge-.008),(.085,D+G,ridge-.008),(-.085,D+G,ridge-.008)],roof*.78,24)
-  def window(which,u,z,ww,hh):
-   u0,u1=u-ww/2,u+ww/2;z0,z1=z-hh/2,z+hh/2
-   panel(which,u0-.10,u1+.10,z0-.10,z1+.10,trim,26,.041)
-   panel(which,u0,u1,z0,z1,[.11,.20,.26],25,.055)
-   panel(which,u-.027,u+.027,z0,z1,trim,26,.069)
-   panel(which,u0,u1,z-.023,z+.023,trim,26,.069)
-   panel(which,u0-.12,u1+.12,z0-.115,z0-.035,trim*.82,26,.103)
-   quad([face(which,u0-.12,z0-.035,.035),face(which,u1+.12,z0-.035,.035),face(which,u1+.12,z0-.035,.103),face(which,u0-.12,z0-.035,.103)],trim*.94,26)
-  for which in (0,1):
-   for frac in (-.59,0,.59):window(which,frac*D,high*.58,min(1.09,deep*.16),min(1.32,high*.31))
-  for which in (2,3):
-   if high>3:
-    window(which,-W*.51,high*.60,.93,1.22);window(which,W*.51,high*.60,.93,1.22);window(which,0,high+(ridge-high)*.29,.69,.69)
-   else:window(which,-W*.46,high*.61,.77,.83)
-   panel(which,-.62,.62,.25,min(2.18,high*.86)+.08,trim,26,.045)
-   panel(which,-.52,.52,.31,min(2.18,high*.86),[.29,.225,.16],27,.063)
-   panel(which,-.17,.15,1.26,1.31,[.73,.62,.37],26,.079)
-  # Brick chimney and cap.
-  cx,cy=wid*.17,-deep*.23;ch=.39;zbase=ridge-(ridge-low)*(abs(cx)/(W+O))-.17;ztop=ridge+.48
-  b=[(cx-ch,cy-ch),(cx+ch,cy-ch),(cx+ch,cy+ch),(cx-ch,cy+ch)]
-  for i in range(4):
-   x0,y0=b[i];x1,y1=b[(i+1)%4];quad([(x0,y0,zbase),(x1,y1,zbase),(x1,y1,ztop),(x0,y0,ztop)],[.54,.38,.31],23)
-  ch+=.09;quad([(cx-ch,cy-ch,ztop),(cx+ch,cy-ch,ztop),(cx+ch,cy+ch,ztop),(cx-ch,cy+ch,ztop)],[.31,.31,.29],28)
-  counts['buildings']+=1
+  # Real original Blender-authored regional architecture; exact anchor and dimensions.
+  append_house(typ,s,t,wid,deep,high,point,center,buckets,cid,counts)
  def spectators(s0,s1,side,n,startOffset=6.3):
   # Keep the original RNG draw order. Vegetation and physical obstacles
   # downstream must not move when the spectator rendering changes.

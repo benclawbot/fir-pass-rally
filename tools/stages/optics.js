@@ -24,7 +24,7 @@ vec3 photoGrade(vec3 rgb,float gain){
 }
 
 float hash(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
-float metres(vec2 p){return .086/(1.-texture(sceneDepth,p).r*(1.-.086/4096.));}
+float metres(vec2 p){float near=cinematic==2?.035:.086;return near/(1.-texture(sceneDepth,p).r*(1.-near/4096.));}
 float lum(vec3 rgb){return dot(rgb,vec3(.256,.657,.087));}
 float contact(vec2 offset,float z){
  float a=z-metres(uv+offset),b=z-metres(uv-offset);
@@ -75,13 +75,15 @@ void main(){
   c*=1.-.076*ao;
  }
  vec2 away=uv-vec2(.5,.57);
+ float periphery=cinematic==2?smoothstep(.22,.48,abs(away.x)):1.;
  float shutter=clamp(abs(eye.w)*.0031/max(z,2.8),0.,.027);
+ if(cinematic==2)shutter=min(.018,shutter*.72)*periphery;
  vec2 delta=away*shutter;
- if(cinematic==0&&abs(eye.w)>9.&&shutter>.003&&frame.a>.83){
+ if(cinematic!=1&&abs(eye.w)>9.&&shutter>.003&&frame.a>.83){
    vec4 a1=texture(frameTex,uv-delta*.53),b1=texture(frameTex,uv-delta*.242);
    vec4 a2=texture(frameTex,uv+delta*.45),b2=texture(frameTex,uv+delta*.246);
    vec3 v=(a1.rgb+b1.rgb+a2.rgb+b2.rgb)*.25;
-   c=mix(c,v,.44*min(min(a1.a,b1.a),min(a2.a,b2.a))*smoothstep(.002,.012,length(delta))*smoothstep(9.,29.,abs(eye.w)));
+   c=mix(c,v,.44*min(min(a1.a,b1.a),min(a2.a,b2.a))*smoothstep(.002,.012,length(delta))*smoothstep(9.,29.,abs(eye.w))*periphery);
  }
  vec3 glow=textureLod(frameTex,uv,3.65).rgb;
  vec3 wide=textureLod(frameTex,uv,5.14).rgb;

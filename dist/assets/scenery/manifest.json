@@ -3,7 +3,8 @@
     "peopleMap": "scenery/fans-add49c8d852fa6.webp",
     "vergeMap": "scenery/tufts-bd35abdda3d6f0.webp",
     "rockMap": "scenery/stone-6a65085fccd80e.webp",
-    "shingleMap": "scenery/shingle-3f5f5cf461f030.webp"
+    "shingleMap": "scenery/shingle-3f5f5cf461f030.webp",
+    "houseScan": "scenery/architecture-detail-401ef568b4f063.webp"
   },
   "stages": {
     "fir": {

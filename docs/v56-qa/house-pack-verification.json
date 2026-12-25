@@ -1,0 +1,124 @@
+{
+  "ouninpohja": {
+    "old": "ouninpohja-4cee7e26c815a4.bin.gz",
+    "stageCourseIdentical": true,
+    "foliageBytesPreserved": 1271136,
+    "houseCells": {
+      "548": {
+        "model": "finland_yellow_farm",
+        "removedOldBuildingQuads": 114,
+        "insertedModelQuads": 2166,
+        "preservedOtherQuads": 738,
+        "oldTag34Preserved": 0
+      },
+      "1196": {
+        "model": "finland_falu_barn",
+        "removedOldBuildingQuads": 114,
+        "insertedModelQuads": 1732,
+        "preservedOtherQuads": 1185,
+        "oldTag34Preserved": 1
+      }
+    },
+    "new": "ouninpohja-b84de2abe3fcfb.bin.gz",
+    "oldGeometryQuads": 63767,
+    "newGeometryQuads": 67437,
+    "nonhouseCellsBitIdentical": 95,
+    "foliageHash": "407a814c1557062621903f0e607b0b1a2862776927d71162c131a28cbb99228a",
+    "packBytes": 4833588
+  },
+  "monte-lerno": {
+    "old": "monte-lerno-39f21f107bbe7f.bin.gz",
+    "stageCourseIdentical": true,
+    "foliageBytesPreserved": 1310448,
+    "houseCells": {
+      "836": {
+        "model": "sardinia_lookout",
+        "removedOldBuildingQuads": 62,
+        "insertedModelQuads": 1603,
+        "preservedOtherQuads": 821,
+        "oldTag34Preserved": 0
+      }
+    },
+    "new": "monte-lerno-88ae04a80a3d0e.bin.gz",
+    "oldGeometryQuads": 65834,
+    "newGeometryQuads": 67375,
+    "nonhouseCellsBitIdentical": 92,
+    "foliageHash": "ad3727888ff3f429d2aee62f9148c5f2fea7fe0ec35a14deab4c0fd361e8bc3f",
+    "packBytes": 4860772
+  },
+  "turini-entrevaux": {
+    "old": "turini-entrevaux-bcf95e17a9a9ef.bin.gz",
+    "stageCourseIdentical": true,
+    "foliageBytesPreserved": 503184,
+    "houseCells": {
+      "308": {
+        "model": "alpine_chalet",
+        "removedOldBuildingQuads": 114,
+        "insertedModelQuads": 2953,
+        "preservedOtherQuads": 767,
+        "oldTag34Preserved": 0
+      },
+      "524": {
+        "model": "alpine_chalet",
+        "removedOldBuildingQuads": 114,
+        "insertedModelQuads": 2953,
+        "preservedOtherQuads": 886,
+        "oldTag34Preserved": 0
+      },
+      "740": {
+        "model": "alpine_chalet",
+        "removedOldBuildingQuads": 114,
+        "insertedModelQuads": 2953,
+        "preservedOtherQuads": 1141,
+        "oldTag34Preserved": 0
+      },
+      "1004": {
+        "model": "alpine_chalet",
+        "removedOldBuildingQuads": 114,
+        "insertedModelQuads": 2953,
+        "preservedOtherQuads": 629,
+        "oldTag34Preserved": 0
+      },
+      "1460": {
+        "model": "alpine_chalet",
+        "removedOldBuildingQuads": 114,
+        "insertedModelQuads": 2953,
+        "preservedOtherQuads": 691,
+        "oldTag34Preserved": 0
+      },
+      "1820": {
+        "model": "alpine_chalet",
+        "removedOldBuildingQuads": 114,
+        "insertedModelQuads": 2953,
+        "preservedOtherQuads": 727,
+        "oldTag34Preserved": 0
+      }
+    },
+    "new": "turini-entrevaux-9bca27817a15aa.bin.gz",
+    "oldGeometryQuads": 62092,
+    "newGeometryQuads": 79126,
+    "nonhouseCellsBitIdentical": 83,
+    "foliageHash": "f105dbde68d0d372e9a01d80c8cafb747d45f8ad36b7c550821ac0d4ebf58918",
+    "packBytes": 4276035
+  },
+  "sweet-lamb": {
+    "old": "sweet-lamb-1759553098b038.bin.gz",
+    "stageCourseIdentical": true,
+    "foliageBytesPreserved": 1201344,
+    "houseCells": {
+      "908": {
+        "model": "welsh_stone_cottage",
+        "removedOldBuildingQuads": 90,
+        "insertedModelQuads": 1660,
+        "preservedOtherQuads": 622,
+        "oldTag34Preserved": 0
+      }
+    },
+    "new": "sweet-lamb-33945f25ff1fa8.bin.gz",
+    "oldGeometryQuads": 54834,
+    "newGeometryQuads": 56404,
+    "nonhouseCellsBitIdentical": 81,
+    "foliageHash": "d6a655d144597ca1da3fea34c4c60d325d19918e658be4af877814982bc78fa2",
+    "packBytes": 4151781
+  }
+}

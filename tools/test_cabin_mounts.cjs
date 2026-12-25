@@ -39,12 +39,12 @@ for(const id of ['works','i20','gr','a3']){
  assert(maxReceiverError<2e-7);assert(maxRearError<2e-7);
  if(desc&&id==="works"){
   for(const k of mount.pod)assert(diff(point(fitted,k),point(v,k).applyMatrix4(G))<2e-7);
-  assert.equal(fitted.length-v.length,desc.vertices*16);
+  assert.equal(fitted.length-v.length-output.referenceDetail.vertices*16,desc.vertices*16);
  }else if(desc){
   const d=qa.cabinPodFit[id];
   for(const k of mount.pod){assert(diff(point(fitted,k),point(v,k).add(new qa.C(...d)))<2e-7,'pod components split');}
-  assert.equal(fitted.length-v.length-desc.vertices*16,96*16);
-  const pedestal=fitted.subarray(fitted.length-96*16),pmin=[Infinity,Infinity,Infinity],pmax=[-Infinity,-Infinity,-Infinity];
+  assert.equal(fitted.length-v.length-desc.vertices*16-output.referenceDetail.vertices*16,96*16);
+  const pedestal=fitted.subarray(fitted.length-output.referenceDetail.vertices*16-96*16,fitted.length-output.referenceDetail.vertices*16),pmin=[Infinity,Infinity,Infinity],pmax=[-Infinity,-Infinity,-Infinity];
   for(let k=0;k<pedestal.length;k+=16)for(let j=0;j<3;j++){pmin[j]=Math.min(pmin[j],pedestal[k+j]);pmax[j]=Math.max(pmax[j],pedestal[k+j]);}
   const hous=Array.from(mount.pod,k=>point(fitted,k)),lo=[Math.min(...hous.map(p=>p.x)),Math.min(...hous.map(p=>p.y)),Math.min(...hous.map(p=>p.z))],hi=[Math.max(...hous.map(p=>p.x)),Math.max(...hous.map(p=>p.y)),Math.max(...hous.map(p=>p.z))];
   for(let j=0;j<3;j++)assert(Math.min(pmax[j],hi[j])-Math.max(pmin[j],lo[j])>.004,'display mount missing overlap axis '+j);

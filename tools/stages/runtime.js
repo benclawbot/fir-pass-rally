@@ -383,53 +383,172 @@ function plantPages(w){
  return out;
 }
 // Select detail relative to the permanent race corridor, not the moving eye.
-// Cap high-poly trees per verge so the low/high CPU and GPU budgets are bounded.
-// Repartition the existing authored tree meshes into a compact complete-quad
-// subset followed by their original remainder. The far lane uses actual
-// trunk/branch/leaf geometry at ~half the low-mesh cost, never sliced
-// triangles; the detailed lane still reconstructs the complete original
-// mesh and all original texture coordinates. The same vertex buffer size
-// and original per-group total counts are preserved.
-function compactTreeMeshes(raw,info){
- const original=new Float32Array(raw),data=new Float32Array(original),meta=info.map(row=>row.slice());
- for(let g=0;g<Math.min(10,meta.length);g++){
-  const row=meta[g],[base,n,extra]=row;let trunk=true,keep=[],rest=[],leafIndex=0;
-  for(let v=base;v<base+n;v+=6){
-   const end=Math.min(v+6,base+n),tag=original[v*12+11];
-   if(tag!==4)trunk=false;
-   // Preserve the entire textured trunk, and keep coherent bough quads
-   // across every crown tier. Half the leaf cards and nearby branches
-   // form the compact mesh; no partially missing triangle or UV seam.
-   const chosen=trunk||(tag===3?(leafIndex++ + g)%2===0:tag===0&&(Math.floor((v-base)/18)+g)%5===0);
-   (chosen?keep:rest).push([v,end]);
+
+// Original species templates in metre units. Build once per landscape load.
+// Explicit cambium, tapered leaders and parent-attached branches; small alpha
+// boughs use the existing photographed leaf atlas, not whole-crown sheets.
+// Compact and extra pieces are disjoint parts of the *same* tree, chosen by
+// permanent root proximity to the race corridor (never by the moving eye).
+function botanicalTrees(raw,info){
+ const source=new Float32Array(raw),meta=[],packed=[];
+ const TAU=Math.PI*2;
+ const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),scale=(a,x)=>a.map(v=>v*x);
+ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ const unit=a=>scale(a,1/Math.max(1e-8,Math.hypot(...a))),mix=(a,b,t)=>add(scale(a,1-t),scale(b,t));
+ for(let species=0;species<10;species++){
+  let state=(species+1)*491157;
+  const rand=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296};
+  const range=(a,b)=>a+(b-a)*rand();
+  const low=[],high=[];
+  const evergreen=species<5, birch=species===5||species===7, aspen=species===6;
+  // Norway spruce, open spruce, Scots pine, silver fir, young conifer;
+  // silver birch, aspen, downy birch, woodland oak and autumn rowan.
+  const H=[17,16.1,16.9,16.7,15.0,10.25,10.4,9.8,10.20,10.1][species];
+  const R=[3.6,3.4,3.7,3.45,3.15,3.86,4.12,3.61,4.1,3.82][species];
+  const pine=species===2||species===4;
+  const lean=range(.10,.42),turn=rand()*TAU;
+  const root=(h)=>[lean*(h*h)*Math.cos(turn)+.105*Math.sin(h*7.3+turn)*h,lean*(h*h)*Math.sin(turn)+.075*Math.sin(h*8.1)*h,H*h];
+  const bark=birch?44:aspen?45:4;
+  const wood=birch?[.83,.82,.77]:aspen?[.84,.83,.73]:evergreen?[.98,.90,.81]:[.91,.89,.79];
+  function vertex(dst,v,n,uv,c,tag){dst.push(...v,...n,...uv,...c,tag)}
+  function frustum(dst,a,b,ra,rb,sides,tag,shade=1){
+   const dir=unit(sub(b,a)),x=unit(cross(dir,Math.abs(dir[2])>.92?[0,1,0]:[0,0,1])),y=cross(dir,x);
+   const length=Math.hypot(...sub(b,a));
+   const rings=[];
+   for(let i=0;i<=sides;i++){
+    const angle=i*TAU/sides,rad=add(scale(x,Math.cos(angle)),scale(y,Math.sin(angle)));
+    const n=unit(add(rad,scale(dir,(ra-rb)/Math.max(.001,length))));
+    const asym=1+.085*Math.sin(angle*3+turn);
+    rings.push([add(a,scale(rad,ra*asym)),add(b,scale(rad,rb*asym)),n]);
+   }
+   // Geometry and texture follow the same axis; taper the radius, not UVs.
+   for(let j=0;j<sides;j++){
+    const A=rings[j],B=rings[j+1],c=wood.map(v=>v*shade);
+    const v0=[A[0],A[2],[j/sides,a[2]*.74]],v1=[B[0],B[2],[(j+1)/sides,a[2]*.74]],
+     v2=[B[1],B[2],[(j+1)/sides,b[2]*.74+.12]],v3=[A[1],A[2],[j/sides,b[2]*.74+.12]];
+    for(const k of [v0,v1,v2,v0,v2,v3])vertex(dst,k[0],k[1],k[2],c,tag);
+   }
   }
-  let cursor=base;
-  for(const [i,end] of [...keep,...rest]){
-   data.set(original.subarray(i*12,end*12),cursor*12);cursor+=end-i;
+  function card(dst,a,b,w,cell,twist,shade){
+   const d=unit(sub(b,a)),s=unit(cross(d,Math.abs(d[2])>.92?[0,1,0]:[0,0,1])),up=cross(s,d);
+   const side=add(scale(s,Math.cos(twist)),scale(up,Math.sin(twist)));
+   const n=unit(cross(d,side));const no=n[2]<0?scale(n,-1):n;
+   // Tapered local bough in a perspective-correct folded card, oriented
+   // along its supporting branch. All leaves are at realistic local scale.
+   const at=(x,y)=>[(cell%4+.012+.976*x)/4,(Math.floor(cell/4)+.012+.976*y)/4];
+   const tone=evergreen?[.83,.86,.77]:[.86,.89,.79];
+   const col=(f)=>tone.map(t=>t*shade*f);
+   const nodes=[[add(a,scale(side,-w*.87)),at(0,0),col(.79)],[a,at(.5,0),col(.83)],[add(a,scale(side,w*.87)),at(1,0),col(.79)],
+    [add(b,scale(side,-w*.81)),at(0,1),col(1.04)],[add(b,scale(no,w*.17)),at(.5,1),col(1.04)],[add(b,scale(side,w*.81)),at(1,1),col(1.04)]];
+   // Two angled quads per bough, preserving needle/leaf detail and avoiding a
+   // single flat billboard even looking down from a replay camera.
+   for(const idx of [[0,1,4,0,4,3],[1,2,5,1,5,4]]){
+    const A=nodes[idx[0]][0],B=nodes[idx[1]][0],C=nodes[idx[2]][0];let norm=unit(cross(sub(B,A),sub(C,A)));if(norm[2]<0)norm=scale(norm,-1);
+    for(const i of idx){const q=nodes[i];vertex(dst,q[0],norm,q[1],q[2],3)}
+   }
   }
-  const low=keep.reduce((a,[i,end])=>a+end-i,0);
-  row[1]=low;row[2]=n+extra-low;row[5]=n;
+  function leaves(dst,a,b,w,cell,angle,shade){
+   // Two angular boughs reveal the silhouette from the same root from
+   // above or below instead of presenting a vertical wallpaper plane.
+   card(dst,a,b,w,cell,angle,shade);
+   card(dst,a,b,w*.76,cell,angle+1.19,shade*.91);
+  }
+  const segments=evergreen?8:6;
+  const rr=evergreen?.235:birch?.157:aspen?.193:.265;
+  let prev=root(-.034);
+  for(let j=0;j<segments;j++){
+   const a=j/segments,b=(j+1)/segments,tip=root(b),rad=t=>Math.max(.026,rr*Math.pow(1-t,.86)*(1+.44*Math.exp(-t*19)));
+   frustum(low,prev,tip,rad(a),rad(b),7,bark);prev=tip;
+  }
+  const tiers=evergreen?(pine?6:9):6,lowStart=evergreen?(pine?.39:.18):(birch?.38:.29);
+  const branchPhase=rand()*TAU;
+  for(let t=0;t<tiers;t++){
+   const rel=t/(tiers-.45),h=lowStart+(.954-lowStart)*rel;
+   const radius=evergreen?R*(pine?(.63+.35*Math.sin(rel*2.8)):1.04-.79*rel):R*(.57+.46*Math.sin(rel*3.05+.32));
+   const count=evergreen?(pine?4:5):4;
+   for(let j=0;j<count;j++){
+    const a=branchPhase+t*2.39996+j*TAU/count+range(-.25,.25);
+    const ax=[Math.cos(a),Math.sin(a),0],side=[-ax[1],ax[0],0];
+    const len=radius*range(.65,1.0),baseH=h+range(-.015,.015),start=root(baseH);
+    const lift=evergreen?(pine?.11:range(-.18,.085)):range(.29,.65);
+    const end=add(start,add(scale(ax,len),[0,0,lift*len]));
+    const elbow=add(mix(start,end,.51),[0,0,evergreen?-.10*len:.055*len]);
+    const cell=evergreen?(species+j+t)%4:(species===9?10+(j+t)%2:4+(species+j+t)%6);
+    const diam=(evergreen?.065:.084)*(1.-.61*rel)*range(.73,1.21);
+    const dst=(j===count-1&&t<tiers-1)?high:low;
+    frustum(dst,start,end,diam,.008,4,bark,.83);
+    const p0=mix(start,elbow,.52),p1=add(end,[0,0,evergreen?.07:.18]);
+    const size=len*(evergreen?.29:.33)*range(.85,1.08);
+    leaves(dst,p0,p1,size,cell,range(-.42,.48),range(.76,.99));
+    // Distinct secondary arms with natural, open spaces between whorls.
+    if(t<tiers-1&&j%2===0){
+     const p=mix(elbow,end,.37);
+     const sign=j%4===0?1:-1;
+     const q=add(p,add(scale(side,len*.47*sign),add(scale(ax,len*.16),[0,0,evergreen?.11:len*.27])));
+     frustum(high,p,q,diam*.34,.006,4,bark,.84);
+     leaves(high,p,q,size*.74,cell,range(-.55,.55),range(.83,1.03));
+    }
+   }
+  }
+  if(birch||aspen){
+   // A few fine live branches descend below the irregular crown. Birch
+   // tips droop under their leaves, unlike upright fir leaders.
+   for(let j=0;j<4;j++){
+    const a=branchPhase+j*2.39996,h=.27+.035*j,u=root(h);
+    const arm=R*(.33+.057*j),v=add(u,[arm*Math.cos(a),arm*Math.sin(a),.45+arm*.18]);
+    const w=add(v,[arm*.33*Math.cos(a+.24),arm*.33*Math.sin(a+.24),-.42-arm*.26]);
+    frustum(low,u,v,.035,.014,4,bark,.81);frustum(low,v,w,.014,.004,4,bark,.84);
+    leaves(low,v,w,arm*.34,4+(species+j)%6,.78,.92);
+   }
+  }
+  // The new conifer grows to a leading shoot, not a blunt horizontal disc.
+  if(evergreen){
+   const a=root(.89),b=root(.997);
+   leaves(low,a,b,R*.19,species%4,.31,.89);
+  }
+  // Conservative original culling and replay volumes remain valid. Fit
+  // the newly designed leader/leaf-tip corners inside their authored height.
+  let highest=0;
+  for(const data of [low,high])for(let i=0;i<data.length;i+=12)highest=Math.max(highest,data[i+2]);
+  const fit=Math.min(1,info[species][3]/Math.max(.01,highest));
+  if(fit<1)for(const data of [low,high])for(let i=0;i<data.length;i+=12){
+   data[i+2]*=fit;
+   const n=unit([data[i+3],data[i+4],data[i+5]/fit]);data.splice(i+3,3,...n);
+  }
+  const ofs=packed.length/12;packed.push(...low,...high);
+  const nlo=low.length/12,nhi=high.length/12;
+  meta.push([ofs,nlo,nhi,info[species][3],info[species][4],nlo]);
  }
- return {data:data.buffer,meta};
+ // Retain the original grasses/ferns/bushes and their formats byte for
+ // byte. No stage package, root coordinate or collision changes.
+ for(let g=10;g<info.length;g++){
+  const row=info[g],start=packed.length/12;
+  for(const f of source.subarray(row[0]*12,(row[0]+row[1]+row[2])*12))packed.push(f);
+  meta.push([start,...row.slice(1)]);
+ }
+ return {data:new Float32Array(packed).buffer,meta};
 }
 function treeModels(groups,course,compact){
  // A fixed regional canopy budget, independent of the camera: the remaining
  // trees keep their authored two-view crowns at every approach distance.
- const road=course.road,period=compact?48:32;
+ const road=course.road,period=compact?44:30;
  const flags=groups.map(w=>new Uint8Array(w.length/12)),winners=new Map(),mid=new Map();
  for(let g=0;g<Math.min(10,flags.length);g++){
   const roots=groups[g];
   for(let i=0;i<roots.length;i+=12){
    const s=roots[i+3],r=road[Math.max(0,Math.min(road.length-1,Math.round(s+50)))];
    const dx=roots[i]-r[0],dy=roots[i+1]-r[1],distance=Math.hypot(dx,dy);
-   if(distance>19)continue;
+   if(distance>21)continue;
+   // The player can approach verge roots at any camera angle. Every trunk
+   // immediately adjoining the driveable corridor uses its real 3D mesh.
+   if(distance<r[5]+(compact?2.85:4.25))flags[g][i/12]=1;
    const side=dx*Math.cos(r[3])-dy*Math.sin(r[3])>=0?1:0;
    const key=2*Math.floor((s+100)/period)+side;
    const score=distance+1.7*Math.sin(roots[i]*.59+roots[i+1]*.28);
    // More spatially representative real foliage near the route, but a
    // separate compact mesh budget; scenery never changes with camera distance.
-   if(distance<Math.min(11.8,r[5]+7.2)){
-    const regional=2*Math.floor((s+100)/(compact?19:13))+side;
+   if(distance<Math.min(compact?13.2:17.5,r[5]+(compact?8.8:13.5))){
+    const regional=2*Math.floor((s+100)/(compact?16:7))+side;
     if(!mid.has(regional)||score<mid.get(regional).score)mid.set(regional,{g,i,score});
    }
    if(!winners.has(key)||score<winners.get(key).score)winners.set(key,{g,i,score,distance});
@@ -466,5 +585,5 @@ function coverage(d,near,far){
  // Assembled from the authoring modules by install_stage_tour.py.
  __ENVIRONMENT__
  const dryRain={beads:[],empty:new Float32Array(0),advance(){return this.empty}};
- return {all,find,active,parse,fetchPack,surface,roadFeelProfile,suspension,inSight,prepareBackdrop,landscapePages,landscapePlanes,preloadFrusta,plantVisible,insidePlant,insideLandscape,prepareLandscape,drawLandscape,plantPages,compactTreeMeshes,treeModels,coverage,shade,maps,makeSun,groundCover,dryRain,files,sedan,chaseFrame,cinematicFrame,chaseDefaults,normalizeChase,adjustChase,makeVehicle,chaseLens}
+ return {all,find,active,parse,fetchPack,surface,roadFeelProfile,suspension,inSight,prepareBackdrop,landscapePages,landscapePlanes,preloadFrusta,plantVisible,insidePlant,insideLandscape,prepareLandscape,drawLandscape,plantPages,compactTreeMeshes:botanicalTrees,treeModels,coverage,shade,maps,makeSun,groundCover,dryRain,files,sedan,chaseFrame,cinematicFrame,chaseDefaults,normalizeChase,adjustChase,makeVehicle,chaseLens}
 })();

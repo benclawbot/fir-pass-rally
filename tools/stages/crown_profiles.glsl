@@ -55,15 +55,15 @@ void main(){
    // each represents only a local bough, leaving natural gaps and depth.
    float h=panel==2?.62:panel==3?.76:panel==4?.87:panel==5?.55:panel==6?.71:panel==7?.89:panel==8?.63:.81;
    h+=.024*sin(seed*19.7+tier*8.1);
-   float spread=mix(.67+.28*sin((h-.35)*4.9),1.12-.75*h,conifer);
+   float spread=mix(.61+.32*sin((h-.35)*4.9),1.18-.87*h,conifer);
    spread*=.89+.18*fract(seed*7.63+tier*.374);
    float turn=tier*2.39996+seed*1.38;
    vec2 ax=mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*rootAxis;
    vec2 ay=vec2(-ax.y,ax.x),q=v*2.-1.;
    float envelope=bounds.x*scale*spread;
-   float radius=envelope*(.42+.10*fract(seed*13.2+tier*.59));
+   float radius=envelope*(.34+.09*fract(seed*13.2+tier*.59));
    vec2 shift=envelope*(.38+.08*sin(tier*3.44+seed*8.))*ax;
-   float tilt=clamp((.72-.30*conifer)+.21*sin(tier*2.3),.10,
+   float tilt=clamp((.40+.19*(1.-conifer))+.13*sin(tier*2.3),.10,
     max(.12,.80*min(h,1.-h)*bounds.y*scaleRot.z/max(.1,radius)))*(panel%2==0?1.:-1.);
    float z=(bounds.z+(h-.5)*bounds.y)*scaleRot.z;
    P=placement.xyz+vec3(shift+radius*(ax*q.x+ay*q.y*.82),z+tilt*radius*q.y);
@@ -74,7 +74,7 @@ void main(){
    uv=(vec2(cell%4,cell/4)+mix(vec2(.025),vec2(.975),vec2(v.x,1.-v.y)))*.25;
    // Match the metre-scale leaf/bough size on the existing detailed
    // tree mesh instead of stretching a huge leaf across an entire crown.
-   crownRepeat=clamp(radius*1.31,1.35,3.5);
+   crownRepeat=clamp(radius*1.64,1.5,3.8);
    C=tint.rgb*(.51+.18*h+.07*seed);
    gl_Position=vp*vec4(P,1.);return;
  }

@@ -110,6 +110,9 @@ function foliageColour(k){
  return `
   c*=${vec(tint)};
   float brightness=luminance(c);
+  // Rich needle greens, subtler silver-green leaf tops: a more botanical
+  // response without increasing global saturation or flattening the crown.
+  c=mix(c,vec3(brightness)*vec3(.83,1.04,.84),.13);
   c=mix(vec3(brightness),c,.89);
   // Leaf interiors are cooler, sunlit tips warm, and the world-space
   // root-scale mosaic avoids a forest of identical green silhouettes.
@@ -201,11 +204,14 @@ function trackside(k){
  }else if(tag==43){
   c=C+vec3(.274);
  }else if(tag==44){
-  vec3 wash=texture(rockMap,uv*.48).rgb;
-  float streaks=texture(grit,uv*vec2(.98,.135)).r;
-  float marks=texture(grit,uv*.16).r;
-  c=C*(.65+.33*wash+.23*streaks+.16*marks);
-  c*=1.-.18*smoothstep(3.9,5.82,uv.y)-.14*(1.-smoothstep(.166,1.45,uv.y));
+  // Weathered stucco: actual cracked plaster scan, damp base/olive stains.
+  vec2 q=uv*.58;vec3 plaster=houseDetail(q,4);
+  float streak=texture(grit,uv*vec2(1.77,.145)+P.xy*.02).r;
+  c=C*(.63+.75*plaster.g)*(.87+.27*streak);
+  float moss=houseMoss(uv,P,n,plaster.g,.93);
+  c=mix(c,vec3(.23,.25,.10)*(.72+.55*plaster.g),moss*.61);
+  c*=1.-.15*smoothstep(.58,.81,streak)*(1.-smoothstep(.2,2.1,uv.y));
+  n=houseRelief(n,P,q,plaster,.28);
  }else if(tag==41){
   float seam=sin(uv.y*123.+2.*sin(uv.x*6.283));
   c=C*(.92+.062*seam+.173*texture(grit,uv*2.).r);
@@ -315,10 +321,38 @@ void main(){
   const before=src.indexOf(" if(tag==3){"),start=src.indexOf(" }else if(tag==2){",before);
   const end=src.indexOf(" }else if(tag==5){",start),tail=src.indexOf(" float value=dot(c,",end);
   if(before<0||start<0||end<0||tail<0)throw Error("Unexpected stage material template");
-  const body=plants?src.slice(before,start).replace(" }else if(tag==4){",foliageColour(k)+" }else if(tag==4){")+
+  const body=plants?src.slice(before,start).replace(" }else if(tag==4){",foliageColour(k)+" }else if(tag==4||tag==44||tag==45){")+
    `
-    ${k==="fin"||k==="swe"?`float silver=smoothstep(.47,.69,texture(grit,P.xy*.07).r);
-     c=mix(c,vec3(.662,.66,.605)*(.38+.97*tex.r),silver*.83);`:""}
+    if(tag==44||tag==45){
+     // Silver birch has white papery bark with lenticels; aspen carries
+     // a smokier smooth grey. Dark branch scars remain visible at the base.
+     vec3 fibres=texture(grit,uv*vec2(.63,.11)+.17).rgb;
+     vec3 shortGrain=texture(grit,uv*vec2(1.62,.077)+.46).rgb;
+     float paperCracks=smoothstep(.57,.76,fibres.r)*smoothstep(.39,.65,fibre.g);
+     // Separate irregular horizontal lenticels. A hashed/offset cell
+     // controls each scar so circumferential bark rings cannot form.
+     vec2 cell=vec2(uv.x*7.,uv.y*5.7);
+     vec2 ij=floor(cell),q=fract(cell);
+     float seed=fract(52.982*fract(dot(ij,vec2(.06711056,.00583715))));
+     vec2 loc=vec2(.24+.52*seed,.20+.61*fract(seed*7.63));
+     vec2 p=q-loc;
+     float barkAA=clamp(max(fwidth(cell.x)*.10,fwidth(cell.y)*.45),.009,.21);
+     float stroke=max(abs(p.x)-(.09+.26*seed),
+                      abs(p.y+.14*p.x+.061*(fibres.r-.5))-(.012+.08*seed*seed));
+     float lenticel=(1.-smoothstep(-barkAA,barkAA,stroke))*smoothstep(.11,.35,seed);
+     float oldScars=smoothstep(.45,.74,fibres.g+.19*(fibre.r-.45))*smoothstep(.28,.61,grain);
+     float foot=exp(-uv.y*.71);
+     vec3 paper=tag==44?vec3(.76,.77,.71):vec3(.53,.56,.47);
+     vec3 cork=vec3(.15,.14,.12)*(.53+.72*furrow);
+     float patchiness=.82+.30*grain+.16*(fibres.b-.50);
+     c=mix(paper*(.68+.46*furrow+.11*grain)*patchiness,cork,max(.87*oldScars,.98*lenticel)*(.64+.36*fibres.g));
+     c=mix(c,cork,.48*foot+.35*paperCracks);
+    }else{
+     // Rough plated Scots-pine bark stays brown, with a muted mossy
+     // foot. Visible upper trunk cannot pick up the foliage's green tint.
+     float neutral=luminance(c);
+     c=mix(c,vec3(neutral)*vec3(1.24,.86,.67),.56);
+    }
    }else{c*=.683;}
    `:`
    // Terrain vertex channels encode material masks/light, NOT display RGB.
@@ -333,6 +367,43 @@ void main(){
 uniform sampler2D groundMap,shingleMap,rockMap,peopleMap;
 ${sceneryLight(k)}
 ${plants?"":carShadowGLSL}
+
+uniform sampler2D houseScan;
+const float houseWetness=${({fir:.93,fin:.57,por:.38,sar:.22,alp:.48,swe:.22,ger:.67,wal:.91}[k]).toFixed(3)};
+const bool houseSlate=${k==="alp"||k==="wal"?"true":"false"};
+vec3 houseDetail(vec2 q,int tile){
+ vec2 cell=vec2(float(tile%3),float(tile/3));
+ vec2 atlas=vec2(3.,2.);
+ vec2 coord=(cell+(vec2(16.)+fract(q)*480.)/512.)/atlas;
+ vec2 span=vec2(480./512.)/atlas;
+ // Derivatives of unwrapped local UV keep seams stable, not mip jump.
+ vec2 gx=dFdx(q),gy=dFdy(q);
+ float farFade=smoothstep(.09,.25,max(length(gx),length(gy)));
+ return mix(textureGrad(houseScan,coord,gx*span,gy*span).rgb,vec3(.5),farFade);
+}
+vec3 houseRelief(vec3 n,vec3 position,vec2 q,vec3 scan,float amount){
+ vec3 dx=dFdx(position),dy=dFdy(position);
+ vec2 ux=dFdx(q),uy=dFdy(q);
+ float det=ux.x*uy.y-ux.y*uy.x;
+ if(abs(det)<1e-8)return n;
+ vec3 T=normalize((dx*uy.y-dy*ux.y)*sign(det)+vec3(1e-9));
+ vec3 B=normalize((dy*ux.x-dx*uy.x)*sign(det)+vec3(1e-9));
+ vec2 slope=(scan.rb-.5)*2.*amount;
+ return normalize(n+T*slope.x+B*slope.y);
+}
+float houseMoss(vec2 local,vec3 point,vec3 n,float detail,float strength){
+ // Stable irregular colonies at the damp foot and on less insolated faces.
+ // Location is in world metres, not camera-space. Mix actual dark scan
+ // relief and several scales of the existing scanned organic grit.
+ float shade=1.-max(0.,dot(n,sunlight));
+ float foot=1.-smoothstep(.14,1.9,max(0.,local.y));
+ vec3 m=texture(grit,point.xy*.65+point.z*.22).rgb;
+ float tiny=texture(grit,local*vec2(2.2,1.47)+point.xy*.015).g;
+ float colonies=smoothstep(.51,.78,.45*m.g+.35*m.r+.25*tiny+.20*(1.-detail)+.10*shade);
+ float damp=(.19+.81*foot)*(.28+.72*shade)*houseWetness;
+ return clamp(colonies*damp*1.45*strength,0.,.85);
+}
+
 vec3 tourTri(sampler2D tex,vec3 p,vec3 n,float scale){
  vec3 w=pow(abs(n)+vec3(.01),vec3(5.));w/=max(.001,w.x+w.y+w.z);
  return texture(tex,p.yz*scale).rgb*w.x+texture(tex,p.xz*scale).rgb*w.y+texture(tex,p.xy*scale).rgb*w.z;

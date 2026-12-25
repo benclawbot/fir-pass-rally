@@ -90,7 +90,7 @@ class RallyRunTape {
   delete out.skidWheel;delete out.skidFront;delete out.skidPresent;return out;
  }
 }
-const rallyReplayViews=Object.freeze(["cinematic","chase","driver","behind"]);
+const rallyReplayViews=Object.freeze(["cinematic","chase","driver","behind","roof"]);
 class RallyReplaySession {
  constructor(tape){
   if(!tape.playable)throw Error("No complete player run to replay");

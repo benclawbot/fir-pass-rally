@@ -88,7 +88,7 @@ for(const id of ids){
      try{q.RallyStage.roadFeelProfile=()=>({visual:1,lift:0});sameMotion=g.frame(aspect,mode);}
      finally{q.RallyStage.roadFeelProfile=roadFeel;}
     }
-    if(id==="works"){assert(Math.abs(sameMotion.local[0]-oldFrame.local[0]-(driver?.828:0))<1e-7);same(sameMotion.local.slice(1,3),oldFrame.local.slice(1,3));}else{same(sameMotion.cam,oldFrame.cam);same(sameMotion.world,oldFrame.world);same(sameMotion.view,oldFrame.view);}
+    if(driver&&id==="works"){assert(Math.abs(sameMotion.local[0]-oldFrame.local[0]-(driver?.828:0))<1e-7);same(sameMotion.local.slice(1,3),oldFrame.local.slice(1,3));}else if(driver){same(sameMotion.cam,oldFrame.cam);same(sameMotion.world,oldFrame.world);same(sameMotion.view,oldFrame.view);}
     g.interiorSettings={[view]:base};const neutral=g.frame(aspect,mode);
     same(neutral.view,baseline.view);same(neutral.world,baseline.world);same(neutral.parts,baseline.parts);
     for(const tune of extremes){

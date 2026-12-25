@@ -1,0 +1,67 @@
+{
+  "atlas": "architecture-detail-401ef568b4f063.webp",
+  "sha256": "401ef568b4f063e49425bbac1549aec112cb0f97750ee18c107ff9cc9cf10807",
+  "encoding": "RGB (NX, luminance*AO, NY), 3x2 x512px, 16px wrap gutter",
+  "materials": {
+    "weathered_brown_planks": {
+      "source": "https://polyhaven.com/a/weathered_brown_planks",
+      "license": "CC0",
+      "tile": 0,
+      "inputs": {
+        "Diffuse": "94833feda44e025a9139f7b5723ea84e4f0258d3b54939a79e1013c133085e29",
+        "AO": "c7bb635f609726d19f180cfb2c9bc149b490847ac2823ffa59718cbdfc4779b7",
+        "nor_gl": "8d38f02f121c0e58eaedc19cd668faea21381ae3ff4d5332cd90de75e6683393"
+      }
+    },
+    "mossy_stone_wall": {
+      "source": "https://polyhaven.com/a/mossy_stone_wall",
+      "license": "CC0",
+      "tile": 1,
+      "inputs": {
+        "Diffuse": "7240e55cfc662ea403600fc7d5143f72983fbe8098d55fc6ccae75d21421dce4",
+        "AO": "51ecda5ff50e1d3d43261b2af1fd758d29dcbd102b8595cf19e3f49628c498bc",
+        "nor_gl": "e159e429269bc933743ee47051b4081261e6131e994242bf26e05ab0a0df4542"
+      }
+    },
+    "roof_tiles_14": {
+      "source": "https://polyhaven.com/a/roof_tiles_14",
+      "license": "CC0",
+      "tile": 2,
+      "inputs": {
+        "Diffuse": "756217e3dfa9ddfd9d880a9f4938abca7fb7dfcf9b7184949894eed33868ae6f",
+        "AO": "70bf909b1d27fee318d4e2008049b2f26c69a0f314b1e35916a4feafd3420333",
+        "nor_gl": "b0478c93821c9cf83b9c0f1ed8c2d46e335b336a2236f7c220364bf0a8bbf30d"
+      }
+    },
+    "roof_slates_03": {
+      "source": "https://polyhaven.com/a/roof_slates_03",
+      "license": "CC0",
+      "tile": 3,
+      "inputs": {
+        "Diffuse": "ad7caff0fae22a67c2429021129840d3d9247ec4370bafadc2c031e1693fe8a9",
+        "AO": "176906e9cba1b09f9de51ee18bd8737ecdcd297e2236de0fb53ce7f06258048b",
+        "nor_gl": "0eb010215ea6e2de800adf6cf86fd5fb9e9a24b0d12d1297bb4b8d56b205c87d"
+      }
+    },
+    "worn_mossy_plasterwall": {
+      "source": "https://polyhaven.com/a/worn_mossy_plasterwall",
+      "license": "CC0",
+      "tile": 4,
+      "inputs": {
+        "Diffuse": "415cbcbe8f70269569aa4f2f1efc13ca1bd5f2fabc791dff428ef0fa243e1e9e",
+        "AO": "30f327c8c3885567c816d20ee88a6476baed0e62eed03afce6d85e751df42a57",
+        "nor_gl": "0fdf1e22066c4f6fc2c820ae9b11aa5f9ea6ea131ccf3abb65f37251ab9f6a5d"
+      }
+    },
+    "corrugated_iron_02": {
+      "source": "https://polyhaven.com/a/corrugated_iron_02",
+      "license": "CC0",
+      "tile": 5,
+      "inputs": {
+        "Diffuse": "7a7b43099d015c1b08ebb175da5965caeae44b86de65a727b3fffa20a7c69a93",
+        "AO": "dfea78180dcf1436eaa9eaa1ddb18bca17bbf8be3155bdf0169e497f17a5345c",
+        "nor_gl": "9743c93668689c36a67e9c4dc8d6a0870fe91202f82dcdaf70ddc330c12f9ecb"
+      }
+    }
+  }
+}

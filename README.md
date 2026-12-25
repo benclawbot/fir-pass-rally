@@ -4,7 +4,7 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V55 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V56 · Desktop and mobile
 
 Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to the driver or behind-driver cockpit view fitted to the selected car.
 
@@ -27,6 +27,14 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V56 · Regional architecture, botanical detail and roof camera
+
+- Ten existing buildings replaced with nine original editable regional Blender templates: asymmetric entrance wings, barns, chalets, dormers, balconies, recessed windows, moss and scanned weathered surfaces. Four active stage packs preserve all unrelated scenery, road geometry, collision records and vegetation placements.
+- Ten detailed tree species with articulated branches, varied crowns and stable preloading; lower mobile vegetation submission budget.
+- Reference-inspired behind-driver view with physical carbon electrical panels, switch rows, fasteners, auxiliary dials, action-camera mount and twin roof vents. Per-car steering assembly and live instrumentation retained.
+- Centre-top windscreen roof camera available while driving and replaying, with a restrained speed-dependent blur at the screen edges and sharp centre/bonnet. **C** or the existing change-view command cycles all four driving views.
+- [Original model sheet and rebuilding notes](docs/v56-qa/ARCHITECTURE-NOTES.md) · [Native visual QA](docs/v56-qa/preview.md).
 
 ### V55 · Real HDR environments and wet materials
 

@@ -34,9 +34,12 @@ function layers(a){
  const flat=new Float32Array(a['grove.raw']);let offset=0;
  return a['grove.json'].slice(0,10).map(n=>{const r=flat.subarray(offset,offset+n*12);offset+=n*12;return r;});
 }
-const be=json('plants.json'),Ke=json('forest.json');
+const beOriginal=json('plants.json'),Ke=json('forest.json'),plantRaw=raw('plants.raw.gz');
 function tracker(build,assets,param){
  const Je=layers(assets),{RallyStage}=build;let seen,verts;
+ // The production renderer generates its compact mesh ranges on load;
+ // measure the actual current mesh submission, not obsolete original ranges.
+ const be=RallyStage.compactTreeMeshes?RallyStage.compactTreeMeshes(plantRaw,beOriginal).meta:beOriginal;
  const no=()=>{},t=new Proxy({TRIANGLES:4,TRIANGLE_STRIP:5,drawArraysInstanced(type,first,count,n){verts+=count*n;}},{get:(a,k)=>a[k]??no});
  const tr=(A,K,model,sq)=>{assert.ok(model>=0&&model<=2);seen.set(A*65536+K/12,[model,sq]);};
  const fixedTrees=build.fixed?RallyStage.treeModels(Je,assets['course.json'],param.soft||param.touch):[],rootPages=build.fixed?Je.map(RallyStage.plantPages):[];
