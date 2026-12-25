@@ -1,3 +1,15 @@
+# V63 integrated Open World graphics build
+
+The immutable V62 runtime is retained. Reproduce the private consolidated candidate with the source files and deterministic installers, in order:
+
+```sh
+bash tools/world/build_v63.sh dist/rally.js
+```
+
+The build script installs geographical lake changes, merged world renderer, scan materials, lighting, actual planar lake rendering and world-specific vehicle optics. World-only changes are gated outside timed stages. Shared CC0 stage architecture/off-road materials and spectator variation are intentional; timed-stage scenery geometry, lighting, vehicle optics and physics remain otherwise unchanged. The downloaded source file URLs, published hashes and license are recorded in the manifests; only packed maps are shipped.
+
+Native and production QA are documented in [the driving audit](../../docs/world/v63/drive-audit.md). Tests that take a before/after bundle should use a private intermediate control. For lighting parity, build a V62 control with only the shared stage masonry and spectator installers, then run node tools/world/test_lighting_v63.cjs dist/rally.js /tmp/rally-stage-material-control.js.
+
 # Rebuilding V62
 
 The immutable V61 runtime in the repository is the base for this open-world-only upgrade. The timed WRC stages remain unchanged.

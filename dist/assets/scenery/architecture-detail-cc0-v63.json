@@ -1,0 +1,238 @@
+{
+  "layout": "3x4, 512 cell, 480 content, 16 wrap gutter",
+  "baseAtlas": "architecture-detail-401ef568b4f063.webp",
+  "sha256": "f0118ceb2e6698a54e7d177ba18ade60d4be08ad211023715589cc7bded53348",
+  "license": "CC0 https://polyhaven.com/license",
+  "newSlots": [
+    {
+      "tile": 6,
+      "asset": "wall_bricks_plaster",
+      "encoding": "R=normal GL X, G=normalized diffuse luminance \u00d7 AO, B=normal GL Y, A=roughness",
+      "roughnessMean": 0.9051189065904139
+    },
+    {
+      "tile": 7,
+      "asset": "plastered_stone_wall",
+      "encoding": "R=normal GL X, G=normalized diffuse luminance \u00d7 AO, B=normal GL Y, A=roughness",
+      "roughnessMean": 0.8903965652233116
+    },
+    {
+      "tile": 8,
+      "asset": "old_stone_wall_03",
+      "encoding": "R=normal GL X, G=normalized diffuse luminance \u00d7 AO, B=normal GL Y, A=roughness",
+      "roughnessMean": 0.8728791700708061
+    },
+    {
+      "tile": 9,
+      "asset": "cliff_side",
+      "encoding": "R=normal GL X, G=normalized diffuse luminance \u00d7 AO, B=normal GL Y, A=roughness",
+      "roughnessMean": 0.8614564610566449
+    },
+    {
+      "tile": 10,
+      "asset": "sand_01",
+      "encoding": "R=normal GL X, G=normalized diffuse luminance \u00d7 AO, B=normal GL Y, A=roughness",
+      "roughnessMean": 0.9894354404956427
+    },
+    {
+      "tile": 11,
+      "asset": "snow_02",
+      "encoding": "R=normal GL X, G=normalized diffuse luminance \u00d7 AO, B=normal GL Y, A=roughness",
+      "roughnessMean": 0.8012987472766885
+    }
+  ],
+  "sources": [
+    {
+      "asset": "wall_bricks_plaster",
+      "role": "diffuse",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wall_bricks_plaster/wall_bricks_plaster_diff_1k.jpg",
+      "md5": "d046b1de5d07fc8b4b9066e4b868eff2",
+      "sha256": "90e626cadb36f61327c68e485247f15fdf265371ce549c621df6cb84da40c17f",
+      "bytes": 743860
+    },
+    {
+      "asset": "wall_bricks_plaster",
+      "role": "normal",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wall_bricks_plaster/wall_bricks_plaster_nor_gl_1k.jpg",
+      "md5": "a8ff046111b2aa5002276c689d0af5d3",
+      "sha256": "92a9ccd2ad67ce621d7b50be1b4ef44f47aa842cea9f8707ca969548eb5f80c9",
+      "bytes": 803368
+    },
+    {
+      "asset": "wall_bricks_plaster",
+      "role": "roughness",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wall_bricks_plaster/wall_bricks_plaster_rough_1k.jpg",
+      "md5": "ac67e783495a15119b1b35bacc1bebf1",
+      "sha256": "88a3ca287f989805384fda36329eb6a8d9e0c37157253e1833ed24296ddeb6e8",
+      "bytes": 508693
+    },
+    {
+      "asset": "wall_bricks_plaster",
+      "role": "ao",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wall_bricks_plaster/wall_bricks_plaster_ao_1k.jpg",
+      "md5": "099508a3955e3e12e64b91ab876d9f01",
+      "sha256": "1a29a71466f9e86ac7f802cf4b30c6ff8d93f65063b4a23a68c549ee3f884714",
+      "bytes": 239227
+    },
+    {
+      "asset": "plastered_stone_wall",
+      "role": "diffuse",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plastered_stone_wall/plastered_stone_wall_diff_1k.jpg",
+      "md5": "dfa5e68b2337761c887f995301272ac3",
+      "sha256": "b86e9a408aac5b493c31a4ec221e5022b0b704d2f51596006f7d6840a6a3300a",
+      "bytes": 680077
+    },
+    {
+      "asset": "plastered_stone_wall",
+      "role": "normal",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plastered_stone_wall/plastered_stone_wall_nor_gl_1k.jpg",
+      "md5": "8f38591716ec61172255880bff0dccec",
+      "sha256": "c64dc8d1ad382b8832e430e738f099343ed959b7ae7d9390919a497536d1191e",
+      "bytes": 1041406
+    },
+    {
+      "asset": "plastered_stone_wall",
+      "role": "roughness",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plastered_stone_wall/plastered_stone_wall_rough_1k.jpg",
+      "md5": "8bab4178befcd298d625d27d792a21b8",
+      "sha256": "978bd1d9f8d4132564d40375f705975e897ca588c2d756e6257f68946651bab0",
+      "bytes": 508548
+    },
+    {
+      "asset": "plastered_stone_wall",
+      "role": "ao",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plastered_stone_wall/plastered_stone_wall_ao_1k.jpg",
+      "md5": "77734201afeab110e9a79888a1c41678",
+      "sha256": "d1a8fdbf39639536c11911354e6675c80678a7e0d59190bc541a5b7d153cec0d",
+      "bytes": 678440
+    },
+    {
+      "asset": "old_stone_wall_03",
+      "role": "diffuse",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_stone_wall_03/ph-pzzbu7lv22zhsg443a2cehmy/old_stone_wall_03_diff_1k.jpg",
+      "md5": "4d045d693932873757f39f4be40b3529",
+      "sha256": "8cf8da8120b36ba3f9b5a9326ba0f22a458fc5990f02aff086dd603984eb4499",
+      "bytes": 854767
+    },
+    {
+      "asset": "old_stone_wall_03",
+      "role": "normal",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_stone_wall_03/ph-pzzbu7lv22zhsg443a2cehmy/old_stone_wall_03_nor_gl_1k.jpg",
+      "md5": "438ccead1b4d6fe7f7b51c59414d031a",
+      "sha256": "8919970409f528986e314677eb8317bfde72128d77642d7e817ed931a5d479ad",
+      "bytes": 1297088
+    },
+    {
+      "asset": "old_stone_wall_03",
+      "role": "roughness",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_stone_wall_03/ph-pzzbu7lv22zhsg443a2cehmy/old_stone_wall_03_rough_1k.jpg",
+      "md5": "79780dcd2fa13011051f32a2f706cdec",
+      "sha256": "cbe39ca1ddf4f2b530c319c0fc492200cd83e2cba47dc68ffe2d9930381316bb",
+      "bytes": 537294
+    },
+    {
+      "asset": "old_stone_wall_03",
+      "role": "ao",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_stone_wall_03/ph-pzzbu7lv22zhsg443a2cehmy/old_stone_wall_03_ao_1k.jpg",
+      "md5": "1e9194b71ecb83c07e7c3ec599c7ad25",
+      "sha256": "5108b1f36c37f7e65072819a2db1f8650f64099a0668872b825f04681362ed76",
+      "bytes": 675191
+    },
+    {
+      "asset": "cliff_side",
+      "role": "diffuse",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_diff_1k.jpg",
+      "md5": "a64986e5f858e4f8df30f0394ededd78",
+      "sha256": "5c6858541108fc34e5726ecf4d8d942d6301155c489e7341619260f2909570c5",
+      "bytes": 859756
+    },
+    {
+      "asset": "cliff_side",
+      "role": "normal",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_nor_gl_1k.jpg",
+      "md5": "604fd4101fe5ad92181c22b96ed795c5",
+      "sha256": "28583860810a7d6d8ffddeaaff463408fc580338fd5a92c67b058207e75375a3",
+      "bytes": 1007837
+    },
+    {
+      "asset": "cliff_side",
+      "role": "roughness",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_rough_1k.jpg",
+      "md5": "337e2fa00b23743f6686c7345cc9b227",
+      "sha256": "9d62079c5fc52d1a0dc659d2ad7f807e489dea18b5cb1a130bcea276fdc9f550",
+      "bytes": 422579
+    },
+    {
+      "asset": "cliff_side",
+      "role": "ao",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_ao_1k.jpg",
+      "md5": "8fc1a4c2d7a79b1863e2940e32bb452c",
+      "sha256": "726a57a786c5130a8bcb7c78d81657b68652dd4ee424a7e4683225cfdbb00dfc",
+      "bytes": 412993
+    },
+    {
+      "asset": "sand_01",
+      "role": "diffuse",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sand_01/sand_01_diff_1k.jpg",
+      "md5": "c914c8edb419f040e04224081a3f79a5",
+      "sha256": "a73b90eaa6d675ef57e7d48a8cf23e1f412e353ab2e29cf73930b8ecd4e76875",
+      "bytes": 485088
+    },
+    {
+      "asset": "sand_01",
+      "role": "normal",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sand_01/sand_01_nor_gl_1k.jpg",
+      "md5": "369b82aa417c77ec85c4c07c4c7b60a0",
+      "sha256": "73984aecdc35b1ffbc322d64b7f8d8165b06970d11f37dd47010609fcb532704",
+      "bytes": 877821
+    },
+    {
+      "asset": "sand_01",
+      "role": "roughness",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sand_01/sand_01_rough_1k.jpg",
+      "md5": "663d0ddf782a427b7da4e247c939e73b",
+      "sha256": "ccb179b12c56a9032d60e4f4e2da690b3612a58e1784eb14576372690cdcd1cb",
+      "bytes": 189667
+    },
+    {
+      "asset": "sand_01",
+      "role": "ao",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/sand_01/sand_01_ao_1k.jpg",
+      "md5": "f96003eee1c68627545d5bc5a34c5390",
+      "sha256": "be5fed35a2b259088682241ce4cf1eb0ee5d36b820f520e3f5e7f353bd1f627a",
+      "bytes": 298726
+    },
+    {
+      "asset": "snow_02",
+      "role": "diffuse",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_diff_1k.jpg",
+      "md5": "fc54766c6b36ff298699115a619d440b",
+      "sha256": "523a4e69c90b96d787dd69b897f29a2b3761a017024405c60aa630d1e8e9009a",
+      "bytes": 325497
+    },
+    {
+      "asset": "snow_02",
+      "role": "normal",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_nor_gl_1k.jpg",
+      "md5": "f16b5701f9ad521cdd6af10c1d6d2b48",
+      "sha256": "9495ec680616b8340e2cbecbd151bff84c690cfad4209e90cc98d2d0ba81f810",
+      "bytes": 1081858
+    },
+    {
+      "asset": "snow_02",
+      "role": "roughness",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_rough_1k.jpg",
+      "md5": "1dbae0269e53dbf80d4fd1c4335f25a2",
+      "sha256": "b6dea8039ac2a5beaed6fd41834fb55540cc76b492edd1d48ba2da2f30f1cb75",
+      "bytes": 146089
+    },
+    {
+      "asset": "snow_02",
+      "role": "ao",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/snow_02/snow_02_ao_1k.jpg",
+      "md5": "c3cbf062262bc7ac6ecc9099ac81b4a3",
+      "sha256": "1be6441229c6db11ca39068e46eb4275e33d9c99f8e15d7a5b53d95c47e10ff6",
+      "bytes": 289832
+    }
+  ]
+}

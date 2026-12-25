@@ -1,8 +1,8 @@
 /* Drive every complete shipped route with the normal player inputs and rendered mesh collision index.
    This is a clean-line checkpoint: not a race or a test of maximum corner speed. */
 'use strict';const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),zlib=require('node:zlib'),crypto=require('node:crypto');
-const html=fs.readFileSync('dist/index.html','utf8'),entry=html.match(/<script src="(rally-[a-f0-9]{16}\.js)"/)[1],src=fs.readFileSync('dist/'+entry,'utf8');
-assert.equal(entry,'rally-'+crypto.createHash('sha256').update(src).digest('hex').slice(0,16)+'.js');
+const html=fs.readFileSync('dist/index.html','utf8'),entry=html.match(/<script src="(rally-[a-f0-9]{16}\.js)"/)[1],src=fs.readFileSync(process.env.RALLY_TEST_BUNDLE||'dist/'+entry,'utf8');
+if(!process.env.RALLY_TEST_BUNDLE)assert.equal(entry,'rally-'+crypto.createHash('sha256').update(src).digest('hex').slice(0,16)+'.js');
 const cut=src.indexOf(';function Es(r,e,t)');assert.ok(cut>0);
 const ctx={console,TextDecoder,URLSearchParams};vm.createContext(ctx);vm.runInContext(src.slice(0,cut)+';globalThis.qa={Sn,ie,RallyStage};})();',ctx);
 const {Sn,ie,RallyStage}=ctx.qa,clamp=(x,a,b)=>Math.max(a,Math.min(x,b));

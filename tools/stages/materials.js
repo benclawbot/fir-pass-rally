@@ -89,6 +89,35 @@ function terrainMaterial(k){
   float mineral=luminance(clods);
   float actualEdge=clamp((detailLum-coarse)*1.17+(mineral-.37)*(.24+.32*exposed),-.28,.38);
   c*=1.+bankCoverage*actualEdge*${k==="swe"?".29":k==="fir"?".91":k==="alp"?".54":".72"};
+  // POLYHAVEN_STAGE_TERRAIN_V63: additional measured detail only on
+  // off-road ground, never the stage-specific roadway material. Existing
+  // stage colors, snowline, erosion masks and sun remain authoritative.
+  float phRockCover=smoothstep(.10,.73,steep)*smoothstep(.35,1.65,abs(path));
+  if(phRockCover>.004){
+   vec2 phFace=vec2(dot(P.xy,vec2(.859,.512)),P.z)*vec2(.095,.115)+.19*gr.rb;
+   vec4 phRock=houseDetail4(phFace,9);
+   c*=1.+(phRock.g-.5)*phRockCover*.61;
+   if(passKind==0&&d<100.)n=houseRelief(n,P,phFace,phRock.rgb,.28*phRockCover);
+   phMaterialRoughness=phRock.a;phMaterialWeight=phRockCover*.43;
+  }
+  ${k==="sar"||k==="por"?`
+   float phSandCover=clamp(exposed*(1.-steep)*smoothstep(.40,2.10,abs(path)),0.,1.);
+   vec2 phSandUV=diagonal*.28+.12*gr.rb;
+   vec4 phSand=houseDetail4(phSandUV,10);
+   c*=1.+(phSand.g-.5)*phSandCover*.43;
+   if(passKind==0&&d<90.)n=houseRelief(n,P,phSandUV,phSand.rgb,.22*phSandCover);
+   phMaterialRoughness=mix(phMaterialRoughness,phSand.a,phSandCover);
+   phMaterialWeight=max(phMaterialWeight,phSandCover*.35);
+  `:k==="swe"?`
+   float phSnowCover=(1.-steep)*smoothstep(.35,2.00,abs(path));
+   vec2 phSnowUV=diagonal*.32+.10*gr.rb;
+   vec4 phSnow=houseDetail4(phSnowUV,11);
+   c*=1.+(phSnow.g-.5)*phSnowCover*.27;
+   if(passKind==0&&d<90.)n=houseRelief(n,P,phSnowUV,phSnow.rgb,.18*phSnowCover);
+   phMaterialRoughness=mix(phMaterialRoughness,phSnow.a,phSnowCover);
+   phMaterialWeight=max(phMaterialWeight,phSnowCover*.32);
+  `:""}
+
   // Relief from the actual filtered scan height response, evaluated in the
   // surface tangent plane. Smooth shoulder with distance; no displaced road,
   // new collision or noisy screen-space normals. Near per-pixel rock/soil
@@ -148,7 +177,36 @@ function trackside(k){
  }else if(tag==30){
   vec4 fan=texture(peopleMap,uv,-.23);
   if(fan.a<.365)discard;
-  c=fan.rgb*C*(.91+.09*smoothstep(.006,.34,1.-fract(uv.y*2.)));
+  // Clothing changes are stable per world anchor. The original person's
+  // face, hands, camera, boots and marshal safety jacket stay untouched.
+  vec2 local=fract(uv*vec2(8.,2.));
+  float col=floor(uv.x*8.);
+  vec3 wardrobe=fan.rgb;
+  if(col<6.9&&fanStyle.x>.19){
+   float y=local.y;
+   float lum=dot(fan.rgb,vec3(.213,.715,.072));
+   float skin=smoothstep(.018,.073,fan.r-fan.g)*smoothstep(.017,.07,fan.g-fan.b)*
+    (1.-smoothstep(.10,.23,fan.r-fan.g))*smoothstep(.18,.42,lum);
+   float material=smoothstep(.145,.205,y)*(1.-smoothstep(.475,.57,y))*(1.-skin);
+   // Jackets retain their folds, specularity, logos and seams rather
+   // than a uniform flat colour fill. Common outdoor jacket colours.
+   // Discrete neutral/earth/blue outerwear, avoiding impossible violet
+   // skin-like dyes. Bright original spectator colours remain in ~19%.
+   float hue=fract(fanStyle.y*7.683+fanStyle.x*2.531);
+   vec3 dye=hue<.18?vec3(.29,.37,.29):hue<.32?vec3(.50,.33,.18):
+    hue<.45?vec3(.18,.30,.39):hue<.59?vec3(.30,.33,.35):
+    hue<.72?vec3(.44,.24,.23):hue<.87?vec3(.36,.32,.26):
+    vec3(.25,.30,.25);
+   float natural=dot(dye,vec3(.213,.715,.072));
+   vec3 shaded=dye*clamp(lum/(natural+.024),.15,2.4);
+   float adjust=1.-smoothstep(.52,.90,lum)*.32;
+   float value=mix(.78,1.08,fract(fanStyle.x*9.2));
+   wardrobe=mix(wardrobe,shaded*value,material*.83*adjust);
+   // Slight variation in trouser/jean washes, never across the face.
+   float jeans=smoothstep(.55,.61,y)*(1.-smoothstep(.88,.95,y));
+   wardrobe=mix(wardrobe,wardrobe*mix(vec3(.85,.93,1.11),vec3(1.11,.97,.85),fanStyle.y),jeans*.56);
+  }
+  c=wardrobe*C*(.91+.09*smoothstep(.006,.34,1.-local.y));
   ${k==="alp"?"c*=2.46;":""}
   n=vec3(0.,0.,1.);
  }else if(tag==31){
@@ -205,13 +263,19 @@ function trackside(k){
   c=C+vec3(.274);
  }else if(tag==44){
   // Weathered stucco: actual cracked plaster scan, damp base/olive stains.
-  vec2 q=uv*.58;vec3 plaster=houseDetail(q,4);
+  // POLYHAVEN_MASONRY_V63: worn plaster and exposed brick in local patches.
+  vec2 q=uv*.58;vec4 basePlaster=houseDetail4(q*.91,7),exposedBrick=houseDetail4(q*.78,6);
+  float exposedBrickMask=smoothstep(.43,.70,texture(grit,uv*.24+P.xy*.019).g)*(.25+.45*(1.-smoothstep(.3,2.25,uv.y)));
+  vec4 phPlaster=mix(basePlaster,exposedBrick,exposedBrickMask);
+  vec3 oldPlaster=houseDetail(q,4),plaster=mix(oldPlaster,phPlaster.rgb,.62);
+  plaster.g=clamp(.5+(oldPlaster.g-.5)*.80+(phPlaster.g-.5)*1.05,.04,.96);
+  phMaterialRoughness=phPlaster.a;phMaterialWeight=.48;
   float streak=texture(grit,uv*vec2(1.77,.145)+P.xy*.02).r;
   c=C*(.63+.75*plaster.g)*(.87+.27*streak);
   float moss=houseMoss(uv,P,n,plaster.g,.93);
   c=mix(c,vec3(.23,.25,.10)*(.72+.55*plaster.g),moss*.61);
   c*=1.-.15*smoothstep(.58,.81,streak)*(1.-smoothstep(.2,2.1,uv.y));
-  n=houseRelief(n,P,q,plaster,.28);
+  n=houseRelief(n,P,q,plaster,.35);
  }else if(tag==41){
   float seam=sin(uv.y*123.+2.*sin(uv.x*6.283));
   c=C*(.92+.062*seam+.173*texture(grit,uv*2.).r);
@@ -365,21 +429,33 @@ void main(){
    ${src.slice(end,tail)}`;
   return src.slice(0,before).replace("void main(){",`
 uniform sampler2D groundMap,shingleMap,rockMap,peopleMap;
+${plants?"":"flat in vec2 fanStyle;"}
 ${sceneryLight(k)}
 ${plants?"":carShadowGLSL}
 
 uniform sampler2D houseScan;
 const float houseWetness=${({fir:.93,fin:.57,por:.38,sar:.22,alp:.48,swe:.22,ger:.67,wal:.91}[k]).toFixed(3)};
 const bool houseSlate=${k==="alp"||k==="wal"?"true":"false"};
-vec3 houseDetail(vec2 q,int tile){
- vec2 cell=vec2(float(tile%3),float(tile/3));
- vec2 atlas=vec2(3.,2.);
+// POLYHAVEN_SHARED_ATLAS_V63: preserve six existing cells; new stone,
+ // plaster and three terrain scans use R/B normal, G diffuse/AO, A roughness.
+float phMaterialRoughness=1.,phMaterialWeight=0.;
+vec4 houseDetail4(vec2 q,int tile){
+ vec2 cell=vec2(float(tile%3),float(tile/3)),atlas=vec2(3.,4.);
  vec2 coord=(cell+(vec2(16.)+fract(q)*480.)/512.)/atlas;
  vec2 span=vec2(480./512.)/atlas;
- // Derivatives of unwrapped local UV keep seams stable, not mip jump.
- vec2 gx=dFdx(q),gy=dFdy(q);
- float farFade=smoothstep(.09,.25,max(length(gx),length(gy)));
- return mix(textureGrad(houseScan,coord,gx*span,gy*span).rgb,vec3(.5),farFade);
+ vec2 gx=dFdx(q),gy=dFdy(q);float farFade=smoothstep(.09,.25,max(length(gx),length(gy)));
+ return mix(textureGrad(houseScan,coord,gx*span,gy*span),vec4(.5,.5,.5,tile<6?1.:.84),farFade);
+}
+vec3 houseDetail(vec2 q,int tile){return houseDetail4(q,tile).rgb;}
+vec3 phMaterialResponse(vec3 encoded,vec3 n,vec3 v,float visibility){
+ if(phMaterialWeight<.001)return encoded;
+ float rough=clamp(phMaterialRoughness,.48,.98),a=rough*rough,a2=a*a;
+ float nv=max(.02,dot(n,v)),nl=max(0.,dot(n,sunlight));vec3 h=normalize(v+sunlight+vec3(1e-6));
+ float nh=max(0.,dot(n,h)),vh=max(0.,dot(v,h)),den=nh*nh*(a2-1.)+1.;
+ float D=a2/(3.141593*den*den),G=.5/max(.02,nl*sqrt(nv*nv*(1.-a2)+a2)+nv*sqrt(nl*nl*(1.-a2)+a2));
+ float F=.035+.965*pow(1.-vh,5.);
+ vec3 spec=min(vec3(.048),keyLight*(D*G*F*nl*visibility*phMaterialWeight));
+ return sqrt(max(vec3(0.),encoded*encoded+spec));
 }
 vec3 houseRelief(vec3 n,vec3 position,vec2 q,vec3 scan,float amount){
  vec3 dx=dFdx(position),dy=dFdy(position);
@@ -415,6 +491,7 @@ void main(){`)+body+`
  if(passKind==0||passKind==1)flux+=scanBounce(textureLod(groundMap,P.xy*.12,3.).rgb,normal,direct);
  ${plants?"if(tag==3)flux+=leafFlux(normal,ray/max(d,.001),direct,smoothstep(.034,.40,luminance(c)));":""}
  c=sceneryDiffuse(c,flux);
+ c=phMaterialResponse(c,normal,-normalize(ray),direct);
  ${night?`
   if(tag==25)c+=C*vec3(5.6,2.18,.65)*(.72+.18*texture(grit,P.xy).g);
   if(tag==37)c+=C*headlamps(P)*.68;

@@ -31,9 +31,47 @@ function create(seed=61){
   return alpine+valley+dunes+canyon;
  }
  function natural(x,z){let m=biomeMix(x,z),b=roadHeight(x,z);const ridge=1-Math.abs(2*n(x,z,2350,17)-1),crags=1-Math.abs(2*n(x,z,750,23)-1),mountain=170*ridge**2+350*n(x,z,3100,24)**2+75*crags**3+18*(n(x,z,125,96)-.5)+6*(n(x,z,48,95)-.5);let alpine=(m.snow+m.alpine)*mountain;let hills=(m.forest+m.meadow)*(72*(n(x,z,1450,9)-.5)+20*(n(x,z,420,19)-.5));let dune=m.desert*(38*Math.sin(x/245+z/490+6*n(x,z,1200,32))+18*Math.sin(x/117-z/355));let canyon=m.canyon*(190*step(.29,.70,n(x,z,2000,38))+56*crags);return b+alpine+hills+dune+canyon+9*(n(x,z,230,48)-.5)+secondaryRelief(x,z,m)}
- const lakes=lakeData.map(([name,u,v,rx,rz,rotation])=>{let x=(u-.5)*W,z=(v-.5)*D;return {name,x,z,rx,rz,rotation,level:roadHeight(x,z)-8}});
- function lakeAt(x,z){let best=null,q=Infinity;for(const lake of lakes){let c=Math.cos(lake.rotation),s=Math.sin(lake.rotation),dx=x-lake.x,dz=z-lake.z,d=Math.hypot((dx*c+dz*s)/lake.rx,(dz*c-dx*s)/lake.rz);d*=1+(n(x,z,205,119)-.5)*.13+(n(x,z,72,120)-.5)*.05;if(d<q){q=d;best=lake}}return {lake:best,d:q,water:q<.96,shore:q>=.96&&q<1.2}}
- function rawHeight(x,z){let h=natural(x,z),l=lakeAt(x,z);let reach=Math.max(.32,Math.min(1000,Math.abs(h-l.lake.level)*3.8)/Math.min(l.lake.rx,l.lake.rz));if(l.d<.96+reach)h=lerp(l.lake.level-(l.water?.28:0),h,step(.96,.96+reach,l.d));return h}
+ // The original V62 footprint is retained solely while building the existing road
+ // topology. Lake shapes are rebuilt after the immutable road segments are indexed.
+ const lakes=lakeData.map(([name,u,v,rx,rz,rotation],id)=>{let x=(u-.5)*W,z=(v-.5)*D;return {id,name,x,z,rx,rz,rotation,c:Math.cos(rotation),s:Math.sin(rotation),level:roadHeight(x,z)-8}});
+ let shoreReady=false;
+ function legacyLakeAt(x,z){let best=null,q=Infinity;for(const lake of lakes){let c=lake.c,s=lake.s,dx=x-lake.x,dz=z-lake.z,d=Math.hypot((dx*c+dz*s)/lake.rx,(dz*c-dx*s)/lake.rz);d*=1+(n(x,z,205,119)-.5)*.13+(n(x,z,72,120)-.5)*.05;if(d<q){q=d;best=lake}}return {lake:best,d:q,water:q<.96,shore:q>=.96&&q<1.2}}
+ const TAU=Math.PI*2;
+ function lakeCoord(l,x,z){let dx=x-l.x,dz=z-l.z,u=(dx*l.c+dz*l.s)/l.rx,v=(dz*l.c-dx*l.s)/l.rz;return {rho:Math.hypot(u,v),theta:(Math.atan2(v,u)+TAU)%TAU}}
+ function lakeXY(l,r,t){let u=l.rx*r*Math.cos(t),v=l.rz*r*Math.sin(t);return {x:l.x+u*l.c-v*l.s,z:l.z+u*l.s+v*l.c}}
+ function lakePolygonRadius(l,theta){let k=theta/TAU*l.radii.length,i=Math.floor(k)%l.radii.length,f=k-Math.floor(k),j=(i+1)%l.radii.length,delta=TAU/l.radii.length,a=l.radii[i],b=l.radii[j];return {rho:a*b*Math.sin(delta)/(b*Math.sin(delta*(1-f))+a*Math.sin(delta*f)),i,j,f}}
+ function lakeBoundary(l,t){if(typeof l==='number')l=lakes[l];if(typeof l==='string')l=lakes.find(q=>q.name===l);if(!l||!l.radii)return null;
+  let theta=((t%1+1)%1)*TAU,r=lakePolygonRadius(l,theta),p=lakeXY(l,r.rho,theta),a=l.shoreline[r.i],b=l.shoreline[r.j],nx=lerp(a.nx,b.nx,r.f),nz=lerp(a.nz,b.nz,r.f),L=Math.hypot(nx,nz)||1;
+  return {...p,nx:nx/L,nz:nz/L,shoreWidth:lerp(a.shoreWidth,b.shoreWidth,r.f),bankWidth:lerp(a.bankWidth,b.bankWidth,r.f),shoreType:r.f<.5?a.shoreType:b.shoreType,t:theta/TAU}
+ }
+ function lakeMetric(l,x,z){let q=lakeCoord(l,x,z),r=lakePolygonRadius(l,q.theta),p=lakeXY(l,r.rho,q.theta),a=l.shoreline[r.i],b=l.shoreline[r.j],dx=x-p.x,dz=z-p.z,nx=lerp(a.nx,b.nx,r.f),nz=lerp(a.nz,b.nz,r.f),ln=Math.hypot(nx,nz)||1;nx/=ln;nz/=ln;
+  // Radial interpolation gives exact polygon membership. A spatially indexed
+  // nearest-segment query supplies true Euclidean signed distance in the entire
+  // nearshore band (including highly oblique coves). Far outside, a normal
+  // approximation is adequate for broad landscape blending.
+  let sd=Math.abs(dx*nx+dz*nz),shoreX=p.x,shoreZ=p.z,shoreWidth=lerp(a.shoreWidth,b.shoreWidth,r.f),bankWidth=lerp(a.bankWidth,b.bankWidth,r.f),shoreType=r.f<.5?a.shoreType:b.shoreType,bi=r.i,bt=r.f;
+  const B=l.bounds,boxDist=Math.hypot(Math.max(0,B.minX-x,x-B.maxX),Math.max(0,B.minZ-z,z-B.maxZ));
+  if(boxDist<384){let best=dx*dx+dz*dz,limit=Math.min(384,Math.sqrt(best)+.01),rad=Math.min(32,limit),seen=new Set(),found=false;
+   while(rad<=384.0001){for(let gz=Math.floor((z-rad)/32);gz<=Math.floor((z+rad)/32);gz++)for(let gx=Math.floor((x-rad)/32);gx<=Math.floor((x+rad)/32);gx++)for(let i of l.shoreGrid.get(gx+','+gz)||[]){if(seen.has(i))continue;seen.add(i);let A=l.shoreline[i],B=l.shoreline[(i+1)%l.shoreline.length],vx=B.x-A.x,vz=B.z-A.z,len=vx*vx+vz*vz,t=clamp(((x-A.x)*vx+(z-A.z)*vz)/(len||1),0,1),X=A.x+vx*t,Z=A.z+vz*t,d=(x-X)**2+(z-Z)**2;if(d<=best){best=d;bi=i;bt=t;shoreX=X;shoreZ=Z;found=true}}
+    if(best<=rad*rad||rad>=limit)break;rad=Math.min(rad*2,limit)}
+   if(found||Math.sqrt(best)<=384){sd=Math.sqrt(best);a=l.shoreline[bi];b=l.shoreline[(bi+1)%l.shoreline.length];nx=lerp(a.nx,b.nx,bt);nz=lerp(a.nz,b.nz,bt);ln=Math.hypot(nx,nz)||1;nx/=ln;nz/=ln;shoreWidth=lerp(a.shoreWidth,b.shoreWidth,bt);bankWidth=lerp(a.bankWidth,b.bankWidth,bt);shoreType=bt<.5?a.shoreType:b.shoreType}
+  }
+  sd*=q.rho<r.rho?-1:1;
+  return {lake:l,d:.96*q.rho/r.rho,water:q.rho<r.rho,signedDistance:sd,shoreX,shoreZ,normalX:nx,normalZ:nz,shoreWidth,bankWidth,shoreType}
+ }
+ function lakeAt(x,z){if(!shoreReady)return legacyLakeAt(x,z);let best=null,bd=Infinity;
+  for(const l of lakes){let m=lakeMetric(l,x,z),d=m.signedDistance;if(d<bd){best=m;bd=d}}
+  let m=best,l=m.lake,depth=m.water?(0.38*step(0,4,-m.signedDistance)+l.maxDepth*step(4,Math.max(42,Math.min(l.rx,l.rz)*.75),-m.signedDistance)):0;
+  return {...m,shore:!m.water&&m.signedDistance<m.shoreWidth,depth,waterLevel:l.level}
+ }
+ function rawHeight(x,z,known=undefined){let h=natural(x,z),l=known||lakeAt(x,z);if(!shoreReady){let reach=Math.max(.32,Math.min(1000,Math.abs(h-l.lake.level)*3.8)/Math.min(l.lake.rx,l.lake.rz));if(l.d<.96+reach)h=lerp(l.lake.level-(l.water?.28:0),h,step(.96,.96+reach,l.d));return h}
+  let d=l.signedDistance,y=l.lake.level;if(l.water)return y-.28*step(0,2.5,-d);
+  // Beach rises above the lake continuously. A broader outer bank blends into the
+  // existing landscape, rather than a dry depression that sits below the water.
+  let slope=lerp(.17,.045,step(4,30,l.shoreWidth)),beachRise=slope*Math.min(d,l.shoreWidth),bankRise=beachRise+Math.min(3.4,Math.max(0,d-l.shoreWidth)*.075),near=y+bankRise;
+  let reach=Math.max(l.bankWidth+30,Math.min(1150,Math.abs(h-y)*3.8)+l.bankWidth);
+  if(d>=reach)return h;let blend=step(l.shoreWidth,reach,d),dry=lerp(near,h,blend);if(h<y)dry=Math.max(dry,lerp(near,h,step(l.bankWidth,reach,d)));return dry
+ }
  const nodes=roadData.nodes.map(([u,v],id)=>{let x=(u/1280-.5)*W,z=(v/720-.5)*D;return {id,x,z,y:roadHeight(x,z),region:regionAt(x,z).id,links:[]}})
  // Trace vertices are geographic control points, not road geometry. Drop sub-pixel wiggles,
  // then fit a direction-continuous cubic Hermite curve with arc-length subdivision.
@@ -89,7 +127,33 @@ function create(seed=61){
  for(const edge of edges)for(let i=1;i<edge.points.length;i++){const a=edge.points[i-1],b=edge.points[i],dx=b.x-a.x,dz=b.z-a.z,len2=dx*dx+dz*dz;if(len2<1e-8)continue;const s={id:segs.length,a,b,edge,len2,dx,dz};segs.push(s);for(let j=Math.floor(Math.min(a.z,b.z)/cell);j<=Math.floor(Math.max(a.z,b.z)/cell);j++)for(let k=Math.floor(Math.min(a.x,b.x)/cell);k<=Math.floor(Math.max(a.x,b.x)/cell);k++){let g=key(k,j);if(!grid.has(g))grid.set(g,[]);grid.get(g).push(s)}}
  function querySegments(minX,minZ,maxX,maxZ){let arr=[],seen=new Set();for(let j=Math.floor(minZ/cell);j<=Math.floor(maxZ/cell);j++)for(let i=Math.floor(minX/cell);i<=Math.floor(maxX/cell);i++){for(const s of grid.get(key(i,j))||[]){if(seen.has(s.id))continue;seen.add(s.id);if(Math.max(s.a.x,s.b.x)>=minX&&Math.min(s.a.x,s.b.x)<=maxX&&Math.max(s.a.z,s.b.z)>=minZ&&Math.min(s.a.z,s.b.z)<=maxZ)arr.push(s)}}return arr}
  function nearestRoad(x,z,maxDistance=Infinity){let radius=Math.min(maxDistance,128),best=null,bd=maxDistance*maxDistance;while(radius<=65536){for(const s of querySegments(x-radius,z-radius,x+radius,z+radius)){let t=clamp(((x-s.a.x)*s.dx+(z-s.a.z)*s.dz)/s.len2,0,1),px=lerp(s.a.x,s.b.x,t),pz=lerp(s.a.z,s.b.z,t),d=(px-x)**2+(pz-z)**2;if(d<bd){bd=d;best={x:px,z:pz,y:lerp(s.a.y,s.b.y,t),distance:Math.sqrt(d),heading:Math.atan2(s.dx,s.dz),width:s.edge.width,surface:s.edge.surface,edgeId:s.edge.id,edge:s.edge,t,distanceAlong:lerp(s.a.distance,s.b.distance,t),grade:(s.b.y-s.a.y)/Math.sqrt(s.len2)}}}if(best&&best.distance<=radius||radius>=maxDistance)break;radius=Math.min(radius*2,maxDistance)}return best}
- function terrainHeight(x,z,r=undefined,h=undefined){if(h===undefined)h=rawHeight(x,z);let rh=roadHeight(x,z),reach=80+Math.min(1250,Math.abs(h-rh)*3.8);if(r===undefined)r=nearestRoad(x,z,reach+6);if(!r)return h;return lerp(lerp(r.y,rh,step(1,8,r.distance)),h,step(r.width*.5,r.width*.5+reach,r.distance))}
+ // Continuous star-shaped shoreline polygons. They are built only after the roads:
+ // V62 centerlines are therefore bit-identical and the new water cannot reroute them.
+ function buildLakeGeometry(){for(const l of lakes){
+  let N=Math.max(256,Math.ceil(TAU*Math.max(l.rx,l.rz)/2.5)),ph=Array.from({length:8},(_,k)=>TAU*hash(l.id+13,k+411,seed)),profile=new Float64Array(N),shoreline=new Array(N),biome=biomeAt(l.x,l.z),type=biome==='desert'||biome==='canyon'?'sand':biome==='snow'||biome==='alpine'?'rock':'gravel';
+  let variation=type==='rock'?1.12:type==='sand'?.83:1;l.phase=ph;l.variation=variation;
+  for(let i=0;i<N;i++){let t=TAU*i/N;
+   // Multiple scales produce distinct bays, convex capes and coves, not a noisy
+   // sawtooth. High harmonics are small and bounded.
+   profile[i]=.95+variation*(.119*Math.sin(3*t+ph[0])+.090*Math.sin(5*t+ph[1])+.053*Math.sin(7*t+ph[2])+.026*Math.sin(11*t+ph[3])+.013*Math.sin(16*t+ph[4]));
+  }
+  // Constrain the new radial profile against the already-built road ribbon. The
+  // safety buffer includes pavement half-width and six metres of dry bank.
+  let reach=Math.max(l.rx,l.rz)*1.40+35,roads=querySegments(l.x-reach,l.z-reach,l.x+reach,l.z+reach),scale=1;
+  function profileAt(t){let k=t/TAU*N,i=Math.floor(k)%N,f=k-Math.floor(k);return lerp(profile[i],profile[(i+1)%N],f)}
+  for(const seg of roads){for(const p of [seg.a,seg.b,{x:(seg.a.x+seg.b.x)*.5,z:(seg.a.z+seg.b.z)*.5}]){let q=lakeCoord(l,p.x,p.z),rad=profileAt(q.theta),P=lakeXY(l,1,q.theta),dist=Math.hypot(P.x-l.x,P.z-l.z),pad=seg.edge.width*.5+58;scale=Math.min(scale,(q.rho-pad/dist)/rad)}}
+  scale=clamp(scale,.58,1);l.shapeScale=scale;l.radii=Array.from(profile,v=>v*scale);
+  for(let i=0;i<N;i++){let t=TAU*i/N,p=lakeXY(l,l.radii[i],t),v=.5+.25*Math.sin(4*t+ph[5])+.17*Math.sin(9*t+ph[6]),w=type==='rock'?4+12*v:type==='sand'?10+20*v:7+20*v;
+   let mix=.5+.33*Math.sin(3*t+ph[7])+.14*Math.sin(7*t+ph[3]),shoreType=type==='rock'?(mix>.65?'gravel':'rock'):type==='sand'?(mix>.78?'gravel':'sand'):(mix>.72?'sand':mix<.26?'rock':'gravel');
+   shoreline[i]={...p,shoreWidth:w,bankWidth:w+22+42*(.5+.5*Math.sin(3*t+ph[2])),shoreType,t:i/N};
+  }
+  let area=0,perimeter=0,minX=Infinity,minZ=Infinity,maxX=-Infinity,maxZ=-Infinity;
+  for(let i=0;i<N;i++){let p=shoreline[i],a=shoreline[(i+N-1)%N],b=shoreline[(i+1)%N],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz)||1;p.nx=dz/d;p.nz=-dx/d;area+=p.x*b.z-p.z*b.x;perimeter+=Math.hypot(b.x-p.x,b.z-p.z);minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minZ=Math.min(minZ,p.z);maxZ=Math.max(maxZ,p.z)}
+  l.shoreline=shoreline;l.shoreGrid=new Map();for(let i=0;i<N;i++){let a=shoreline[i],b=shoreline[(i+1)%N];for(let gz=Math.floor(Math.min(a.z,b.z)/32);gz<=Math.floor(Math.max(a.z,b.z)/32);gz++)for(let gx=Math.floor(Math.min(a.x,b.x)/32);gx<=Math.floor(Math.max(a.x,b.x)/32);gx++){let key=gx+','+gz;if(!l.shoreGrid.has(key))l.shoreGrid.set(key,[]);l.shoreGrid.get(key).push(i)}}l.bounds={minX,minZ,maxX,maxZ};l.area=Math.abs(area)*.5;l.perimeter=perimeter;l.maxDepth=Math.min(30,8+Math.min(l.rx,l.rz)*.031);l.shoreType=type;
+ }shoreReady=true}
+ buildLakeGeometry();
+ function terrainHeight(x,z,r=undefined,h=undefined){let lake=lakeAt(x,z);if(h===undefined)h=rawHeight(x,z,lake);if(lake.water)return h;let rh=roadHeight(x,z),reach=80+Math.min(1250,Math.abs(h-rh)*3.8);if(r===undefined)r=nearestRoad(x,z,reach+6);if(!r)return h;let carved=lerp(lerp(r.y,rh,step(1,8,r.distance)),h,step(r.width*.5,r.width*.5+reach,r.distance));let d=lake.signedDistance,outer=Math.max(40,lake.bankWidth)+80;if(d<outer){let dryRoadDist=Math.max(0,r.distance-r.width*.5),ratio=smooth(d/(d+dryRoadDist||1)),coastWeight=1-step(Math.max(40,lake.bankWidth),outer,d);carved=lerp(carved,lerp(h,carved,ratio),coastWeight);if(d<Math.max(35,lake.bankWidth)){let preserve=step(0,12,dryRoadDist),dry=Math.max(carved,lake.lake.level+Math.min(1.5,d*.035));carved=lerp(carved,dry,preserve)}}return carved}
+
  // Common material weights make every incident road converge to one junction surface.
  // A full apron uses the same node mix; roads fade to their own surface over the next
  // 15m. The 1.5m total shoulder crossfade avoids an instantaneous grip change.
@@ -108,17 +172,17 @@ function create(seed=61){
   if(total>0){let diskWeight=j?Math.min(total,jw):0,edgeWeight=total-diskWeight;if(edgeWeight>0&&r){mixInto(weights,roadTransition(r.edge,r.distanceAlong).weights,edgeWeight)}if(diskWeight>0)mixInto(weights,nodeMix[j.id],diskWeight)}
   mixInto(weights,{[off]:1},1-total);let primary=onRoad?(insideJ?j.surface:r.surface):off;
   return materialResult(weights,primary,total)}
- function sample(x,z){let r=nearestRoad(x,z,65),h=terrainHeight(x,z),biome=biomeAt(x,z),region=regionAt(x,z),lake=lakeAt(x,z),nearJ=junctionAt(x,z,.75),junction=nearJ&&Math.hypot(x-nearJ.x,z-nearJ.z)<=nearJ.radius?nearJ:null,onRoad=!!junction||!!r&&r.distance<=r.width*.5,water=lake.water&&!onRoad,surface=onRoad?(junction?junction.surface:r.surface):offSurface(biome,water),blend=surfaceBlend(x,z,r,nearJ);return {height:h,y:h,surface,region:region.name,regionId:region.id,biome,road:r,junction,onRoad,water,waterLevel:lake.lake.level,grade:r?r.grade:0,grip:blend.grip,surfaceWeights:blend.weights,roadWeight:blend.roadWeight}}
+ function sample(x,z){let r=nearestRoad(x,z,65),h=terrainHeight(x,z),biome=biomeAt(x,z),region=regionAt(x,z),lake=lakeAt(x,z),nearJ=junctionAt(x,z,.75),junction=nearJ&&Math.hypot(x-nearJ.x,z-nearJ.z)<=nearJ.radius?nearJ:null,onRoad=!!junction||!!r&&r.distance<=r.width*.5,water=lake.water&&!onRoad,surface=onRoad?(junction?junction.surface:r.surface):offSurface(biome,water),blend=surfaceBlend(x,z,r,nearJ);return {height:h,y:h,surface,region:region.name,regionId:region.id,biome,road:r,junction,onRoad,water,waterLevel:lake.lake.level,waterDepth:lake.depth,shoreDistance:lake.signedDistance,grade:r?r.grade:0,grip:blend.grip,surfaceWeights:blend.weights,roadWeight:blend.roadWeight}}
 
  const settlements=settlementData.map(([name,u,v,biome],id)=>({id,name,x:(u-.5)*W,z:(v-.5)*D,biome,radius:240+hash(id,32,seed)*190}));
  function mapToWorld(u,v){return {x:B.minX+clamp(u,0,1)*W,z:B.minZ+clamp(v,0,1)*D}}
  function worldToMap(x,z){return {u:(x-B.minX)/W,v:(z-B.minZ)/D,x:(x-B.minX)/W,y:(z-B.minZ)/D}}
  function spawn(x,z){x=clamp(x,B.minX,B.maxX);z=clamp(z,B.minZ,B.maxZ);const r=nearestRoad(x,z);return {x,z,y:terrainHeight(x,z),heading:r?r.heading:0,road:r,region:regionAt(x,z)}}
  function spawnFromMap(u,v){let p=mapToWorld(u,v);return spawn(p.x,p.z)}
- return {seed,width:W,depth:D,bounds:B,nodes,edges,junctions,junctionAt,regions,settlements,lakes,surfaceInfo:SURFACES,surfaceBlend,roadTransition,regionAt,biomeAt,biomeMix,lakeAt,rawHeight,roadHeight,terrainHeight,sample,nearestRoad,querySegments,queryRoads:(a,b,c,d)=>Array.from(new Set(querySegments(a,b,c,d).map(s=>s.edge))),spawn,spawnFromMap,mapToWorld,worldToMap}
+ return {seed,width:W,depth:D,bounds:B,nodes,edges,junctions,junctionAt,regions,settlements,lakes,surfaceInfo:SURFACES,surfaceBlend,roadTransition,regionAt,biomeAt,biomeMix,lakeAt,lakeBoundary,rawHeight,roadHeight,terrainHeight,sample,nearestRoad,querySegments,queryRoads:(a,b,c,d)=>Array.from(new Set(querySegments(a,b,c,d).map(s=>s.edge))),spawn,spawnFromMap,mapToWorld,worldToMap}
 }
 const palette={snow:[217,226,226],alpine:[130,143,136],forest:[46,81,49],meadow:[127,154,77],desert:[205,162,92],canyon:[169,100,65]};
-function terrainColor(world,x,z){let m=world.biomeMix(x,z),h=world.rawHeight(x,z),nx=world.rawHeight(x+50,z)-h,nz=world.rawHeight(x,z+50)-h,shade=clamp(1+(nx+nz)/210,.55,1.3),c=[0,0,0];for(const k in m)for(let i=0;i<3;i++)c[i]+=m[k]*palette[k][i];let lake=world.lakeAt(x,z);if(lake.water){let a=step(.60,.97,lake.d);return [Math.round(39+31*a),Math.round(75+44*a),Math.round(92+32*a)]}let seed=world.seed,grain=(noise(x,z,61,seed+201)-.5)*.16+(noise(x,z,24,seed+202)-.5)*.12,wood=(noise(x,z,350,seed+204)-.5)*m.forest*.42,field=(noise(x,z,140,seed+207)-.5)*m.meadow*.20,stone=(noise(x,z,125,seed+208)-.5)*(m.snow+m.alpine+m.canyon)*.18,rock=m.snow*step(.53,.80,noise(x,z,210,seed+212))*step(.06,.21,Math.hypot(nx,nz)/50);if(rock>0){c=c.map((v,i)=>lerp(v,[61,68,72][i],rock*.88))}return c.map(v=>clamp(Math.round(v*(shade+grain+wood+field+stone)),0,255))}
+function terrainColor(world,x,z){let m=world.biomeMix(x,z),h=world.rawHeight(x,z),nx=world.rawHeight(x+50,z)-h,nz=world.rawHeight(x,z+50)-h,shade=clamp(1+(nx+nz)/210,.55,1.3),c=[0,0,0];for(const k in m)for(let i=0;i<3;i++)c[i]+=m[k]*palette[k][i];let lake=world.lakeAt(x,z);if(lake.water){let a=1-step(1,Math.max(5,lake.lake.maxDepth*.55),lake.depth);return [Math.round(39+31*a),Math.round(75+44*a),Math.round(92+32*a)]}let seed=world.seed,grain=(noise(x,z,61,seed+201)-.5)*.16+(noise(x,z,24,seed+202)-.5)*.12,wood=(noise(x,z,350,seed+204)-.5)*m.forest*.42,field=(noise(x,z,140,seed+207)-.5)*m.meadow*.20,stone=(noise(x,z,125,seed+208)-.5)*(m.snow+m.alpine+m.canyon)*.18,rock=m.snow*step(.53,.80,noise(x,z,210,seed+212))*step(.06,.21,Math.hypot(nx,nz)/50);if(rock>0){c=c.map((v,i)=>lerp(v,[61,68,72][i],rock*.88))}return c.map(v=>clamp(Math.round(v*(shade+grain+wood+field+stone)),0,255))}
 function loadMapTerrain(url='assets/world/map-terrain-61.webp'){return new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=url})}
 function drawMap(canvas,world,{terrainImage=null,selected=null}={}){const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;const p=(x,z)=>[(x+16000)/32000*w,(z+9000)/18000*h];if(terrainImage)ctx.drawImage(terrainImage,0,0,w,h);else {ctx.fillStyle='#41584a';ctx.fillRect(0,0,w,h);for(let yy=0;yy<h;yy+=8)for(let xx=0;xx<w;xx+=8){let c=terrainColor(world,xx/w*W-16000,yy/h*D-9000);ctx.fillStyle='rgb('+c.join(',')+')';ctx.fillRect(xx,yy,8,8)}}ctx.lineJoin='round';ctx.lineCap='round';for(const edge of world.edges){ctx.beginPath();edge.points.forEach((v,i)=>{let a=p(v.x,v.z);if(i)ctx.lineTo(...a);else ctx.moveTo(...a)});ctx.lineWidth=edge.major?2:1;ctx.strokeStyle=edge.major?'#ffcd47':'#d8b64e';ctx.stroke()}ctx.font='600 '+Math.max(11,w/100)+'px sans-serif';ctx.textAlign='center';for(const r of world.regions){let a=p(r.x,r.z);ctx.strokeStyle='#101f1b';ctx.lineWidth=3;ctx.strokeText(r.name,...a);ctx.fillStyle='#fff';ctx.fillText(r.name,...a)}if(selected){let a=p(selected.x,selected.z);ctx.fillStyle='#ff633a';ctx.beginPath();ctx.arc(...a,7,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}return canvas}
 return {create,drawMap,loadMapTerrain,terrainColor,SURFACES};

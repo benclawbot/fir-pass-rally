@@ -60,6 +60,10 @@ function geometry(world,ix,iz,height,opts={}){
   const {x,z,tone,seed,type,biome,size}=o,y=height(world,x,z)-.045;
   const rnd=(k)=>hash(seed,ix*67+iz,k);
   if(type==='tuft'){
+   // The WRC understory now supplies full leafy crowns and ground plants.
+   // Keep a sparse near geometric accent; do not upload thousands of
+   // duplicate opaque blade/leaflet quads beneath alpha-tested plants.
+   if(opts.stageUnderstory&&rnd(1180)>(opts.small?.045:.075))continue;
    const dry=biome==='desert'||biome==='canyon',snow=biome==='snow',N=opts.small?5:8;
    const h=(snow?.13:dry?.25:.27)*size; 
    for(let j=0;j<N;j++){

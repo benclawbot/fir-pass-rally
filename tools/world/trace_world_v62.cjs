@@ -30,7 +30,7 @@ const gl=new Proxy(constants,{get(t,k){
   if(k.startsWith('create')){const h=obj(k.slice(6));rec(k,[h.i,...a]);return h;}
   if(k==='shaderSource')a[0].src=a[1];
   if(k==='attachShader')(a[0].sh??=[]).push(a[1]);
-  if(k==='linkProgram'){const uniforms=new Set();for(const sh of a[0].sh){for(const m of sh.src.matchAll(/\buniform\s+(?:highp\s+|mediump\s+|lowp\s+)?\w+\s+([\w\s,]+);/g))for(let n of m[1].split(','))uniforms.add(n.trim());}a[0].names=Array.from(uniforms);}
+  if(k==='linkProgram'){const uniforms=new Set();for(const sh of a[0].sh){for(const m of sh.src.matchAll(/\buniform\s+(?:highp\s+|mediump\s+|lowp\s+)?\w+\s+([\w\s,\[\]\d]+);/g))for(let n of m[1].split(','))uniforms.add(n.trim().replace(/\[\d+\]$/,"[0]"));}a[0].names=Array.from(uniforms);}
   if(k==='getUniformLocation')return {loc:a[0].i,s:a[1]};
   if(k==='bufferData'&&typeof a[1]!=='number')a[1]=bin(a[1]);
   if(k==='bufferSubData'){const v=a[2];a[2]=bin(a.length>=5?v.subarray(a[3],a[3]+a[4]):v);a.length=3;}
@@ -48,7 +48,7 @@ const width=Number(process.env.RALLY_WIDTH||1000),height=Number(process.env.RALL
 const sweep=process.env.RALLY_SWEEP==='1',touch=process.env.RALLY_DEVICE==='touch';
 const ctx={console,TextDecoder,URLSearchParams,location:{search:"?mode=world&x="+(process.env.WORLD_X||0)+"&z="+(process.env.WORLD_Z||0)+"&car="+(process.env.RALLY_CAR||"works")},matchMedia:()=>({matches:touch}),innerWidth:width,innerHeight:height,devicePixelRatio:1,addEventListener(){},document:{createElement:()=>({getContext:()=>dummy2d})}};
 vm.createContext(ctx);let cut=src.indexOf('var Cn=');if(cut==-1)throw Error('Renderer boundary changed.');
-vm.runInContext(src.slice(0,cut)+';globalThis.qa={Hs,Sn,Ri,RallyStage,ie,cockpitVariants,parseCockpitVariant,RallyWorld,RallyWorldAssets};})();',ctx);
+vm.runInContext(src.slice(0,cut)+';globalThis.qa={Hs,Sn,Ri,RallyStage,ie,cockpitVariants,parseCockpitVariant,RallyWorld,RallyWorldAssets,RallyWorldWeather};})();',ctx);
 const assets={},base='dist/assets/';
 const aliases=JSON.parse(src.match(/const leaves=(\{[^}]+\});/)?.[1]||'{}');
 for(const file of ctx.qa.Ri){
@@ -239,6 +239,6 @@ if(process.env.RALLY_RENDER_BENCH){
   if(!aims.every(a=>near(a,angle))||!origins.every(a=>near(a,origin)))throw Error("Lamp moved with the camera");
   console.log(mode,JSON.stringify({aim:angle,origin}));
  }
-}else renderer.paint(frame);
+}else if(process.env.WORLD_LAKE_SWEEP==="1"){for(const [i,time,label] of [[0,0,"calm"],[1,315,"rain"]]){game.c.weatherElapsed=time;game.c.weather=ctx.qa.RallyWorldWeather.sample(time,{x:game.c.pose.x,z:game.c.pose.y,world:game.c.world});game.t=1+time;console.log("weather fixture",label,game.c.weather.condition,game.c.weather.rain,game.c.weather.cover);renderer.paint(game.frame(aspect,"chase"));commands.push(["qaLakeFrame",i,label]);}}else renderer.paint(frame);
 fs.closeSync(fd);fs.writeFileSync(out+'.json',JSON.stringify({commands,width:canvas.width,height:canvas.height,eye:frame.eye,d:scene,probeOrigin:frame.probeOrigin||null,car:ctx.qa.RallyStage.sedan.id,stage:assets["course.json"].stage?.id||"fir-pass",aspect,stats:renderer.stats}));
 console.log(commands.length,'actual draw/state commands;',Math.ceil(written/1024/1024),'MiB buffers;',canvas.width,canvas.height);

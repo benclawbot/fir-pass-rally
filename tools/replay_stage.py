@@ -64,6 +64,8 @@ for step,cmd in enumerate(trace['commands']):
   if name=='qaPerfEnd':perf.append(1000*(stamp-perfLast))
   perfLast=stamp
   continue
+ if name=='qaLakeFrame':
+  d,label=aa;pixels=np.empty((H,W,4),'u1');fn['bindFramebuffer'](0x8d40,0);read(0,0,W,H,0x1908,0x1401,pixels.ctypes.data);Image.fromarray(pixels[::-1].copy()).save(f'{prefix}-{label}.png');fn['bindFramebuffer'](0x8d40,fbo);assert geterr()==0;continue
  if name=='qaStageFrame':
   d,label=aa;canvasTex=txref[13];w,h=(W,H) if formats.get(canvasTex)==0x881a else sizes[canvasTex];pixels=np.empty((h,w,4),'u1')
   # The HDR game has already presented a tone-mapped default framebuffer.
@@ -97,6 +99,11 @@ for step,cmd in enumerate(trace['commands']):
    return locs[key]
   return x
  a=[unwrap(x) for x in aa]
+ if name in ('deleteBuffer','deleteVertexArray'):
+  # Moving across world tiles retires the original renderer's VAO/VBO
+  # resources. Replay the genuine native call, not a skipped/mock deletion.
+  resource=U(a[0]);fn_name='DeleteBuffers' if name=='deleteBuffer' else 'DeleteVertexArrays'
+  gf(fn_name,'ip')(1,C.byref(resource));assert geterr()==0;continue
  if name.startswith('create'):
   kind=name[6:];idx=a.pop(0)
   if kind=='Shader':h=gf('CreateShader','u',U)(a[0])
@@ -141,7 +148,7 @@ for step,cmd in enumerate(trace['commands']):
   target,pos,value=a;a=[target,pos,value['n'],binary(value)]
  if name=='drawBuffers':v=np.asarray(a[0],'<u4');a=[len(v),v.ctypes.data]
  if name=='uniformMatrix4fv':v=np.asarray(a[2],'<f4');a=[a[0],1,a[1],v.ctypes.data]
- if name in ('uniform4fv','uniform3fv'):v=np.asarray(a[1],'<f4');a=[a[0],1,v.ctypes.data]
+ if name in ('uniform4fv','uniform3fv'):v=np.asarray(a[1],'<f4');a=[a[0],len(v)//(4 if name=='uniform4fv' else 3),v.ctypes.data]
  fn[name](*a)
  er=geterr()
  if er:raise AssertionError(('native GL error',hex(er),step,name,aa[:2]))
@@ -170,6 +177,6 @@ def save(target,w,h,label,linear=False):
   pixels=np.empty((h,w,4),'u1');read(0,0,w,h,0x1908,0x1401,pixels.ctypes.data);assert geterr()==0
  if w and h:Image.fromarray(pixels[::-1].copy()).save(prefix+'-'+mode+'-'+label+'.png')
 save(0,W,H,'scene')
-for unit,label in [(12,'environment'),(13,'colour'),(16,'cabin')]:
+for unit,label in [(11,'reflection'),(12,'environment'),(13,'colour'),(16,'cabin')]:
  if unit in txref:
   tx=txref[unit];save(fbref[tx],*sizes[tx],label,formats.get(tx)==0x881a)

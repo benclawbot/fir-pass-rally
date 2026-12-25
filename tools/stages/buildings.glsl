@@ -19,7 +19,12 @@
    }else if(tag==23||tag==28){
     // Real rough fieldstone and mortar with subdued, irregular moss in joints.
     vec2 q=uv*vec2(.61,.61);
-    vec3 tile=houseDetail(q,1);
+    // POLYHAVEN_MASONRY_V63: true aged fieldstone, with mortar/AO,
+    // surface pigment still comes from the authored regional building.
+    vec4 phMasonry=houseDetail4(q*.82,tag==28?7:8);
+    vec3 oldStone=houseDetail(q,1),tile=mix(oldStone,phMasonry.rgb,.73);
+    tile.g=clamp(.5+(oldStone.g-.5)*.69+(phMasonry.g-.5)*.94,.04,.96);
+    phMaterialRoughness=phMasonry.a;phMaterialWeight=.61;
     float weather=texture(grit,uv*.52+P.xy*.032).r;
     c=C*(.57+.89*tile.g)*(.84+.24*weather);
     float moss=houseMoss(uv,P,n,tile.g,tag==28?1.:.70);

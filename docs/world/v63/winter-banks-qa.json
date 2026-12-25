@@ -1,0 +1,162 @@
+{
+  "beforeSHA": "efbd98a9648f029cdc2615271325b763e2c9edd6860bbd00a7e6e3c68151c61e",
+  "afterSHA": "dfaeefc01994fd0407c73cf0810e5fa9c488a79abbd46be28602a37cfa6ec465",
+  "pass": true,
+  "notes": "No changed geometry, positions, normals, road/fan/marking weights or tire contact. Cold-region-only per-vertex mask, no extra texture units or vertex bytes.",
+  "snap": [
+    {
+      "id": "pinehaven",
+      "landVertices": 4352,
+      "bankVertices": 802,
+      "peak": 0.9445578468056729,
+      "roadVertices": 4188,
+      "shoulderColorChanges": 2856,
+      "changedNonmaterialChannels": 0,
+      "leaks": 0,
+      "ms": [
+        {
+          "step": 8,
+          "before": 214.3,
+          "after": 194.4
+        },
+        {
+          "step": 32,
+          "before": 1.6,
+          "after": 2.5
+        }
+      ]
+    },
+    {
+      "id": "glacier",
+      "landVertices": 4352,
+      "bankVertices": 994,
+      "peak": 1,
+      "roadVertices": 5428,
+      "shoulderColorChanges": 2568,
+      "changedNonmaterialChannels": 0,
+      "leaks": 0,
+      "ms": [
+        {
+          "step": 8,
+          "before": 171.1,
+          "after": 168.7
+        },
+        {
+          "step": 32,
+          "before": 1.5,
+          "after": 1.4
+        }
+      ]
+    },
+    {
+      "id": "ridge",
+      "landVertices": 4352,
+      "bankVertices": 1228,
+      "peak": 1,
+      "roadVertices": 4236,
+      "shoulderColorChanges": 2112,
+      "changedNonmaterialChannels": 0,
+      "leaks": 0,
+      "ms": [
+        {
+          "step": 8,
+          "before": 429,
+          "after": 445.9
+        },
+        {
+          "step": 32,
+          "before": 1.5,
+          "after": 1.6
+        }
+      ]
+    },
+    {
+      "id": "forest",
+      "landVertices": 4352,
+      "bankVertices": 0,
+      "peak": 0,
+      "roadVertices": 2296,
+      "shoulderColorChanges": 0,
+      "changedNonmaterialChannels": 0,
+      "leaks": 0,
+      "ms": [
+        {
+          "step": 8,
+          "before": 163.5,
+          "after": 169.1
+        },
+        {
+          "step": 32,
+          "before": 2.3,
+          "after": 1.5
+        }
+      ]
+    },
+    {
+      "id": "greenvale",
+      "landVertices": 4352,
+      "bankVertices": 0,
+      "peak": 0,
+      "roadVertices": 2408,
+      "shoulderColorChanges": 0,
+      "changedNonmaterialChannels": 0,
+      "leaks": 0,
+      "ms": [
+        {
+          "step": 8,
+          "before": 222.7,
+          "after": 215.5
+        },
+        {
+          "step": 32,
+          "before": 1.4,
+          "after": 0.9
+        }
+      ]
+    },
+    {
+      "id": "canyon",
+      "landVertices": 4352,
+      "bankVertices": 0,
+      "peak": 0,
+      "roadVertices": 0,
+      "shoulderColorChanges": 0,
+      "changedNonmaterialChannels": 0,
+      "leaks": 0,
+      "ms": [
+        {
+          "step": 8,
+          "before": 183.8,
+          "after": 169.8
+        },
+        {
+          "step": 32,
+          "before": 1.5,
+          "after": 1
+        }
+      ]
+    },
+    {
+      "id": "dunes",
+      "landVertices": 4352,
+      "bankVertices": 0,
+      "peak": 0,
+      "roadVertices": 0,
+      "shoulderColorChanges": 0,
+      "changedNonmaterialChannels": 0,
+      "leaks": 0,
+      "ms": [
+        {
+          "step": 8,
+          "before": 305.7,
+          "after": 309.2
+        },
+        {
+          "step": 32,
+          "before": 2.4,
+          "after": 1.3
+        }
+      ]
+    }
+  ]
+}

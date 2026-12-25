@@ -76,8 +76,22 @@ function proxyAsset(out,asset,o){
  if(o.kind==='house'){const r1=p(lo[0],(lo[1]+hi[1])*.5,hi[2]),r2=p(hi[0],(lo[1]+hi[1])*.5,hi[2]);quad(out,[e,f,r2,r1],[.37,.25,.20],uv,17);quad(out,[j,r1,r2,g],[.37,.25,.20],uv,17);quad(out,[e,r1,j,j],col,uv,17);quad(out,[f,g,r2,r2],col,uv,17);}
  else {const r=p((lo[0]+hi[0])*.5,(lo[1]+hi[1])*.5,hi[2]);for(const q of [[e,f,r,r],[f,g,r,r],[g,j,r,r],[j,e,r,r]])quad(out,q,col,uv,17);}
 }
-function colour(world,x,z){const m=world.biomeMix(x,z);return [m.snow||0,(m.desert||0)+(m.canyon||0),m.forest||0];}
-function biomeUV(world,x,z){const m=world.biomeMix(x,z);return [m.alpine||0,m.canyon||0];}
+function colour(world,x,z,m=world.biomeMix(x,z)){return [m.snow||0,(m.desert||0)+(m.canyon||0),m.forest||0];}
+// WINTER_ROAD_BANK_V63: in cold terrain canyon and roadside snow occupy
+// disjoint signs of the existing secondary UV; no larger mesh or new texture.
+const roadWinterCellsV63=new WeakMap;
+function mayBeWinterRoadV63(world,x,z){const u=Math.floor(x/64),v=Math.floor(z/64),k=u+':'+v;let c=roadWinterCellsV63.get(world);if(!c){c=new Map;roadWinterCellsV63.set(world,c);}if(c.has(k))return c.get(k);const a=world.querySegments(u*64-36,v*64-36,(u+1)*64+36,(v+1)*64+36).some(t=>t.edge.surface==='snow'||t.edge.surface==='ice');if(c.size>=6144)c.delete(c.keys().next().value);c.set(k,a);return a;}
+function biomeUV(world,x,z,m=world.biomeMix(x,z)){const alpine=m.alpine||0,canyon=m.canyon||0,climate=m.snow||0;
+ if(canyon>.015||climate+.96*alpine<.13||!mayBeWinterRoadV63(world,x,z))return [alpine,canyon];
+ const r=world.nearestRoad(x,z,35);if(!r)return [alpine,canyon];
+ const edge=Math.max(0,r.distance-r.width*.5),alt=clamp((r.y-300)/380,0,1),reach=9.5+8.5*alt+5.2*climate;
+ if(edge>reach+3.7)return [alpine,canyon];
+ const blend=world.roadTransition?.(r.edge,r.distanceAlong)?.weights||{[r.surface||r.edge.surface]:1},
+ winter=clamp((blend.snow||0)+.84*(blend.ice||0),0,1);
+ if(winter<.002)return [alpine,canyon];
+ const u=clamp((edge-2.7)/reach,0,1),fall=1-u*u*(3-2*u);
+ const strength=winter*fall*clamp(.30+.43*alpine+.58*climate+.26*alt,0,1);
+ return [alpine,strength>.0002?-strength:canyon];}
 function houses(world){let c=caches.get(world);if(c)return c;const houseTiles=new Map,houses=[];
  function add(s,x,z,a,frontage){const near=world.nearestRoad(x,z,90),clearance=frontage?10.4:12.5;if(near&&near.distance<near.width*.5+clearance)return false;if(world.lakeAt?.(x,z)?.water||world.junctionAt?.(x,z,8)||houses.some(h=>Math.hypot(h.x-x,h.z-z)<16.5))return false;
   const biome=world.biomeAt(x,z),y=world.terrainHeight(x,z),along=[world.terrainHeight(x+4,z),world.terrainHeight(x-4,z),world.terrainHeight(x,z+4),world.terrainHeight(x,z-4)];if(Math.max(...along)-Math.min(...along)>3.1)return false;
@@ -93,24 +107,24 @@ function houses(world){let c=caches.get(world);if(c)return c;const houseTiles=ne
 function assetName(o,assets){const names=Object.keys(assets||{});if(o.kind==='house'){const desert=o.biome==='desert'||o.biome==='canyon';const selected=names.filter(n=>desert?/^desert_(adobe|stepped|oasis|roadside|canyon|terracotta)/.test(n):!n.startsWith('desert_')&&!n.startsWith('prop_'));return selected[o.variant%Math.max(1,selected.length)];}return o.asset;}
 function features(world,ix,iz, assets, options={}){let bucket=featureCaches.get(world);if(!bucket||bucket.assets!==assets){bucket={assets,tiles:new Map};featureCaches.set(world,bucket);}const key=tileKey(ix,iz)+(options.far?':far':':near'),cached=bucket.tiles.get(key);if(cached){bucket.tiles.delete(key);bucket.tiles.set(key,cached);return cached;}let out=[];for(const o of houses(world).houseTiles.get(tileKey(ix,iz))||[]){const n=assetName(o,assets),a=assets[n];out.push({...o,asset:n,bounds:a?.bounds||[[-5,-5,0],[5,5,6]]});}
  const middle=world.biomeAt((ix+.5)*TILE,(iz+.5)*TILE),budget=options.far?36:middle==='forest'?320:middle==='meadow'?100:middle==='alpine'?86:middle==='snow'?60:55;
- for(let k=0;k<budget;k++){const x=(ix+hash(ix,iz,k*3+101))*TILE,z=(iz+hash(ix,iz,k*3+102))*TILE,b=world.biomeAt(x,z);const U=hash(ix,iz,k*3+103);if(world.lakeAt?.(x,z)?.water)continue;const road=world.nearestRoad(x,z,24);if(road&&road.distance<(road.edge?.width||8)*.55+4)continue;if(out.some(o=>o.kind==='house'&&Math.hypot(o.x-x,o.z-z)<10))continue;const grove=clamp(.27+1.12*noise2(x,z,170,95),.15,1.05),density={snow:.23,alpine:.38,forest:.96,meadow:.44,desert:.38,canyon:.34}[b]||.32;if(U>density*(b==='forest'||b==='meadow'||b==='alpine'?grove:1))continue;const scale=.67+hash(ix,iz,k+600)*.92,heading=hash(ix,iz,k+700)*TAU,y=world.terrainHeight(x,z);
+ for(let k=0;k<budget;k++){const x=(ix+hash(ix,iz,k*3+101))*TILE,z=(iz+hash(ix,iz,k*3+102))*TILE,b=world.biomeAt(x,z);const U=hash(ix,iz,k*3+103);if(globalThis.WorldUnderstory?!WorldUnderstory.shoreClear(world,x,z,12):world.lakeAt?.(x,z)?.water)continue;const road=world.nearestRoad(x,z,24);if(road&&road.distance<(road.edge?.width||8)*.55+4)continue;if(out.some(o=>o.kind==='house'&&Math.hypot(o.x-x,o.z-z)<10))continue;const grove=clamp(.27+1.12*noise2(x,z,170,95),.15,1.05),density={snow:.23,alpine:.38,forest:.96,meadow:.44,desert:.38,canyon:.34}[b]||.32;if(U>density*(b==='forest'||b==='meadow'||b==='alpine'?grove:1))continue;const scale=.67+hash(ix,iz,k+600)*.92,heading=hash(ix,iz,k+700)*TAU,y=world.terrainHeight(x,z);
  if(b==='desert'||b==='canyon'){const types=b==='canyon'?['desert_sandstone_boulder','desert_sandstone_tower','desert_dry_scrub']:['desert_saguaro_tall','desert_saguaro_small','desert_agave','desert_dry_scrub','desert_sandstone_boulder'];const a=types[Math.floor(hash(ix,iz,k+800)*types.length)];out.push({x,z,y,kind:a.includes('stone')?'rock':'plant',asset:a,scale,heading,tint:.85+hash(ix,iz,k+900)*.3,r:a.includes('tower')?2:a.includes('boulder')?1:.3});}
- else {const group=b==='snow'?Math.floor(hash(ix,iz,k+800)*3):Math.floor(hash(ix,iz,k+800)*10);out.push({x,z,y,kind:'tree',group,scale,heading,tint:.85+hash(ix,iz,k+900)*.28,r:.34*scale});}}
+ else {const group=b==='snow'?Math.floor(hash(ix,iz,k+800)*3):Math.floor(hash(ix,iz,k+800)*10);out.push({x,z,y,kind:'tree',biome:b,group,scale,heading,tint:.85+hash(ix,iz,k+900)*.28,r:.34*scale});}}
  // Dense roadside trees in actual forest corridors. Every candidate is
  // anchored to a segment ID and stable tile, so collision and rendering
  // never depend on camera position or tile load order.
  if(!options.far&&(middle==='forest'||middle==='meadow'||middle==='alpine'))for(const seg of world.querySegments(ix*TILE-32,iz*TILE-32,(ix+1)*TILE+32,(iz+1)*TILE+32)){
   const e=seg.edge,a=seg.a,b=seg.b,d=Math.hypot(b.x-a.x,b.z-a.z);if(d<.5)continue;const dx=(b.x-a.x)/d,dz=(b.z-a.z)/d,mx=(a.x+b.x)*.5,mz=(a.z+b.z)*.5,biome=world.biomeAt(mx,mz);
   for(const side of [-1,1]){const id=Math.round(a.distance||0),seed=hash(e.id,id,side+190);if(seed>(biome==='forest'?.86:biome==='alpine'?.26:biome==='meadow'?.13:0))continue;
-   const off=e.width*.5+5.8+7.5*hash(e.id,id,side+299),x=mx-side*dz*off,z=mz+side*dx*off;if(Math.floor(x/TILE)!==ix||Math.floor(z/TILE)!==iz||world.lakeAt?.(x,z)?.water||world.junctionAt?.(x,z,4))continue;
+   const off=e.width*.5+5.8+7.5*hash(e.id,id,side+299),x=mx-side*dz*off,z=mz+side*dx*off;if(Math.floor(x/TILE)!==ix||Math.floor(z/TILE)!==iz||(globalThis.WorldUnderstory?!WorldUnderstory.shoreClear(world,x,z,12):world.lakeAt?.(x,z)?.water)||world.junctionAt?.(x,z,4))continue;
    const nr=world.nearestRoad(x,z,45);if(nr&&nr.distance<nr.width*.5+4.1)continue;if(out.some(o=>Math.hypot(o.x-x,o.z-z)<(o.kind==='house'?13:4.2)))continue;
-   const scale=.85+.42*hash(e.id,id,side+600),g=Math.floor(hash(e.id,id,side+829)*10),y=world.terrainHeight(x,z);out.push({x,z,y,kind:'tree',group:g,scale,heading:seed*TAU,tint:.85+.29*hash(e.id,id,side+999),r:.34*scale});
+   const scale=.85+.42*hash(e.id,id,side+600),g=Math.floor(hash(e.id,id,side+829)*10),y=world.terrainHeight(x,z);out.push({x,z,y,kind:'tree',biome,group:g,scale,heading:seed*TAU,tint:.85+.29*hash(e.id,id,side+999),r:.34*scale});
   }
  }
  if(!options.far&&globalThis.WorldProps)for(const v of globalThis.WorldProps.candidates(world,ix,iz,assets,out,houses(world).houses,(w,x,z)=>driveHeight(w,x,z)))out.push(v);
  bucket.tiles.set(key,out);while(bucket.tiles.size>640)bucket.tiles.delete(bucket.tiles.keys().next().value);return out;}
 function colliders(world,x,z,radius=8){const out=[],assets=assetsByWorld.get(world)||{};for(let ix=Math.floor((x-radius)/TILE);ix<=Math.floor((x+radius)/TILE);ix++)for(let iz=Math.floor((z-radius)/TILE);iz<=Math.floor((z+radius)/TILE);iz++)for(const o of features(world,ix,iz,assets))if(Math.hypot(o.x-x,o.z-z)<radius+o.r&&(o.kind!=='plant'))out.push(o);if(globalThis.WorldRoadside)for(const o of globalThis.WorldRoadside.colliders(world,x,z,radius))out.push(o);return out;}
-function makeTerrain(world,ix,iz,step){const out=[],x0=ix*TILE,z0=iz*TILE,N=TILE/step+1,grid=[],coarse=new Map;function h(a,b){const k=tileKey(a,b);if(!coarse.has(k))coarse.set(k,landHeight(world,a,b));return coarse.get(k);}function coarseHeight(x,z){const a=Math.floor(x/COARSE)*COARSE,b=Math.floor(z/COARSE)*COARSE,u=(x-a)/COARSE,v=(z-b)/COARSE,A=h(a,b),B=h(a+COARSE,b),C=h(a+COARSE,b+COARSE),D=h(a,b+COARSE);return u>=v?A+(B-A)*u+(C-B)*v:A+(C-D)*u+(D-A)*v;}for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=x0+i*step,z=z0+j*step,y=landHeight(world,x,z),m=step===STEP?coarseHeight(x,z)-y:0;grid.push({x,z,y,m,c:colour(world,x,z),u:biomeUV(world,x,z)});}
+function makeTerrain(world,ix,iz,step){const out=[],x0=ix*TILE,z0=iz*TILE,N=TILE/step+1,grid=[],coarse=new Map;function h(a,b){const k=tileKey(a,b);if(!coarse.has(k))coarse.set(k,landHeight(world,a,b));return coarse.get(k);}function coarseHeight(x,z){const a=Math.floor(x/COARSE)*COARSE,b=Math.floor(z/COARSE)*COARSE,u=(x-a)/COARSE,v=(z-b)/COARSE,A=h(a,b),B=h(a+COARSE,b),C=h(a+COARSE,b+COARSE),D=h(a,b+COARSE);return u>=v?A+(B-A)*u+(C-B)*v:A+(C-D)*u+(D-A)*v;}for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=x0+i*step,z=z0+j*step,y=landHeight(world,x,z),m=step===STEP?coarseHeight(x,z)-y:0;const climateMixV63=world.biomeMix(x,z);grid.push({x,z,y,m,c:colour(world,x,z,climateMixV63),u:biomeUV(world,x,z,climateMixV63)});}
  for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const v=[grid[j*N+i],grid[j*N+i+1],grid[(j+1)*N+i+1],grid[(j+1)*N+i]];const norms=v.map(p=>{const i=Math.round((p.x-x0)/step),j=Math.round((p.z-z0)/step),l=grid[j*N+Math.max(0,i-1)],r=grid[j*N+Math.min(N-1,i+1)],d=grid[Math.max(0,j-1)*N+i],u=grid[Math.min(N-1,j+1)*N+i],nx=(l.y-r.y)/Math.max(step,r.x-l.x),ny=(d.y-u.y)/Math.max(step,u.z-d.z),n=Math.hypot(nx,ny,1);return[nx/n,ny/n,1/n]});quad(out,v.map(p=>[p.x,p.z,p.y-.065]),v.map(p=>p.c),v.map(p=>p.u),2,v.map(p=>p.m),norms);}
  // The local lake polygon is tessellated in the same grid. Bank cells are
  // refined deterministically; only the water surface uses the fixed level.
@@ -119,20 +133,41 @@ function makeTerrain(world,ix,iz,step){const out=[],x0=ix*TILE,z0=iz*TILE,N=TILE
 const surfaceOrder=['tarmac','wet','gravel','dirt','sand','snow','ice'];
 function roadWeights(world,edge,p){const m=world.roadTransition?.(edge,p.distance||0)?.weights||{[edge.surface]:1};return normalizeWeights(m,edge.surface);}
 function normalizeWeights(m,fallback='tarmac'){const w=surfaceOrder.map(k=>Math.max(0,m?.[k]||0)),sum=w.reduce((a,b)=>a+b,0);if(sum<1e-6){w[Math.max(0,surfaceOrder.indexOf(fallback))]=1;return w;}return w.map(v=>v/sum);}
+const seamNodesByTileV63=new WeakMap;
+function seamNodeTilesV63(world){let map=seamNodesByTileV63.get(world);if(map)return map;map=new Map;const aprons=new Set((world.junctions||[]).map(j=>j.id));for(const n of world.nodes||[]){if(n.links?.length!==2||aprons.has(n.id))continue;const key=tileKey(Math.floor(n.x/TILE),Math.floor(n.z/TILE));if(!map.has(key))map.set(key,[]);map.get(key).push(n);}seamNodesByTileV63.set(world,map);return map;}
 function makeRoad(world,ix,iz){const out=[];out.transition=[];const x0=ix*TILE,z0=iz*TILE;
  const junctions=(world.junctions||[]).filter(j=>j.x>=x0-24&&j.x<=x0+TILE+24&&j.z>=z0-24&&j.z<=z0+TILE+24);
+ // ROAD_SEAMS_V63: preserve original authored terminal cross-sections.
+ // Only a shoulder covered by an actual nearby *different* drivable arm loses
+ // depth priority. A tile-local spatial bin avoids world queries per vertex.
+ const known=world.querySegments(x0-40,z0-40,x0+TILE+40,z0+TILE+40),priorityBins=new Map,bankCache=new Map;
+ const bin=(u,v)=>u+','+v;
+ for(const s of known){const d=(s.edge.width||7)*.5+.32,
+  a=Math.floor((Math.min(s.a.x,s.b.x)-d)/24),b=Math.floor((Math.max(s.a.x,s.b.x)+d)/24),
+  c=Math.floor((Math.min(s.a.z,s.b.z)-d)/24),e=Math.floor((Math.max(s.a.z,s.b.z)+d)/24);
+  for(let i=a;i<=b;i++)for(let j=c;j<=e;j++){const k=bin(i,j),list=priorityBins.get(k);if(list)list.push(s);else priorityBins.set(k,[s]);}}
+ const underDrive=(x,z,edge,p)=>{if(!junctions.some(j=>(j.arms?.length||0)>=3&&Math.hypot(x-j.x,z-j.z)<j.radius+9))return 0;const nearby=priorityBins.get(bin(Math.floor(x/24),Math.floor(z/24)));if(!nearby)return 0;
+  const key=edge.id+';'+Math.round(x*100)+';'+Math.round(z*100),cached=bankCache.get(key);if(cached!==undefined)return cached;
+  let inside=-1;for(const s of nearby){if(s.edge.id===edge.id)continue;const dx=s.b.x-s.a.x,dz=s.b.z-s.a.z,l=dx*dx+dz*dz;if(l<.0001)continue;
+   const t=((x-s.a.x)*dx+(z-s.a.z)*dz)/l;if(t<0||t>1)continue;const h=lerp(s.a.y,s.b.y,t);
+   if(Math.abs(h-p.y)>2.2)continue;const d=(s.edge.width||7)*.5-Math.hypot(x-s.a.x-t*dx,z-s.a.z-t*dz);
+   if(d>inside)inside=d;}
+  let cover=clamp((inside+.12)/.54,0,1);cover=cover*cover*(3-2*cover);
+  // The relief lies under a confirming road; driving and single free roadside
+  // transitions keep their exact original contact and visible heights.
+  const drop=.48*cover;bankCache.set(key,drop);return drop;};
  const fade=p=>{let f=1;for(const j of junctions){const d=Math.hypot(p.x-j.x,p.z-j.z),t=clamp((d-j.radius-1)/9,0,1);f=Math.min(f,t*t*(3-2*t));}return f;}
- for(const seg of world.querySegments(x0-40,z0-40,x0+TILE+40,z0+TILE+40)){
+ for(const seg of known){
   const {edge,a,b}=seg;if(Math.floor((a.x+b.x)/(2*TILE))!==ix||Math.floor((a.z+b.z)/(2*TILE))!==iz)continue;
   const A=edge.points,idx=A.indexOf(a),prev=A[Math.max(0,idx-1)]||a,next=A[Math.min(A.length-1,idx+2)]||b;
   const side=(p,q)=>{const dx=q.x-p.x,dz=q.z-p.z,l=Math.hypot(dx,dz)||1;return[-dz/l,dx/l];},sa=side(prev,b),sb=side(a,next),width=(edge.width||7)*.5,tag=roadTag[edge.surface]||50,shoulder=tag===55||tag===56?58:57,edgeWidth=SHOULDER,lanes=edge.lanes||2,wa=roadWeights(world,edge,a),wb=roadWeights(world,edge,b);
-  const pos=(p,n,d)=>{const x=p.x+n[0]*d,z=p.z+n[1]*d,t=clamp((Math.abs(d)-width)/edgeWidth,0,1);return [x,z,driveHeight(world,x,z)+lerp(.020,.014,t)];},mark=(p)=>edge.major||tag<=51?fade(p):0;
+  const pos=(p,n,d,verge=false)=>{const x=p.x+n[0]*d,z=p.z+n[1]*d,t=clamp((Math.abs(d)-width)/edgeWidth,0,1);return [x,z,driveHeight(world,x,z)+lerp(.020,.014,t)-(verge?underDrive(x,z,edge,p):0)];},mark=(p)=>edge.major||tag<=51?fade(p):0;
   const pointAt=t=>({x:lerp(a.x,b.x,t),z:lerp(a.z,b.z,t),y:lerp(a.y,b.y,t),distance:lerp(a.distance,b.distance,t)}),wm=roadWeights(world,edge,pointAt(.5)),changing=wa.some((v,i)=>Math.abs(v-wb[i])>.001||Math.abs(v-wm[i])>.001),steps=changing?Math.max(1,Math.ceil((b.distance-a.distance)/2.8)):1;
   for(let k=0;k<steps;k++){const u=k/steps,v=(k+1)/steps,p=pointAt(u),q=pointAt(v),s0=[lerp(sa[0],sb[0],u),lerp(sa[1],sb[1],u)],s1=[lerp(sa[0],sb[0],v),lerp(sa[1],sb[1],v)],wp=changing?roadWeights(world,edge,p):wa,wq=changing?roadWeights(world,edge,q):wb;
    const bands=[[-width,0,tag],[0,width,tag]];for(let k=0;k<6;k++){const a=width+edgeWidth*k/6,b=width+edgeWidth*(k+1)/6;bands.push([-b,-a,shoulder],[a,b,shoulder]);}
-   const col=(v,p)=>{const m=world.biomeMix(v[0],v[1]);return [width,(m.desert||0)+(m.canyon||0),m.snow||0];};
+   const col=(v,p)=>{const m=world.biomeMix(v[0],v[1]),pw=p===q?wq:wp,s=(pw[5]||0)+.84*(pw[6]||0),cold=clamp((m.snow||0)+.91*(m.alpine||0),0,1),alt=clamp((p.y-300)/380,0,1);return [width,(m.desert||0)+(m.canyon||0),Math.max(m.snow||0,s*(.42+.32*cold+.095*alt)*clamp((cold-.07)/.25,0,1))];};
    for(const [l,r,t] of bands){
-    const pts=[pos(p,s0,l),pos(q,s1,l),pos(q,s1,r),pos(p,s0,r)];const colours=t===shoulder?[col(pts[0],p),col(pts[1],q),col(pts[2],q),col(pts[3],p)]:[[width,lanes,mark(p)],[width,lanes,mark(q)],[width,lanes,mark(q)],[width,lanes,mark(p)]];quad(out,pts,colours,[[l/width,p.distance],[l/width,q.distance],[r/width,q.distance],[r/width,p.distance]],t,pts.map(p=>lattice(world,p[0],p[1],COARSE)+.26-p[2]));out.transition.push(...wp,...wq,...wq,...wp);
+    const verge=t===shoulder,pts=[pos(p,s0,l,verge),pos(q,s1,l,verge),pos(q,s1,r,verge),pos(p,s0,r,verge)];const colours=t===shoulder?[col(pts[0],p),col(pts[1],q),col(pts[2],q),col(pts[3],p)]:[[width,lanes,mark(p)],[width,lanes,mark(q)],[width,lanes,mark(q)],[width,lanes,mark(p)]];quad(out,pts,colours,[[l/width,p.distance],[l/width,q.distance],[r/width,q.distance],[r/width,p.distance]],t,pts.map(p=>lattice(world,p[0],p[1],COARSE)+.26-p[2]));out.transition.push(...wp,...wq,...wq,...wp);
    }
   }
  }
@@ -153,12 +188,47 @@ function makeRoad(world,ix,iz){const out=[];out.transition=[];const x0=ix*TILE,z
    }
   }
  }
+ // ROAD_SEAM_BRIDGE_V63: ordinary through-nodes have no apron. Keep both
+ // ORIGINAL source ribbons and bridge their real end cross-sections. A wider
+ // arm can sit lower at its corners even when the centre/tangents match.
+ // A short overlap slopes the join: no hidden gap, vertical face or new route.
+ for(const node of seamNodeTilesV63(world).get(tileKey(ix,iz))||[]){
+  const arm=(id)=>{const e=world.edges[id],first=e.a===node.id,pts=e.points,base=first?pts[0]:pts[pts.length-1],
+   next=first?pts[1]:pts[pts.length-2],next2=first?pts[2]||next:pts[pts.length-3]||next,
+   ux=next.x-base.x,uz=next.z-base.z,len=Math.hypot(ux,uz)||1,d=Math.min(.83,len*.40),
+   dx=ux/len,dz=uz/len,t=d/len,n0=[-dz,dx],span=Math.hypot(next2.x-base.x,next2.z-base.z)||len,
+   n1=[-(next2.z-base.z)/span,(next2.x-base.x)/span],w=e.width*.5,
+   station=first?d:e.length-d,wm=normalizeWeights(world.roadTransition?.(e,station)?.weights,e.surface);
+   return {e,first,base,next,d,t,dx,dz,n0,n1,w,wm,station};},
+   A=arm(node.links[0]),B=arm(node.links[1]),flip=A.n0[0]*B.n0[0]+A.n0[1]*B.n0[1]>=0?1:-1;
+  if(A.dx*B.dx+A.dz*B.dz>-.90)continue; // acute/degenerate turns already use real aprons
+  const at=(a,frac,shoulder,side,flip)=>{const offset=(a.w*frac+shoulder)*side*flip,l=Math.abs(offset),t=a.t,q=a.base,p=a.next,sgn=offset<0?-1:1;
+   // Match the physical endpoints of the ACTUAL triangles. For the drivable
+   // halves the GPU interpolates centre-to-edge (not re-queried point height).
+   const section=(s,n)=>{const v=(off)=>{const k=clamp((Math.abs(off)-a.w)/SHOULDER,0,1);return driveHeight(world,s.x+n[0]*off,s.z+n[1]*off)+lerp(.020,.014,k);};
+    if(l<=a.w+.000001)return lerp(v(0),v(sgn*a.w),clamp(l/a.w,0,1));
+    const k=clamp((l-a.w)/(SHOULDER/6),0,6),low=Math.floor(k),high=Math.min(6,low+1);return lerp(v(sgn*(a.w+low*SHOULDER/6)),v(sgn*(a.w+high*SHOULDER/6)),k-low);};
+   return [lerp(q.x+a.n0[0]*offset,p.x+a.n1[0]*offset,t),lerp(q.z+a.n0[1]*offset,p.z+a.n1[1]*offset,t),lerp(section(q,a.n0),section(p,a.n1),t)-.006];};
+  const tag=roadTag[A.e.width>=B.e.width?A.e.surface:B.e.surface]||50,cl=world.biomeMix(node.x,node.z),cold=cl.snow||0,arid=(cl.desert||0)+(cl.canyon||0);
+  for(const side of [-1,1]){
+   let prev=[0,0];
+   for(const end of [[.50,0],[1,0],...[1,2,3,4,5,6].map(i=>[1,i*SHOULDER/6])]){
+    const verge=end[1]>0,ts=verge?(tag===55||tag===56?58:57):tag,
+     loA=at(A,...prev,side,1),hiA=at(A,...end,side,1),loB=at(B,...prev,side,flip),hiB=at(B,...end,side,flip),
+     pts=[loA,loB,hiB,hiA],uv=[[side*(prev[0]+prev[1]/A.w),0],[side*(prev[0]+prev[1]/B.w),A.d+B.d],[side*(end[0]+end[1]/B.w),A.d+B.d],[side*(end[0]+end[1]/A.w),0]],
+     cols=verge?[[A.w,arid,cold],[B.w,arid,cold],[B.w,arid,cold],[A.w,arid,cold]]:[[-A.w,0,0],[-B.w,0,0],[-B.w,0,0],[-A.w,0,0]],
+     weights=[A.wm,B.wm,B.wm,A.wm];
+    if(normal(pts[0],pts[1],pts[2])[2]<0){pts.reverse();uv.reverse();cols.reverse();weights.reverse();}
+    quad(out,pts,cols,uv,ts,pts.map(p=>lattice(world,p[0],p[1],COARSE)+.25-p[2]));for(const wt of weights)out.transition.push(...wt);prev=end;
+   }
+  }
+ }
  return out;}
 function makeMesh(gl,data){if(!data.length)return null;let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<data.length;i+=13)for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],data[i+j]-(j===2?Math.abs(data[i+12]):0));hi[j]=Math.max(hi[j],data[i+j]+(j===2?Math.abs(data[i+12]):0));}const vao=gl.createVertexArray(),vbo=gl.createBuffer(),ibo=gl.createBuffer(),weighted=data.transition?.length===data.length/13*7,stride=weighted?20:13,verts=new Float32Array(data.length/13*stride),n=data.length/52,indices=new Uint32Array(n*6);
  if(weighted){for(let i=0;i<data.length/13;i++){for(let j=0;j<13;j++)verts[i*stride+j]=data[i*13+j];for(let j=0;j<7;j++)verts[i*stride+13+j]=data.transition[i*7+j];}}else verts.set(data);for(let i=0;i<n;i++)indices.set([i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3],i*6);gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,verts,gl.STATIC_DRAW);let off=0;for(const [i,len] of (weighted?[3,3,2,3,1,1,4,3]:[3,3,2,3,1,1]).entries()){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,len,gl.FLOAT,false,stride*4,off);off+=len*4;}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);return{vao,vbo,ibo,count:indices.length,bytes:verts.byteLength+indices.byteLength,quads:n,bounds:[0,0,...lo,...hi]};}
 function create(gl,world,loaded,params={}){const assets=loaded['world.assets']||loaded['world-assets.json']||loaded.worldAssets||{};assetsByWorld.set(world,assets);const small=params.small,tiles=new Map,plantBuffer=gl.createBuffer(),stats={tiles:0,quads:0,bytes:0,draws:0},farRadius=4100,nearRadius=small?650:850;let frame=null,cx=0,cz=0,tick=0;
  function drop(m){if(!m)return;gl.deleteBuffer(m.vbo);gl.deleteBuffer(m.ibo);gl.deleteVertexArray(m.vao);}
- function load(ix,iz,detail){const key=tileKey(ix,iz),dist=Math.hypot((ix+.5)*TILE-cx,(iz+.5)*TILE-cz);let tile=tiles.get(key),full=dist<(tile?.full?1750:1450),fine=dist<(tile?.fine?820:630),flora=dist<(tile?.flora?(small?1960:2370):(small?1720:2120));if(!tile){tile={ix,iz,stamp:tick,step:detail,terrain:makeMesh(gl,makeTerrain(world,ix,iz,detail)),road:makeMesh(gl,makeRoad(world,ix,iz)),features:features(world,ix,iz,assets,{far:!flora}),flora};tiles.set(key,tile);}else if(tile.step!==detail){drop(tile.terrain);tile.terrain=makeMesh(gl,makeTerrain(world,ix,iz,detail));tile.step=detail;}if(tile.flora!==flora){tile.features=features(world,ix,iz,assets,{far:!flora});tile.flora=flora;tile.full=undefined;}if(tile.full!==full||tile.fine!==fine){drop(tile.objects);const o=[];for(const el of tile.features)if(el.asset){if((el.kind==='house'?full:fine))flattenAsset(o,assets[el.asset],el);else if(el.kind==='house'||el.asset==='desert_sandstone_tower')proxyAsset(o,assets[el.asset],el);}if(fine&&globalThis.WorldVerge)for(const v of globalThis.WorldVerge.geometry(world,ix,iz,(w,x,z)=>driveHeight(w,x,z),{small}))o.push(v);if(full&&globalThis.WorldRoadside)for(const v of globalThis.WorldRoadside.geometry(world,ix,iz,(w,x,z)=>driveHeight(w,x,z),{small}))o.push(v);if(fine&&globalThis.WorldProps)for(const v of globalThis.WorldProps.accessGeometry(world,ix,iz,houses(world).houses,(w,x,z)=>driveHeight(w,x,z)))o.push(v);tile.objects=makeMesh(gl,o);tile.full=full;tile.fine=fine;}tile.stamp=tick;return tile;}
+ function load(ix,iz,detail){const key=tileKey(ix,iz),dist=Math.hypot((ix+.5)*TILE-cx,(iz+.5)*TILE-cz);let tile=tiles.get(key),full=dist<(tile?.full?1750:1450),fine=dist<(tile?.fine?820:630),flora=dist<(tile?.flora?(small?1960:2370):(small?1720:2120));if(!tile){tile={ix,iz,stamp:tick,step:detail,terrain:makeMesh(gl,makeTerrain(world,ix,iz,detail)),road:makeMesh(gl,makeRoad(world,ix,iz)),features:features(world,ix,iz,assets,{far:!flora}),flora};tiles.set(key,tile);}else if(tile.step!==detail){drop(tile.terrain);tile.terrain=makeMesh(gl,makeTerrain(world,ix,iz,detail));tile.step=detail;}if(tile.flora!==flora){tile.features=features(world,ix,iz,assets,{far:!flora});tile.flora=flora;tile.full=undefined;}if(tile.full!==full||tile.fine!==fine){drop(tile.objects);const o=[];for(const el of tile.features)if(el.asset){if((el.kind==='house'?full:fine))flattenAsset(o,assets[el.asset],el);else if(el.kind==='house'||el.asset==='desert_sandstone_tower')proxyAsset(o,assets[el.asset],el);}if(fine&&globalThis.WorldVerge)for(const v of globalThis.WorldVerge.geometry(world,ix,iz,(w,x,z)=>driveHeight(w,x,z),{small,stageUnderstory:!!globalThis.WorldUnderstory}))o.push(v);if(full&&globalThis.WorldRoadside)for(const v of globalThis.WorldRoadside.geometry(world,ix,iz,(w,x,z)=>driveHeight(w,x,z),{small}))o.push(v);if(fine&&globalThis.WorldProps)for(const v of globalThis.WorldProps.accessGeometry(world,ix,iz,houses(world).houses,(w,x,z)=>driveHeight(w,x,z)))o.push(v);tile.objects=makeMesh(gl,o);tile.full=full;tile.fine=fine;}tile.stamp=tick;return tile;}
  let pending=[];
  function prepare(f){frame=f;cx=f.probeWorldOrigin?.[0]??f.eye[0];cz=f.probeWorldOrigin?.[1]??f.eye[1];const ix=Math.floor(cx/TILE),iz=Math.floor(cz/TILE),residentRadius=farRadius+370,span=Math.ceil(residentRadius/TILE),changed=!tick||ix!==prepare.ix||iz!==prepare.iz;
  if(changed){prepare.ix=ix;prepare.iz=iz;tick++;
@@ -172,7 +242,51 @@ function create(gl,world,loaded,params={}){const assets=loaded['world.assets']||
  function bind(program,matrix,pass){gl.useProgram(program.p);if(program.u.vp)gl.uniformMatrix4fv(program.u.vp,false,matrix);if(program.u.passKind)gl.uniform1i(program.u.passKind,pass);if(program.u.worldOrigin)gl.uniform4f(program.u.worldOrigin,cx,cz,0,0);}
  function visible(t,matrix,pass){const x=(t.ix+.5)*TILE,z=(t.iz+.5)*TILE,d=Math.hypot(x-cx,z-cz);if(pass===3)return d<440;if(pass===1||pass===2)return d<1100;return d<farRadius+TILE;}
  function draw(program,matrix,pass){bind(program,matrix,pass);stats.draws=0;const stage=typeof RallyStage!=='undefined'?RallyStage:null,planes=stage?.landscapePlanes(matrix,new Float64Array(24),5);for(const t of tiles.values()){if(!visible(t,matrix,pass))continue;for(const m of [t.terrain,t.road,t.objects])if(m&&(!planes||stage.insideLandscape(m.bounds,planes))){gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0);stats.draws++;}}}
- function drawPlants(mesh,card,matrix,pass,f,cfg){const groups=Array.from({length:10},()=>[]),cards=[],vergeCards=[],stage=typeof RallyStage!=='undefined'?RallyStage:null,planes=stage?.landscapePlanes(matrix,new Float64Array(24),8);for(const t of tiles.values()){if(!visible(t,matrix,pass))continue;for(const p of t.features){if(p.kind!=='tree'||planes&&!stage.insidePlant(planes,p.x,p.z,p.y,10,1,28))continue;const d=Math.hypot(p.x-cx,p.z-cz),a=p.heading,s=p.scale,data=[p.x,p.z,p.y,0,s*Math.cos(a),s*Math.sin(a),s,1,p.tint,p.tint,p.tint,1];if(d<120&&pass!==1||pass===3&&d<190){groups[p.group].push(...data);}else if(card&&d<(small?1480:1860)){const c=cfg.cardMeta[p.group];if(c)cards.push(...data,c[0],c[1],c[2],p.group+.25);}}}
+ // All foliage still uses the original WRC shaders, atlases and botanical meshes.
+ const plantStreams={groups:Array.from({length:19},()=>[]),crowns:[],brush:[],blades:[],cpu:new Float32Array(32768),allocation:0};
+ function drawPlants(mesh,card,matrix,pass,f,cfg){const groups=plantStreams.groups,cards=plantStreams.crowns,shrubs=plantStreams.brush,vergeCards=plantStreams.blades;for(const g of groups)g.length=0;cards.length=shrubs.length=vergeCards.length=0;
+ const stage=typeof RallyStage!=='undefined'?RallyStage:null,planes=stage?.landscapePlanes(matrix,new Float64Array(24),6),eco=globalThis.WorldUnderstory;let warmed=0;
+ const ease=v=>{v=clamp(v,0,1);return v*v*(3.-2.*v);};
+ for(const t of tiles.values()){
+  const tx=(t.ix+.5)*TILE,tz=(t.iz+.5)*TILE,td=Math.hypot(tx-cx,tz-cz);
+  // Hysteresis bounds CPU memory while preserving prefetched patches through a turn.
+  if(t.floraPatch&&td>(small?790:1010))t.floraPatch=null;
+  if(!visible(t,matrix,pass)||td>(pass===3?380:small?1680:2070))continue;
+  for(const p of t.features){
+   if(p.kind!=='tree'||planes&&!stage.insidePlant(planes,p.x,p.z,p.y,12,2,35))continue;
+   const d=Math.hypot(p.x-cx,p.z-cz);if(d>(pass===3?190:small?1480:1860))continue;
+   const base=d<250?p.y+((p.rootTerrain??=lattice(world,p.x,p.z)-.055)-p.y)*ease((250.-d)/68.):p.y;
+   const crown=eco?(p.crown??=eco.canopy(p,p.biome)):null,g=crown?.group??p.group,a=p.heading,s=p.scale,wide=s*(crown?.width??1),high=s*(crown?.height??1),tint=p.tint*(crown?.tint??1),data=[p.x,p.z,base,0,wide*Math.cos(a),wide*Math.sin(a),high,1,tint,tint,tint,1];
+   const model=pass===3?1:pass===1?0:1-ease((d-(small?71:90))/(small?69:84));
+   if(model>.02){data[11]=model;groups[g].push(...data);}
+   if(card&&model<.98){const c=cfg.cardMeta[g];if(c){const cover=(1-model)*(pass===0?ease(((small?1480:1860)-d)/(small?170:200)):1);if(cover>.025){data[11]=1;cards.push(...data,c[0],c[1],c[2],g+.25*cover);}}}
+  }
+  const eligible=(pass===3?155:pass===1||pass===2?300:small?405:565)+.708*TILE;
+  if(!eco||td>eligible+(pass===0?78:0))continue;
+  // At 200 km/h the extra 78m is ~1.4 s of range. Warm one not-yet-
+  // visible cell per pass instead of stalling to fill the full outer ring.
+  if(td>eligible&&!t.floraPatch&&warmed++>0)continue;
+  const p=t.floraPatch??=eco.build(world,t.ix,t.iz,(w,x,z,ed)=>ed<SHOULDER?driveHeight(w,x,z):lattice(w,x,z),{small,obstacles:t.features});
+  for(const bin of p.bins){
+   const dx=bin.x-cx,dz=bin.z-cz,bd=Math.hypot(dx,dz);
+   if(bd>(pass===3?115:pass===1||pass===2?205:small?405:565)+23||
+     planes&&!stage.insidePlant(planes,bin.x,bin.z,bin.lo,26,2,bin.hi-bin.lo+2))continue;
+   for(const o of bin.rows){
+    if(!card&&(!o.mesh||o.kind!==0)||pass===3&&!o.mesh)continue;
+    const d2=(o.x-cx)**2+(o.z-cz)**2,r=pass===3?108:pass===1||pass===2?Math.min(200,o.maxRange):o.maxRange;
+    if(d2>=r*r)continue;const d=Math.sqrt(d2);
+    if(planes&&!stage.insidePlant(planes,o.x,o.z,o.y,o.w*(o.kind===1?6:2),o.h*.5,o.h*(o.kind===1?20:o.kind===0?3:1.7)))continue;
+    const cov=ease((r-d)/(r*.28));if(cov<.036)continue;
+    if(o.kind===2){
+     if(!card)continue;vergeCards.push(o.x,o.z,o.y,0,o.cs,o.sn,o.h,o.phase,o.r,o.v,o.b,o.g-19,1,1,0,19+.25*cov);continue;
+    }
+    const g=o.g,c=cfg.cardMeta[g];
+    const model=o.kind===0&&o.mesh&&pass!==1?(pass===3?1:1-ease((d-r*.58)/(r*.18))):0;
+    if(model>.02)groups[g].push(o.x,o.z,o.y,0,o.cs,o.sn,o.h,o.phase,o.r,o.v,o.b,model*cov);
+    if(card&&c&&1-model>.025)(o.kind===1?cards:shrubs).push(o.x,o.z,o.y,0,o.cs,o.sn,o.h,o.phase,o.r,o.v,o.b,1,c[0],c[1],c[2],g+.25*cov*(1-model));
+   }
+  }
+ }
  // Reuse the established WRC scan-based ground-cover card shader. The
  // world uses its own deterministic verge placement and a separate 4-vertex
  // strip draw, rather than submitting cards as multi-panel tree crowns.
@@ -181,16 +295,31 @@ function create(gl,world,loaded,params={}){const assets=loaded['world.assets']||
    const source=t.vergeCards??=(globalThis.WorldVerge.cards(world,t.ix,t.iz,(w,x,z)=>driveHeight(w,x,z),{small}));
    for(let i=0;i<source.length;i+=16){const x=source[i],z=source[i+1],y=source[i+2],d=Math.hypot(x-cx,z-cz);
     if(d>=far||planes&&!stage.insidePlant(planes,x,z,y,2,0,2))continue;let fade=1-clamp((d-near)/(far-near),0,1);fade=fade*fade*(3-2*fade);
-    const row=source.slice(i,i+16);const scale=.26+.74*fade;row[4]*=scale;row[5]*=scale;row[6]*=scale;vergeCards.push(...row);
+    if(fade<.035)continue;
+    vergeCards.push(x,z,y,source[i+3],source[i+4],source[i+5],source[i+6],source[i+7],source[i+8],source[i+9],source[i+10],source[i+11],1,1,0,19+.25*fade);
    }
   }
  }
- const attributes=(n,stride)=>{for(let k=0;k<n;k++){gl.enableVertexAttribArray(5+k);gl.vertexAttribPointer(5+k,4,gl.FLOAT,false,stride,k*16);gl.vertexAttribDivisor(5+k,1);}};
- if(card&&cards.length){bind(card,matrix,pass);gl.bindVertexArray(cfg.cardVAO);gl.bindBuffer(gl.ARRAY_BUFFER,plantBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(cards),gl.DYNAMIC_DRAW);attributes(4,64);gl.drawArraysInstanced(gl.TRIANGLES,0,pass===0?(small?36:48):24,cards.length/16);}
- if(card&&vergeCards.length){bind(card,matrix,pass);gl.bindVertexArray(cfg.cardVAO);gl.bindBuffer(gl.ARRAY_BUFFER,plantBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vergeCards),gl.DYNAMIC_DRAW);attributes(4,64);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,vergeCards.length/16);}
- bind(mesh,matrix,pass);gl.bindVertexArray(cfg.plantVAO);gl.bindBuffer(gl.ARRAY_BUFFER,plantBuffer);for(let i=0;i<groups.length;i++){if(!groups[i].length)continue;const meta=cfg.plantMeta[i];if(!meta)continue;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(groups[i]),gl.DYNAMIC_DRAW);attributes(3,48);gl.drawArraysInstanced(gl.TRIANGLES,meta[0],meta[1],groups[i].length/12);}}
+ // Aggregate visible instance rows into one VBO upload per render pass.
+ // Species/LODs share geometry: no per-stem draw calls, buffers or textures.
+ const streams=[cards,shrubs,vergeCards,...groups],floatCount=streams.reduce((n,a)=>n+a.length,0);
+ if(!floatCount)return;
+ let cpu=plantStreams.cpu;if(cpu.length<floatCount){let n=cpu.length;while(n<floatCount)n*=2;cpu=plantStreams.cpu=new Float32Array(n);}
+ let at=0;const offsets=[];for(const a of streams){offsets.push(at*4);if(a.length)cpu.set(a,at);at+=a.length;}
+ gl.bindBuffer(gl.ARRAY_BUFFER,plantBuffer);if(plantStreams.allocation<cpu.byteLength){gl.bufferData(gl.ARRAY_BUFFER,cpu.byteLength,gl.DYNAMIC_DRAW);plantStreams.allocation=cpu.byteLength;}
+ gl.bufferSubData(gl.ARRAY_BUFFER,0,cpu,0,floatCount);
+ const attributes=(n,stride,base)=>{for(let k=0;k<n;k++){gl.enableVertexAttribArray(5+k);gl.vertexAttribPointer(5+k,4,gl.FLOAT,false,stride,base+k*16);gl.vertexAttribDivisor(5+k,1);}};
+ let drawCount=0;
+ if(card&&(cards.length||shrubs.length||vergeCards.length)){
+  bind(card,matrix,pass);gl.bindVertexArray(cfg.cardVAO);gl.bindBuffer(gl.ARRAY_BUFFER,plantBuffer);
+  for(let i=0;i<3;i++){const a=streams[i];if(!a.length)continue;attributes(4,64,offsets[i]);gl.drawArraysInstanced(i===0?gl.TRIANGLES:gl.TRIANGLE_STRIP,0,i===0?(pass===0?(small?36:48):24):i===1?10:4,a.length/16);drawCount++;}
+ }
+ bind(mesh,matrix,pass);gl.bindVertexArray(cfg.plantVAO);gl.bindBuffer(gl.ARRAY_BUFFER,plantBuffer);
+ for(let i=0;i<groups.length;i++){const a=groups[i],m=cfg.plantMeta[i];if(!a.length||!m)continue;attributes(3,48,offsets[i+3]);gl.drawArraysInstanced(gl.TRIANGLES,m[0],m[1],a.length/12);drawCount++;}
+ (stats.vegetation??={})[pass]={draws:drawCount,crownInstances:cards.length/16,brushInstances:shrubs.length/16,bladeInstances:vergeCards.length/16,meshInstances:groups.reduce((n,g)=>n+g.length/12,0),streamBytes:floatCount*4};
+ }
  return{prepare,draw,drawPlants,stats,colliders:(x,z,r)=>colliders(world,x,z,r)};}
-function vertexShader(src){if(!src.includes('layout(location=4) in float surface;')||src.includes('layout(location=5)')||!src.includes('P=point;N=norm;'))return src;return src.replace('layout(location=4) in float surface;','layout(location=4) in float surface;\nlayout(location=5) in float coarseDelta;layout(location=6) in vec4 roadA;layout(location=7) in vec3 roadB;out vec4 worldRoadA;out vec3 worldRoadB;uniform vec4 worldOrigin;').replace('P=point;N=norm;','P=point;N=norm;worldRoadA=roadA;worldRoadB=roadB;P.z+=coarseDelta*smoothstep(385.,540.,length(P.xy-worldOrigin.xy));');}
+function vertexShader(src){if(globalThis.WorldUnderstory)src=WorldUnderstory.meshVertex(src);if(!src.includes('layout(location=4) in float surface;')||src.includes('layout(location=5)')||!src.includes('P=point;N=norm;'))return src;return src.replace('layout(location=4) in float surface;','layout(location=4) in float surface;\nlayout(location=5) in float coarseDelta;layout(location=6) in vec4 roadA;layout(location=7) in vec3 roadB;out vec4 worldRoadA;out vec3 worldRoadB;uniform vec4 worldOrigin;').replace('P=point;N=norm;','P=point;N=norm;worldRoadA=roadA;worldRoadB=roadB;P.z+=coarseDelta*smoothstep(385.,540.,length(P.xy-worldOrigin.xy));');}
 // Original WRC colour and light shaders remain untouched; only these world
 // material branches are replaced. The atlas occupies the existing roadScan
 // texture unit, not an additional unit on mobile GPUs.
@@ -213,6 +342,67 @@ float worldHash(vec2 p){vec3 p3=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));p3+=d
 float worldNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(worldHash(i),worldHash(i+vec2(1,0)),f.x),mix(worldHash(i+vec2(0,1)),worldHash(i+1.),f.x),f.y);}
 float worldFractal(vec2 p){return .54*worldNoise(p)+.29*worldNoise(p*2.03+15.)+.17*worldNoise(p*4.11+31.);}
 vec3 worldRelief(vec3 n,vec3 p,float h,float w){vec3 dx=dFdx(p),dy=dFdy(p),r1=cross(dy,n),r2=cross(n,dx);float det=dot(dx,r1);vec3 g=sign(det)*(dFdx(h)*r1+dFdy(h)*r2)/max(abs(det),.00045);return normalize(n-clamp(g,vec3(-.48),vec3(.48))*w);}
+// LAND_SURFACE_V63: the scan numbers match the existing WRC source atlas.
+// Colour scans: snow 03 (5), aerial grass/rock (6), leaf litter (7), arid
+// ground (8), stone (9), shingle (12). Packed scans 2/4/10/13 use G relief
+// only: their normal channels must never be interpreted as surface colour.
+// Runtime layer state consumed by the existing WRC direct and ambient lights.
+// Roughness is authored per material; normal and diffuse/AO data are measured.
+float landRoughness=.87,landCavity=1.,landWetness=0.,landSeal=.45;
+vec2 landTangentSlope(vec3 triplet){return clamp((triplet.rb-.5)*2.,vec2(-.60),vec2(.60));}
+vec3 landNormal(vec3 n,vec2 slope,float strength){
+ vec3 t=normalize(vec3(n.z,0.,-n.x)+vec3(1e-6));vec3 b=normalize(cross(n,t));
+ return normalize(n+(t*slope.x+b*slope.y)*strength);
+}
+vec3 landResponse(vec3 encoded,vec3 n,vec3 v,float visibility){
+ // Isotropic GGX NDF, correlated Smith masking and Schlick dielectric
+ // Fresnel. The diffuse stage returns sqrt(linear); combine in linear light.
+ float wet=clamp(landWetness*landSeal,0.,1.);
+ float r=clamp(mix(landRoughness,max(.25,landRoughness*.59),wet),.25,.97);
+ float nv=clamp(dot(n,v),.007,1.),nl=max(0.,dot(n,sunlight));
+ vec3 halfVec=normalize(sunlight+v+vec3(.00001));float nh=max(0.,dot(n,halfVec)),vh=max(0.,dot(v,halfVec));
+ float a=r*r,a2=a*a,den=nh*nh*(a2-1.)+1.;
+ float distribution=a2/(3.141593*den*den);
+ float smith=.5/max(.015,nl*sqrt(nv*nv*(1.-a2)+a2)+nv*sqrt(nl*nl*(1.-a2)+a2));
+ float f0=mix(.029,.020,wet),fres=f0+(1.-f0)*pow(1.-vh,5.);
+ float skyF=f0+(max(1.-r,f0)-f0)*pow(1.-nv,5.);
+ vec3 highlight=keyLight*(distribution*smith*fres*nl*visibility);
+ vec3 bounce=ambientLight*skyF*(.064+.13*(1.-r))*landCavity;
+ vec3 linear=encoded*encoded*(1.-f0*.49)+min(highlight,vec3(.19+.17*(1.-r)))+bounce;
+ return sqrt(max(vec3(0.),linear));
+}
+const mat2 landTurn=mat2(.782,.623,-.623,.782);
+const mat2 landCross=mat2(.457,-.890,.890,.457);
+float landLuma(vec3 c){return dot(c,vec3(.299,.587,.114));}
+float landCover(float x,float lo,float hi,float aa){
+ return smoothstep(lo-aa,hi+aa,x);
+}
+// A continuous, aperiodic, world-space field at three geological scales.
+// Shortest scale is pixel-filtered. No camera-dependent random or tile ID.
+vec4 landFields(vec2 q,vec2 warp,float footprint){
+ vec2 r=landTurn*(q+warp*65.);
+ float broad=worldNoise(r*.0057+vec2(16.3,-4.8));
+ float groups=worldNoise(landCross*r*.0211+vec2(-28.7,18.4));
+ float patches=worldNoise(landTurn*r*.061+vec2(9.2,13.1));
+ float local=worldNoise(landCross*q*.195+warp*1.3-19.6);
+ local=mix(local,.5,smoothstep(.64,3.8,footprint));
+ return vec4(broad,groups,patches,local);
+}
+
+// Dynamic snow is not a uniform RGB glaze. Wind strips steep/exposed faces,
+// leaves underlying dark aggregate readable, and settles in the low areas.
+vec3 landDepositedSnow(vec3 base,vec3 normal,vec3 position,float cover,float already){
+ vec2 p=position.xy;
+ float broad=worldNoise(landTurn*p*.023+vec2(1.27,-9.3));
+ float narrow=worldNoise(landCross*p*vec2(.025,.097)+vec2(broad,-broad));
+ float slope=length(normal.xy)/max(.24,abs(normal.z));
+ float windward=dot(normal.xy,vec2(.90,-.44));
+ float site=clamp(.38+.30*broad+.27*narrow-.52*slope-.32*windward,0.,1.);
+ float amount=smoothstep(.04,.82,cover)*(1.-.58*already)*smoothstep(.16,.66,site+.26*cover);
+ float luminance=landLuma(base),speck=landLuma(worldScan(p*.282+vec2(.31*broad,.37*narrow),5));
+ vec3 snow=mix(vec3(.686,.771,.833),vec3(.929,.962,.974),clamp(.25+.48*site+.55*(speck-.60),0.,1.));
+ return mix(base,snow*(.88+.20*luminance),amount*.85);
+}
 vec4 worldRoadLayer(int code,vec2 q,vec2 route,vec2 warp,float variation,float edge,float unit,float rut,float stripe,float meso,float micro,bool verge,vec3 fine,vec3 mineral,float apron){
  bool paved=code<=1,snowPacked=code>=5;
  int i=code<=1?0:code==2?1:code==3?10:code==4?2:4;
@@ -246,65 +436,248 @@ vec4 worldRoadLayer(int code,vec2 q,vec2 route,vec2 warp,float variation,float e
   c*=1.-.22*rut-.14*stripe;
   c=mix(c,mineral*(code==4?vec3(1.3,1.10,.83):vec3(1.10,1.04,.91)),loose*.52);
  }
+// ROAD_FACIES_V63: irregular resurfacing and driven wheel pairs in physical
+// metres. The WRC scan's G already contains AO-weighted measured diffuse;
+// do not use packed normal R/B as a colour. No generated marks in junctions.
+float laneHalf=max(3.,abs(C.r)),wander=.14*(variation-.5)+.095*(chips.g-.5);
+float fromLane=abs(abs(route.x)-.50*laneHalf-wander);
+float wheel=(1.-smoothstep(.14,.59+unit*.18,abs(fromLane-.79)))*apron;
+float age=worldNoise(landCross*q*.027+vec2(31.4,5.2));
+float crumbs=worldNoise(landTurn*q*.106+warp*.35-9.2);
+if(!verge&&code<=1){
+ // PAVED_FACIES_V63_2: weathering follows resurface history, water run-off
+ // and the two wheel paths per lane. Metric scan sizes and bounded contrast
+ // distinguish oxidised aggregate and newer tar without manufacturing potholes.
+ vec2 roadP=mix(landTurn*q,route,apron);
+ float carriage=worldNoise(roadP*vec2(.135,.033)+vec2(23.7,-30.1)+warp*.29);
+ float patchBody=worldNoise(roadP*vec2(.31,.052)+vec2(-8.2,71.6)+vec2(crumbs,age)*.48);
+ float chipEdge=(chips.g-.50)*.085+(fine.g-.50)*.035;
+ float fresh=smoothstep(.588,.646,.55*patchBody+.27*carriage+.18*age+chipEdge);
+ float fatigue=smoothstep(.25,.80,.46*crumbs+.32*carriage+.22*variation);
+ vec3 dryOld=vec3(1.083,1.082,1.067),sealed=vec3(.802,.818,.834);
+ c*=mix(vec3(.827,.846,.866),dryOld,clamp(.15+.64*fatigue+.22*age,0.,1.));
+ c*=mix(vec3(1.),sealed,fresh);
+ // Road-aligned pairs with meandering wet/dry breaks, not permanent painted lines.
+ float glide=.16*(worldNoise(vec2(roadP.y*.044,sign(route.x)*6.7))-.5)+.072*(chips.g-.5);
+ float centre=abs(abs(route.x)-laneHalf*.51-glide);
+ float beds=(1.-smoothstep(.12,.66,abs(centre-.79)))*apron;
+ float polished=beds*(.35+.65*smoothstep(.22,.73,.62*carriage+.38*crumbs))*(1.-.76*fresh);
+ c*=1.-.148*polished;
+ // Short irregular bitumen seal repairs. Fragment footprint widens then fades
+ // the real 3–7 cm lines in the distance instead of producing black glitter.
+ float fault=worldNoise(roadP*vec2(.235,.115)+vec2(52.7,7.8)+warp*1.08+vec2(chips.g-.5)*.087+vec2(worldNoise(q*.61+6.3)-.5)*.052);
+ float tuftSeal=worldNoise(landTurn*q*.41+vec2(91.7,-52.4));
+ float aaSeal=max(.0028,fwidth(fault)),fh=abs(fault-.516);
+ float seam=(1.-smoothstep(.0028,.006+aaSeal,fh))*
+            smoothstep(.39,.66,.58*patchBody+.42*variation)*smoothstep(.35,.68,.67*crumbs+.33*tuftSeal)*meso*(1.-.72*fresh)*apron;
+ c*=1.-.195*seam;
+ // Surveyed WRC asphalt scan: its G is measured diffuse × AO; R/B are not paint.
+ float fines=clamp((scan.g-.47)*.52+(chips.g-.48)*.25,-.15,.20);
+ c*=1.+fines*(.55+.45*micro)*(1.-.74*fresh)*(1.-.32*polished);
+ float dust=smoothstep(.67,.99,edge+.14*(variation-.5))*(.38+.50*age);
+ c=mix(c,mix(c*vec3(1.037,1.019,.975),mineral*vec3(.73,.70,.65),.22),dust*.31);
+}else if(!verge&&code>=2&&code<=4){
+ float laneWear=wheel*(.55+.39*smoothstep(.24,.73,crumbs));
+ float looseFringe=smoothstep(.65,.97,edge+.16*(age-.50))*(1.-laneWear);
+ c*=1.-laneWear*(code==4?.093:.145);
+ c=mix(c,mineral*(code==4?vec3(1.31,1.11,.82):vec3(1.13,1.04,.91)),.33*looseFringe);
+}
+// Keep the existing normalized road material weights, worn paint and metre-
+// matched shoulder blend; this mix only alters the surface inside a layer.
  c*=1.+micro*(aggregate-.5)*.43+meso*(chips.g-.5)*.26;
  float h=(scan.g-.5)*(paved?.025:snowPacked?.038:.084)+(fine.g-.5)*.016;
  return vec4(c,h);
 }
 `;
-function shade(program,src){if(program!=='Forest floor')return src;const start=src.indexOf('if(tag==2){'),end=src.indexOf('}else if(tag==22||tag==27){',start);if(start<0||end<0)throw Error('World terrain shader material layout changed');src=src.slice(0,start)+`if(tag==2){
- // Vertex channels interpolate actual biome weights (snow, arid, forest,
- // alpine and canyon), rather than flattening a mountain to one colour.
- float snow=clamp(C.r,0.,1.),arid=clamp(C.g,0.,1.),wood=clamp(C.b,0.,1.);
- float alpine=clamp(uv.x,0.,1.),canyon=clamp(uv.y,0.,1.),meadow=max(0.,1.-snow-arid-wood-alpine);
- float steep=1.-smoothstep(.57,.94,abs(n.z));
- vec2 q=P.xy,warp=vec2(worldNoise(q*.0045+13.),worldNoise(q*.0045-26.))-.5;
- float macro=worldFractal(q*.0029+warp*1.7),patchiness=worldFractal(q*.017+warp*1.1),gully=1.-abs(2.*worldFractal(q*vec2(.006,.017)+warp*.36)-1.);
- // Forest canopies are irregular stands, not a green plane. At distance
- // the canopy/grass boundary remains readable in the macro landscape.
- float grove=smoothstep(.36,.72,macro*.72+patchiness*.28)*wood;
- float highRock=smoothstep(.36,.87,steep*.79+.36*patchiness+.18*alpine+.10*gully);
- float snowDrift=smoothstep(.27,.80,.82*snow+.42*alpine+.22*macro-.69*steep+.22*gully);
- float nearWeight=1.-smoothstep(25.,260.,d);float fine=1.-smoothstep(18.,130.,d);
- vec3 g=worldScan(q*.13+warp*.13,6),g2=worldScan(mat2(.82,.57,-.57,.82)*q*.45+warp*.23,6);
- vec3 litter=worldScan(q*.38+warp*.31,7),desert=worldScan(q*.42+warp*.28,8);
- vec3 snowPhoto=worldScan(q*.24+warp*.11,5),rock=worldTri(P,n,.18,9);
- float grassLight=dot(g,vec3(.26,.63,.11)),leafLight=dot(litter,vec3(.29,.57,.14)),rockLight=dot(rock,vec3(.30,.59,.11));
- vec3 grass=mix(vec3(.15,.205,.075),vec3(.45,.48,.20),clamp(.26+.95*grassLight+.30*macro,0.,1.));
- grass*=.79+.43*dot(g2,vec3(.30,.59,.11));
- vec3 forest=mix(litter*vec3(.62,.73,.52),grass*.62,.40)*(1.-.31*grove);
- forest=mix(forest,vec3(.085,.145,.069)*(.68+.67*patchiness),grove*.65);
- vec3 dry=mix(desert*vec3(1.12,.99,.75),vec3(.66,.45,.26),.25);
- // Exposed sandstone contains horizontal mineral bedding, broad oxidised
- // patches and dark recesses. Scale rises in altitude, not screen pixels.
- float strata=.5+.5*sin(P.z*.153+1.3*sin(q.x*.012)+.8*sin(q.y*.027)+3.8*patchiness);
- float band=smoothstep(.26,.66,strata)*(.50+.50*gully);
- vec3 redRock=mix(vec3(.33,.155,.095),vec3(.73,.39,.20),clamp(.20+.68*rockLight+.33*band,0.,1.));
- float canyonRatio=clamp(canyon/max(.001,arid),0.,1.);
- dry=mix(dry,redRock,canyonRatio*(.36+.5*steep));
- // Larger exposed fan deltas, tan scree and iron-rich dark shelves must
- // survive even when close material texels have averaged at long range.
- float mineralZone=smoothstep(.27,.70,.61*macro+.39*patchiness);
- vec3 buff=vec3(.72,.52,.33)*(.71+.48*rockLight),ochre=vec3(.40,.23,.12)*(.74+.32*band);
- vec3 facies=mix(ochre,buff,mineralZone);
- dry=mix(dry,facies,.34+.29*smoothstep(55.,350.,d));
- float shelf=smoothstep(.53,.84,band*.72+.28*gully)*canyonRatio*steep;
- dry=mix(dry,redRock*.71,shelf*.48);
- vec3 bare=mix(rock*vec3(.96,.98,1.04)*(.76+.48*macro),redRock,arid*.65);
- vec3 ice=mix(vec3(.57,.64,.72),vec3(.91,.95,.98),clamp(.22+.86*dot(snowPhoto,vec3(.3,.59,.11)),0.,1.));
- vec3 base=grass*meadow+forest*wood+dry*arid+mix(grass,bare,.47)*alpine+ice*snow;
- c=mix(base,bare,highRock*(.65+.28*alpine+.13*canyon)*(1.-snowDrift*.88));
- c=mix(c,ice,snowDrift*(snow+alpine*.63));
- // Far hills retain rock bands, meadows, forest masses, snow fields and
- // erosion channels even when centimetre-scale textures have mip-filtered.
- float canopyMottle=mix(.89,1.13,worldFractal(q*.045));
- c*=mix(1.,(.80+.30*macro+.19*patchiness)*canopyMottle, .78);
- c*=1.-.14*gully*steep*(.4+.6*alpine);
- float detailLum=dot(mix(g2,mix(desert,snowPhoto,snow),arid+snow*.55),vec3(.30,.59,.11));
- c*=1.+nearWeight*(detailLum-.39)*(.33+.26*arid+.18*wood);
- if(passKind==0&&fine>.005){
-  float surfaceHeight=(detailLum-.5)*(.075+.08*highRock)+(rockLight-.5)*.044*highRock;
-  n=worldRelief(n,P,surfaceHeight,fine);
- }
+function shade(program,src){if(program==='Foliage'&&globalThis.WorldUnderstory)src=WorldUnderstory.meshFragment(src);if(program!=='Forest floor')return src;const start=src.indexOf('if(tag==2){'),end=src.indexOf('}else if(tag==22||tag==27){',start);if(start<0||end<0)throw Error('World terrain shader material layout changed');src=src.replace('if(tag==2&&passKind==0)c=footprint(c,P,direct);','if(tag==2)c=landResponse(c,normal,-normalize(ray),direct);if(tag==2&&passKind==0)c=footprint(c,P,direct);');src=src.slice(0,start)+`if(tag==2){
+// LAND_SURFACE_V63: biome weights interpolate across tiles; material masks live
+// in world metres. Retain WRC's coloured scan + second diagonal scan + clods
+// approach and actual texture periods; new broad masks replace stage-only UVs.
+float snow=clamp(C.r,0.,1.),arid=clamp(C.g,0.,1.),wood=clamp(C.b,0.,1.);
+float alpine=clamp(uv.x,0.,1.),canyon=clamp(uv.y,0.,1.);
+float temperate=max(0.,1.-snow-arid);
+vec2 q=P.xy;float span=max(length(dFdx(P)),length(dFdy(P)));
+float nearDetail=1.-smoothstep(.16,1.20,span),aa=min(.065,span*.002);
+vec2 warp=vec2(worldNoise(q*.0039+vec2(17.,-31.)),worldNoise(landCross*q*.0053+vec2(-8.6,21.3)))-.5;
+vec4 f=landFields(q,warp,span);
+float mass=f.x,hummock=f.y,landPatch=f.z,tuft=f.w;
+// WINTER_ROAD_BANK_V63_FRAG. Melt reveals clumps instead of colouring the
+// whole verge pale green. The camera sees settled islands a few metres off
+// the road, then the genuine local vegetation, with cold-facing shelter.
+float ploughBand=clamp(-uv.y,0.,1.);
+if(ploughBand>.0002){
+ float contour=.51+.35*(landPatch-.5)+.29*(tuft-.5)+.23*(hummock-.5)+.08*(mass-.5);
+ float powderPatch=landCover(ploughBand,clamp(contour-.11,.12,.81),clamp(contour+.13,.31,.96),aa);
+ float tuftCover=mix(tuft,worldNoise(landTurn*q*.54+warp*.48+vec2(12.8,-6.1)),nearDetail*.70);
+ float exposedTufts=smoothstep(.46,.77,tuftCover)*(.28+.14*(1.-ploughBand));
+ float snowy=powderPatch*clamp(.824+.09*dot(n.xy,vec2(.66,.75))-exposedTufts,.42,.91);
+ snow=1.-(1.-snow)*(1.-snowy);
+ temperate=max(0.,1.-snow-arid);
+}
+vec2 phase=warp*.49+vec2(.51*landPatch-.3*hummock,.46*hummock+.15*mass);
+vec2 diagonal=landTurn*q;
+float slope=length(n.xy)/max(abs(n.z),.24);
+float steep=landCover(slope,.27,.79,aa);
+float facing=clamp(dot(n.xy,vec2(.90,-.44)),-1.,1.);
+float lightSide=clamp(dot(n.xy,vec2(.48,.88)),-1.,1.);
+float stony=landCover(.40*mass+.39*hummock+.21*landPatch,.54,.73,aa);
+float geo=.27*mass+.42*hummock+.31*landPatch;
+vec3 shingle=worldScan(landCross*q*.369+phase*.42,12);
+float pebble=landLuma(shingle),height=0.,rough=0.,cavity=0.,seal=0.;vec2 microSlope=vec2(0.);
+vec3 col=vec3(0.);
+// Continuous planar -> escarpment projection: cliffs show vertical geology
+// instead of elongating tiny horizontal texels down a wall.
+vec3 stone=worldScan(landCross*q*.185+phase,9);
+if(slope>.40){
+ vec2 face=vec2(dot(q,vec2(.859,.512)),P.z);
+ vec3 faceStone=worldScan(face*vec2(.17,.22)+phase,9);
+ stone=mix(stone,faceStone,smoothstep(.40,.94,slope));
+}
+float mineral=landLuma(stone);
+if(temperate>.00001){
+ float forest=clamp(wood/temperate,0.,1.),high=clamp(alpine/temperate,0.,1.);
+ // WRC Ouninpohja: 11.63 m aerial grass scan, 2.04 m diagonal detail.
+ vec3 field=worldScan(q*.086+phase*.53,6);
+ vec3 detail=worldScan(diagonal*.49+phase,6);
+ // Leaf fragments stay at Fir Pass scale, not giant tan spots at the horizon.
+ vec3 leaves=worldScan(landCross*q*.46+phase*.62,7);
+ float blade=landLuma(field),seedHeads=landLuma(detail),litter=landLuma(leaves);
+ float thin=landCover(.50*mass+.28*hummock+.22*landPatch+.23*lightSide,.41,.65,aa);
+ float wet=landCover(.44*(1.-mass)+.32*hummock+.24*landPatch-.19*lightSide,.49,.71,aa);
+ float growth=clamp(.45+2.0*(blade-.375)+.95*(seedHeads-.37)+.42*(landPatch-.5)+.27*(tuft-.5),0.,1.);
+ // Finnish grass endpoints (rich spring green and fresh seed heads);
+ // older fescue, moss and clover hue separate coherent patches in between.
+ vec3 grass=mix(vec3(.157,.251,.077),vec3(.489,.604,.222),growth);
+ grass*=mix(vec3(1.),vec3(1.17,.98,.79),thin*.67);
+ vec3 moss=mix(vec3(.119,.203,.071),vec3(.301,.383,.117),growth);
+ grass=mix(grass,moss,wet*(.54+.30*forest));
+ // Dark humus and sun-exposed broken soils follow eroded sparse patches,
+ // not uniform moss noise. Warm real leaves occur predominantly in woods.
+ float duff=landCover(.17*mass+.43*hummock+.27*landPatch+.13*tuft+.24*forest-.12*wet,.59,.74,aa);
+ float soil=landCover(.38*(1.-mass)+.32*landPatch+.15*tuft+.15*stony+.35*steep,.61,.78,aa);
+ vec3 humus=mix(vec3(.238,.167,.099),leaves*vec3(.87,.83,.78),.69);
+ vec3 earth=mix(vec3(.410,.330,.234),shingle*vec3(1.09,.93,.80),.49)*(.76+.46*pebble);
+ vec3 turf=mix(grass,humus,duff*(.38+.54*forest));
+ turf=mix(turf,earth,soil*(.56+.25*thin));
+ // Separate grey exposed rock from actual ochre pigment in the scanned
+ // meadow; combine with hillslope/altitude rather than scatter white dots.
+ float barren=landCover(.42*steep+.21*stony+.14*landPatch+.14*tuft+.22*high+.10*lightSide,.49,.70,aa);
+ turf=mix(turf,mix(stone*vec3(.98,1.00,1.07),shingle,.26),barren*.89);
+ turf*=1.+.46*(blade-.375)+nearDetail*(.77*(seedHeads-.375)+.33*(pebble-.425));
+ // The WRC brown-mud triplet stores measured tangent X/Y in R/B and
+ // diffuse multiplied by measured cavity AO in G. Apply it to exposed
+ // soil/leaf-bed material, not to every meadow pixel at full strength.
+ vec3 organicG=worldScan(diagonal*.49+phase,10);
+ float organ=clamp(.24+.51*duff+.46*soil+.28*wet,.16,.93);
+ microSlope+=temperate*(transpose(landTurn)*landTangentSlope(organicG))*organ*.70;
+ float cavityG=clamp((organicG.g-.5)*1.8,-.33,.30);
+ turf*=1.+cavityG*organ*.44*nearDetail;
+ rough+=temperate*clamp(.908-.075*barren-.094*wet*duff-.041*cavityG,.66,.95);
+ seal+=temperate*clamp(.13+.59*barren+.46*soil+.18*wet,.1,.93);
+ cavity+=temperate*(.91+.09*organicG.g);
+ col+=temperate*turf;
+ height+=temperate*((seedHeads-.37)*.068+(litter-.35)*.043*duff+(mineral-.40)*.086*barren);
+}
+if(arid>.00001){
+ float canyonShare=clamp(canyon/arid,0.,1.);
+ // WRC Monte Lerno: dry ground/rocks at 4.24 m, packed gravelly sand
+ // height, shingle at 2.71 m. The two RGB mineral scans below are colour.
+ vec3 reg=worldScan(q*.236+phase*.6,8);
+ vec3 sandPack=worldScan(diagonal*.49+phase,2);float sandG=sandPack.g,regL=landLuma(reg);
+ // In the lee: long deposited sand tongues. Runnels and fans are noisy
+ // flow fields with branching width change, not periodic sine stripes.
+ vec2 wind=landCross*(q+warp*71.);
+ float braid=worldNoise(wind*vec2(.008,.043)+vec2(-11.7,5.2));
+ float rip=worldNoise(wind*vec2(.052,.32)+vec2(.64*landPatch,-.37*hummock));
+ rip=mix(rip,.5,smoothstep(.48,2.6,span));
+ float wash=(1.-landCover(abs(braid-(.405+.16*mass)),.024,.142,aa))*landCover(.67*hummock+.33*landPatch,.25,.56,aa);
+ float dune=landCover(.38*mass+.36*braid+.26*landPatch-.27*steep-.22*facing,.46,.69,aa);
+ vec3 ochre=mix(vec3(.526,.324,.184),vec3(.750,.546,.330),clamp(.48+1.55*(regL-.47)+.49*(mass-.5),.02,.97));
+ vec3 sand=mix(vec3(.649,.465,.279),vec3(.793,.630,.424),clamp(.37+1.5*(sandG-.50)+.43*landPatch+.26*(rip-.5),0.,1.));
+ vec3 earth=mix(ochre,reg*vec3(1.11,1.01,.91),.56);
+ vec3 fan=mix(shingle*vec3(1.10,.98,.81),reg*vec3(.80,.89,1.02),.32);
+ // Deposited sand is interrupted by coarse deflation pavement. The
+ // photographed coarse scan shears its edge rather than random pixel grit.
+ float pebbly=landCover(.36*(1.-mass)+.23*(1.-hummock)+.23*landPatch+.18*tuft+.20*wash+.24*(pebble-.425),.47,.70,aa);
+ earth=mix(earth,sand,dune*(.91-.25*canyonShare));
+ vec3 lag=mix(reg*vec3(1.05,.96,.84),shingle*vec3(1.16,1.00,.79),.62);
+ earth=mix(earth,lag,pebbly*(.39+.36*wash));
+ earth=mix(earth,fan,clamp(.79*wash+.39*stony*(1.-dune),0.,.91));
+ // Non-periodic dipping beds are revealed only on outcrops; otherwise
+ // they would look like painted zebra stripes across the flat desert.
+ float bed=worldNoise(vec2(P.z*.139+dot(q,vec2(.0009,-.0013))+1.55*hummock,wind.x*.005+mass));
+ float iron=landCover(.46*mass+.30*landPatch+.24*bed,.42,.66,aa);
+ vec3 beds=mix(vec3(.710,.515,.355),vec3(.463,.265,.167),iron)*(.86+.36*(mineral-.36)+.16*bed);
+ float escarp=clamp(.80*steep+.48*stony+.18*hummock-.21,0.,.94);
+ earth=mix(earth,beds,canyonShare*(.16+.83*escarp));
+ // Wind ripplelets appear only in deposited tongues. Filter unresolved
+ // wave cycles by pixel footprint and break them in stone deposits.
+ float wavePhase=wind.y*.91+1.29*worldNoise(wind*vec2(.10,.19)+phase)+wind.x*.035+rip*1.37;
+ float ridgelet=.5-.5*cos(6.283185*wavePhase);
+ float rippleCover=(1.-smoothstep(.10,.42,fwidth(wavePhase)))*dune*(1.-pebbly)*(.27+.54*landPatch);
+ float sandRelief=(ridgelet*ridgelet-.375)*rippleCover;
+ earth*=1.+.61*(regL-.47)+nearDetail*(1.02*(sandG-.50)+.55*(pebble-.425)+.055*sandRelief);
+ earth*=.93+.095*mass+.065*landPatch;
+ height+=arid*sandRelief*.018;
+ vec3 rockG=worldScan(landCross*q*.32+phase,3);
+ float hardSurface=clamp(.12+.55*wash+.39*stony+.27*escarp-.34*dune,0.,.92);
+ vec2 sandSl=transpose(landTurn)*landTangentSlope(sandPack);
+ vec2 pebbleSl=transpose(landCross)*landTangentSlope(rockG);
+ microSlope+=arid*mix(sandSl*.63,pebbleSl*.91,hardSurface);
+ earth*=1.+.47*(rockG.g-.50)*hardSurface*nearDetail;
+ rough+=arid*clamp(.869+.058*dune-.125*hardSurface-.12*(rockG.g-.50),.66,.96);
+ seal+=arid*clamp(.15+.57*hardSurface+.15*wash,.13,.91);
+ cavity+=arid*(.89+.16*mix(sandG,rockG.g,hardSurface));
+ col+=arid*earth;
+ height+=arid*((sandG-.50)*(.038+.018*dune)+(pebble-.43)*(.030+.078*wash)+(regL-.47)*.055+(rip-.5)*dune*.016);
+}
+if(snow>.00001||alpine>.00001){
+ // Vargåsen 03 scan uses 0.282 cycles/m, 0.94 diagonal, not coloured
+ // procedural speckles. Only the disturbed/exposed facets use its dark rock.
+ vec3 blanket=worldScan(q*.282+phase*.43,5),bits=worldScan(diagonal*.94+phase,5);
+ float snowL=landLuma(blanket),crystal=landLuma(bits);
+ vec2 wind=landCross*(q+warp*73.);
+ float lee=worldNoise(wind*vec2(.014,.053)+vec2(23.3,-14.6));
+ float flute=worldNoise(wind*vec2(.054,.247)+vec2(1.1*landPatch,.72*hummock));
+ flute=mix(flute,.5,smoothstep(.64,3.2,span));
+ float exposed=landCover(.30*steep+.27*stony+.21*mass+.12*landPatch+.24*facing+.23*(1.-lee),.47,.69,aa);
+ float windward=landCover(.28*mass+.24*landPatch+.28*(1.-lee)+.20*flute+.22*facing,.40,.68,aa);
+ float settle=landCover(.51*lee+.28*hummock+.21*landPatch-.23*facing-.15*steep,.42,.68,aa);
+ vec3 powder=mix(vec3(.682,.757,.829),vec3(.926,.956,.985),clamp(.42+.64*(snowL-.61)+.49*settle+.13*(flute-.5),0.,1.));
+ vec3 crust=mix(vec3(.555,.651,.737),vec3(.792,.863,.910),clamp(.42+1.13*(snowL-.61)+.36*flute,0.,1.));
+ vec3 winter=mix(powder,crust,windward*(.91-.49*settle));
+ // Hard blue-grey pockets occupy wind-scoured compact crust only.
+ float hard=windward*(1.-settle)*landCover(.53*hummock+.47*landPatch,.58,.76,aa);
+ winter=mix(winter,vec3(.527,.649,.715)*(.91+.25*crystal),hard*.54);
+ float brokenShelf=landCover(.48*stony+.25*steep+.15*tuft+.12*(1.-lee)+.21*facing,.43,.70,aa);
+ float darkStone=1.-smoothstep(.36,.63,snowL+.07*(crystal-.60));
+ float rock=clamp(exposed*(.37+.69*darkStone)+brokenShelf*darkStone*.46+.16*windward*darkStone,0.,.93);
+ winter=mix(winter,mix(stone*vec3(.88,.932,1.01),shingle*vec3(.88,.93,1.02),.27),rock);
+ winter*=.946+.078*settle+.037*(lee-.5);
+ winter*=1.+nearDetail*(.39*(crystal-.605)+.24*(snowL-.605)+.064*(flute-.50)*(1.-hard));
+ // Increasingly patchy snow in alpine cols. Thresholds are shared across
+ // tile and biome borders; no mountain-wide colour swap at the snowline.
+ float highSnow=alpine*landCover(.50*lee+.26*hummock+.24*landPatch+.07*clamp((P.z-720.)/180.,-1.,1.)-.25*steep,.57,.74,aa)*.67;
+ col=mix(col,max(temperate+arid,.00001)*winter,clamp(highSnow/max(.0001,temperate+arid),0.,1.));
+ // Packed snow 04 includes the source’s oriented channels; remove its
+ // non-neutral average. Use this compacted detail in wind-scoured pockets
+ // rather than putting the scan’s parallel vehicle ruts on fresh powder.
+ vec3 snowPack=worldScan(landCross*q*.74+phase,4);
+ vec2 snowNormal=clamp((snowPack.rb-vec2(.588,.600))*2.,vec2(-.50),vec2(.50));
+ microSlope+=snow*(transpose(landCross)*snowNormal)*(.12+.39*hard+.16*windward);
+ winter*=1.+(snowPack.g-.503)*(.10+.15*windward)*nearDetail;
+ rough+=snow*clamp(.886-.16*windward-.37*hard-.065*rock,.32,.93);
+ seal+=snow*clamp(.24+.52*hard+.30*rock,.20,.97);
+ cavity+=snow*(.94+.085*snowPack.g);
+ col+=snow*winter;
+ height+=snow*((crystal-.61)*.029+(snowL-.61)*.031+(mineral-.40)*rock*.053+(flute-.50)*.035);
+}
+c=clamp(col,vec3(.022),vec3(.992));
+landRoughness=clamp(rough,.31,.95);landCavity=clamp(cavity,.73,1.);landSeal=clamp(seal,.1,.96);
+if(passKind==0&&nearDetail>.004){
+ n=worldRelief(n,P,height,nearDetail*.77);
+ n=landNormal(n,microSlope,nearDetail);
+}
  }else if(tag>=50&&tag<=58){
  // Each road vertex carries all seven physical weights from geography.
  // Neighboring arms and apron converge to the exact same material mix.

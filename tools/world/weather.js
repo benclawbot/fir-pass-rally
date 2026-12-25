@@ -55,7 +55,7 @@ const RallyWorldWeather=(()=>{
    src=src.replace('return fill+key;','return fill+key+headlamps(p)*max(0.18,n.z);').replace('vec3 fill=mix(ground,ambientLight,hemi);','ground*=mix(.045,1.,worldSky.x);vec3 fill=mix(ground,ambientLight,hemi);');
    src=src.replace(/float f=1\.-exp\(-[^;]+;/,'float f=1.-exp(-(.000115+.023*worldSky.z+.0017*worldWeather.y+.0019*worldWeather.z)*dist-.000000045*far*far);');
    src=src.replace('if(cabinNight)fill=vec3(.020)+ambientLight*.11+passive*.24;','fill=mix(vec3(.020)+ambientLight*.11+passive*.24,fill,worldSky.x);');
-   if(kind==='Forest floor')src=src.replace('vec3 normal=tag==2','if(tag==2||(tag>=50&&tag<=58)){c*=1.-worldSky.y*.25;c=mix(c,vec3(.75,.80,.86),worldSnow.x*(tag==2?.67:.54));if(tag>=50&&tag<=58){vec3 rr=reflect(normalize(ray),normalize(n));float glint=pow(1.-abs(dot(normalize(n),normalize(ray))),4.);c=mix(c,tourLandscape(rr)*.65,worldSky.y*glint*.36);}}vec3 normal=tag==2');
+   if(kind==='Forest floor')src=src.replace('vec3 normal=tag==2','if(tag==2||(tag>=50&&tag<=58)){c*=1.-worldSky.y*.25;/* LAND_DEPOSITION_V63 */if(tag==2){landWetness=worldSky.y;if(worldSnow.x>.001)c=landDepositedSnow(c,n,P,worldSnow.x,clamp(C.r,0.,1.));}else{c=mix(c,vec3(.75,.80,.86),worldSnow.x*.54);}if(tag>=50&&tag<=58){vec3 rr=reflect(normalize(ray),normalize(n));float glint=pow(1.-abs(dot(normalize(n),normalize(ray))),4.);c=mix(c,tourLandscape(rr)*.65,worldSky.y*glint*.36);}}vec3 normal=tag==2');
    if(kind==='Works paint')src=src.replace(/float activeLight=[^;]+;/,'float activeLight=mix(.05,.48,worldWeather.w);');
   }
   if((kind==='Lens'||kind==='Chase lens')&&src.includes('photoGrade(c,photoOptics.x)')){

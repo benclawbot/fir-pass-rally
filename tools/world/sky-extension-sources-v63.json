@@ -1,0 +1,24 @@
+{
+  "qwantani_sunset_puresky": {
+    "license": "CC0-1.0",
+    "author": "Greg Zaal (capture), Jarod Guest (processing)",
+    "url": "https://polyhaven.com/a/qwantani_sunset_puresky",
+    "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/qwantani_sunset_puresky_1k.hdr",
+    "sourceSha256": "e90f2130848de0364b76d2b3da7a72ce31bbb95d66bd86d5b4f85f0626421b8d",
+    "size": 1061624
+  },
+  "qwantani_night_puresky": {
+    "license": "CC0-1.0",
+    "author": "Greg Zaal (capture), Jarod Guest (processing)",
+    "url": "https://polyhaven.com/a/qwantani_night_puresky",
+    "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/qwantani_night_puresky_1k.hdr",
+    "sourceSha256": "480d67a67c8d7f8b69fe2334461b2004d7b420a61db1f68fa9043d91ee702b98",
+    "size": 1389258
+  },
+  "runtime": {
+    "file": "world-skylight-five-v63.png",
+    "sha256": "eacb3ae19728efe7b7c2134ba5ca1e93642d6902e5fd296f6d11c1d5ce41931f",
+    "size": 676912,
+    "sizeIncrementOverDay": 313022
+  }
+}

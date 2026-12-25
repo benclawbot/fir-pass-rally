@@ -1,0 +1,26 @@
+{
+  "saffron": {
+    "size": [
+      640,
+      360
+    ],
+    "changedPixels": 31122,
+    "maxRGBDelta": 143,
+    "nativeGLCommands": 28790,
+    "actualLinkedPrograms": 19,
+    "glErrors": 0,
+    "sameGeometryAndWeather": true
+  },
+  "juniper": {
+    "size": [
+      640,
+      360
+    ],
+    "changedPixels": 34194,
+    "maxRGBDelta": 118,
+    "nativeGLCommands": 29881,
+    "actualLinkedPrograms": 19,
+    "glErrors": 0,
+    "sameGeometryAndWeather": true
+  }
+}

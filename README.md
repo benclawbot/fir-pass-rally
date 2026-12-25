@@ -4,13 +4,13 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V62 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V63 · Desktop and mobile
 
 Explore a 576 km² open world based on the supplied map's traced road network, or race eight timed WRC-inspired stages from Welsh mud to Swedish snow. Formerly Fir Pass Rally; the original public URL remains valid.
 
 ## Two ways to drive
 
-- **Open World:** click or tap anywhere on the zoomable map to spawn. Drive freely through eleven named regions, twelve shallow lakes, mountains, forests, farmland, dunes and red-rock canyons. The traced route network has 562 sections and roughly 428 km of smoothed roads, with 313 rounded junctions and up to 13.2 m of paved width. The original 476 junction/control locations are retained; rounding removes small raster-trace zigzags and shortens the measured length. Measured terrain relief exceeds 1,000 metres.
+- **Open World:** click or tap anywhere on the zoomable map to spawn. Drive freely through eleven named regions, twelve individually shaped lakes, mountains, forests, farmland, dunes and red-rock canyons. The traced route network has 562 sections and roughly 428 km of smoothed roads, with 313 rounded junctions and up to 13.2 m of paved width. The original 476 junction/control locations are retained; rounding removes small raster-trace zigzags and shortens the measured length. Measured terrain relief exceeds 1,000 metres.
 - **WRC Stages:** eight existing timed stages, personal bests and cinematic replays. Existing cars, controls and weather remain unchanged.
 
 ![Actual map generated from the playable geography](docs/world-map.jpg)
@@ -42,6 +42,22 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V63 · Natural worlds and lighting
+
+- Twelve continuous organic shorelines, sandy and rocky beaches, physically layered water and weather-dependent planar scene reflections. The map and road graph remain unchanged.
+- Scanned PBR ground materials combine grass, humus, exposed stone, dunes, snow and weathering; extra CC0 Poly Haven scans are applied to suitable terrain in both modes, and real relief/roughness adds age to stone and plaster buildings. [Material sources and reproducibility](docs/world/v63/polyhaven-v63.md).
+- Real HDR sky captures span clear, cumulus, overcast, sunset and night; weather changes the sunlight, soft shadows and atmosphere. World-only vehicle reflections, clearcoat, optical motion blur and self-shadow correction.
+- Layered WRC foliage and instanced, deterministic ground plants improve forests and roadside landscape. More natural spectator variations retain the existing stage geometry and draw count.
+- [Visual driving audit and limitations](docs/world/v63/drive-audit.md). Every open-world road section receives a systematic geometry/camera check; actual continuous test drives are reported separately. Software GPU captures are not physical device FPS or a claim of commercial-game graphical parity.
+
+**V63 native in-game images** (actual running renderer, not promotional art). [All-region audit and before/after fixes](docs/world/v63/drive-audit.md).
+
+| Pine Lake | Glacier Tarn |
+|---|---|
+| ![Shoreline and reflections](docs/world/v63/lake-shore-reflection-native.png) | ![Snowy lake](docs/world/v63/lake-glacier-native.png) |
+| Forest traffic | Longwater |
+| ![Improved forest](docs/world/v63/native-polyhaven-forest.png) | ![Water and mountains](docs/world/v63/lake-longwater-native.png) |
 
 ### V62 · The roads and the world
 
