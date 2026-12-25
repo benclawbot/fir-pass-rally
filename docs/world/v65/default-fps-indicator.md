@@ -1,0 +1,3 @@
+# Default FPS indicator
+
+Normal gameplay now displays actual drawn frames per second and elapsed milliseconds per frame, updated about once per second. Pause, menu, hidden tab, and paused replay reset the sample. Compact overlay makes no GL timer query; `?perf=1` retains the original more detailed diagnostics and `?perf=0` hides both. Actual 1, 15 and 60 FPS simulations and PWA entry tests pass. No renderer or physics changes.
