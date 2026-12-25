@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Fir Pass Rally · World Tour",
-  "short_name": "Fir Pass Rally",
-  "description": "Drive eight original rally stages in a detailed 3D cockpit.",
+  "name": "Rally World \u00b7 Open World & WRC Stages",
+  "short_name": "Rally World",
+  "description": "Explore a procedural 576 km\u00b2 open world or race eight detailed WRC-inspired rally stages.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -10,10 +10,33 @@
   "theme_color": "#0b1013",
   "background_color": "#090e11",
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
-    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
-  "categories": ["games", "entertainment"]
+  "categories": [
+    "games",
+    "entertainment"
+  ]
 }

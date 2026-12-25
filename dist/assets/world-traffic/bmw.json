@@ -1,0 +1,20 @@
+{
+  "id": "bmw",
+  "file": "world-traffic/bmw-23788dfa9743.bin.gz",
+  "sha256": "23788dfa97430135ab18818d51da697ad366e26a16fb3d75df1617b44464062e",
+  "vertices": 276814,
+  "triangles": 334322,
+  "track": 0.7228347826086956,
+  "half": 1.4314565217391304,
+  "radius": 0.3005043478260869,
+  "length": 4.67,
+  "width": 1.88,
+  "height": 1.39,
+  "sourceSha256": "39f73ddb23b720c0391cd61b3542a64083c2f27f784c5377ee32b8ffab184859",
+  "npc": {
+    "file": "world-traffic/bmw-npc-189c17f11821.bin.gz",
+    "sha256": "189c17f11821157454140ce575596a88c0371200f3d562af72d483d681609d4e",
+    "vertices": 12971,
+    "triangles": 26229
+  }
+}

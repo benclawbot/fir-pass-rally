@@ -1,0 +1,20 @@
+{
+  "id": "ferrari",
+  "file": "world-traffic/ferrari-7126d79e83cb.bin.gz",
+  "sha256": "7126d79e83cbce755914463b349f29f4f89c65ad4e3ea174e35965f880196a3f",
+  "vertices": 147280,
+  "triangles": 181740,
+  "track": 0.934390364965353,
+  "half": 1.3035061976266098,
+  "radius": 0.36194443934098103,
+  "length": 4.7,
+  "width": 2.379,
+  "height": 1.229,
+  "sourceSha256": "e00a9c93db2ccd116b433ad0057ad596ecabb92ee99ee9f5139534bc727b8384",
+  "npc": {
+    "file": "world-traffic/ferrari-npc-5def7de8e960.bin.gz",
+    "sha256": "5def7de8e9604629008747dad88893fac4b4f47d73db746b83b190e2ebb90ebd",
+    "vertices": 11897,
+    "triangles": 20029
+  }
+}

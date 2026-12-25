@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#0b1013">
-<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><title>Fir Pass Rally · World Tour</title><script src="pwa.js" defer></script>
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon.png"><link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><title>Rally World · Open World &amp; WRC Stages</title><script src="pwa.js" defer></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none;-webkit-user-select:none;user-select:none}
 :root{color-scheme:dark;--gold:#ffd255;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--edge:clamp(17px,2.55vw,52px)}
@@ -269,11 +269,31 @@ td:last-child,#pad{color:var(--gold)}
 @media(max-width:719px){#menu{align-items:start;padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))}#menu .pause-shell{gap:17px}#menu .pause-heading .stamp{display:flex}#menu .pause-heading{padding-bottom:10px}#menu .pause-heading h1{font-size:35px}#menu .pause-columns{grid-template-columns:minmax(0,1fr);gap:26px}#menu .pause-reference{border-left:0;border-top:1px solid var(--pause-rule);padding-left:0;padding-top:15px}#menu .pause-race{margin-bottom:8px}#menu .pause-main .actions button{font-size:12px}#menu .pause-advice{display:block}#menu .pause-advice b{margin-right:6px}#menu .pause-reference table td{font-size:12px}#menu .pause-reference table th{font-size:11px}#menu .handling-settings input[type=range]{height:35px;margin-bottom:3px}}
 @media(max-width:385px){#menu .actions button{font-size:12px;padding-inline:4px}#menu .pause-setup button{min-height:46px}#menu .pause-label span{font-size:9px}#menu .pause-pad-tip{display:none}#menu .pause-reference table td{font-size:11px}#menu .pause-reference td span{font-size:10px}}
 /* END_PAUSE_LAYOUT_V44 */
+#world-map-panel[hidden],#world-time[hidden]{display:none}
+#world-map-panel{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 53% 44%,#263b36,#090f14 85%);color:#f3f0e6;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:clamp(10px,2vw,24px);box-sizing:border-box;overflow:hidden;font-family:Arial,sans-serif;pointer-events:auto}
+#world-map-panel header,#world-map-panel footer{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:auto;padding:0;height:auto;width:auto;inset:auto}
+#world-map-panel h1{margin:2px 0 0;font-size:clamp(24px,4vw,43px);font-weight:900;font-style:italic;letter-spacing:-.04em}
+#world-map-panel .atlas-kicker{color:#f9ce58;font:700 10px var(--mono);letter-spacing:.18em}
+#world-map-panel .atlas-frame{min-width:0;min-height:0;display:grid;place-items:center;position:relative}
+#world-map-canvas{position:static;inset:auto;display:block;object-fit:contain;aspect-ratio:16/9;width:min(100%,calc((100dvh - 160px)*1.77778));height:auto;max-height:100%;max-width:100%;border:1px solid #adbcaa55;box-shadow:0 8px 48px #000b;cursor:crosshair;touch-action:manipulation;border-radius:7px;outline-offset:3px}
+#world-map-panel button{pointer-events:auto;cursor:pointer;min-height:42px;white-space:nowrap;border-radius:5px;padding:10px 16px;color:white;border:1px solid #fff5;background:#171f24;font-weight:700}
+#world-map-panel #world-map-spawn{background:#f6cd4c;color:#141b21;border-color:#f6cd4c}
+#world-map-panel button:focus-visible,#world-map-canvas:focus-visible{outline:2px solid #ffe587}
+#world-map-panel footer p{margin:0;line-height:1.3;font-size:clamp(10px,1.5vw,14px);color:#bacaaf}
+#world-map-location{font:700 clamp(12px,1.8vw,16px) var(--mono);color:#ffe37c;display:block;margin:0 0 3px}
+#world-map-stats{font:700 clamp(10px,1.4vw,13px) var(--mono);color:#c8d1cb;margin-left:auto}
+#demo .stage-actions #drive,#demo .stage-actions #stage-open{min-height:46px;font-size:clamp(12px,1.5vw,18px);padding:0 16px;white-space:nowrap}
+#demo .stage-actions #stage-open{border:1px solid #e6d8a9;background:#172329d6;color:#fff}
+#world-time{color:#ffdb77;font:700 clamp(11px,1.35vw,14px) var(--mono)}
+#world-map-zoom{position:absolute;right:4px;top:4px;z-index:3;display:flex;align-items:center;gap:4px;padding:3px;border-radius:5px;background:#101a20dc;color:#fff;box-shadow:0 2px 10px #0006}#world-map-panel #world-map-zoom button{padding:0;width:38px;min-height:36px;font-size:20px}#world-map-zoom-level{min-width:27px;text-align:center;font:700 12px var(--mono)}#world-map-panel #world-map-zoom button:disabled{opacity:.4;cursor:default}
+@media(max-width:580px){#world-map-panel{gap:8px;padding:12px}#world-map-panel header{flex-wrap:wrap;gap:4px}#world-map-stats{margin:0;width:100%}#world-map-canvas{width:100%;max-height:100%;height:auto}#world-map-panel footer{align-items:flex-start;flex-direction:column}#world-map-panel #world-map-spawn{width:100%}}
+@media(max-height:500px) and (orientation:landscape){#world-map-panel{padding:7px 13px;gap:5px}#world-map-panel h1{font-size:24px}#world-map-canvas{width:min(100%,calc((100dvh - 103px)*1.77778))}#world-map-panel button{min-height:33px;padding:6px 12px}#world-map-panel footer p{font-size:10px}#world-map-location{font-size:11px}}
+
 </style></head>
-<body><audio id="menu-track" preload="auto" loop src="assets/nightly-build-sprint-7b55dc3ddca6999b.mp3"></audio><canvas id="road" aria-label="Fir Pass 3D rally stage"></canvas>
+<body><audio id="menu-track" preload="auto" loop src="assets/nightly-build-sprint-7b55dc3ddca6999b.mp3"></audio><canvas id="road" aria-label="Rally World 3D driving simulator"></canvas>
 <div id="boot"><section><div class="stamp">SS 01 &nbsp; / &nbsp; FOREST RALLY</div><h1>Fir Pass</h1><div id="load"><i></i></div><p id="message">Loading the stage…</p></section></div>
 <main id="hud" hidden>
-<header><div class="brand"><b>Fir Pass</b><span class="mono">SS 01 &nbsp; / &nbsp; 1.85 KM</span></div>
+<header><div class="brand"><b>Rally World</b><span class="mono">OPEN WORLD &nbsp; / &nbsp; WRC STAGES</span></div>
 <div class="tools">
 <button id="mode" title="Gearbox (G)">AUTO</button>
 <button class="icon" id="camera" title="Change view (C)" aria-label="Change view"><svg viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
@@ -285,10 +305,10 @@ td:last-child,#pad{color:var(--gold)}
 <div id="touch" hidden><div class="row"><button data-key="KeyA">◀</button><button data-key="KeyD">▶</button><button class="shift" data-key="KeyQ">−</button></div>
 <div class="row pedals"><div class="stack"><button class="shift" data-key="KeyE">+</button><button class="shift" data-key="Space" aria-label="Hold rear handbrake" title="Hold rear handbrake">HB</button></div><div class="stack"><button class="shift" data-key="KeyZ">REV</button><button class="shift" data-key="KeyS">BRK</button></div><button data-key="KeyW">GAS</button></div></div>
 <footer>
-<div id="demo"><label><i class="dot"></i>Stage preview</label><div class="stage-actions"><button class="primary" id="drive">Drive stage <svg viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button><button id="menu-music-enable" hidden>Enter rally</button><button id="stage-open">STAGES</button><button class="secondary" id="garage-open">CARS</button><button id="install-app" type="button" hidden>INSTALL APP</button></div><div id="menu-music-line"><span>Music: <a href="https://neonhusky.dev/tracks/nightly-build-sprint/" target="_blank" rel="noopener noreferrer">Nightly Build Sprint · Neon Husky</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span></div></div>
+<div id="demo"><label><i class="dot"></i>Choose your mode</label><div class="stage-actions"><button class="primary" id="drive">Open World <svg viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button><button id="menu-music-enable" hidden>Enter rally</button><button id="stage-open">WRC Stages</button><button class="secondary" id="garage-open">CARS</button><button id="install-app" type="button" hidden>INSTALL APP</button></div><div id="menu-music-line"><span>Music: <a href="https://neonhusky.dev/tracks/nightly-build-sprint/" target="_blank" rel="noopener noreferrer">Nightly Build Sprint · Neon Husky</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></span></div></div>
 <div id="instruments" hidden><div id="gear">1</div><div class="readout"><b id="speed">0</b>km/h</div></div>
 <div id="hints"><span><kbd>WASD</kbd> Drive</span><span><kbd>Q</kbd><kbd>E</kbd> Shift</span><span><kbd>C</kbd> View</span><span><kbd>Esc</kbd> Controls</span></div>
-<div id="stat" hidden><span id="clock">00:00.00</span><span id="distance" class="mono"></span></div>
+<div id="stat" hidden><span id="world-time" hidden></span><span id="clock">00:00.00</span><span id="distance" class="mono"></span></div>
 </footer>
 <div id="progress" hidden><i></i></div>
 <button id="roadside" hidden>Recover car</button><div id="toast" hidden></div></main>
@@ -309,6 +329,7 @@ td:last-child,#pad{color:var(--gold)}
           <button class="secondary" id="watch">Stage preview</button>
           <button class="secondary" id="stage-pause">Stages</button>
           <button class="secondary" id="garage-pause">Cars</button>
+          <button class="secondary" id="world-pause">Open World Map</button>
         </div>
         <div class="pause-label">Setup <span>02 / ASSISTS</span></div>
         <div class="actions pause-setup">
@@ -387,7 +408,7 @@ td:last-child,#pad{color:var(--gold)}
 <div id="stage-tour" role="dialog" aria-modal="true" aria-labelledby="stage-chooser-title" hidden>
   <section class="stage-box">
     <div class="rb-head">
-      <div class="rb-heading"><span class="rb-brand"><i aria-hidden="true"></i>FIR PASS RALLY <span>/</span> WORLD TOUR</span><h1 id="stage-chooser-title">Select a stage<span aria-hidden="true">.</span></h1></div>
+      <div class="rb-heading"><span class="rb-brand"><i aria-hidden="true"></i>RALLY WORLD <span>/</span> WRC STAGES</span><h1 id="stage-chooser-title">Select a stage<span aria-hidden="true">.</span></h1></div>
       <button type="button" id="stage-back" aria-label="Back to the game"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m13 6-6 6 6 6M7 12h12"/></svg>Back</button>
     </div>
     <div class="stage-chooser">
@@ -424,5 +445,11 @@ td:last-child,#pad{color:var(--gold)}
     </div>
   </section>
 </div>
-<!-- END_STAGE_TOUR --><script src="rally-5f8f4fa2b4e4e6c7.js"></script>
+<!-- END_STAGE_TOUR -->
+<section id="world-map-panel" role="dialog" aria-modal="true" aria-labelledby="world-map-title" hidden>
+ <header><div><div class="atlas-kicker">RALLY WORLD / FREE DRIVE</div><h1 id="world-map-title">Explore the world.</h1></div><span id="world-map-stats"></span><button type="button" id="world-map-back">← Back</button></header>
+ <div class="atlas-frame"><div id="world-map-zoom"><button id="world-map-zoom-out" type="button" aria-label="Zoom out" disabled>−</button><span id="world-map-zoom-level">1×</span><button id="world-map-zoom-in" type="button" aria-label="Zoom in">+</button></div><canvas id="world-map-canvas" width="1280" height="720" tabindex="0" aria-label="World map. Select any point to drive there. Use arrow keys to move the marker and Enter to spawn."></canvas></div>
+ <footer><div><strong id="world-map-location"></strong><p>Click or tap any place to spawn. Keyboard / controller: move marker, Enter / A to drive.</p></div><button id="world-map-spawn" type="button">Drive at marker</button></footer>
+</section>
+<script src="rally-3fcb1eda570115ee.js"></script>
 </body></html>

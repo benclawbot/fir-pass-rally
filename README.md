@@ -1,12 +1,27 @@
-# Fir Pass Rally
+# Rally World
 
-![Fir Pass Rally cinematic hero — photorealistic concept art](docs/hero.jpg)
+![Rally World cinematic hero — photorealistic concept art](docs/hero.jpg)
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V60 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V61 · Desktop and mobile
 
-Race eight short stages in a browser, from Welsh mud to Swedish snow. Choose from four cars with different acceleration, steering response and grip. Watch the rear tyres kick up gravel or spray, then switch to the driver or behind-driver cockpit view fitted to the selected car.
+Explore a 576 km² open world based on the supplied map's traced road network, or race eight timed WRC-inspired stages from Welsh mud to Swedish snow. Formerly Fir Pass Rally; the original public URL remains valid.
+
+## Two ways to drive
+
+- **Open World:** click or tap anywhere on the zoomable map to spawn. Drive freely through eleven named regions, twelve shallow lakes, mountains, forests, farmland, dunes and red-rock canyons. The traced route network has 562 sections and roughly 458 km of roads; small or faded reference lines may be omitted. Measured terrain relief exceeds 1,000 metres.
+- **WRC Stages:** eight existing timed stages, personal bests and cinematic replays. Existing cars, controls and weather remain unchanged.
+
+![Actual map generated from the playable geography](docs/world-map.jpg)
+
+Open World has an accelerated solar cycle: **one hour of active gameplay = one full day**, with moving sunlight/shadows, blue sky, clouds, fog, rain, snow, sunrise, sunset, blue hour and night headlights. Wet and snowy conditions alter tyre response. Rare tornadoes and sandstorms introduce spatially varying wind and visibility. Severe-weather physics are a bounded game simulation rather than computational fluid dynamics or building destruction.
+
+Open World also includes road-going BMW M4 F82 and LaFerrari concept player models (exterior chase and roof views; no fabricated source cockpit), plus two-way NPC traffic that follows connected road edges, yields at junctions and slows for nearby vehicles. Licensed source adaptations and original generic buses, sports cars and hatchbacks are documented in [traffic credits](dist/assets/world-traffic/CREDITS.md). The two supplied models without redistribution information are not included in the public build.
+
+The world streams terrain geometry around the player and reuses original regional houses and botanical assets. Six new original desert house models and six desert scenery assets are included. [Geography and elevation tests](docs/world/geography-v61.md) · [Desert assets](tools/stages/world-assets/README.md).
+
+
 
 ## Choose your car
 
@@ -27,6 +42,13 @@ Select a screenshot to drive that car and stage.
 | Fafe · Steady at speed with slower rotation | Ouninpohja · Balanced steering and grip |
 
 The handling presets are tuned for gameplay. The Audi setup is fictional.
+
+### V61 · Rally World Open World
+
+- Reference-derived routes, a 32 × 18 km map, named regions, terrain elevation and twelve lakes.
+- Free-drive physics reuses the existing 120 Hz chassis solver without locking the vehicle to a stage route, plus exact map spawning, open-world collisions and terrain-aligned suspension.
+- New dynamic weather, severe storm fields, time-of-day display and a zoomable atlas. Timed stages retain their authored weather and race mechanics.
+- 288,000 exact V60/V61 timed-stage state comparisons across four vehicles and eight stages.
 
 ### V60 · Panzerplatte continuous tarmac
 

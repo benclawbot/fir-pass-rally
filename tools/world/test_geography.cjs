@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');const G=require('./geography');const w=G.create(61),w2=G.create(61);
+assert.equal(w.width,32000);assert.equal(w.depth,18000);assert.ok(w.nodes.length>300);assert.ok(w.edges.length>370);
+let seen=new Set(),stack=[0];while(stack.length){let x=stack.pop();if(seen.has(x))continue;seen.add(x);for(let id of w.nodes[x].links){let e=w.edges[id];stack.push(e.a===x?e.b:e.a)}}assert.equal(seen.size,w.nodes.length,'road graph connected');
+let min=Infinity,max=-Infinity,maxGrade=0,wet=0,length=0,biomes=new Set();
+for(let z=-9000;z<=9000;z+=125)for(let x=-16000;x<=16000;x+=125){let h=w.terrainHeight(x,z);assert.ok(Number.isFinite(h));assert.equal(h,w2.terrainHeight(x,z));min=Math.min(min,h);max=Math.max(max,h);biomes.add(w.biomeAt(x,z))}
+assert.ok(max-min>900);assert.equal(biomes.size,6);assert.ok(w.lakes.length>=10);
+let worstRoadError=0,maxShoulderDelta=0;for(let edge of w.edges){assert.equal(edge.id,w.edges.indexOf(edge));length+=edge.length;const pts=edge.points;assert.equal(pts[0].distance,0);assert.ok(Math.abs(pts.at(-1).distance-edge.length)<1e-7);assert.ok(Math.abs(pts[0].y-w.nodes[edge.a].y)<1e-7);assert.ok(Math.abs(pts.at(-1).y-w.nodes[edge.b].y)<1e-7);for(let i=1;i<pts.length;i++){let a=pts[i-1],b=pts[i],d=Math.hypot(b.x-a.x,b.z-a.z);if(d>1e-6)maxGrade=Math.max(maxGrade,Math.abs(b.y-a.y)/d);if(w.lakeAt(b.x,b.z).water)wet++;if(i%5===0){let q=w.terrainHeight(b.x,b.z);worstRoadError=Math.max(worstRoadError,Math.abs(q-b.y));let n=w.sample(b.x,b.z);assert.ok(n.onRoad);assert.ok(Number.isFinite(n.grip));}}
+}
+assert.equal(wet,0);assert.ok(maxGrade<=.16,'road grade <= 16%');assert.ok(worstRoadError<.05);
+for(let v of [0,.1,.33,.65,1])for(let u of [0,.1,.33,.65,1]){let p=w.spawnFromMap(u,v),q=w.worldToMap(p.x,p.z);assert.ok(Math.abs(q.u-u)<1e-10);assert.ok(Math.abs(q.v-v)<1e-10);assert.ok(Number.isFinite(p.y))}
+console.log(JSON.stringify({nodes:w.nodes.length,edges:w.edges.length,roadKm:Math.round(length/1000),lakes:w.lakes.length,minElevation:Math.round(min),maxElevation:Math.round(max),biomes:Array.from(biomes),maxGrade,maxRoadHeightError:worstRoadError,wetRoadPoints:wet},null,2));
+// Snow and canyon roadside slopes: 120m around actual nearest road, with 10m slope samples.
+for(const [x,z] of [[5309,-5708],[0,-6750],[12224,5292],[6400,6300]]){const r=w.nearestRoad(x,z);let g=0;for(let dx=-120;dx<=120;dx+=10)for(let dz=-120;dz<=120;dz+=10){if(Math.hypot(dx,dz)>=120)continue;const px=r.x+dx,pz=r.z+dz,h=w.terrainHeight(px,pz);g=Math.max(g,Math.hypot(w.terrainHeight(px+10,pz)-h,w.terrainHeight(px,pz+10)-h)/10)}assert.ok(g<.4,'roadside gradient <40%: '+g);}

@@ -1,0 +1,10 @@
+# Rally World V61 geography
+A deterministic, 32 × 18 km world (576 km²). The user's map reference guided the road network shape. Road lines were extracted by yellow-hue/saturation discrimination, morphological closing, skeleton thinning, graph compression, removal of short isolated artifacts and short gap bridges. The original bitmap is not distributed. Road vector geometry is embedded in `tools/world/geography.js` for classic browser and CommonJS compatibility; `roads.json` is the reviewable vector extraction.
+
+The network contains 476 connected nodes, 562 edges and approximately 458 km of centerline. The visual reference is not a surveyed map; the resulting graph is an interpretation. Curves are resampled at roughly 16 m and roads sample a shared continuous elevation field, with the terrain shoulder blended to the field. At seed 61, measured max road grade 14.9%, 231–1,295 m sampled terrain elevation, and 12 lakes. All road sample points are outside lake water. The map depicts the same procedural geographic regions as the 3D world; its textures and relief are generated, not a copied image. Lakes are fordable in the simulation (0.28 m depth); roads and lakes are separated.
+
+`WorldGeography.create(61)` provides map coordinates, exact clamped anywhere spawn, road graph/nearestRoad/querySegments, named regions, surface/grip sample, varying elevation, lake shape and biome weights. Map rendering uses WorldGeography.drawMap.
+
+Verification: `node tools/world/test_geography.cjs`. Determinism, connected graph, all six biome types, terrain relief, road grade, edge elevations, road-water clearance and exact normalized-map coordinate round trips.
+
+Roadside cut/fill feathering expands continuously with elevation separation (80–1,330 m) rather than carving vertical trenches. Lake shore transitions use the same elevation-dependent principle. At the reported White Ridge snowy test location and three other alpine/canyon sites, local 10 m finite-difference slope magnitude within 120 m of the actual road was bounded below 40%. The mapped road network, grade, and exact centerline height remain unchanged.

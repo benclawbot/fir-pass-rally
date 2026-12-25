@@ -3,3 +3,7 @@ __pycache__/
 .DS_Store
 .openai/
 *.tar
+
+# Uploaded original model archives and transient conversion files
+traffic-input/
+**/__pycache__/

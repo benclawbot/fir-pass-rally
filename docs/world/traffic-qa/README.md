@@ -1,0 +1,3 @@
+# Street model validation
+Genuine BMW M4 F82 and LaFerrari concept source assets converted to game mesh; these are controlled native GLES chase-render fixtures from the existing Fir Pass stage, with the street fleet enabled in a test-only runtime copy. Street cars remain Open World-only in the actual game. These images show real integrated car shaders, body files, road geometry, and stage lighting; they are not Open World screenshots.
+Test results: all asset digest/index/range checks passed; 120s deterministic graph simulation, 38,400 car-steps, 77 edge transitions, 7.01m minimum same-direction same-edge centroid separation. All three new GPU shader variants link in native EGL ES3. Physical mobile device and browser playback not verified.
