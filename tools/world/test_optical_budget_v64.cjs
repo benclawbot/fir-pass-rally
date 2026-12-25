@@ -1,0 +1,21 @@
+'use strict';
+const assert=require('assert/strict'),fs=require('fs'),vm=require('vm');
+vm.runInThisContext(fs.readFileSync(__dirname+'/optical-budget-v64.js','utf8'));
+const o=globalThis.RallyOpticalBudget,mat=()=>new Array(16).fill(0).map((_,i)=>i%5===0?1:0);
+const wx=()=>({sun:[0,.8,.6],lightDir:[0,.8,.6],key:[1,.9,.8],ambient:[.5,.6,.7],air:[.6,.7,.8],daylight:.8,wetness:0,cover:0,rain:0,snow:0,fog:0,lamps:0});
+const f=(t=0,x=0,vel=0)=>({t,vel,chase:true,probeWorldOrigin:[x,0,1],eye:[x,0,4,vel],weather:wx()});
+let prev=f();assert(o.hardCut(prev,null));assert(!o.hardCut(f(.10,5.556,55.56),prev));assert(!o.hardCut(f(.50,27.78,55.56),prev));assert(o.hardCut(f(.10,200,5),prev));assert(o.hardCut(f(2.01,0,0),prev));assert(o.hardCut(f(-.01),prev));assert(o.hardCut({...prev,replayReset:true},prev));
+// Stationary captures don't rotate atlas slots forever; relevant sky/light events do.
+for(let i=1;i<=600;i++)assert(!o.probeNeeded(f(i/60),[0,0,1],prev));
+assert(!o.probeNeeded(f(.10,.5,4),[.5,0,1],prev));
+assert(o.probeNeeded(f(.1,1.4,14),[1.4,0,1],prev));
+assert(o.probeNeeded({...f(.1),chase:false},[0,0,1],prev));
+let changing=f(.2);changing.weather.rain=.07;assert(o.probeNeeded(changing,[0,0,1],prev));
+assert.equal(o.blend(f(4.2),4,0),1);assert.equal(o.blend(f(4),4,0),0);assert(o.blend(f(4.04),4,0)>.49);
+const l={bounds:{minX:-4,minZ:-4,maxX:4,maxZ:4}},m=mat(),old={lake:l,matrix:m,eye:[0,0,4],t:0,frame:prev};
+assert(o.lakeNeeded(prev,m,null,l,false,false));assert(!o.lakeNeeded(f(1),m,old,l,false,false));
+assert(!o.lakeNeeded(f(.01,.8,40),m,old,l,false,false));assert(o.lakeNeeded(f(.13,1.3,14),m,old,l,false,false));assert(o.lakeNeeded(f(.01,3,40),m,old,l,false,false));
+const turned=mat();turned[4]+=.08;assert(o.lakeNeeded(f(.01,.1,2),turned,old,l,false,false));assert(o.lakeNeeded(changing,m,old,l,false,false));
+const pose={vehicle:{model:mat(),tyre:[mat(),mat(),mat(),mat()]}};const snap=o.casterSnapshot(pose,[0,.8,.6],14);
+assert(o.sameCaster(snap,pose,[0,.8,.6],14));pose.vehicle.model[12]=200;assert(o.sameCaster(snap,pose,[0,.8,.6],14));pose.vehicle.tyre[0][0]-=.001;assert(!o.sameCaster(snap,pose,[0,.8,.6],14));
+console.log('Optical policy passed: normal 200km/h slow frames, teleport/time, 600 static frames, motion/weather/camera, completed blend, lake reprojection/error, rigid caster');

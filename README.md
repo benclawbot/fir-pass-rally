@@ -4,9 +4,15 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V63 · Desktop and mobile
+**[Play the public game](https://fir-pass-rally.benclawbot.chatgpt.site/)** · V64 · Desktop and mobile
 
 Explore a 576 km² open world based on the supplied map's traced road network, or race eight timed WRC-inspired stages from Welsh mud to Swedish snow. Formerly Fir Pass Rally; the original public URL remains valid.
+
+## V64: Open World performance
+
+Same visible scenery, texture resolution, lighting and vehicle detail. Exact spatial queries and indexed terrain, conservative foliage preparation, visibility buckets, bounded reflection updates, and parallel world geometry generation reduce redundant work and loading stalls. The boot screen now reports completed terrain/road tiles rather than a simulated percentage. WRC stage gameplay and render commands are unchanged.
+
+[Performance audit and reproducible comparisons](docs/world/v64/performance-audit.md) · [Open local diagnostics](https://fir-pass-rally.benclawbot.chatgpt.site/?v=64&mode=world&perf=1). Physical-device 60 FPS remains to be measured; the diagnostics are opt-in and send no telemetry.
 
 ## Two ways to drive
 

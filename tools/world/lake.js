@@ -158,7 +158,7 @@ function shade(program,src){
  c=mix(c,bank,beach);
  }
   `+src.slice(k);
-  return src.replace('void main(){',glsl+'\nvoid main(){if(worldLakeClip.y>.5&&passKind==4&&P.z<worldLakeClip.x+.022)discard;if(tag==2&&worldRoadA.w>.5&&lakeInside(P.xy))discard;');
+  return src.replace('void main(){',glsl+'\nvoid main(){if(worldLakeClip.y>.5&&passKind==4&&P.z<worldLakeClip.x+.022)discard;if(tag==2&&worldRoadA.w>.5&&worldRoadA.w<1.5&&lakeInside(P.xy))discard;');
  }
  return src.includes('void main(){')?src.replace('void main(){','uniform vec4 worldLakeClip;\nvoid main(){if(worldLakeClip.y>.5&&passKind==4&&P.z<worldLakeClip.x+.022)discard;'):src;
 }

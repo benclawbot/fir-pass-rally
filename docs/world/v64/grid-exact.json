@@ -1,0 +1,13 @@
+{
+  "tiles": 22,
+  "triangles": 23936,
+  "oldVertexRows": 47872,
+  "newVertexRows": 12870,
+  "fields": 622336,
+  "errors": 0,
+  "oldBytes": 2776576,
+  "newBytes": 812856,
+  "beforeMs": 2675.294666999999,
+  "afterMs": 1483.8359049999963,
+  "pass": true
+}

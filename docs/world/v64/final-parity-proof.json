@@ -1,0 +1,87 @@
+{
+  "result": "PASS",
+  "nativeGLCommands": 41027,
+  "commandArraysEqual": true,
+  "rawVertexAndInstanceBufferSHA256": "43367aadfccff3e0c8866d32ff978511244c151ab3cfcd541d49cebe4d7e1d1b",
+  "actualSubmissionCounts": {
+    "0": {
+      "draws": 17,
+      "crownInstances": 4661,
+      "brushInstances": 221,
+      "bladeInstances": 3785,
+      "meshInstances": 288,
+      "streamBytes": 568512
+    },
+    "1": {
+      "draws": 3,
+      "crownInstances": 169,
+      "brushInstances": 140,
+      "bladeInstances": 1212,
+      "meshInstances": 0,
+      "streamBytes": 97344
+    },
+    "3": {
+      "draws": 13,
+      "crownInstances": 0,
+      "brushInstances": 0,
+      "bladeInstances": 0,
+      "meshInstances": 543,
+      "streamBytes": 26064
+    }
+  },
+  "nativePixelEquality": {
+    "scene": {
+      "pixels": 230400,
+      "maxChannelError": 0
+    },
+    "colour": {
+      "pixels": 230400,
+      "maxChannelError": 0
+    },
+    "environment": {
+      "pixels": 221184,
+      "maxChannelError": 0
+    },
+    "reflection": {
+      "pixels": 88308,
+      "maxChannelError": 0
+    },
+    "cabin": {
+      "pixels": 153600,
+      "maxChannelError": 0
+    }
+  },
+  "cpuRecordMs": {
+    "before": [
+      61135.65218799999,
+      274.48851199999626,
+      335.55650700000115,
+      816.3423020000046,
+      70.43047099999967,
+      37.3776829999988,
+      27.076373999996576,
+      47.30028900000616,
+      51.18279999999504,
+      30.711485000007087
+    ],
+    "after": [
+      76973.700291,
+      22.32009000000835,
+      23.464635000011185,
+      22.596778999999515,
+      19.98138199999812,
+      16.125646000000415,
+      14.79613899999822,
+      21.940564000004088,
+      19.232107000003452,
+      16.973351000007824
+    ],
+    "warmMedianBefore": 51.18279999999504,
+    "warmMedianAfter": 19.98138199999812,
+    "steadyMedianBefore": 42.33898600000248,
+    "steadyMedianAfter": 18.10272900000564,
+    "postColdWorstBefore": 816.3423020000046,
+    "postColdWorstAfter": 23.464635000011185
+  },
+  "note": "Same geo+shader base, same 10-frame 640\u00d7360 HDR4x main/probe/cabin/lake trace. Node recording includes instrument dispatch; no GPU or physical FPS claim; initial load remains slow. Native GLES output all 5 targets identical."
+}

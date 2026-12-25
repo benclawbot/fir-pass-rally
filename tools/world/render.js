@@ -56,7 +56,14 @@ function roadSupport(world,x,z){
  }
  return {d,y,road:r,junction:j};
 }
+/* EXACT_CONTACT_V64 */const contactMemoV64=new WeakMap;
 function driveHeight(world,x,z){
+ let m=contactMemoV64.get(world);if(!m){m={rows:new Map,n:0,x:NaN,z:NaN,y:0};contactMemoV64.set(world,m);}
+ if(m.x===x&&m.z===z)return m.y;
+ let row=m.rows.get(x),v=row?.get(z);if(v===undefined){v=driveHeightRawV64(world,x,z);if(m.n>=32768){m.rows.clear();m.n=0;row=undefined;}if(!row){row=new Map;m.rows.set(x,row);}row.set(z,v);m.n++;}
+ m.x=x;m.z=z;m.y=v;return v;
+}
+function driveHeightRawV64(world,x,z){
  const support=roadSupport(world,x,z);
  if(support.y===undefined||support.d>=SHOULDER)return lattice(world,x,z);
  const road=support.y+.035;if(support.d<=0)return road;
@@ -124,8 +131,18 @@ function features(world,ix,iz, assets, options={}){let bucket=featureCaches.get(
  if(!options.far&&globalThis.WorldProps)for(const v of globalThis.WorldProps.candidates(world,ix,iz,assets,out,houses(world).houses,(w,x,z)=>driveHeight(w,x,z)))out.push(v);
  bucket.tiles.set(key,out);while(bucket.tiles.size>640)bucket.tiles.delete(bucket.tiles.keys().next().value);return out;}
 function colliders(world,x,z,radius=8){const out=[],assets=assetsByWorld.get(world)||{};for(let ix=Math.floor((x-radius)/TILE);ix<=Math.floor((x+radius)/TILE);ix++)for(let iz=Math.floor((z-radius)/TILE);iz<=Math.floor((z+radius)/TILE);iz++)for(const o of features(world,ix,iz,assets))if(Math.hypot(o.x-x,o.z-z)<radius+o.r&&(o.kind!=='plant'))out.push(o);if(globalThis.WorldRoadside)for(const o of globalThis.WorldRoadside.colliders(world,x,z,radius))out.push(o);return out;}
-function makeTerrain(world,ix,iz,step){const out=[],x0=ix*TILE,z0=iz*TILE,N=TILE/step+1,grid=[],coarse=new Map;function h(a,b){const k=tileKey(a,b);if(!coarse.has(k))coarse.set(k,landHeight(world,a,b));return coarse.get(k);}function coarseHeight(x,z){const a=Math.floor(x/COARSE)*COARSE,b=Math.floor(z/COARSE)*COARSE,u=(x-a)/COARSE,v=(z-b)/COARSE,A=h(a,b),B=h(a+COARSE,b),C=h(a+COARSE,b+COARSE),D=h(a,b+COARSE);return u>=v?A+(B-A)*u+(C-B)*v:A+(C-D)*u+(D-A)*v;}for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=x0+i*step,z=z0+j*step,y=landHeight(world,x,z),m=step===STEP?coarseHeight(x,z)-y:0;const climateMixV63=world.biomeMix(x,z);grid.push({x,z,y,m,c:colour(world,x,z,climateMixV63),u:biomeUV(world,x,z,climateMixV63)});}
- for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const v=[grid[j*N+i],grid[j*N+i+1],grid[(j+1)*N+i+1],grid[(j+1)*N+i]];const norms=v.map(p=>{const i=Math.round((p.x-x0)/step),j=Math.round((p.z-z0)/step),l=grid[j*N+Math.max(0,i-1)],r=grid[j*N+Math.min(N-1,i+1)],d=grid[Math.max(0,j-1)*N+i],u=grid[Math.min(N-1,j+1)*N+i],nx=(l.y-r.y)/Math.max(step,r.x-l.x),ny=(d.y-u.y)/Math.max(step,u.z-d.z),n=Math.hypot(nx,ny,1);return[nx/n,ny/n,1/n]});quad(out,v.map(p=>[p.x,p.z,p.y-.065]),v.map(p=>p.c),v.map(p=>p.u),2,v.map(p=>p.m),norms);}
+function makeTerrain(world,ix,iz,step,compact=false){const out=[],x0=ix*TILE,z0=iz*TILE,N=TILE/step+1,grid=[],coarse=new Map;function h(a,b){const k=tileKey(a,b);if(!coarse.has(k))coarse.set(k,landHeight(world,a,b));return coarse.get(k);}function coarseHeight(x,z){const a=Math.floor(x/COARSE)*COARSE,b=Math.floor(z/COARSE)*COARSE,u=(x-a)/COARSE,v=(z-b)/COARSE,A=h(a,b),B=h(a+COARSE,b),C=h(a+COARSE,b+COARSE),D=h(a,b+COARSE);return u>=v?A+(B-A)*u+(C-B)*v:A+(C-D)*u+(D-A)*v;}for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=x0+i*step,z=z0+j*step,y=landHeight(world,x,z),m=step===STEP?coarseHeight(x,z)-y:0;const climateMixV63=world.biomeMix(x,z);grid.push({x,z,y,m,c:colour(world,x,z,climateMixV63),u:biomeUV(world,x,z,climateMixV63)});}
+ // WORLD_GRID_V64. The original quad stream duplicated each terrain corner
+ // up to four times although all fields are equal. Keep the precise sampled
+ // normals/heights/colour/morph inputs, then index the one real grid corner.
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+  const p=grid[j*N+i],l=grid[j*N+Math.max(0,i-1)],r=grid[j*N+Math.min(N-1,i+1)],d=grid[Math.max(0,j-1)*N+i],u=grid[Math.min(N-1,j+1)*N+i],
+   nx=(l.y-r.y)/Math.max(step,r.x-l.x),ny=(d.y-u.y)/Math.max(step,u.z-d.z),n=Math.hypot(nx,ny,1);p.normal=[nx/n,ny/n,1/n];
+  if(compact)out.push(p.x,p.z,p.y-.065,...p.normal,...p.u,...p.c,2,p.m);
+ }
+ if(compact)out.gridN=N;
+ else for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const v=[grid[j*N+i],grid[j*N+i+1],grid[(j+1)*N+i+1],grid[(j+1)*N+i]];
+  quad(out,v.map(p=>[p.x,p.z,p.y-.065]),v.map(p=>p.c),v.map(p=>p.u),2,v.map(p=>p.m),v.map(p=>p.normal));}
  // The local lake polygon is tessellated in the same grid. Bank cells are
  // refined deterministically; only the water surface uses the fixed level.
  for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const x=x0+(i+.5)*step,z=z0+(j+.5)*step,L=world.lakeAt?.(x,z);if(!L?.water)continue;const p=[[x-step/2,z-step/2],[x+step/2,z-step/2],[x+step/2,z+step/2],[x-step/2,z+step/2]];if(p.some(q=>!world.lakeAt?.(...q)?.water))continue;quad(out,p.map(q=>[...q,L.lake.level+.015]),[.16,.29,.36],p.map(q=>[q[0]*.1,q[1]*.1]),59);}
@@ -224,58 +241,165 @@ function makeRoad(world,ix,iz){const out=[];out.transition=[];const x0=ix*TILE,z
   }
  }
  return out;}
-function makeMesh(gl,data){if(!data.length)return null;let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<data.length;i+=13)for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],data[i+j]-(j===2?Math.abs(data[i+12]):0));hi[j]=Math.max(hi[j],data[i+j]+(j===2?Math.abs(data[i+12]):0));}const vao=gl.createVertexArray(),vbo=gl.createBuffer(),ibo=gl.createBuffer(),weighted=data.transition?.length===data.length/13*7,stride=weighted?20:13,verts=new Float32Array(data.length/13*stride),n=data.length/52,indices=new Uint32Array(n*6);
- if(weighted){for(let i=0;i<data.length/13;i++){for(let j=0;j<13;j++)verts[i*stride+j]=data[i*13+j];for(let j=0;j<7;j++)verts[i*stride+13+j]=data.transition[i*7+j];}}else verts.set(data);for(let i=0;i<n;i++)indices.set([i*4,i*4+1,i*4+2,i*4,i*4+2,i*4+3],i*6);gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,verts,gl.STATIC_DRAW);let off=0;for(const [i,len] of (weighted?[3,3,2,3,1,1,4,3]:[3,3,2,3,1,1]).entries()){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,len,gl.FLOAT,false,stride*4,off);off+=len*4;}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);return{vao,vbo,ibo,count:indices.length,bytes:verts.byteLength+indices.byteLength,quads:n,bounds:[0,0,...lo,...hi]};}
+function makeMesh(gl,data,skipAnalyticLake=false){
+ if(!data.length)return null;const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity],vao=gl.createVertexArray(),vbo=gl.createBuffer(),ibo=gl.createBuffer(),weighted=data.transition?.length===data.length/13*7, stride=weighted?20:13,vertices=data.length/13,N=data.gridN||0,G=N*N,gq=N?(N-1)*(N-1):0,n=gq+(vertices-G)/4;
+ if(!Number.isInteger(n))throw Error("incomplete terrain mesh");
+ const verts=new Float32Array(vertices*stride),short=vertices<65537,indices=short?new Uint16Array(n*6):new Uint32Array(n*6);
+ for(let i=0;i<data.length;i+=13){
+  const dz=Math.abs(data[i+12]),x=data[i],y=data[i+1],z=data[i+2];
+  if(x<lo[0])lo[0]=x;if(x>hi[0])hi[0]=x;if(y<lo[1])lo[1]=y;if(y>hi[1])hi[1]=y;
+  if(z-dz<lo[2])lo[2]=z-dz;if(z+dz>hi[2])hi[2]=z+dz;
+ }
+ if(weighted){for(let i=0;i<vertices;i++){for(let j=0;j<13;j++)verts[i*stride+j]=data[i*13+j];for(let j=0;j<7;j++)verts[i*stride+13+j]=data.transition[i*7+j];}}
+ else verts.set(data);
+ // 2.25 remains material tag 2 under the original nearest-integer decode.
+ if(skipAnalyticLake&&N&&!weighted)for(let i=0;i<G;i++)if(verts[i*13+11]===2)verts[i*13+11]=2.25;
+ let k=0;
+ for(let z=0;z<N-1;z++)for(let x=0;x<N-1;x++){const a=z*N+x,b=a+1,d=a+N,c=d+1;indices[k++]=a;indices[k++]=b;indices[k++]=c;indices[k++]=a;indices[k++]=c;indices[k++]=d;}
+ for(let i=G;i<vertices;i+=4){indices[k++]=i;indices[k++]=i+1;indices[k++]=i+2;indices[k++]=i;indices[k++]=i+2;indices[k++]=i+3;}
+ gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,verts,gl.STATIC_DRAW);
+ let off=0;for(const [i,len] of (weighted?[3,3,2,3,1,1,4,3]:[3,3,2,3,1,1]).entries()){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,len,gl.FLOAT,false,stride*4,off);off+=len*4;}
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
+ return {vao,vbo,ibo,vertices,count:indices.length,indexType:short?5123:5125,bytes:verts.byteLength+indices.byteLength,quads:n,bounds:[0,0,...lo,...hi]};
+}
 function create(gl,world,loaded,params={}){const assets=loaded['world.assets']||loaded['world-assets.json']||loaded.worldAssets||{};assetsByWorld.set(world,assets);const small=params.small,tiles=new Map,plantBuffer=gl.createBuffer(),stats={tiles:0,quads:0,bytes:0,draws:0},farRadius=4100,nearRadius=small?650:850;let frame=null,cx=0,cz=0,tick=0;
+ // WORLD_VISIBILITY_MARKER_V64: derive an exact conservative circular bound
+ // from the shader's normalized-radius broadphase (including ellipse aspect
+ // and 42m skirt). Use the reserved surface quarter-bit only to avoid that
+ // provably irrelevant branch; integer land tag and all PBR fields stay 2.
+ const clipCircles=(world.lakes||[]).map(l=>[l.x,l.z,Math.max(l.rx,l.rz)*(1.37*(l.shapeScale||1)+42/Math.max(.01,Math.min(l.rx,l.rz)))+3]);
+ const mayClipTile=(i,j)=>clipCircles.some(([x,z,r])=>{const dx=Math.max(i*TILE-x,0,x-(i+1)*TILE),dz=Math.max(j*TILE-z,0,z-(j+1)*TILE);return dx*dx+dz*dz<=r*r;});
+ function gridTile(i,j,detail,provided=null){return makeMesh(gl,provided??makeTerrain(world,i,j,detail,true),!mayClipTile(i,j));}
+ const drawBuckets=[[],[],[]],drawPlanes=new Float64Array(24);let bucketX=NaN,bucketZ=NaN;
+ function updateDrawBuckets(){for(const b of drawBuckets)b.length=0;
+  for(const t of tiles.values()){const dist=Math.hypot((t.ix+.5)*TILE-cx,(t.iz+.5)*TILE-cz);if(dist<farRadius+TILE)drawBuckets[0].push(t);if(dist<1100)drawBuckets[1].push(t);if(dist<440)drawBuckets[2].push(t);}bucketX=cx;bucketZ=cz;
+ }
+
  function drop(m){if(!m)return;gl.deleteBuffer(m.vbo);gl.deleteBuffer(m.ibo);gl.deleteVertexArray(m.vao);}
- function load(ix,iz,detail){const key=tileKey(ix,iz),dist=Math.hypot((ix+.5)*TILE-cx,(iz+.5)*TILE-cz);let tile=tiles.get(key),full=dist<(tile?.full?1750:1450),fine=dist<(tile?.fine?820:630),flora=dist<(tile?.flora?(small?1960:2370):(small?1720:2120));if(!tile){tile={ix,iz,stamp:tick,step:detail,terrain:makeMesh(gl,makeTerrain(world,ix,iz,detail)),road:makeMesh(gl,makeRoad(world,ix,iz)),features:features(world,ix,iz,assets,{far:!flora}),flora};tiles.set(key,tile);}else if(tile.step!==detail){drop(tile.terrain);tile.terrain=makeMesh(gl,makeTerrain(world,ix,iz,detail));tile.step=detail;}if(tile.flora!==flora){tile.features=features(world,ix,iz,assets,{far:!flora});tile.flora=flora;tile.full=undefined;}if(tile.full!==full||tile.fine!==fine){drop(tile.objects);const o=[];for(const el of tile.features)if(el.asset){if((el.kind==='house'?full:fine))flattenAsset(o,assets[el.asset],el);else if(el.kind==='house'||el.asset==='desert_sandstone_tower')proxyAsset(o,assets[el.asset],el);}if(fine&&globalThis.WorldVerge)for(const v of globalThis.WorldVerge.geometry(world,ix,iz,(w,x,z)=>driveHeight(w,x,z),{small,stageUnderstory:!!globalThis.WorldUnderstory}))o.push(v);if(full&&globalThis.WorldRoadside)for(const v of globalThis.WorldRoadside.geometry(world,ix,iz,(w,x,z)=>driveHeight(w,x,z),{small}))o.push(v);if(fine&&globalThis.WorldProps)for(const v of globalThis.WorldProps.accessGeometry(world,ix,iz,houses(world).houses,(w,x,z)=>driveHeight(w,x,z)))o.push(v);tile.objects=makeMesh(gl,o);tile.full=full;tile.fine=fine;}tile.stamp=tick;return tile;}
- let pending=[];
- function prepare(f){frame=f;cx=f.probeWorldOrigin?.[0]??f.eye[0];cz=f.probeWorldOrigin?.[1]??f.eye[1];const ix=Math.floor(cx/TILE),iz=Math.floor(cz/TILE),residentRadius=farRadius+370,span=Math.ceil(residentRadius/TILE),changed=!tick||ix!==prepare.ix||iz!==prepare.iz;
+ function load(ix,iz,detail,generated=null){const key=tileKey(ix,iz),dist=Math.hypot((ix+.5)*TILE-cx,(iz+.5)*TILE-cz);let tile=tiles.get(key),full=dist<(tile?.full?1750:1450),fine=dist<(tile?.fine?820:630),flora=dist<(tile?.flora?(small?1960:2370):(small?1720:2120));if(!tile){tile={ix,iz,stamp:tick,step:detail,terrain:gridTile(ix,iz,detail,generated?.terrain),road:makeMesh(gl,generated?.road??makeRoad(world,ix,iz)),features:features(world,ix,iz,assets,{far:!flora}),flora};tiles.set(key,tile);}else if(tile.step!==detail){drop(tile.terrain);tile.terrain=gridTile(ix,iz,detail,generated?.terrain);tile.step=detail;}if(tile.flora!==flora){tile.features=features(world,ix,iz,assets,{far:!flora});tile.flora=flora;tile.full=undefined;}if(tile.full!==full||tile.fine!==fine){drop(tile.objects);const o=[];for(const el of tile.features)if(el.asset){if((el.kind==='house'?full:fine))flattenAsset(o,assets[el.asset],el);else if(el.kind==='house'||el.asset==='desert_sandstone_tower')proxyAsset(o,assets[el.asset],el);}if(fine&&globalThis.WorldVerge)for(const v of globalThis.WorldVerge.geometry(world,ix,iz,(w,x,z)=>driveHeight(w,x,z),{small,stageUnderstory:!!globalThis.WorldUnderstory}))o.push(v);if(full&&globalThis.WorldRoadside)for(const v of globalThis.WorldRoadside.geometry(world,ix,iz,(w,x,z)=>driveHeight(w,x,z),{small}))o.push(v);if(fine&&globalThis.WorldProps)for(const v of globalThis.WorldProps.accessGeometry(world,ix,iz,houses(world).houses,(w,x,z)=>driveHeight(w,x,z)))o.push(v);tile.objects=makeMesh(gl,o);tile.full=full;tile.fine=fine;}tile.stamp=tick;return tile;}
+ let pending=[],bootTileTotalV64=0;
+ function prepare(f,bootSlice=false,generatedV64=null){foliageTiles=null;frame=f;cx=f.probeWorldOrigin?.[0]??f.eye[0];cz=f.probeWorldOrigin?.[1]??f.eye[1];const ix=Math.floor(cx/TILE),iz=Math.floor(cz/TILE),residentRadius=farRadius+370,span=Math.ceil(residentRadius/TILE),changed=!tick||ix!==prepare.ix||iz!==prepare.iz;
  if(changed){prepare.ix=ix;prepare.iz=iz;tick++;
- const req=[];for(let a=ix-span;a<=ix+span;a++)for(let b=iz-span;b<=iz+span;b++){const x=(a+.5)*TILE,z=(b+.5)*TILE,d=Math.hypot(x-cx,z-cz);if(d>residentRadius||x<world.bounds.minX-TILE||x>world.bounds.maxX+TILE||z<world.bounds.minZ-TILE||z>world.bounds.maxZ+TILE)continue;const key=tileKey(a,b),existing=tiles.get(key),detail=d<nearRadius?STEP:COARSE;if(existing){existing.stamp=tick;if(existing.step===detail&&existing.full===(d<(existing.full?1750:1450))&&existing.fine===(d<(existing.fine?820:630))&&existing.flora===(d<(existing.flora?(small?1960:2370):(small?1720:2120))))continue;}req.push([d,a,b,detail]);}req.sort((a,b)=>a[0]-b[0]);pending=req;
+ const req=[];for(let a=ix-span;a<=ix+span;a++)for(let b=iz-span;b<=iz+span;b++){const x=(a+.5)*TILE,z=(b+.5)*TILE,d=Math.hypot(x-cx,z-cz);if(d>residentRadius||x<world.bounds.minX-TILE||x>world.bounds.maxX+TILE||z<world.bounds.minZ-TILE||z>world.bounds.maxZ+TILE)continue;const key=tileKey(a,b),existing=tiles.get(key),detail=d<nearRadius?STEP:COARSE;if(existing){existing.stamp=tick;if(existing.step===detail&&existing.full===(d<(existing.full?1750:1450))&&existing.fine===(d<(existing.fine?820:630))&&existing.flora===(d<(existing.flora?(small?1960:2370):(small?1720:2120))))continue;}req.push([d,a,b,detail]);}req.sort((a,b)=>a[0]-b[0]);pending=req;if(bootSlice)bootTileTotalV64=pending.length;
  // On initial entry establish the entire visible terrain before the first
  // frame. Afterwards, prefetch the outer ring incrementally, while keeping
  // already resident tiles outside the visible footprint through each turn.
  for(const [key,t] of tiles)if(t.stamp<tick&&Math.hypot((t.ix+.5)*TILE-cx,(t.iz+.5)*TILE-cz)>residentRadius+TILE){drop(t.terrain);drop(t.road);drop(t.objects);tiles.delete(key);}}
- const start=Date.now();let uploads=0;while(pending.length&&(tick===1||pending[0][0]<570||uploads<2&&Date.now()-start<5)){const [d,a,b,detail]=pending.shift();load(a,b,detail);uploads++;}
- if(changed||uploads){stats.tiles=tiles.size;stats.pending=pending.length;stats.quads=stats.bytes=0;for(const t of tiles.values())for(const m of [t.terrain,t.road,t.objects])if(m){stats.quads+=m.quads;stats.bytes+=m.bytes;}}}
+ if(bootSlice==="queue")return {done:bootTileTotalV64-pending.length,total:bootTileTotalV64};
+ const start=Date.now();let uploads=0;while(pending.length&&(bootSlice?(bootSlice==="worker"?uploads===0:(uploads===0||Date.now()-start<24)):(tick===1||pending[0][0]<570||uploads<2&&Date.now()-start<5))){const [d,a,b,detail]=pending.shift();load(a,b,detail,bootSlice==="worker"?generatedV64:null);uploads++;}
+ if(bootSlice&&pending.length)return {done:bootTileTotalV64-pending.length,total:bootTileTotalV64};
+ if(changed||uploads||cx!==bucketX||cz!==bucketZ)updateDrawBuckets();
+ if(changed||uploads){stats.tiles=tiles.size;stats.pending=pending.length;stats.quads=stats.bytes=0;for(const t of tiles.values())for(const m of [t.terrain,t.road,t.objects])if(m){stats.quads+=m.quads;stats.bytes+=m.bytes;}}if(bootSlice)return {done:bootTileTotalV64,total:bootTileTotalV64};}
+ async function prewarm(f,progress){
+  // The same exact initial prepare queue is drained in bounded cooperative
+  // chunks. Yield often enough that the browser can repaint the loading UI.
+  let p=prepare(f,"queue"),notify=0,slice=Date.now();const pool=globalThis.WorldGeometryWorkersV64?.start(pending.slice(),{seed:world.seed,small})||null;
+  try{do{if(pool&&!pool.failed&&pending.length){const [d,a,b,detail]=pending[0];let generated=null;try{generated=await pool.get(a,b,detail);}catch{}p=prepare(f,"worker",generated);}else p=prepare(f,true);const now=Date.now();if(now-notify>=60||p.done===p.total){notify=now;progress(p.done,p.total);}
+    if(p.done<p.total&&(!pool||pool.failed||Date.now()-slice>=24)){if(typeof scheduler!=='undefined'&&typeof scheduler.yield==='function')await scheduler.yield();else await new Promise(r=>setTimeout(r,0));slice=Date.now();}
+  }while(p.done<p.total);}finally{pool?.close();}
+ }
  function bind(program,matrix,pass){gl.useProgram(program.p);if(program.u.vp)gl.uniformMatrix4fv(program.u.vp,false,matrix);if(program.u.passKind)gl.uniform1i(program.u.passKind,pass);if(program.u.worldOrigin)gl.uniform4f(program.u.worldOrigin,cx,cz,0,0);}
  function visible(t,matrix,pass){const x=(t.ix+.5)*TILE,z=(t.iz+.5)*TILE,d=Math.hypot(x-cx,z-cz);if(pass===3)return d<440;if(pass===1||pass===2)return d<1100;return d<farRadius+TILE;}
- function draw(program,matrix,pass){bind(program,matrix,pass);stats.draws=0;const stage=typeof RallyStage!=='undefined'?RallyStage:null,planes=stage?.landscapePlanes(matrix,new Float64Array(24),5);for(const t of tiles.values()){if(!visible(t,matrix,pass))continue;for(const m of [t.terrain,t.road,t.objects])if(m&&(!planes||stage.insideLandscape(m.bounds,planes))){gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0);stats.draws++;}}}
+ function draw(program,matrix,pass){bind(program,matrix,pass);stats.draws=0;const stage=typeof RallyStage!=='undefined'?RallyStage:null,planes=stage?.landscapePlanes(matrix,drawPlanes,5),bucket=drawBuckets[pass===3?2:pass===1||pass===2?1:0];for(const t of bucket){for(const m of [t.terrain,t.road,t.objects])if(m&&(!planes||stage.insideLandscape(m.bounds,planes))){gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,m.indexType,0);stats.draws++;}}}
+ // CPU-only plant packet cache. All bounds describe the existing insidePlant
+ // predicate; conservative reject/accept with a guard to keep edge decisions
+ // identical to per-plant culling. No plant size, density or LOD is altered.
+ const foliageTreeCache=new WeakMap,foliageRowCache=new WeakMap,foliageVergeCache=new WeakMap;
+ const plantPlanes=new Float64Array(24);
+ let foliageTiles=null;
+ function foliageBox(){return {lo:[Infinity,Infinity,Infinity],hi:[-Infinity,-Infinity,-Infinity],r0:Infinity,r1:0,d0:Infinity,d1:0,u0:Infinity,u1:0,status:1};}
+ function foliageAdd(b,x,z,y,r,d,u){const a=b.lo,v=b.hi;
+  if(x<a[0])a[0]=x;if(x>v[0])v[0]=x;if(z<a[1])a[1]=z;if(z>v[1])v[1]=z;if(y<a[2])a[2]=y;if(y>v[2])v[2]=y;
+  if(r<b.r0)b.r0=r;if(r>b.r1)b.r1=r;if(d<b.d0)b.d0=d;if(d>b.d1)b.d1=d;if(u<b.u0)b.u0=u;if(u>b.u1)b.u1=u;}
+ function foliageBounds(b,q){if(!q)return 2;if(b.lo[0]===Infinity)return 0;const l=b.lo,h=b.hi,xy=q.rallyXY;let result=2;
+  for(let i=0;i<24;i+=4){const a=q[i],d=q[i+1],c=q[i+2],r=xy?xy[i>>2]:Math.hypot(a,d),offset=q[i+3],
+   far=a*(a<0?l[0]:h[0])+d*(d<0?l[1]:h[1])+c*(c<0?l[2]:h[2])+offset+b.r1*r+c*(c<0?b.d0:b.u1);
+   if(far<-.017)return 0;
+   const near=a*(a<0?h[0]:l[0])+d*(d<0?h[1]:l[1])+c*(c<0?h[2]:l[2])+offset+b.r0*r+c*(c<0?b.d1:b.u0);
+   if(near<-.013)result=1;
+  }return result;}
+ function foliageTreePackets(source){let t=foliageTreeCache.get(source);if(t)return t;const bins=new Map,rows=[],all=foliageBox();
+  for(const p of source){if(p.kind!=='tree')continue;const key=Math.floor(p.x/64)+':'+Math.floor(p.z/64);let b=bins.get(key);
+   if(!b){b=foliageBox();bins.set(key,b);}foliageAdd(b,p.x,p.z,p.y,12,2,35);foliageAdd(all,p.x,p.z,p.y,12,2,35);rows.push({p,b,data:null});}
+  t={bins:[...bins.values()],rows,all};foliageTreeCache.set(source,t);return t;}
+ function foliageLeaves(bin){let t=foliageRowCache.get(bin);if(t)return t;const b=foliageBox(),meshes=[];let range=0;
+  for(const o of bin.rows){foliageAdd(b,o.x,o.z,o.y,o.w*(o.kind===1?6:2),o.h*.5,o.h*(o.kind===1?20:o.kind===0?3:1.7));if(o.mesh)meshes.push(o);range=Math.max(range,o.maxRange);}
+  t={b,meshes,range};foliageRowCache.set(bin,t);return t;}
+ function foliageVergePackets(source){let t=foliageVergeCache.get(source);if(t)return t;const bins=new Map,rows=[],all=foliageBox();
+  for(let i=0;i<source.length;i+=16){const x=source[i],z=source[i+1],y=source[i+2],key=Math.floor(x/32)+':'+Math.floor(z/32);let b=bins.get(key);
+   if(!b){b=foliageBox();bins.set(key,b);}foliageAdd(b,x,z,y,2,0,2);foliageAdd(all,x,z,y,2,0,2);rows.push({i,b});}
+  t={bins:[...bins.values()],rows,all};foliageVergeCache.set(source,t);return t;}
+ function foliageFrameTiles(){if(foliageTiles)return foliageTiles;foliageTiles=[];
+  for(const t of tiles.values()){
+   const tx=(t.ix+.5)*TILE,tz=(t.iz+.5)*TILE,td=Math.hypot(tx-cx,tz-cz);
+   // Once per frame across all reflection, main and shadow passes.
+   if(td>(small?790:1010)){if(t.floraPatch)t.floraPatch=null;if(t.floraTask)t.floraTask=null;}
+   if(td<=(small?1680:2070))foliageTiles.push({t,td});
+  }return foliageTiles;}
+ function foliageVisible(td,pass){return pass===3?td<=380&&td<440:(pass===1||pass===2)?td<1100:true;}
+ function foliageEase(v){v=clamp(v,0,1);return v*v*(3.-2.*v);}
+ const foliageClock=typeof performance!=='undefined'&&performance.now?()=>performance.now():()=>Date.now();
+ function foliageTask(t){const eco=globalThis.WorldUnderstory;
+  return t.floraTask??=eco.buildSteps(world,t.ix,t.iz,(w,x,z,ed)=>ed<SHOULDER?driveHeight(w,x,z):lattice(w,x,z),{small,obstacles:t.features});}
+ function foliageFinish(t){if(t.floraPatch)return t.floraPatch;const eco=globalThis.WorldUnderstory;
+  if(!eco.buildSteps)return t.floraPatch=eco.build(world,t.ix,t.iz,(w,x,z,ed)=>ed<SHOULDER?driveHeight(w,x,z):lattice(w,x,z),{small,obstacles:t.features});
+  const task=foliageTask(t),begin=foliageClock();let next;do{next=task.next();}while(!next.done);
+  (stats.floraWarm??={completed:0,required:0}).required++;stats.floraWarm.requiredMs=foliageClock()-begin;
+  t.floraTask=null;return t.floraPatch=next.value;
+ }
+ function foliageWarm(){const eco=globalThis.WorldUnderstory;if(!eco?.buildSteps)return;
+  // A 32m-bin row's longest range is 400m compact, 560m desktop. A
+  // tile's center to any root is <=181.02m. Outside that union the
+  // original pass could not emit a row. Warm the nearest future tile
+  // in short slices; when one is required, finish before drawing.
+  const visibleRadius=(small?405:565)+.708*TILE,prewarm=small?170:218;
+  const pending=foliageFrameTiles().filter(({t,td})=>!t.floraPatch&&td>visibleRadius&&td<=visibleRadius+prewarm).sort((a,b)=>a.td-b.td);
+  if(!pending.length)return;const clock=foliageClock(),deadline=clock+(small?1.4:2.4);let n=0,done=0;
+  for(const {t} of pending){const task=foliageTask(t);let next;
+   do{next=task.next();n++;if(next.done){t.floraPatch=next.value;t.floraTask=null;done++;break;}}while(n<40&&foliageClock()<deadline);
+   if(n>=40||foliageClock()>=deadline)break;
+  }
+  (stats.floraWarm??={completed:0,required:0}).completed+=done;stats.floraWarm.sliceMs=foliageClock()-clock;
+ }
  // All foliage still uses the original WRC shaders, atlases and botanical meshes.
  const plantStreams={groups:Array.from({length:19},()=>[]),crowns:[],brush:[],blades:[],cpu:new Float32Array(32768),allocation:0};
  function drawPlants(mesh,card,matrix,pass,f,cfg){const groups=plantStreams.groups,cards=plantStreams.crowns,shrubs=plantStreams.brush,vergeCards=plantStreams.blades;for(const g of groups)g.length=0;cards.length=shrubs.length=vergeCards.length=0;
- const stage=typeof RallyStage!=='undefined'?RallyStage:null,planes=stage?.landscapePlanes(matrix,new Float64Array(24),6),eco=globalThis.WorldUnderstory;let warmed=0;
- const ease=v=>{v=clamp(v,0,1);return v*v*(3.-2.*v);};
- for(const t of tiles.values()){
-  const tx=(t.ix+.5)*TILE,tz=(t.iz+.5)*TILE,td=Math.hypot(tx-cx,tz-cz);
-  // Hysteresis bounds CPU memory while preserving prefetched patches through a turn.
-  if(t.floraPatch&&td>(small?790:1010))t.floraPatch=null;
-  if(!visible(t,matrix,pass)||td>(pass===3?380:small?1680:2070))continue;
-  for(const p of t.features){
-   if(p.kind!=='tree'||planes&&!stage.insidePlant(planes,p.x,p.z,p.y,12,2,35))continue;
-   const d=Math.hypot(p.x-cx,p.z-cz);if(d>(pass===3?190:small?1480:1860))continue;
-   const base=d<250?p.y+((p.rootTerrain??=lattice(world,p.x,p.z)-.055)-p.y)*ease((250.-d)/68.):p.y;
-   const crown=eco?(p.crown??=eco.canopy(p,p.biome)):null,g=crown?.group??p.group,a=p.heading,s=p.scale,wide=s*(crown?.width??1),high=s*(crown?.height??1),tint=p.tint*(crown?.tint??1),data=[p.x,p.z,base,0,wide*Math.cos(a),wide*Math.sin(a),high,1,tint,tint,tint,1];
-   const model=pass===3?1:pass===1?0:1-ease((d-(small?71:90))/(small?69:84));
-   if(model>.02){data[11]=model;groups[g].push(...data);}
-   if(card&&model<.98){const c=cfg.cardMeta[g];if(c){const cover=(1-model)*(pass===0?ease(((small?1480:1860)-d)/(small?170:200)):1);if(cover>.025){data[11]=1;cards.push(...data,c[0],c[1],c[2],g+.25*cover);}}}
+ const stage=typeof RallyStage!=='undefined'?RallyStage:null,planes=stage?.landscapePlanes(matrix,plantPlanes,6),eco=globalThis.WorldUnderstory;let warmed=0;const ease=foliageEase;
+ for(const {t,td} of foliageFrameTiles()){
+  if(!foliageVisible(td,pass))continue;
+  const treeLimit=pass===3?190:small?1480:1860;
+  if(td<treeLimit+182){
+   const packet=foliageTreePackets(t.features),status=foliageBounds(packet.all,planes);
+   if(status){for(const b of packet.bins)b.status=status===2?2:foliageBounds(b,planes);
+    for(const rec of packet.rows){
+     const {p,b}=rec;if(!b.status)continue;
+     if(b.status===1&&planes&&!stage.insidePlant(planes,p.x,p.z,p.y,12,2,35))continue;
+     // Leave the original exact Math.hypot in the accepted LOD path.
+     const dx=p.x-cx,dz=p.z-cz;if(dx*dx+dz*dz>(treeLimit+.001)**2)continue;
+     const d=Math.hypot(dx,dz);if(d>treeLimit)continue;
+     const base=d<250?p.y+((p.rootTerrain??=lattice(world,p.x,p.z)-.055)-p.y)*ease((250.-d)/68.):p.y;
+     let v=rec.data;if(!v){const crown=eco?(p.crown??=eco.canopy(p,p.biome)):null,g=crown?.group??p.group,a=p.heading,s=p.scale,wide=s*(crown?.width??1),high=s*(crown?.height??1),tint=p.tint*(crown?.tint??1);v=rec.data={g,cs:wide*Math.cos(a),sn:wide*Math.sin(a),high,tint};}
+     const {g,cs,sn,high,tint}=v,model=pass===3?1:pass===1?0:1-ease((d-(small?71:90))/(small?69:84));
+     if(model>.02)groups[g].push(p.x,p.z,base,0,cs,sn,high,1,tint,tint,tint,model);
+     if(card&&model<.98){const c=cfg.cardMeta[g];if(c){const cover=(1-model)*(pass===0?ease(((small?1480:1860)-d)/(small?170:200)):1);if(cover>.025)cards.push(p.x,p.z,base,0,cs,sn,high,1,tint,tint,tint,1,c[0],c[1],c[2],g+.25*cover);}}
+    }
+   }
   }
   const eligible=(pass===3?155:pass===1||pass===2?300:small?405:565)+.708*TILE;
-  if(!eco||td>eligible+(pass===0?78:0))continue;
-  // At 200 km/h the extra 78m is ~1.4 s of range. Warm one not-yet-
-  // visible cell per pass instead of stalling to fill the full outer ring.
-  if(td>eligible&&!t.floraPatch&&warmed++>0)continue;
-  const p=t.floraPatch??=eco.build(world,t.ix,t.iz,(w,x,z,ed)=>ed<SHOULDER?driveHeight(w,x,z):lattice(w,x,z),{small,obstacles:t.features});
+  if(!eco||td>eligible)continue;
+  const p=foliageFinish(t);
   for(const bin of p.bins){
    const dx=bin.x-cx,dz=bin.z-cz,bd=Math.hypot(dx,dz);
    if(bd>(pass===3?115:pass===1||pass===2?205:small?405:565)+23||
      planes&&!stage.insidePlant(planes,bin.x,bin.z,bin.lo,26,2,bin.hi-bin.lo+2))continue;
-   for(const o of bin.rows){
+   const leaf=foliageLeaves(bin),status=foliageBounds(leaf.b,planes);
+   if(!status)continue;const rowRange=(pass===3?108:pass===1||pass===2?Math.min(200,leaf.range):leaf.range)+23;
+   if(bd>rowRange+.001)continue;
+   for(const o of (pass===3?leaf.meshes:bin.rows)){
     if(!card&&(!o.mesh||o.kind!==0)||pass===3&&!o.mesh)continue;
     const d2=(o.x-cx)**2+(o.z-cz)**2,r=pass===3?108:pass===1||pass===2?Math.min(200,o.maxRange):o.maxRange;
     if(d2>=r*r)continue;const d=Math.sqrt(d2);
-    if(planes&&!stage.insidePlant(planes,o.x,o.z,o.y,o.w*(o.kind===1?6:2),o.h*.5,o.h*(o.kind===1?20:o.kind===0?3:1.7)))continue;
+    if(status===1&&planes&&!stage.insidePlant(planes,o.x,o.z,o.y,o.w*(o.kind===1?6:2),o.h*.5,o.h*(o.kind===1?20:o.kind===0?3:1.7)))continue;
     const cov=ease((r-d)/(r*.28));if(cov<.036)continue;
     if(o.kind===2){
      if(!card)continue;vergeCards.push(o.x,o.z,o.y,0,o.cs,o.sn,o.h,o.phase,o.r,o.v,o.b,o.g-19,1,1,0,19+.25*cov);continue;
@@ -291,15 +415,19 @@ function create(gl,world,loaded,params={}){const assets=loaded['world.assets']||
  // world uses its own deterministic verge placement and a separate 4-vertex
  // strip draw, rather than submitting cards as multi-panel tree crowns.
  if(card&&globalThis.WorldVerge&&pass!==3){const near=small?130:200,far=small?205:295;
-  for(const t of tiles.values()){if(!visible(t,matrix,pass)||Math.hypot((t.ix+.5)*TILE-cx,(t.iz+.5)*TILE-cz)>far+Math.SQRT2*TILE*.5)continue;
+  for(const {t,td} of foliageFrameTiles()){if(!foliageVisible(td,pass)||td>far+Math.SQRT2*TILE*.5)continue;
    const source=t.vergeCards??=(globalThis.WorldVerge.cards(world,t.ix,t.iz,(w,x,z)=>driveHeight(w,x,z),{small}));
-   for(let i=0;i<source.length;i+=16){const x=source[i],z=source[i+1],y=source[i+2],d=Math.hypot(x-cx,z-cz);
-    if(d>=far||planes&&!stage.insidePlant(planes,x,z,y,2,0,2))continue;let fade=1-clamp((d-near)/(far-near),0,1);fade=fade*fade*(3-2*fade);
+   const packet=foliageVergePackets(source),status=foliageBounds(packet.all,planes);if(!status)continue;
+   for(const b of packet.bins)b.status=status===2?2:foliageBounds(b,planes);
+   for(const rec of packet.rows){if(!rec.b.status)continue;const i=rec.i,x=source[i],z=source[i+1],y=source[i+2],dx=x-cx,dz=z-cz;
+    if(dx*dx+dz*dz>(far+.001)**2)continue;const d=Math.hypot(dx,dz);
+    if(d>=far||rec.b.status===1&&planes&&!stage.insidePlant(planes,x,z,y,2,0,2))continue;let fade=1-clamp((d-near)/(far-near),0,1);fade=fade*fade*(3-2*fade);
     if(fade<.035)continue;
     vergeCards.push(x,z,y,source[i+3],source[i+4],source[i+5],source[i+6],source[i+7],source[i+8],source[i+9],source[i+10],source[i+11],1,1,0,19+.25*fade);
    }
   }
  }
+ if(pass===0)foliageWarm();
  // Aggregate visible instance rows into one VBO upload per render pass.
  // Species/LODs share geometry: no per-stem draw calls, buffers or textures.
  const streams=[cards,shrubs,vergeCards,...groups],floatCount=streams.reduce((n,a)=>n+a.length,0);
@@ -318,8 +446,8 @@ function create(gl,world,loaded,params={}){const assets=loaded['world.assets']||
  for(let i=0;i<groups.length;i++){const a=groups[i],m=cfg.plantMeta[i];if(!a.length||!m)continue;attributes(3,48,offsets[i+3]);gl.drawArraysInstanced(gl.TRIANGLES,m[0],m[1],a.length/12);drawCount++;}
  (stats.vegetation??={})[pass]={draws:drawCount,crownInstances:cards.length/16,brushInstances:shrubs.length/16,bladeInstances:vergeCards.length/16,meshInstances:groups.reduce((n,g)=>n+g.length/12,0),streamBytes:floatCount*4};
  }
- return{prepare,draw,drawPlants,stats,colliders:(x,z,r)=>colliders(world,x,z,r)};}
-function vertexShader(src){if(globalThis.WorldUnderstory)src=WorldUnderstory.meshVertex(src);if(!src.includes('layout(location=4) in float surface;')||src.includes('layout(location=5)')||!src.includes('P=point;N=norm;'))return src;return src.replace('layout(location=4) in float surface;','layout(location=4) in float surface;\nlayout(location=5) in float coarseDelta;layout(location=6) in vec4 roadA;layout(location=7) in vec3 roadB;out vec4 worldRoadA;out vec3 worldRoadB;uniform vec4 worldOrigin;').replace('P=point;N=norm;','P=point;N=norm;worldRoadA=roadA;worldRoadB=roadB;P.z+=coarseDelta*smoothstep(385.,540.,length(P.xy-worldOrigin.xy));');}
+ return{prepare,prewarm,draw,drawPlants,stats,colliders:(x,z,r)=>colliders(world,x,z,r)};}
+function vertexShader(src){if(globalThis.WorldUnderstory)src=WorldUnderstory.meshVertex(src);if(!src.includes('layout(location=4) in float surface;')||src.includes('layout(location=5)')||!src.includes('P=point;N=norm;'))return src;return src.replace('layout(location=4) in float surface;','layout(location=4) in float surface;\nlayout(location=5) in float coarseDelta;layout(location=6) in vec4 roadA;layout(location=7) in vec3 roadB;out vec4 worldRoadA;out vec3 worldRoadB;uniform vec4 worldOrigin;').replace('P=point;N=norm;','P=point;N=norm;worldRoadA=roadA;if(surface==2.25)worldRoadA.w=2.;worldRoadB=roadB;P.z+=coarseDelta*smoothstep(385.,540.,length(P.xy-worldOrigin.xy));');}
 // Original WRC colour and light shaders remain untouched; only these world
 // material branches are replaced. The atlas occupies the existing roadScan
 // texture unit, not an additional unit on mobile GPUs.

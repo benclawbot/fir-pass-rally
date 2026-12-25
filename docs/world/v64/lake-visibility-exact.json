@@ -1,0 +1,10 @@
+{
+  "lakes": 12,
+  "analyticPointTests": 872640,
+  "exactInside": 609681,
+  "escaped": 0,
+  "allMapTiles": 9675,
+  "maybeLakeClipTiles": 589,
+  "provablyDisjointTiles": 9086,
+  "pass": true
+}

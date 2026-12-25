@@ -42,10 +42,13 @@ function canopy(p,biome){
  return {group:pick(arr,r),width:(broad?1.15:1.05)*(.90+.28*h),height:.92+.19*local,tint:(broad?.94:.86)+.095*h};
 }
 function build(world,ix,iz,height,opts={}){
+ const task=buildSteps(world,ix,iz,height,opts);let next;do{next=task.next();}while(!next.done);return next.value;
+}
+function* buildSteps(world,ix,iz,height,opts={}){
  const x0=ix*TILE,z0=iz*TILE,small=!!opts.small,edge=roadsideField(world,x0,z0),buckets=new Map,counts={shrubs:0,saplings:0,tufts:0},houses=(opts.obstacles||[]).filter(o=>o.kind==='house');
  const town=(x,z)=>houses.some(h=>(x-h.x)**2+(z-h.z)**2<(10.2*h.scale+1)**2);
  const inside=(x,z)=>x>=x0&&x<x0+TILE&&z>=z0&&z<z0+TILE;
- function put(x,z,kind,g,w,h,a,shade,tone,phase,mesh,maxRange){
+ function put(x,z,kind,g,w,h,a,shade,tone,phase,mesh,maxRange,ed){
   if(!inside(x,z)||!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0)return;
   if(kind===0&&g<15){
    // Native wide profile captures read as soft green blobs at dashboard
@@ -54,7 +57,7 @@ function build(world,ix,iz,height,opts={}){
    // atlas has more usable texels per leaf; narrow botanical mesh pockets
    // remain for real limbs and irregular shadows. No asset is swapped near
    // camera in this decision: the seed is a property of the plant.
-   const edgeAt=edge(x,z),native=phase>(edgeAt<26?.92:.77);
+   const edgeAt=ed,native=phase>(edgeAt<26?.92:.77);
    if(!native){
     const bio=world.biomeAt(x,z),pp=profiles[bio]||profiles.meadow,
      wood=bio==='forest',moist=wood||bio==='meadow'||bio==='farmland',cold=bio==='snow',
@@ -67,7 +70,7 @@ function build(world,ix,iz,height,opts={}){
      if(ed<1.055||town(X,Z)||world.junctionAt?.(X,Z,.6)||!shoreClear(world,X,Z,7))continue;
      const leaf=k===0?bias:V(2)>.32?bias:pick(opts,V(3)),hs=h*(k===0?1.08:.63+.44*V(4)),ws=w*(1.31+.55*V(5)),
       thicket=[tone[0]*(wood?1.055:1),tone[1]*(wood?.97:1),tone[2]*(wood?.88:1)];
-     put(X,Z,2,19+leaf,ws,hs,arm+.81*V(6),shade*(.94+.14*V(7)),thicket,V(8),false,small?148:215);
+     put(X,Z,2,19+leaf,ws,hs,arm+.81*V(6),shade*(.94+.14*V(7)),thicket,V(8),false,small?148:215,ed);
     }
     return;
    }
@@ -75,7 +78,7 @@ function build(world,ix,iz,height,opts={}){
   }
   const key=Math.floor((x-x0)/BLOCK)+8*Math.floor((z-z0)/BLOCK);let q=buckets.get(key);
   if(!q){const k=key%8,j=key>>3;q={x:x0+(k+.5)*BLOCK,z:z0+(j+.5)*BLOCK,lo:Infinity,hi:-Infinity,rows:[]};buckets.set(key,q);}
-  const y=height(world,x,z,edge(x,z))-(kind===0?.052:kind===2?.085:.065)*h,top=kind===1?19*h:kind===0?2.2*h:h;
+  const y=height(world,x,z,ed)-(kind===0?.052:kind===2?.085:.065)*h,top=kind===1?19*h:kind===0?2.2*h:h;
   q.lo=Math.min(q.lo,y);q.hi=Math.max(q.hi,y+top);
   // fixed 16-float instance independent of camera; maxRange and botanic
   // type are CPU metadata, not attributes in the static shader contract.
@@ -85,6 +88,7 @@ function build(world,ix,iz,height,opts={}){
  // Macro-edged elliptical colonies: independent patches overlap and bleed
  // across tile boundaries. One colony chooses one dominant species.
  const L=17,H=32;for(let j=Math.floor((z0-H)/L);j<=Math.floor((z0+TILE+H)/L);j++)for(let i=Math.floor((x0-H)/L);i<=Math.floor((x0+TILE+H)/L);i++){
+  yield;
   const U=k=>hash(i,j,k),xx=(i+.07+.86*U(3))*L,zz=(j+.07+.86*U(4))*L,bio=world.biomeAt(xx,zz),p=profiles[bio]||profiles.meadow;
   const moisture=.65*band(xx,zz,124,341)+.35*band(xx,zz,48,726),wood=bio==='forest',dry=!p.bush.length,cold=bio==='snow';
   const shrub=g=>p.bush.length?pick(p.bush,g):19,stem=shrub(U(8)),cluster=pick(p.cover,U(11)),tone=p.tone;
@@ -97,19 +101,19 @@ function build(world,ix,iz,height,opts={}){
    const t=U(K+2),factor=nearRoad?1.10:1,canShrub=t<p.sh*.69*factor,canTuft=U(K+4)<p.gr*(.54+.43*open);
    const f=(.64+.69*U(K+5))*p.size,rot=U(K+6)*TAU,shade=.81+.23*U(K+7),phase=U(K+8);
    if(canShrub&&!dry&&(!small||U(K+9)>.27)){
-    if(tall&&k<2&&ed>6){const g=pick(p.sap,U(K+10));put(x,z,1,g,.27+.21*f,.19+.19*f,rot,shade,[.78,.85,.74],phase,false,small?400:560);}
+    if(tall&&k<2&&ed>6){const g=pick(p.sap,U(K+10));put(x,z,1,g,.27+.21*f,.19+.19*f,rot,shade,[.78,.85,.74],phase,false,small?400:560,ed);}
     else if(wood&&U(K+12)<.64){
      // Use the stage's actual fern mesh for close permanent seats. Matching
      // photographed-style leaves around it make the colony granular, not a
      // large low-resolution sphere from the original far forest atlas.
      const h=f*(.55+.40*U(K+11)),w=f*(.68+.36*U(K+13));
-     if(U(K+18)<.39)put(x,z,0,U(K+15)<.88?15:16,w,h,rot,shade,tone,phase,true,small?130:195);
-     else put(x,z,2,19+(U(K+15)<.76?1:3),w*1.61,h*.86,rot,shade,tone,phase,false,small?120:170);
+     if(U(K+18)<.39)put(x,z,0,U(K+15)<.88?15:16,w,h,rot,shade,tone,phase,true,small?130:195,ed);
+     else put(x,z,2,19+(U(K+15)<.76?1:3),w*1.61,h*.86,rot,shade,tone,phase,false,small?120:170,ed);
     }else{
      const h=f*(.52+.45*U(K+11)),w=f*(.77+.36*U(K+12));
-     put(x,z,0,U(K+17)>.80?shrub(U(K+13)):stem,w,h,rot,shade,[tone[0]*1.06,tone[1]*.98,tone[2]*.93],phase,ed<11&&U(K+18)<(small?.13:.25),small?285:425);}
+     put(x,z,0,U(K+17)>.80?shrub(U(K+13)):stem,w,h,rot,shade,[tone[0]*1.06,tone[1]*.98,tone[2]*.93],phase,ed<11&&U(K+18)<(small?.13:.25),small?285:425,ed);}
    }else if(canTuft||dry&&canShrub){
-    const h=f*(dry?.57:wood?.73:cold?.32:.61),w=h*(1.30+.50*U(K+12));put(x,z,2,19+((U(K+14)>.73)?pick(p.cover,U(K+15)):cluster),w,h,rot,shade,tone,phase,false,small?116:175);
+    const h=f*(dry?.57:wood?.73:cold?.32:.61),w=h*(1.30+.50*U(K+12));put(x,z,2,19+((U(K+14)>.73)?pick(p.cover,U(K+15)):cluster),w,h,rot,shade,tone,phase,false,small?116:175,ed);
    }
   }
  }
@@ -121,6 +125,7 @@ function build(world,ix,iz,height,opts={}){
   const a=s.a,b=s.b,dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);if(len<.05)continue;
   const ex=dx/len,ez=dz/len,px=-ez,pz=ex,station=a.distance,phase=hash(s.edge.id,17,265)*interval;
   for(let n=Math.ceil((station-phase)/interval);n*interval+phase<b.distance-1.e-8;n++){
+   if((n&3)===0)yield;
    const t=clamp((phase+n*interval-station)/(b.distance-station)),cx=a.x+t*dx,cz=a.z+t*dz,bio=world.biomeAt(cx,cz),p=profiles[bio]||profiles.meadow,wood=bio==='forest',dry=!p.bush.length,cold=bio==='snow';
    for(let sign of [-1,1]){
     const patch=clamp(.53+.40*Math.sin(n*.09+sign*4+s.edge.id*.79)+.24*Math.sin(n*.21+sign*1.2+s.edge.id*.27)),colony=Math.floor((n+sign*5)/9),cell=pick(p.cover,hash(s.edge.id,colony,sign+119));
@@ -131,8 +136,8 @@ function build(world,ix,iz,height,opts={}){
      const size=p.size*(.60+.76*U(5)),ang=U(6)*TAU,shade=.80+.22*U(7),phase=U(8),c=U(12)<.74?cell:pick(p.cover,U(11));
      if(bandId&&p.bush.length&&U(9)<(wood?.52:bio==='meadow'?.22:bio==='alpine'?.23:.10)&&ed>2.4){
       const swatch=hash(s.edge.id,colony,sign+24),nativeFern=wood&&swatch>.43,g=nativeFern?(swatch>.94?16:15):pick(p.bush,swatch),h=(bandId===1?.64:.83)*size*(.69+.46*U(10)),w=h*(1.05+.37*U(13));
-      put(x,z,0,g,w,h,ang,shade,p.tone,phase,nativeFern||ed<11&&U(15)<(small?.15:.30),nativeFern?(small?120:180):small?265:390);
-     }else{const h=(bandId===0?.34:wetVerge?.77:dry?.47:cold?.21:.51)*size,w=h*(1.44+.61*U(13));put(x,z,2,19+c,w,h,ang,shade,p.tone,phase,false,small?108:160);}
+      put(x,z,0,g,w,h,ang,shade,p.tone,phase,nativeFern||ed<11&&U(15)<(small?.15:.30),nativeFern?(small?120:180):small?265:390,ed);
+     }else{const h=(bandId===0?.34:wetVerge?.77:dry?.47:cold?.21:.51)*size,w=h*(1.44+.61*U(13));put(x,z,2,19+c,w,h,ang,shade,p.tone,phase,false,small?108:160,ed);}
     }
    }
   }
@@ -146,6 +151,7 @@ function build(world,ix,iz,height,opts={}){
   const a=s.a,b=s.b,dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz);if(L<.06)continue;
   const ax=dx/L,az=dz/L,nx=-az,nz=ax,phase=hash(s.edge.id,229,93)*step;
   for(let k=Math.ceil((a.distance-phase)/step);k*step+phase<b.distance-1e-8;k++){
+   if((k&3)===0)yield;
    const t=(k*step+phase-a.distance)/(b.distance-a.distance),cx=a.x+t*dx,cz=a.z+t*dz,bio=world.biomeAt(cx,cz);
    if(bio!=='forest'&&bio!=='meadow'&&bio!=='farmland'&&bio!=='alpine')continue;
    const p=profiles[bio],wood=bio==='forest',upland=bio==='alpine';
@@ -161,7 +167,7 @@ function build(world,ix,iz,height,opts={}){
      const d=edge(x,z);if(d<1.07||world.junctionAt?.(x,z,.7)||town(x,z)||!shoreClear(world,x,z,7))continue;
      const tall=clamp((d-1.)/2.5),h=(wood?.67:upland?.42:.55)*(.62+.71*U(3))*(.53+.55*tall),w=h*(1.45+.59*U(4)),
       g=U(5)<.81?primary:pick(p.cover,U(6)),a=U(7)*TAU,shade=.91+.16*U(8);
-     put(x,z,2,19+g,w,h,a,shade,p.tone,U(9),false,small?94:145);
+     put(x,z,2,19+g,w,h,a,shade,p.tone,U(9),false,small?94:145,d);
     }
    }
   }
@@ -196,5 +202,5 @@ void main(){if(ecoCoverage<.9999){ivec2 e=ivec2(gl_FragCoord.xy);
  int j=2*((e.x^e.y)&1)+(e.y&1),k=2*(((e.x^e.y)>>1)&1)+((e.y>>1)&1);
  if((float(4*j+k)+.5)/16.<1.-ecoCoverage)discard;}`);
  }
-return {build,canopy,shoreClear,roadsideField,profiles,meshVertex,meshFragment};
+return {build,buildSteps,canopy,shoreClear,roadsideField,profiles,meshVertex,meshFragment};
 });

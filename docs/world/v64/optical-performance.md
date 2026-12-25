@@ -1,0 +1,22 @@
+# Rally World V64: conservative optical performance budget
+
+Private source delta from V63 commit a52481cc454007d7233bab2942f9ed3a28ed706b. Integrate after world/lighting/geometry installs with python tools/world/install_optical_budget_v64.py dist/rally.js. Keep optical-budget-v64.js and test_optical_budget_v64.cjs adjacent. No publishing from this task.
+
+## Main changes
+- The original World chase view rendered one cubemap face each frame; cockpit rendered two. Original >6m frame-travel or >400ms timing treated ordinary slow/high-speed movement as a camera teleport and rerendered all six. The new world-only policy separates physically plausible travel from actual seek/teleport/rewind. World uses one face/frame in both camera modes and skips captures which are already useful, preserving original 192px desktop face resolution and triple-buffered complete atlases. Camera changes restart only partial scratch sets. The previous/complete atlas blend progresses with simulation time, rather than staying stuck when the next capture is skipped.
+- Planar lake reflection retains original full target size, actual mirrored projection, sky and landscape; it refreshes based on old projection error, physical motion, weather, actual view jumps and nearby shoreline distance. Water normals and ripples still animate on every displayed frame. Dynamic rain has a 0.22s age trigger; no needless refresh of identical static projection/weather.
+- 768px desktop car shadow depth target remains unchanged. When all body rotation, wheel articulation and sun are unchanged within small fraction of texel, avoid re-rendering rigid car; always recompute the current translated shadow projection. No extra targets, no car LOD, no resolution or MSAA change.
+- Existing render path already avoids drawing cockpit in chase and exterior car body in cockpit. All current six car models have no exact zero-area/duplicate opaque triangles. Blanket backface culling would risk missing double-sided open/livery surfaces, so no arbitrary culling. Further separate static chassis depth cache from animated wheels may be useful, but is not implemented or claimed.
+
+## Evidence and scope
+Pure policy tests: 600 parked frames; 200 km/h regular slow-frame motion; true teleport/replay/rewind and tab-return; weather and camera changes; blend completion; motion- and angle-based reflection refresh; rigid caster. A policy-only stress run at 200 km/h and 120ms render spacing across 60 frames shows 60 V63 full recaptures /360 faces versus one full and at most 65 total face draws; no physical hardware FPS claim.
+
+WRC: exact 256 optical shader variants, 36 Open World shader/optics contracts and camera shutter tests. Matched WRC Fir Pass chase and cockpit complete shader/draw/geometry byte digests identical (1,900 and 1,923 operations). No WRC render or physics changes.
+
+### Matched moving forest
+V63 vs V64 optical-only 10-frame pose benchmark; x=-11246,z=-2602,heading=1.88, speed=14m/s, controlled 0.0666667s/frame; 640x360 HDR+4xMSAA desktop-profile native GLES. 41,027→40,758 total GL operations. Cube face draws 15→14; car depth draws 10→6 under pose-only fixture where wheel articulation is constant, not proof of those same saves with live spinning wheels. Final mean RGB-channel error 0.1187/255; 666/230,400 pixels >10 codes; visually both same scene/quality. Both 19 GLES programs, all framebuffer values finite. Software replay timings inconsistent under concurrent workloads (initial 666→732ms; repeated 994→1166 and 905→837ms). This fixture does not establish normal-moving FPS improvement from optics alone.
+
+### Matched parked Pine Lake
+x=-10821,z=-1902,heading=0, Audi, speed=0, 5 frames spaced 0.0666667s; 640x360 HDR+4xMSAA desktop-profile native GLES. Before/after exact same main scene. Mirror captures 5→1, cube faces 10→6, first frame 29,919 operations and 401 draws unchanged. Subsequent median total GL operations 1,593.5→903 (-43.3%); draws 333→287 (-13.8%). Completed native software replay median 923.69→710.87ms (-23.0% time including Python dispatch); not actual device FPS. Final mean channel error 0.001625/255; only 336 of 230,400 pixels changed and just 10 by >10 codes. Both 19 programs, explicitly finite HDR colour, probe and mirror. Genuine scene screenshots inspected. No visually perceptible change to parked sample.
+
+These are software-GPU in-engine render replays, not measurements of a real phone or user's PC. Combined V64 optimization and physical-device telemetry needed for 60 FPS target.

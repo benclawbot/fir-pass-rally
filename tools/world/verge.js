@@ -14,7 +14,13 @@ const tones={
  desert:{grass:[.32,.305,.145],tip:[.65,.57,.30],stone:[.59,.42,.26],density:.31},
  canyon:{grass:[.275,.29,.125],tip:[.60,.49,.25],stone:[.59,.32,.195],density:.34}
 };
+const worldVergeSamples=new WeakMap;
 function samplePositions(world,ix,iz,{small=false}={}){
+ let cache=worldVergeSamples.get(world);if(!cache){cache=new Map;worldVergeSamples.set(world,cache);}
+ const key=ix+':'+iz+':'+Number(small),old=cache.get(key);if(old){cache.delete(key);cache.set(key,old);return old;}
+ const result=samplePositionsUncached(world,ix,iz,{small});cache.set(key,result);if(cache.size>96)cache.delete(cache.keys().next().value);return result;
+}
+function samplePositionsUncached(world,ix,iz,{small=false}={}){
  const x0=ix*TILE,z0=iz*TILE,seen=new Set(),out=[],baseSpacing=small?3.8:2.05;
  // Deterministic, independently sampled road-side bands. A stable arc length
  // grid avoids duplicate foliage when a curved edge is finely tessellated.

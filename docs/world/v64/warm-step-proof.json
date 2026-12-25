@@ -1,0 +1,13 @@
+{
+  "note": "Cold generator with current geography module; not physical client frame time.",
+  "roots": 4480,
+  "steps": 491,
+  "slices": 17,
+  "totalMs": 36.597981000000175,
+  "medianStep": 0.05238000000002785,
+  "p95Step": 0.1933129999999892,
+  "maxStep": 2.968035000000043,
+  "medianSlice": 2.425063000000023,
+  "p95Slice": 2.617024000000015,
+  "maxSlice": 3.323414000000014
+}
