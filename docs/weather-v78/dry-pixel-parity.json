@@ -1,0 +1,46 @@
+[
+  {
+    "view": "dry-baseline-0000-parked-roof",
+    "size": [
+      396,
+      704,
+      3
+    ],
+    "exact": true,
+    "meanAbsolute": 0.0,
+    "changedPixels": 0
+  },
+  {
+    "view": "dry-baseline-0001-airflow-roof",
+    "size": [
+      396,
+      704,
+      3
+    ],
+    "exact": true,
+    "meanAbsolute": 0.0,
+    "changedPixels": 0
+  },
+  {
+    "view": "dry-baseline-0002-brake-roof",
+    "size": [
+      396,
+      704,
+      3
+    ],
+    "exact": true,
+    "meanAbsolute": 0.0,
+    "changedPixels": 0
+  },
+  {
+    "view": "dry-baseline-0003-side-slip-roof",
+    "size": [
+      396,
+      704,
+      3
+    ],
+    "exact": true,
+    "meanAbsolute": 0.0,
+    "changedPixels": 0
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "motorChecks": 1801,
+  "poseChecks": 68,
+  "arcDegrees": 180.30981812767007,
+  "staticBeadCoverage": 0.7670811997073884,
+  "removed": 5243,
+  "tested": 6835,
+  "sideSentinels": 100,
+  "exactStaticBeadSet": true
+}

@@ -1,0 +1,56 @@
+{
+  "world": true,
+  "actualWeather": {
+    "rain": 0.7255941409335399,
+    "wetness": 0.578257561719479,
+    "condition": "Rain",
+    "elapsed": 285
+  },
+  "damage": {
+    "total": 1,
+    "wrecked": true,
+    "catastrophicZone": "front",
+    "catastrophicSeverity": 1,
+    "events": 1,
+    "done": false,
+    "dnf": false
+  },
+  "renderer": {
+    "active": true,
+    "applied": 4,
+    "updates": 4,
+    "shadowInvalidations": 4,
+    "depthDraws": 3,
+    "damageDraws": 4,
+    "warmRenders": 1,
+    "wreckWarmRenders": 1,
+    "wreckDepthDraws": 2,
+    "wreckDraws": 3,
+    "wreckBufferBytes": 3144960,
+    "wrecked": true,
+    "wreckActive": true,
+    "car": "works",
+    "zones": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "wreckZones": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "maxDisplacementBound": 0.8842
+  },
+  "air": {
+    "draws": 7,
+    "rain": 0.7255941409335399,
+    "snow": 0,
+    "dust": 0,
+    "instances": 372,
+    "peak": 372,
+    "uploadedBytes": 0
+  }
+}

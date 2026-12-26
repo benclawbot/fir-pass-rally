@@ -1,0 +1,184 @@
+{
+  "stationary": {
+    "before": {
+      "meanCount": 2371.5702479338843,
+      "meanTrails": 435.4793388429752,
+      "meanCentralMobileDX": -0.00134983058732056,
+      "meanCentralMobileDY": -0.0540685734657772,
+      "p90MetricMajorAxisM": 0.005346362219955491,
+      "weightedQuadAreaProxy": 0.015805107740274132,
+      "medianStepMs": 0.8490759999999682,
+      "p95StepMs": 0.9955879999999979,
+      "frames": 121,
+      "allPacked": 286960
+    },
+    "after": {
+      "meanCount": 2046.2727272727273,
+      "meanTrails": 923.297520661157,
+      "meanCentralMobileDX": -0.00019499750993060748,
+      "meanCentralMobileDY": -0.10082929267820792,
+      "p90MetricMajorAxisM": 0.027167679900629654,
+      "weightedQuadAreaProxy": 0.04776991558510905,
+      "medianStepMs": 0.9990230000000793,
+      "p95StepMs": 1.819396000000097,
+      "frames": 121,
+      "allPacked": 247599
+    }
+  },
+  "fast": {
+    "before": {
+      "meanCount": 6885.446280991736,
+      "meanTrails": 3273.3305785123966,
+      "meanCentralMobileDX": -0.002226462242761841,
+      "meanCentralMobileDY": 0.16762412089555154,
+      "p90MetricMajorAxisM": 0.005841270454788882,
+      "weightedQuadAreaProxy": 0.036438173256655,
+      "medianStepMs": 2.314534999999978,
+      "p95StepMs": 3.3073879999999463,
+      "frames": 121,
+      "allPacked": 833139
+    },
+    "after": {
+      "meanCount": 4747.909090909091,
+      "meanTrails": 3307.0743801652893,
+      "meanCentralMobileDX": -0.000975902872702464,
+      "meanCentralMobileDY": 0.23507440839701427,
+      "p90MetricMajorAxisM": 0.037433127728923106,
+      "weightedQuadAreaProxy": 0.15254766965777072,
+      "medianStepMs": 2.1151529999997365,
+      "p95StepMs": 3.0349660000001677,
+      "frames": 121,
+      "allPacked": 574497
+    }
+  },
+  "reverse": {
+    "before": {
+      "meanCount": 3837.909090909091,
+      "meanTrails": 942.8842975206611,
+      "meanCentralMobileDX": 0.0011110537106308778,
+      "meanCentralMobileDY": -0.0404563497666374,
+      "p90MetricMajorAxisM": 0.005408597295097971,
+      "weightedQuadAreaProxy": 0.024704215679996817,
+      "medianStepMs": 1.6996440000002622,
+      "p95StepMs": 2.538013999999748,
+      "frames": 121,
+      "allPacked": 464387
+    },
+    "after": {
+      "meanCount": 2835.4876033057853,
+      "meanTrails": 1313.9752066115702,
+      "meanCentralMobileDX": 0.00028822156387782173,
+      "meanCentralMobileDY": -0.10428828531151724,
+      "p90MetricMajorAxisM": 0.028834505926166046,
+      "weightedQuadAreaProxy": 0.0708114603240467,
+      "medianStepMs": 1.3781670000003032,
+      "p95StepMs": 1.6103689999999915,
+      "frames": 121,
+      "allPacked": 343094
+    }
+  },
+  "left-drift": {
+    "before": {
+      "meanCount": 6186.107438016529,
+      "meanTrails": 2492.694214876033,
+      "meanCentralMobileDX": 0.018436956815228684,
+      "meanCentralMobileDY": 0.09166584820008203,
+      "p90MetricMajorAxisM": 0.005645564974441881,
+      "weightedQuadAreaProxy": 0.03477643854875686,
+      "medianStepMs": 2.008751999999731,
+      "p95StepMs": 2.738677999999709,
+      "frames": 121,
+      "allPacked": 748519
+    },
+    "after": {
+      "meanCount": 4409.917355371901,
+      "meanTrails": 2847.528925619835,
+      "meanCentralMobileDX": 0.24684213519934006,
+      "meanCentralMobileDY": 0.09342290345182332,
+      "p90MetricMajorAxisM": 0.0345269852667364,
+      "weightedQuadAreaProxy": 0.13615810537295647,
+      "medianStepMs": 1.89840600000025,
+      "p95StepMs": 3.1199750000005224,
+      "frames": 121,
+      "allPacked": 533600
+    }
+  },
+  "right-drift": {
+    "before": {
+      "meanCount": 6141.98347107438,
+      "meanTrails": 2444.1487603305786,
+      "meanCentralMobileDX": -0.016308214620262267,
+      "meanCentralMobileDY": 0.0920055298268466,
+      "p90MetricMajorAxisM": 0.005635255874973543,
+      "weightedQuadAreaProxy": 0.03519454064446021,
+      "medianStepMs": 1.8534770000005665,
+      "p95StepMs": 3.168018000000302,
+      "frames": 121,
+      "allPacked": 743180
+    },
+    "after": {
+      "meanCount": 3793.4793388429753,
+      "meanTrails": 2348.2396694214876,
+      "meanCentralMobileDX": -0.24243986986198693,
+      "meanCentralMobileDY": 0.09385544180956461,
+      "p90MetricMajorAxisM": 0.038475439469090794,
+      "weightedQuadAreaProxy": 0.12682140520127405,
+      "medianStepMs": 1.9025209999999788,
+      "p95StepMs": 2.881202999999914,
+      "frames": 121,
+      "allPacked": 459011
+    }
+  },
+  "light-rain": {
+    "before": {
+      "meanCount": 1521.9504132231405,
+      "meanTrails": 448.5702479338843,
+      "meanCentralMobileDX": -0.0034526252606656067,
+      "meanCentralMobileDY": 0.04081009822798681,
+      "p90MetricMajorAxisM": 0.0052408173562763435,
+      "weightedQuadAreaProxy": 0.009054223755630543,
+      "medianStepMs": 0.5101729999996678,
+      "p95StepMs": 0.6134190000002491,
+      "frames": 121,
+      "allPacked": 184156
+    },
+    "after": {
+      "meanCount": 1447.900826446281,
+      "meanTrails": 739.9504132231405,
+      "meanCentralMobileDX": -0.0002877884977491214,
+      "meanCentralMobileDY": 0.02645054060000478,
+      "p90MetricMajorAxisM": 0.02252016157634692,
+      "weightedQuadAreaProxy": 0.026187273412142078,
+      "medianStepMs": 0.715954999999667,
+      "p95StepMs": 0.9862939999993614,
+      "frames": 121,
+      "allPacked": 175196
+    }
+  },
+  "dry": {
+    "before": {
+      "meanCount": 0,
+      "meanTrails": 0,
+      "meanCentralMobileDX": 0,
+      "meanCentralMobileDY": 0,
+      "p90MetricMajorAxisM": 0,
+      "weightedQuadAreaProxy": 0,
+      "medianStepMs": 0.0016320000004270696,
+      "p95StepMs": 0.001712000000225089,
+      "frames": 121,
+      "allPacked": 0
+    },
+    "after": {
+      "meanCount": 0,
+      "meanTrails": 0,
+      "meanCentralMobileDX": 0,
+      "meanCentralMobileDY": 0,
+      "p90MetricMajorAxisM": 0,
+      "weightedQuadAreaProxy": 0,
+      "medianStepMs": 0.0016320000004270696,
+      "p95StepMs": 0.001983000000109314,
+      "frames": 121,
+      "allPacked": 0
+    }
+  }
+}

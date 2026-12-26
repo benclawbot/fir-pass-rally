@@ -4343,49 +4343,6 @@ function skyline(eye,row,start){
   return mix(worldAir.rgb*.48,c,smoothstep(-.28,-.025,r.z));
  }`;
  const beam=`vec3 headlamps(vec3 point){vec3 p=point-beamOrigin.xyz;float planar=max(length(stageAim.xy),.001);vec2 f=stageAim.xy/planar;float z=dot(p.xy,f);if(z<0.||z>164.)return vec3(0);float x=dot(p.xy,vec2(f.y,-f.x)),y=p.z-z*stageAim.z/planar;float w=1.9+z*.17;float fan=exp(-pow(x/w,2.)*2.1)*exp(-pow((y+.021*z)/(1.+z*.024),2.)*2.5);float spot=exp(-pow((abs(x)-.67)/(1.35+.055*z),2.)*2.2)*exp(-pow((y+.022*z)/(1.+.019*z),2.)*2.1);return vec3(2.8,2.57,2.24)*(fan*.65+spot)*worldWeather.w/(1.+z*z*.00072)*(1.-smoothstep(90.,164.,z));}`;
- const prec=`// A sheared fall field in viewport-height units. Independent lanes and drop
-// phases avoid the scrolling lattice of the old screen-space rain.
-vec3 rainSeed(vec2 p){
- vec3 q=fract(vec3(p.xyx)*vec3(.1031,.11369,.13787));
- q+=dot(q,q.yzx+19.19);
- return fract((q.xxy+q.yzz)*q.zyx);
-}
-float rainSheet(vec2 p,float t,float scale,float slant,float speed,float width){
- vec2 q=vec2(p.x-p.y*slant,p.y)*vec2(scale,scale*.43);
- float drift=fract(floor(q.x)*.61803);
- q.y+=t*(speed+drift*1.9)+drift*17.;
- vec3 r=rainSeed(floor(q));
- vec2 f=fract(q)-(.22+.56*r.xy);
- float tail=abs(f.y)/(.09+.15*r.x);
- float body=1.-smoothstep(.0,width*(1.35-.52*min(tail,1.)),abs(f.x));
- return body*(1.-smoothstep(.04,1.,tail))*smoothstep(.44,.84,r.z)*(.55+.45*r.y);
-}
-vec3 rwPrecip(vec3 col,vec2 st){
- float rain=worldWeather.y,snow=worldWeather.z;
- if(max(rain,snow)<.001)return col;
- vec2 p=(st-.5)*vec2(1.78,1.);
- float t=worldSky.w,light=.14+.86*worldSky.x;
- if(rain>.001){
-  float tilt=.22+.048*sin(t*.47);
-  float spray=.32*rainSheet(p,t,63.,tilt,11.,.079)
-             +.22*rainSheet(p+3.7,t,31.,tilt+.044,9.,.063);
-  col=mix(col,vec3(.78,.85,.94)*light,rain*spray);
- }
- if(snow>.001){
-  float flakes=0.;
-  for(int i=0;i<2;i++){
-   vec2 q=p*(i==0?32.:17.);
-   q+=vec2(.31*sin(t*.74+float(i))+.38*t,t*(i==0?2.7:2.1));
-   vec3 r=rainSeed(floor(q));
-   vec2 f=fract(q)-(.16+.68*r.xy);
-   f.x+=.08*sin(t*2.+r.z*22.);
-   flakes+=(1.-smoothstep(.006,.027+.048*r.y,length(f)))*smoothstep(.47,.83,r.z);
-  }
-  col=mix(col,vec3(.89,.94,1.)*light,min(.86,snow*flakes*.8));
- }
- return col;
-}
-`;
  function shade(kind,src,vertex=false){
   if(vertex)return src;
   if(src.includes('const vec3 sunlight=')){
@@ -4399,14 +4356,6 @@ vec3 rwPrecip(vec3 col,vec2 st){
    if(kind==='Works paint')src=src.replace(/float activeLight=[^;]+;/,'float activeLight=mix(.05,.48,worldWeather.w);');
   }
   src=RallyWorldVehicleShadowV63.shade(kind,RallyWorldLightingV63.shade(kind,src,replaceFn));
-  if(kind==='Chase lens'){
-   src=src.replace('void main(){',decl+prec+'\nvoid main(){')
-    .replace('c=photoGrade(c,photoOptics.x);','c=rwPrecip(photoGrade(c,photoOptics.x),uv);');
-  }
-  if(kind==='Windscreen'){
-   src=src.replace('void main(){',decl+prec+'\nvoid main(){')
-    .replace('float sky=smoothstep(.732','c=rwPrecip(c,uv);float sky=smoothstep(.732');
-  }
   if(kind==='Clouds'){
    src=src.replace('void main(){','uniform highp sampler2DArray ridgeMap;\nvoid main(){')
     .replace('pixel=vec4(colour,1.);',`
@@ -4427,11 +4376,7 @@ vec3 rwPrecip(vec3 col,vec2 st){
   // Timed stages have authored weather. Drive the same material and air
   // effects from race time, including during replay seeks.
   if(kind==="Works paint")src=RallyWorldOptics.shade(kind,src);
-  else if(kind==="Windscreen"||kind==="Chase lens"){
-   src=src.replace("void main(){",prec+"\nvoid main(){");
-   if(kind==="Windscreen")src=src.replace("float sky=smoothstep(.732","c=rwPrecip(c,uv);float sky=smoothstep(.732");
-   else src=src.replace("c=photoGrade(c,photoOptics.x);","c=rwPrecip(photoGrade(c,photoOptics.x),uv);");
-  }else return src;
+  else return src;
   return src.replaceAll("worldSky.w","info.x").replaceAll("worldSky.y","0.88")
    .replaceAll("worldWeather.y","0.68").replaceAll("worldWeather.z","0.0")
    .replaceAll("worldSky.x","1.0");
@@ -7980,7 +7925,7 @@ function chaseFrame(frame,car,aspect,profile=roadFeelProfile(car,Math.hypot(car.
     sprayDepth:stage?.typ==="wal"&&car.d>=831&&car.d<=847?.035+.16*Math.sin(Math.PI*(car.d-831)/16):undefined,
     sprayGround:car.c.heightAt,
     burnSpeed:car.burnSpeed,rearWheelSpeed:car.burnSpeed||car.skid?.wheel||car.vel*(1-car.rearLock),frontWheelSpeed:car.skid?.frontWheel??car.vel,
-    throttle:car.gas||0,grip:surface(stage,car.d).grip,soilState:rallyDirtRead(car),damage:RallyDamagePrototype.state(car)};
+    throttle:car.gas||0,waterAccel:-car.pitch/.0028,waterLateral:car.vel*car.slip,grip:surface(stage,car.d).grip,soilState:rallyDirtRead(car),damage:RallyDamagePrototype.state(car)};
 }
 // Replay-only cameras. Every pose is a function of the recorded stage clock;
 // scrubbing/reversing the replay reproduces the same lens and camera position.
@@ -8763,7 +8708,30 @@ function wreckFragmentV3(source){
  pixel=vec4(displayColour(col),alpha);`);
 }
 
-function makeVehicle(gl,mesh,stage,small,bind,compile,wreckRaw){
+// V78: surface flow approximation in body coordinates. +Y is nose, +Z up.
+ // Gravity transformed by the actual chassis bank/pitch, inertial loading
+ // from longitudinal and lateral vehicle state, air shear opposed to motion.
+ // One uniform write, no per-frame allocations, no texture or vertex uploads.
+ function updateBodyWaterFlow(gl,u,v){
+  if(u.bodyWaterFlow==null)return;
+  const m=v.model;
+  const vx=Number.isFinite(v.side)?v.side:0,vy=Number.isFinite(v.velocity)?v.velocity:0;
+  const ax=Number.isFinite(v.waterAccel)?Math.max(-15,Math.min(12,v.waterAccel)):0;
+  const ay=Number.isFinite(v.waterLateral)?Math.max(-15,Math.min(15,v.waterLateral)):0;
+  const speed=Math.hypot(vx,vy),aero=1.75*Math.min(1.6,speed*speed/900);
+  const inv=1/Math.max(speed,.001);
+  // Keep the broad wet texture stable; droplets run forward under braking
+  // at low speed and sweep back with air at higher speed, or toward the
+  // outside of the corner. The 3D field is projected onto the actual panel.
+  const dx=Math.max(-1.20,Math.min(1.20,-m[2]-ay*.062-vx*inv*aero));
+  const dy=Math.max(-2.8,Math.min(2.8,-m[6]-ax*.062-vy*inv*aero));
+  const dz=-Math.max(.22,m[10]);
+  const mag=Math.max(.001,Math.hypot(dx,dy,dz));
+  // The apparent flow velocity is orders below vehicle speed; no
+  // instantaneous travelling stripes when a player shifts gear.
+  gl.uniform4f(u.bodyWaterFlow,dx/mag,dy/mag,dz/mag,Math.max(.035,Math.min(.24,.035+.018*mag+.003*speed)));
+ }
+ function makeVehicle(gl,mesh,stage,small,bind,compile,wreckRaw){
  const k=stage?.typ||"fir",axis=climates[k][0],res=stage?.world?(small?384:768):(small?256:512);
  // World, trail, shadows, probes and environment pipelines outlive the player's body.
  const paintPrograms=new Map(),damagePaintPrograms=new Map();
@@ -8933,6 +8901,7 @@ function makeVehicle(gl,mesh,stage,small,bind,compile,wreckRaw){
   gl.uniform4fv(u.eye,x.eye);gl.uniform4fv(u.info,x.info);
   gl.uniform4f(u.state,v.brake,x.gear<0?1:0,x.ambient,Math.min(1,Math.max(0,x.s*.002)));
   gl.uniform4fv(u.soilState,v.soilState||[0,0,0,0]);
+  updateBodyWaterFlow(gl,u,v);
   drawBody(0);
   gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   gl.depthMask(false);
@@ -9037,6 +9006,7 @@ uniform vec4 probeBlend,previousOrigin,currentOrigin;
 in vec3 P,N;centroid in vec3 C,rest;
 flat in int part;
 uniform vec4 eye,info,state,soilState;
+uniform mat4 body;uniform highp vec4 bodyWaterFlow;
 uniform sampler2D grit;
 out vec4 pixel;
 ${sceneryLight(k)}
@@ -9179,21 +9149,11 @@ void main(){
  if(rubber)mud=.65*mud+.14;
  if(metal||lens||glass)mud*=.35;
  ${rain?`
- // Fine heightfield normal in world-space. Project derivatives into the
- // local tangent plane, clamped to physically modest slopes. Mud thickness
- // ~0.15–0.7 mm; water beads <0.5 mm. Mip-fade unresolved detail.
+ // Fine dirt heightfield, NOT a second static water-bead layer.
+ // The shared V78 optics module below supplies actual flowing water.
  vec2 grainUV=st*vec2(34.,39.);
- vec2 beadCell=floor(grainUV),q=fract(grainUV)-.5;
- vec3 h=fract(vec3(beadCell.xyx)*vec3(.1031,.1030,.0973));
- h+=dot(h,h.yxz+33.33);
- h=fract((h.xxy+h.yzz)*h.zyx);
- vec2 dq=q-(h.xy-.5)*.22;
- dq.y*=1.18;
- float beadResolved=1.-smoothstep(.43,1.05,max(length(dFdx(grainUV)),length(dFdy(grainUV))));
- float bead=pow(max(0.,1.-dot(dq,dq)/(.042+.081*h.z)),1.9)*smoothstep(.46,.70,h.x);
- float rainMask=(paint||glass)?(.34+.66*smoothstep(.55,1.25,rest.z))*(1.-.77*mud):0.;
- float stream=(paint||glass)?smoothstep(.65,.92,texture(grit,vec2(rest.x*17.5+rest.y*5.8,rest.z*1.65)).r)*smoothstep(.42,1.4,rest.z)*.1:0.;
- float height=beadResolved*(bead*rainMask*.00035+mud*(fine.g-.5)*.00115+stream*.00025);
+ float gritResolved=1.-smoothstep(.43,1.05,max(length(dFdx(grainUV)),length(dFdy(grainUV))));
+ float height=gritResolved*mud*(fine.g-.5)*.00115;
  vec3 dx=dFdx(P),dy=dFdy(P),r1=cross(dy,n),r2=cross(n,dx);
  float det=dot(dx,r1);
  vec3 slope=sign(det)*(dFdx(height)*r1+dFdy(height)*r2)/max(abs(det),.0000001);
@@ -9455,6 +9415,7 @@ function makeTrail(gl,k,small,compile){
  // plume, and the old plume cannot consume the new granular budget.
  const cap=small?320:640,broadCap=small?54:106,cloudCap=small?58:116,
   grainCap=cap-broadCap-cloudCap,stride=12,values=new Float32Array(stride*cap);
+ const trailAir=new Float64Array(2);
  const broad=[],dust=[],bits=[],offset=[0,0,0,0],seeds=[7123,6274,13951,31627],visible=[],cloudClock=[-9,-9,-9,-9],broadClock=[-9,-9,-9,-9];
  // Use the same world-space incident field as the surfaces, not a tint
  // chosen from the view direction. Constants specialize each stage once.
@@ -9670,6 +9631,8 @@ function makeTrail(gl,k,small,compile){
   const dt=prev?x.t-prev.t:0;
   if(prev&&!prev.vehicle.grounded)offset.fill(0);
   const ca=Math.cos(v.angle),sa=Math.sin(v.angle);
+  const accel=dt>0&&dt<.28?clamp((v.velocity-(prev?.vehicle.velocity??v.velocity))/dt,-12,12):0;
+  if(typeof rallyWeatherWind==='function')rallyWeatherWind(x,trailAir);else {trailAir[0]=Number(x.weather?.extreme?.wind?.[0])||0;trailAir[1]=Number(x.weather?.extreme?.wind?.[1])||0;}
   const deep=wet?clamp(material.depth/.16,0,1):0;
   for(let i=0;i<(v.ford?4:2);i++){
    const rear=i<2,rawForce=sprayForces(v,i%2),rand=()=>random(i);
@@ -9678,7 +9641,7 @@ function makeTrail(gl,k,small,compile){
    const lat=rear?rawForce.lateral:v.side+1.275*v.slip;
    const shear=rear?rawForce.energy:clamp(.048*Math.abs(lat),0,.45);
    const spin=rear?Math.max(0,rolling-Math.abs(rawForce.longitudinal)):0;
-   const power=rear?(.20*clamp(v.throttle||0,0,1)+.035*spin):0;
+   const power=rear?(.20*clamp(v.throttle||0,0,1)+.035*spin+.025*Math.max(0,accel*Math.sign(v.velocity||1))):0;
    const amount=clamp(material.base*(.32+.68*speed)*(.74+.26*Math.min(1,rolling/15))+
       .78*shear+power+deep*.45,0,1.85);
    if(amount<.065)continue;
@@ -9711,7 +9674,16 @@ function makeTrail(gl,k,small,compile){
      const sideKick=rawForce.side*(legacy?.42+rand()*1.04+speed*.62+(deep*2.2):.24+rand()*(wet?1.0+4.3*deep:.86)+speed*(wet?1.05:.62));
      const sideways=sideKick+lat*(legacy?.50:cloud?.39:.73)+(rand()-.5)*(wet?1.3:.78);
      const longitudinal=-((legacy?.44:.20)+rolling*(legacy?.10:cloud?.064:wet?.13:.18)+.10*Math.abs(rawForce.longitudinal-(v.rearWheelSpeed??v.velocity))+rand()*(.7+shear*1.9)+deep*(.8+rand()*2.8))*dir;
-     const vx=sideways*ca+longitudinal*sa,vy=longitudinal*ca-sideways*sa;
+     // The grains leave a rotating, translating tyre, not a stationary emitter.
+     // Slow broad aerosols rapidly transfer momentum to air; dense grains
+     // retain more initial contact velocity. Backward tread ejection and
+     // the existing side kick still govern direction relative to the car.
+     const inherited=legacy?.16:cloud?.25:wet?.43:.40;
+     const fore=longitudinal+inherited*(rear?rawForce.longitudinal:v.velocity),
+      across=sideways+inherited*.52*lat;
+     const vx=across*ca+fore*sa,vy=fore*ca-across*sa;
+     const windCoupling=legacy?1:cloud?.88:wet?.36:snow?.61:.16;
+     const windX=trailAir[0]*windCoupling,windY=trailAir[1]*windCoupling;
      let vz,size,life,alpha,aspect,drag,grav;
      if(legacy){
       // Preserve the broader, more diffuse V33 appearance and growth
@@ -9735,7 +9707,7 @@ function makeTrail(gl,k,small,compile){
       life=.32+.47*r2;alpha=snow?.68:mud?.88:.88;aspect=.67+.66*rand();drag=snow?1.72:mud?.94:.42;grav=snow?7.7:9.81;
      }
      const grainShade=cloud?1:snow?.99:mud?.78:.70+.28*r;
-     const obj={raw,vx,vy,vz,life,size,born,type,cloud,seed:rand(),spin:(rand()-.5)*(wet?.2:7.1),alpha,aspect,drag,grav,
+     const obj={raw,vx,vy,vz,windX,windY,life,size,born,type,cloud,seed:rand(),spin:(rand()-.5)*(wet?.2:7.1),alpha,aspect,drag,grav,
        growth:legacy?old.growth*(.65+.50*speed+.22*shear):cloud?material.growth*(.73+.27*speed+.15*shear):0,mat:material.material,
        rgb:(legacy?old.rgb:material.rgb).map(c=>c*shade*grainShade),floor};
      (legacy?broad:cloud?dust:bits).push(obj);
@@ -9758,7 +9730,10 @@ function makeTrail(gl,k,small,compile){
    // Horizontal aerodynamic drag and gravity integrated analytically,
    // so a recorded run gets the same trajectories at any display rate.
    const decay=Math.exp(-p.drag*t),travel=(1-decay)/p.drag;
-   const px=p.raw[0]+p.vx*travel,py=p.raw[1]+p.vy*travel;
+   // Drag relaxes velocity toward the ambient airflow rather than zero.
+   // Closed-form transport retains the original fixed-time replay paths.
+   const px=p.raw[0]+(p.vx-p.windX)*travel+p.windX*t,
+    py=p.raw[1]+(p.vy-p.windY)*travel+p.windY*t;
    let z=p.raw[2]+p.vz*travel-p.grav*(t-travel)/p.drag;
    const sf=vv.sprayGround?.(px,py),floor=Number.isFinite(sf)?sf:p.floor;
    if(!p.cloud&&z<floor+p.size*.29){data.splice(i,1);continue}
@@ -9771,7 +9746,7 @@ function makeTrail(gl,k,small,compile){
    const opacity=p.alpha*Math.pow(1-a,p.cloud?1.18:.55)*fade*bornFade;
    if(opacity<.006||dist>93)continue;
    const vz=(p.vz+p.grav/p.drag)*decay-p.grav/p.drag;
-   const vx=p.vx*decay,vy=p.vy*decay;
+   const vx=p.windX+(p.vx-p.windX)*decay,vy=p.windY+(p.vy-p.windY)*decay;
    const xx=(vx*dx[0]+vy*dx[1]+vz*dx[2])/lx,yy=(vx*dy[0]+vy*dy[1]+vz*dy[2])/ly;
    const angle=Math.atan2(yy,xx)+(!p.cloud&&p.type<3?p.seed*6.283+p.spin*t:p.cloud?p.spin*t*.12:0);
    const asp=p.type>=3&&p.type<5?p.aspect*clamp(.75+.058*Math.hypot(vx,vy,vz),.75,1.45):p.aspect;
@@ -10653,7 +10628,9 @@ var{sin:le,cos:vs,abs:xl,sqrt:om,PI:ys,exp:Ms}=Math,wi=new C(1,0,0),Ss=new C(0,1
  this.rearSpin=(this.rearSpin-(this.burnSpeed?e*this.burnSpeed/.339:this.skid?e*this.skid.wheel/.339:travel*(1-this.rearLock)))%6.283185307179586;
  const rpmScale=rallyDrive().scale;this.rev=ne(this.rev,Math.min(8900*rpmScale,this.burnSpeed?Mt(this.burnSpeed,this.gear):Mt(this.vel,this.gear)+(this.shift>0&&this.dir<0?320*rpmScale:0)+(this.airborne?this.gas*700*rpmScale:0)),1-Ms(-e*20));
  this.limiting=!this.demo&&!this.done&&this.gas>.25&&this.shift<=0&&this.rev>=(this.limiting?8390:8600)*rpmScale;
- }}frame(e,t=!1){const cinema=t==="cinematic",roof=t==="roof",chase=t==="chase"||cinema||roof;if(chase)t=false;let[n,i,s,a,o]=ie(this.c,this.d),l=ie(this.c,this.d+1.24),c=ie(this.c,this.d-1.24),h=Math.atan((l[2]-c[2])/2.48),u=this.t,f=xl(this.vel),feedback=RallyStage.roadFeelProfile(this,Math.hypot(this.vel,this.side)),d=Math.min(1,f/14)*feedback.visual,p=feedback.lift+d*(.004*le(this.d*.84)+.002*le(this.d*2.04)+.0028*le(this.d*.45))+.018*this.crash*le(u*85)+.025*(this.landingShake||0)*le(u*47),g=d*(.0024*le(49*u)+.002*le(69*u)+.0036*le(17.7*u))+.019*this.crash*le(u*71)+.022*(this.landingShake||0)*le(u*58),m=h+this.grade+this.pitch*.62+g*.6+(this.airTrim||0),_=it(n+vs(a)*this.lat,i-le(a)*this.lat,s+1.334+o*this.lat+p+this.heave+this.rough+(this.air||0)-(this.bump||0)).multiply(Re(Mn,-a-this.yaw)).multiply(Re(wi,m)).multiply(Re(Ss,-o-this.crossfall+this.roll+this.rough*.76+g*.6)).multiply(it(.137,-.43,0)),y=null,b=this.d+50,S=Math.floor(b),M=this.c.lights?ne(this.c.lights[S],this.c.lights[S+1],b-S):1,I=t?new C(-.518+.014*le(u*3)*d,.463,.026+p):new C(0,.067,.001+p*.28),w=t?this.steer*.052+g*1.2:-.035+(y?-y.dx/1420:g+.004*le(u*3.2)*d),D=t?-.179+g*1.6:-.065+(y?y.dy/1400:g*.65),icView=t?"driver":"behind",sourceRhd=activeCockpitVariant==="works"&&!chase,behindClose=(!chase&&!t)?(sourceRhd?(I.x=-.02,I.y=.06,I.z=.14+p*.28,D=-.135+g*.65):activeCockpitVariant==="gr"?(I.x=-.16,I.y=.105,I.z=.065+p*.28,D=-.137+g*.65):I.x=-.18,1):0,icPose=chase?null:interiorCameraPose(icView,(sourceRhd&&t?I.x+=.828:I.x,I),sourceRhd&&!t?-w:w,D,this.interiorSettings?.[icView]),U=it(...I.toArray()).multiply(Re(Mn,-(icPose?.yaw??w))).multiply(Re(wi,ys/2+(icPose?.pitch??D))).multiply(Re(Mn,g*.53)),J=new O,X=.043,q=t?.51:sourceRhd?.51:.466;e<1.68&&(q*=Math.min(1.68/e,1.53)),J.makePerspective(-q*e*X,q*e*X,q*X,-q*X,X,4096);let $=J.clone().multiply(U.clone().invert()),k=$.clone().multiply(_.clone().invert()),ce=bs(-.518,1,-.315,Re(ws(vs(.237),-le(.237)),this.steer+(this.rackTrim||0))),he=Y(this.steer*.8+this.slip*.29,-.43,.87),[be,Ie,Ve,we,He,qt]=y?.head??[-.517+.03*he+.0025*d*le(u*3),.395-.018*he,.004+1.36*p,-.411-.39*he-.034*d*le(u*2),-.165+this.pitch*.65+.019*le(u*4)*d,-.069+.223*he+this.roll],Pe=it(be+(activeCockpitVariant==="works"?.047:activeCockpitVariant==="i20"?-.025:-.047),Ie-.017,Ve).multiply(Re(Mn,we)).multiply(Re(wi,He)).multiply(Re(Ss,qt)),{angle:Yt,extension:Ke,rate:Zt}=this.c.stage?.rain===false?rallyWiperRest():nt(u),Kt=bs(-.072,1.546,-.329,Re(ws(.822,.57),Yt)),At=y?y.press:le(ys*Y(this.shift/.182,0,1)),Dn=adaptCockpitPose([new O,ce,Pe,Kt,...xs(ce,y?y.hand:this.dir,At),Kt.clone().multiply(it(0,-.57*Ke,.822*Ke))]),Je=I.clone().applyMatrix4(_),Rt=$.clone().invert(),Ct=Qe=>Qe.applyMatrix4($),Le=Ct(new C(0,1e3,0)),$e=Ct(new C(1e3,1e3,0)),at=($e.y-Le.y)/($e.x-Le.x),Ge=(1+Le.y-Le.x*at)*.5,It={s:this.d,t:u,stageClock:this.demo?0:Math.min(599999,Math.max(0,Math.floor((this.clock||0)*100))),gear:this.gear,rpm:this.rev,gas:this.gas,vel:f,shift:this.shift,dir:this.dir,cam:U.elements,chassis:_.elements,eye:[...Je.toArray(),f],local:[...I.toArray(),Yt],info:[u,this.d,Ge,at],ambient:this.c.stage?((this.c.stage.typ==="alp"?.37:.20)+(this.c.stage.typ==="alp"?.18:.82)*M):(y?.light??.26+.81*M),led:y?Math.min(14,Math.floor((y.led+8)/23)):Y(Math.floor((this.rev-5500)/214),0,14),press:At,rate:Zt,extension:Ke,world:k.elements,view:$.elements,inv:Rt.elements,parts:Dn.map(Qe=>Qe.elements),fp:t,drive:[Le.x*.5+.5,Le.y*.5+.5,this.steer,M],yaw:this.yaw};if(chase)RallyStage.chaseFrame(It,this,e,feedback);else It.cabinDamage=RallyDamagePrototype.state(this);if(roof)roofCameraFrame(It,this,e);if(cinema)RallyStage.cinematicFrame(It,this,e);if(this.c.world){It.weather=this.c.weather;It.ambient=.27+.73*It.weather.daylight*(1-.38*It.weather.cover);}It.propRun=this._propRun||this.replayTimeline?.propRun;return Object.assign(It,cs(It,this.c,this.d,this.yaw,this.lat))}};// Centre-top windscreen action-camera, anchored to the real chassis and
+ }}frame(e,t=!1){const cinema=t==="cinematic",roof=t==="roof",chase=t==="chase"||cinema||roof;if(chase)t=false;let[n,i,s,a,o]=ie(this.c,this.d),l=ie(this.c,this.d+1.24),c=ie(this.c,this.d-1.24),h=Math.atan((l[2]-c[2])/2.48),u=this.t,f=xl(this.vel),feedback=RallyStage.roadFeelProfile(this,Math.hypot(this.vel,this.side)),d=Math.min(1,f/14)*feedback.visual,p=feedback.lift+d*(.004*le(this.d*.84)+.002*le(this.d*2.04)+.0028*le(this.d*.45))+.018*this.crash*le(u*85)+.025*(this.landingShake||0)*le(u*47),g=d*(.0024*le(49*u)+.002*le(69*u)+.0036*le(17.7*u))+.019*this.crash*le(u*71)+.022*(this.landingShake||0)*le(u*58),m=h+this.grade+this.pitch*.62+g*.6+(this.airTrim||0),_=it(n+vs(a)*this.lat,i-le(a)*this.lat,s+1.334+o*this.lat+p+this.heave+this.rough+(this.air||0)-(this.bump||0)).multiply(Re(Mn,-a-this.yaw)).multiply(Re(wi,m)).multiply(Re(Ss,-o-this.crossfall+this.roll+this.rough*.76+g*.6)).multiply(it(.137,-.43,0)),y=null,b=this.d+50,S=Math.floor(b),M=this.c.lights?ne(this.c.lights[S],this.c.lights[S+1],b-S):1,I=t?new C(-.518+.014*le(u*3)*d,.463,.026+p):new C(0,.067,.001+p*.28),w=t?this.steer*.052+g*1.2:-.035+(y?-y.dx/1420:g+.004*le(u*3.2)*d),D=t?-.179+g*1.6:-.065+(y?y.dy/1400:g*.65),icView=t?"driver":"behind",sourceRhd=activeCockpitVariant==="works"&&!chase,behindClose=(!chase&&!t)?(sourceRhd?(I.x=-.02,I.y=.06,I.z=.14+p*.28,D=-.135+g*.65):activeCockpitVariant==="gr"?(I.x=-.16,I.y=.105,I.z=.065+p*.28,D=-.137+g*.65):I.x=-.18,1):0,icPose=chase?null:interiorCameraPose(icView,(sourceRhd&&t?I.x+=.828:I.x,I),sourceRhd&&!t?-w:w,D,this.interiorSettings?.[icView]),U=it(...I.toArray()).multiply(Re(Mn,-(icPose?.yaw??w))).multiply(Re(wi,ys/2+(icPose?.pitch??D))).multiply(Re(Mn,g*.53)),J=new O,X=.043,q=t?.51:sourceRhd?.51:.466;e<1.68&&(q*=Math.min(1.68/e,1.53)),J.makePerspective(-q*e*X,q*e*X,q*X,-q*X,X,4096);let $=J.clone().multiply(U.clone().invert()),k=$.clone().multiply(_.clone().invert()),ce=bs(-.518,1,-.315,Re(ws(vs(.237),-le(.237)),this.steer+(this.rackTrim||0))),he=Y(this.steer*.8+this.slip*.29,-.43,.87),[be,Ie,Ve,we,He,qt]=y?.head??[-.517+.03*he+.0025*d*le(u*3),.395-.018*he,.004+1.36*p,-.411-.39*he-.034*d*le(u*2),-.165+this.pitch*.65+.019*le(u*4)*d,-.069+.223*he+this.roll],Pe=it(be+(activeCockpitVariant==="works"?.047:activeCockpitVariant==="i20"?-.025:-.047),Ie-.017,Ve).multiply(Re(Mn,we)).multiply(Re(wi,He)).multiply(Re(Ss,qt)),{angle:Yt,extension:Ke,rate:Zt}=this.c.stage?.rain===false?rallyWiperRest():nt(u),Kt=bs(-.072,1.546,-.329,Re(ws(.822,.57),Yt)),At=y?y.press:le(ys*Y(this.shift/.182,0,1)),Dn=adaptCockpitPose([new O,ce,Pe,Kt,...xs(ce,y?y.hand:this.dir,At),Kt.clone().multiply(it(0,-.57*Ke,.822*Ke))]),Je=I.clone().applyMatrix4(_),Rt=$.clone().invert(),Ct=Qe=>Qe.applyMatrix4($),Le=Ct(new C(0,1e3,0)),$e=Ct(new C(1e3,1e3,0)),at=($e.y-Le.y)/($e.x-Le.x),Ge=(1+Le.y-Le.x*at)*.5,It={s:this.d,t:u,stageClock:this.demo?0:Math.min(599999,Math.max(0,Math.floor((this.clock||0)*100))),gear:this.gear,rpm:this.rev,gas:this.gas,vel:f,shift:this.shift,dir:this.dir,cam:U.elements,chassis:_.elements,eye:[...Je.toArray(),f],local:[...I.toArray(),Yt],info:[u,this.d,Ge,at],ambient:this.c.stage?((this.c.stage.typ==="alp"?.37:.20)+(this.c.stage.typ==="alp"?.18:.82)*M):(y?.light??.26+.81*M),led:y?Math.min(14,Math.floor((y.led+8)/23)):Y(Math.floor((this.rev-5500)/214),0,14),press:At,rate:Zt,extension:Ke,world:k.elements,view:$.elements,inv:Rt.elements,parts:Dn.map(Qe=>Qe.elements),fp:t,drive:[Le.x*.5+.5,Le.y*.5+.5,this.steer,M],yaw:this.yaw};if(chase)RallyStage.chaseFrame(It,this,e,feedback);else {It.cabinDamage=RallyDamagePrototype.state(this);
+ It.glassMotion={forward:this.vel,side:this.side,yawRate:this.slip,roll:this.roll,steer:this.steer};
+ }if(roof)roofCameraFrame(It,this,e);if(cinema)RallyStage.cinematicFrame(It,this,e);if(this.c.world){It.weather=this.c.weather;It.ambient=.27+.73*It.weather.daylight*(1-.38*It.weather.cover);}It.propRun=this._propRun||this.replayTimeline?.propRun;return Object.assign(It,cs(It,this.c,this.d,this.yaw,this.lat))}};// Centre-top windscreen action-camera, anchored to the real chassis and
 // actual exterior model dimensions, including pitch, roll and jump motion.
 function roofCameraFrame(frame,car,aspect){
  const model=new O().fromArray(frame.vehicle.model);
@@ -10806,9 +10783,26 @@ class RallyReplaySession {
   this.visualReset=false;this.state.replaySeeking=false;return frame;
  }
 }
-/* END_PLAYER_RUN_TAPE */;function Es(r,e,t){let n=new O().fromArray(r.view),i=Math.cos(.237),s=Math.sin(.237);return[-1,1].map((a,o)=>{let l=n.clone().multiply(new O().fromArray(r.parts[4+o])),c=h=>{let u=new C(-.518+a*.113,1+.045*i+h*s,-.315-.045*s+h*i).applyMatrix4(l);return[(1+u.x)*e*.5,(1-u.y)*t*.5]};return[c(.005),c(.088),a>0?"KeyE":"KeyQ"]})}function Ei(r,e,t){for(let[[n,i],[s,a],o]of r){let l=s-n,c=a-i,h=Y(((e-n)*l+(t-i)*c)/(l*l+c*c),0,1);if(Math.hypot(e-n-h*l,t-i-h*c)<Math.max(15,Math.hypot(l,c)*.5))return o}}var Ht=16384,Ti=1/60,bn=275,vl=93,Ts=.0095,yl=-.89,Ml=-.073,{sin:Fe,cos:St,sqrt:As,max:Ai,min:En,abs:pm,atan2:Sl}=Math,wn=(r,e,t)=>En(t,Ai(r,e)),Tn=class{constructor(worldWeather=!1){this.worldWeather=worldWeather,this.intensity=worldWeather?0:1,this.buffer=new Float32Array(Ht*8),this.cells=new Int32Array(bn*vl),this.links=new Int32Array(Ht),this.first=true,this.reset()}rand(){return(this.seed=Math.imul(1664525,this.seed)+1013904223>>>0)/4294967296}add(e,t,n,i=!1,s=!1,a=0,o=0){if(this.beads.length>=Ht)return;let l=this.rand();this.beads.push({x:e,y:t,r:n,side:i,dx:a,dy:o,trail:s,key:l,life:s?.24+l*.29:1.71+l*7.6,age:0,slip:this.rand()*.00168+.00227})}fall(e=!1){let t=this.rand()<.24,n=t?.874+this.rand()*.747:-.821+this.rand()*1.536,i=this.rand()*.763-.005,s=this.rand(),a=69e-5+.002565*s*s+97e-6*this.rand();this.add(n,i,a,t),e&&(this.beads[this.beads.length-1].age=this.rand()*2.4)}reset(e=0){this.seed=83952,this.beads=[],this.credit=0,this.t=-Math.ceil(rallyWiperPeriod/Ti)*Ti,this.prev=nt(this.t);for(let t=0;t<(this.worldWeather?0:6300);t++)this.fall(!0);for(let t=0;t<Math.ceil(rallyWiperPeriod/Ti);t++)this.update(Ti,e,0);this.t=0,this.prev=nt(0)}update(e,t,n){this.t+=e;
+/* END_PLAYER_RUN_TAPE */;function Es(r,e,t){let n=new O().fromArray(r.view),i=Math.cos(.237),s=Math.sin(.237);return[-1,1].map((a,o)=>{let l=n.clone().multiply(new O().fromArray(r.parts[4+o])),c=h=>{let u=new C(-.518+a*.113,1+.045*i+h*s,-.315-.045*s+h*i).applyMatrix4(l);return[(1+u.x)*e*.5,(1-u.y)*t*.5]};return[c(.005),c(.088),a>0?"KeyE":"KeyQ"]})}function Ei(r,e,t){for(let[[n,i],[s,a],o]of r){let l=s-n,c=a-i,h=Y(((e-n)*l+(t-i)*c)/(l*l+c*c),0,1);if(Math.hypot(e-n-h*l,t-i-h*c)<Math.max(15,Math.hypot(l,c)*.5))return o}}var Ht=16384,Ti=1/60,bn=275,vl=93,Ts=.0095,yl=-.89,Ml=-.073,{sin:Fe,cos:St,sqrt:As,max:Ai,min:En,abs:pm,atan2:Sl}=Math,wn=(r,e,t)=>En(t,Ai(r,e)),Tn=/* RALLY_GLASS_RUNOFF_V78 */class{constructor(worldWeather=!1){this.worldWeather=worldWeather,this.intensity=worldWeather?0:1,this.buffer=new Float32Array(Ht*8),this.cells=new Int32Array(bn*vl),this.links=new Int32Array(Ht),this.first=true,this.reset()}rand(){return(this.seed=Math.imul(1664525,this.seed)+1013904223>>>0)/4294967296}add(e,t,n,i=!1,s=!1,a=0,o=0){if(this.beads.length>=Ht)return;let l=this.rand();this.beads.push({x:e,y:t,r:n,side:i,dx:a,dy:o,trail:s,key:l,life:s?.31+l*.43:1.71+l*7.6,age:0,slip:this.rand()*.00168+.00227})}fall(e=!1){let t=this.rand()<.24,n=t?.874+this.rand()*.747:-.821+this.rand()*1.536,i=this.rand()*.763-.005,s=this.rand(),a=(.00102+.0031*s*s+.00012*this.rand())*(t?1.22:1.06);this.add(n,i,a,t),e&&(this.beads[this.beads.length-1].age=this.rand()*2.4)}reset(e=0,motion=null){this.seed=83952,this.beads=[],this.credit=0,this.t=-Math.ceil(rallyWiperPeriod/Ti)*Ti,this.prev=nt(this.t);for(let t=0;t<(this.worldWeather?Math.round(2700*this.intensity):4700);t++)this.fall(!0);for(let t=0;t<Math.ceil(rallyWiperPeriod/Ti);t++)this.update(Ti,e,0,motion);this.t=0,this.prev=nt(0)}update(e,t,n,motion=null){this.t+=e;
  if(this.intensity===0&&!this.beads.length){this.prev=nt(this.t);return}
- let i=nt(this.t),s=this.prev,l=wn(t/36,0,1.56),c=l*l;for(this.credit+=(e*(1074+1637*l)*(.86+.16*Fe(this.t*1.86)+.084*Fe(this.t*5.71)))*this.intensity;this.credit>1;)this.fall(),this.credit--;let h=this.beads,u=this.cells,f=this.links;u.fill(-1);let d=0,p=h.length;for(let g=0;g<p;g++){let m=h[g];if(m.age+=e,m.age>=m.life||m.r<32e-5)continue;let _=wn((m.r-m.slip+49e-5*c)*1410,0,1),y=wn(.424*(m.r-.0024)*1e3,0,1);if(!m.trail){let b=m.side?-.354*c:(m.x*.163-n*.092)*c,S=.029*Fe(m.age*6+m.key*27+m.y*32)+.013*Fe(m.age*17+m.y*115);if(m.dx+=e*8*(_*(b+S)-m.dx),m.dy+=e*8*(_*((m.side?.01:.361)*c-.045-y*.19+.015*St(m.age*4+m.key*25))-m.dy),_>.13&&this.rand()<.2+.56*_&&this.add(m.x,m.y,m.r*(.21+.28*this.rand()),m.side,!0,m.dx*.34,m.dy*.34),m.r-=e*(43e-6+369e-6*_),m.x+=m.dx*e,m.y+=m.dy*e,m.y<-.018||m.y>.778||m.x<-.844||!m.side&&m.x>.768||m.side&&m.x<.85)continue}if(!m.side){let b=As(m.x*m.x+m.y*m.y),S=Sl(m.x,m.y);if(rallyWiperContacts(b,S,m.r,s,i)){if(!m.trail&&m.r>.00141){if(this.rand()<.044){let I=rallyWiperRubberOuter+rallyWiperExtension(S)+.009+this.rand()*.021;this.add(I*Fe(S),I*St(S),m.r*1.08,!1,!1,.016*Fe(S),.024*St(S))}else if(this.rand()<.049){let I=s.angle-Math.sign(i.rate)*.026;this.add(b*Fe(I),b*St(I),m.r*.38,!1,!0,.037*St(I),-.037*Fe(I))}}continue}}if(!m.trail&&m.r>86e-5){let b=Math.floor((m.y-Ml)/Ts)*bn+Math.floor((m.x-yl)/Ts),S=!1;for(let M=-1;M<=1&&!S;M++)for(let I=b+M*bn-1;I<=b+M*bn+1&&!S;I++)for(let w=u[I];w>=0;w=f[w]){let D=h[w],U=m.x-D.x,J=m.y-D.y,X=.89*(m.r+D.r);if(U*U+J*J>X*X)continue;let q=m.r*m.r*m.r,$=D.r*D.r*D.r,k=q/(q+$);D.x+=U*k,D.y+=J*k,D.r=En(.0054,Math.cbrt(q+$)),D.dx+=k*(m.dx-D.dx),D.dy+=k*(m.dy-D.dy),D.age*=1-.54*k,S=!0;break}if(S)continue;f[d]=u[b],u[b]=d}h[d++]=m}for(let g=p;g<h.length;g++)h[d++]=h[g];h.length=d,this.prev=i}advance(e,t,n){for((e<this.t-1e-5||e-this.t>2.2||this.first===void 0)&&(this.reset(t),this.first=!0,e>2.2&&(this.t=e-.8,this.prev=nt(this.t)));this.t+Ti<=e+1e-6;)this.update(Ti,t,n);let i=this.buffer,s=0;for(let a of this.beads){let o=wn((a.life-a.age)*3.1,0,1),l=a.trail?0:Ai(0,1-a.age*15),c=a.dx,h=a.dy,u=As(c*c+h*h),f=u>1e-4;i[s++]=a.x,i[s++]=a.y,i[s++]=a.r*(.926+.47*l)*(.83+.17*o),i[s++]=1+.21*a.key+En(2.66,u*5)+(a.trail?.58:0),i[s++]=f?c/u:Fe(a.key*12),i[s++]=f?h/u:St(a.key*12),i[s++]=o*(a.trail?.346:.845+.155*a.key),i[s++]=a.key+l*1.4}return i.subarray(0,s)}};var bl=["cabin","indices","earth","grove","plants"],wl=["course","ranges","forest","cabin","plants","grove"],An={flock:"flock.webp",forestMap:"forest.webp",trees:"boughs.webp",grit:"grit.jpg",bark:"bark.jpg",soil:"soil.jpg",asphalt:"asphalt.jpg",fibre:"fibre.jpg",leather:"leather.jpg"},Ri=[...wl.map(r=>r+".json"),...bl.map(r=>r+".raw"),...Object.values(An)];var Rs=`#version 300 es
+ let i=nt(this.t),s=this.prev;
+ const forward=Number.isFinite(motion?.forward)?motion.forward:t,side=Number.isFinite(motion?.side)?motion.side:0,
+ yawRate=Number.isFinite(motion?.yawRate)?motion.yawRate:0,roll=Number.isFinite(motion?.roll)?motion.roll:0;
+ const speed=wn(Math.hypot(forward,side)/36,0,1.70);
+ let l=wn(Math.max(0,forward)/36,0,1.56),c=l*l;
+ // Actual relative airflow and turning inertia. At rest larger beads run
+ // down the glass; forward wind reverses that flow at speed. Reversing
+ // does not falsely produce the same forward-wind upward runoff.
+ const cross=wn(-side*.043-yawRate*.105-.027*n*speed+.11*Fe(roll),-.62,.62);
+ for(this.credit+=(e*(820+1280*speed)*(.86+.16*Fe(this.t*1.86)+.084*Fe(this.t*5.71)))*this.intensity;this.credit>1;)this.fall(),this.credit--;let h=this.beads,u=this.cells,f=this.links;u.fill(-1);let d=0,p=h.length;for(let g=0;g<p;g++){let m=h[g];if(m.age+=e,m.age>=m.life||m.r<32e-5)continue;let _=wn((m.r-m.slip+.00074*c)*1410,0,1),y=wn(.424*(m.r-.0024)*1e3,0,1);if(!m.trail){let b=m.side?-.330*c+cross*.30:m.x*.185*c+cross,
+ S=.023*Fe(m.age*6+m.key*27+m.y*32)+.010*Fe(m.age*17+m.y*115);if(m.dx+=e*8*(_*(b+S)-m.dx),m.dy+=e*8*(_*((m.side?.015:.403)*c-.062-y*.205+.012*St(m.age*4+m.key*25))-m.dy),_>.22&&this.rand()<.045+.23*_&&this.add(m.x,m.y,m.r*(.34+.24*this.rand()),m.side,!0,m.dx*.48,m.dy*.48),m.r-=e*(49e-6+409e-6*_),m.x+=m.dx*e,m.y+=m.dy*e,m.y<-.018||m.y>.778||m.x<-.844||!m.side&&m.x>.768||m.side&&m.x<.85)continue}else{
+ m.x+=m.dx*e*.27;m.y+=m.dy*e*.27;
+ if(m.y<-.018||m.y>.778||m.x<-.844||!m.side&&m.x>.768||m.side&&m.x<.85)continue;
+ }if(!m.side){let b=As(m.x*m.x+m.y*m.y),S=Sl(m.x,m.y);
+ // A moving rivulet may touch the existing rubber even if its nucleus
+ // is just beyond it; conservative swept water envelope, not blade reach.
+ const touchRadius=m.r*(1+Math.min(1.35,Math.abs(m.dy)*2.6+Math.abs(m.dx)*1.1));
+ if(rallyWiperContacts(b,S,touchRadius,s,i)){if(!m.trail&&m.r>.00141){if(this.rand()<.044){let I=rallyWiperRubberOuter+rallyWiperExtension(S)+.009+this.rand()*.021;this.add(I*Fe(S),I*St(S),m.r*1.08,!1,!1,.016*Fe(S),.024*St(S))}else if(this.rand()<.049){let I=s.angle-Math.sign(i.rate)*.026;this.add(b*Fe(I),b*St(I),m.r*.38,!1,!0,.037*St(I),-.037*Fe(I))}}continue}}if(!m.trail&&m.r>86e-5){let b=Math.floor((m.y-Ml)/Ts)*bn+Math.floor((m.x-yl)/Ts),S=!1;for(let M=-1;M<=1&&!S;M++)for(let I=b+M*bn-1;I<=b+M*bn+1&&!S;I++)for(let w=u[I];w>=0;w=f[w]){let D=h[w],U=m.x-D.x,J=m.y-D.y,X=.89*(m.r+D.r);if(U*U+J*J>X*X)continue;let q=m.r*m.r*m.r,$=D.r*D.r*D.r,k=q/(q+$);D.x+=U*k,D.y+=J*k,D.r=En(.0063,Math.cbrt(q+$)),D.dx+=k*(m.dx-D.dx),D.dy+=k*(m.dy-D.dy),D.age*=1-.54*k,S=!0;break}if(S)continue;f[d]=u[b],u[b]=d}h[d++]=m}for(let g=p;g<h.length;g++)h[d++]=h[g];h.length=d,this.prev=i}advance(e,t,n,motion=null){for((e<this.t-1e-5||e-this.t>2.2||this.first===void 0)&&(this.reset(t,motion),this.first=!0,e>2.2&&(this.t=e-.8,this.prev=nt(this.t)));this.t+Ti<=e+1e-6;)this.update(Ti,t,n,motion);let i=this.buffer,s=0;for(let a of this.beads){let o=wn((a.life-a.age)*3.1,0,1),l=a.trail?0:Ai(0,1-a.age*15),c=a.dx,h=a.dy,u=As(c*c+h*h),f=u>1e-4;i[s++]=a.x,i[s++]=a.y,i[s++]=a.r*(.958+.32*l)*(.83+.17*o),i[s++]=1+.21*a.key+En(4.8,u*10.8)+(a.trail?3.0+En(4.5,u*17):0),i[s++]=f?c/u:Fe(a.key*12),i[s++]=f?h/u:St(a.key*12),i[s++]=o*(a.trail?.48:.83+.17*a.key),i[s++]=a.trail?-(.11+a.key):a.key+l*1.4}return i.subarray(0,s)}};var bl=["cabin","indices","earth","grove","plants"],wl=["course","ranges","forest","cabin","plants","grove"],An={flock:"flock.webp",forestMap:"forest.webp",trees:"boughs.webp",grit:"grit.jpg",bark:"bark.jpg",soil:"soil.jpg",asphalt:"asphalt.jpg",fibre:"fibre.jpg",leather:"leather.jpg"},Ri=[...wl.map(r=>r+".json"),...bl.map(r=>r+".raw"),...Object.values(An)];var Rs=`#version 300 es
 precision highp float;
 layout(location=5) in vec4 placement;
 layout(location=6) in vec4 scaleRot;
@@ -11132,8 +11126,9 @@ flat in vec4 motion;
 out vec4 pixel;
 void main(){
  vec2 q=pos;
- float f=motion.w*31.;
+ float f=abs(motion.w)*31.;
  q.x+=q.y*(.082*sin(f)+.095*cos(5.1*q.y+f));
+ if(motion.w<0.)q.x/=mix(.38,.84,smoothstep(-.92,.62,q.y));
  q.x*=1.-.142*q.y;
  q.y+=q.x*.106*sin(f+q.y*4.);
  float rr=dot(q,q);
@@ -11911,15 +11906,16 @@ void main(){
  // Each drop works as a tiny lens, with a dark upper meniscus and a bright
  // lower caustic sampled from the current scene. Highlights come and go in shade.
  if(amount>.024||fringe>.06){
-  vec3 env=texture(outsideTex,center-vec2(.042,.092)*nn-vec2(.0,.007)).rgb;
+  float parkedFlow=1.-smoothstep(3.,19.,abs(eye.w));
+  vec3 env=texture(outsideTex,center-vec2(.042,.092)*(1.+.22*parkedFlow)*nn-vec2(.0,.007)).rgb;
   vec3 caustic=texture(outsideTex,center+vec2(.006,.132)).rgb;
-  float shine=sat(.687+.462*lighting.x);
+  float shine=sat(.34+.36*lighting.x+.24*dot(env,vec3(.213,.715,.072)));
   float lip=1.-smoothstep(.08,.672,length(vec2(nn.x+.12,nn.y+.39)));
-  vec3 wet=env*(.522+.26*bead.b)+.123*caustic;
-  wet+=vec3(.86,.884,.906)*shine*lip;
-  wet+=vec3(.273,.28,.281)*max(0.,.21-nn.y);
-  wet-=vec3(.186)*smoothstep(.173,.61,nn.y);
-  c=mix(c,wet,.838*amount);
+  vec3 wet=env*(.64+.25*bead.b)+.106*caustic;
+  wet+=vec3(.36,.41,.45)*shine*lip*(1.+.20*parkedFlow+.17*(side?1.:0.));
+  wet+=vec3(.145,.167,.180)*max(0.,.21-nn.y)*shine;
+  wet-=vec3(.180)*smoothstep(.173,.61,nn.y);
+  c=mix(c,wet,(side?.95:.90)*amount);
   c+=vec3(.228,.254,.277)*fringe*(.56+.44*sign(ridge));
  }
  // A thin ceramic dot border at the top and the two tapered pillars.
@@ -15826,50 +15822,111 @@ globalThis.RallyWorldOptics=(()=>{
  }
  return sum*.25;
 }`;
+ // Each cell is a thin channel in a 3D body-local flow field, not a dot
+ // sprite. Gravity and relative motion choose the field's orientation; its
+ // projected tangent on a real curved panel controls run-off. No extra taps.
+ const bodyWaterSurface=`
+ vec3 rwFlowHash(vec3 cell){
+  vec3 v=fract(cell*vec3(.1031,.11369,.13787));
+  v+=dot(v,v.yzx+19.19);
+  return fract((v.xxy+v.yzz)*v.zyx);
+ }
+ vec2 rwBodyWater(vec3 rest,vec3 localNormal,float t,float wet,float rainfall){
+  vec3 flow=bodyWaterFlow.xyz;
+  // Across direction stays continuous even near large yaw/side slip.
+  vec3 across=normalize(vec3(1.,0.,0.)-flow*flow.x);
+  vec3 up=cross(flow,across);
+  vec2 transverse=vec2(dot(rest,across),dot(rest,up));
+  float travel=dot(rest,flow);
+  float slope=length(cross(flow,localNormal));
+  float drainage=smoothstep(.025,.38,slope);
+  // 39 mm channels; each has independently jittered lateral position,
+  // varying thin 1.8-5.1 mm half-widths, disjoint lengths and a tapered tail.
+  vec2 grid=transverse*25.;
+  vec3 random=rwFlowHash(vec3(floor(grid),11.4));
+  vec2 c=fract(grid)-(.24+.52*random.xy);
+  float lane=abs(c.x+.06*sin(travel*19.+random.z*6.283));
+  float cellGate=1.-smoothstep(.28,.49,abs(c.y));
+  // The film's head advances along projected gravity/airflow. End fades
+  // on both sides hide the phase wrap, and cap motion while stationary.
+  float runScale=mix(5.0,12.5,random.y);
+  float along=travel*runScale-t*bodyWaterFlow.w*runScale*(.62+.65*random.x)+random.z*7.;
+  float p=fract(along);
+  float life=smoothstep(.025,.19,p)*(1.-smoothstep(.52,.91,p));
+  float width=(.060+.071*random.x)*mix(.56,1.22,smoothstep(.12,.76,p));
+  float aa=max(.0009,fwidth(lane)*.55);
+  float run=(1.-smoothstep(max(.001,width-aa),width+aa,lane))*cellGate;
+  run*=smoothstep(.47,.73,random.z)*life*drainage;
+  // Preserve energy of the narrow stream at close range; fade its normal
+  // before it becomes smaller than a pixel. Avoid tyre/lamp sparkles.
+  float footprint=max(length(dFdx(grid)),length(dFdy(grid)));
+  float resolved=1.-smoothstep(.26,.91,footprint);
+  run*=resolved;
+  // Sparse tiny rain beads stay on flatter or sheltered panels. Use the
+  // same 3D grid and independent phase, never round uniform white dots.
+  // Shear elongates a minority into short streaks as terrain speed grows.
+  float bphase=fract(travel*35.-t*bodyWaterFlow.w*18.*drainage+random.y*4.0);
+  float bhead=bphase-.45;
+  vec2 beadCoord=vec2(c.x+.07*(random.y-.5),mix(c.y,bhead*mix(.88,.27,drainage),drainage));
+  float rad=.049+.075*random.y;
+  float b2=dot(beadCoord,beadCoord)/max(.001,rad*rad);
+  float bead=(1.-smoothstep(.13,1.0,b2))*smoothstep(.65,.91,random.x);
+  bead*=cellGate*resolved*(1.-.72*drainage)*(.18+.82*rainfall);
+  // Water height ~0.2–0.6 mm. Clearcoat reacts to film and curvature;
+  // no emissive term, no diffuse white decal.
+  float film=wet*(.74*run+.76*bead);
+  return vec2(wet*(run*.00085+bead*.00066),film);
+ }
+ `;
  function shade(name,s){
   if(name==='Works paint'){
-   s=rep(s,'void main(){',panelShadow+'\nvoid main(){');
+   s=rep(s,'void main(){',panelShadow+bodyWaterSurface+'\nvoid main(){');
    s=rep(s,'selfShadow=carOcclusion(P+n*.008,.0026);','selfShadow=rwPanelShadow(P,n);');
    // In World the stage identifier remains Finland while weather evolves.
    // Preserve its approved dry finish and real model-space tyre deposits.
    s=rep(s,'float rough=paint?',`float worldRain=clamp(.64*worldSky.y+.48*worldWeather.y,0.,1.);
  float worldFilm=worldRain*mix(.46,1.,smoothstep(-.16,.74,n.z))*(1.-smoothstep(.14,.54,mud));
  float worldPowder=clamp(soilState.w*max(mud-.05,.0)*1.85,0.,.62);
- // Anchor beads to body coordinates. Tilt normals locally, then sample both coat lobes.
- vec2 sheet=vec2(rest.x+.31*rest.y,rest.z+.81*rest.y)*27.;
- vec2 filmCell=floor(sheet);
- vec3 hash3=fract(filmCell.xyx*vec3(.1031,.11369,.13787));
- hash3+=dot(hash3,hash3.yzx+19.19);
- vec3 beadSeed=fract((hash3.xxy+hash3.yzz)*hash3.zyx);
- vec2 drop=fract(sheet)-(.21+.58*beadSeed.xy);
- float fall=fract(worldSky.w*(.11+.19*beadSeed.y)+beadSeed.z*9.);
- float radius=(.054+.122*beadSeed.z)*(.70+.30*smoothstep(0.,.54,fall));
- drop.y+=.16*smoothstep(.68,.99,fall)*smoothstep(.65,.95,beadSeed.x);
- radius*=1.-.64*smoothstep(.91,1.,fall);
- float aa=min(.12,.33*length(fwidth(sheet)));
- float filmBead=(1.-smoothstep(radius-aa,radius+aa+.001,length(drop)))*worldFilm;
- filmBead*=smoothstep(.14,.47,beadSeed.z)*(1.-smoothstep(.47,1.35,length(fwidth(sheet))));
- if((paint||glass)&&filmBead>.001){
-  n=normalize(n+vec3(drop.x,drop.y*.43,drop.y)*filmBead*2.4);
-  R=reflect(-V,n);nV=max(.035,dot(n,V));
+ // V78: transient water film follows gravity, air shear and body inertia.
+ // Wetness comes from existing weather. All wet detail is normal/roughness,
+ // never emissive paint; dry views retain the original optical transforms.
+ float rwFlowFilm=0.;
+ if(worldRain>.001){
+  vec3 localNormal=transpose(mat3(body))*n;
+  float waterCoverage=(paint||glass)&&!lens?worldFilm:0.;
+  vec2 field=rwBodyWater(rest,localNormal,worldSky.w,waterCoverage,clamp(worldWeather.y,0.,1.));
+  rwFlowFilm=field.y;
+  vec3 dx=dFdx(P),dy=dFdy(P),r1=cross(dy,n),r2=cross(n,dx);
+  float det=dot(dx,r1);
+  vec3 grad=sign(det)*(dFdx(field.x)*r1+dFdy(field.x)*r2)/max(abs(det),1e-8);
+  // Bound slope to retain clean real reflection rays at car edges.
+  n=normalize(n-grad*min(1.,.34/max(length(grad),1e-6)));
+  R=reflect(-V,n);nV=max(.035,dot(n,V));nL=max(dot(n,sunlight),0.);nH=max(dot(n,H),0.);
+  reflectedFootprint=max(length(dFdx(R)),length(dFdy(R)))*probeBlend.y*.30;
+  reflectionMip=max(0.,log2(max(1.,reflectedFootprint)));
+  sky=smoothstep(-.32,.32,R.z);
  }
  float rough=paint?`);
-   s=rep(s,'float metalness=wheelAlloy?',`if(paint||glass)rough=mix(rough,max(.16,rough*.78),worldFilm);
- float metalness=wheelAlloy?`);
-   s=rep(s,'float clearRough=filteredLobe(',`clear=clamp(clear*(1.10+.21*worldFilm-.24*worldPowder),0.,.87);
+   s=rep(s,'float metalness=',`if(paint||glass)rough=mix(rough,max(.16,rough*.85-.12*rwFlowFilm),worldFilm);
+ float metalness=`);
+   s=rep(s,'float clearRough=filteredLobe(',`clear=clamp(clear*(1.10+.12*worldFilm-.24*worldPowder),0.,.87);
  float clearRough=filteredLobe(`);
-   s=rep(s,'vec3 Fcoat=min(fresnel(',`clearRough=clamp(mix(clearRough,max(.115,clearRough*.74),worldFilm)+.075*worldPowder,.105,.75);
+   s=rep(s,'vec3 Fcoat=min(fresnel(',`clearRough=clamp(mix(clearRough,max(.115,clearRough*.86-.12*rwFlowFilm),worldFilm)+.075*worldPowder,.105,.75);
  vec3 Fcoat=min(fresnel(`);
    s=rep(s,'coated*=min(1.,budget',`// A small water film can reveal the sky stripe, never turn pigment into metal.
- budget*=1.12+worldFilm*.55*smoothstep(.12,.7,R.z);
+ budget*=1.12+worldFilm*.24*smoothstep(.12,.7,R.z);
  coated*=min(1.,budget`);
-   s=rep(s,'col=env*(.29+.86*fg)+vec3(.0033)+spec;',
-    'col=env*(.29+.86*fg)+vec3(.0033)+spec+filmBead*skyIrradiance*(.14+max(0.,-drop.y));');
    s=rep(s,'float alpha=0.;',`float alpha=0.;
  if(paint){ // Darken wetted pigment, NOT the colourless top coat; dirt stays micro-rough.
    col-=diffuse*.095*worldFilm*(1.-Fcoat);
-   col+=filmBead*(.071+1.35*max(0.,-drop.y))*skyIrradiance;
-   col+=coated*(.34+.60*worldFilm);
+   col+=coated*(.34+.20*worldFilm);
+   // Thin transparent water menisci have their own dielectric interface
+   // (IOR 1.333 -> F0 .0204). Use the same already sampled scene probes.
+   // Interpolate the radiance, not an additive white decal or emission.
+   float waterF=.0204+.9796*pow(1.-nV,5.);
+   vec3 reflectedWater=mix(env,skyIrradiance,.22*smoothstep(.05,.7,R.z));
+   float waterEdge=clamp(rwFlowFilm*waterF*1.5,0.,.43);
+   col=mix(col,reflectedWater,waterEdge);
  }`);
   }else if(name==='Chase lens'){
    s=rep(s,'uniform int cinematic;',declaration+'uniform int cinematic;');
@@ -16504,6 +16561,162 @@ function rallyFullDamageFX(gl){
  return {draw,stats};
 }
 
+/* RALLY_WORLD_AIR_V78: real world-space precipitation. Camera translation and
+ * rotation are measured from two actual presented view projections, not a
+ * guessed screen direction; no extra fullscreen pass, textures or GL uploads.
+ */
+function rallyWeatherWind(frame,out){
+ const w=frame.weather,t=w?.elapsed??frame.t??0,extreme=w?.extreme?.wind,normal=w?.wind;
+ out[0]=(Number(normal?.[0])||0)+(Number(extreme?.[0])||0)+.28+.32*Math.sin(t*.023);
+ out[1]=(Number(normal?.[1])||0)+(Number(extreme?.[1])||0)-.18+.28*Math.cos(t*.017);
+ return out;
+}
+function rallyAirWeather(gl,stage,small){
+ const stats={draws:0,rain:0,snow:0,dust:0,instances:0,peak:0,uploadedBytes:0};
+ const vs=`#version 300 es
+ precision highp float;
+ uniform mat4 vp,prevVP;
+ uniform vec4 eyeTime,windOffset,airCounts,viewportTime;
+ uniform vec2 ambientWind;
+ out vec2 uv;
+ flat out vec4 look;
+ uint mixBits(uint x){x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;x^=x>>16;return x;}
+ float seed(uint n,uint k){return float(mixBits(n*747796405u+k*2891336453u)&0xffffffu)/16777216.;}
+ vec2 pixels(vec4 p){return p.xy/max(.002,p.w)*viewportTime.xy*.5;}
+ void main(){
+  uint id=uint(gl_InstanceID);
+  int kind=float(gl_InstanceID)<airCounts.x?0:(float(gl_InstanceID)<airCounts.x+airCounts.y?1:2);
+  float a=seed(id,1u),b=seed(id,2u),c=seed(id,3u),d=seed(id,4u);
+  // Two local volumes. Wrap occurs outside the visible near field, so a
+  // passing vehicle actually crosses the particles instead of dragging them.
+  float span=a<.47?19.:49.;
+  float high=a<.47?7.5:17.;
+  float terminal=kind==0?mix(7.3,9.2,d):kind==1?mix(.48,1.3,d):mix(.08,.34,d);
+  float t=eyeTime.w;
+  vec3 cell=vec3(b*span,c*span,d*high);
+  if(kind>0){cell.xy+=vec2(sin(t*.80+idToFloat),cos(t*.67+d*25.))*(kind==1?.29:.16);}
+  // Positions are independent of eye location inside the periodic world box.
+  vec3 drift=vec3(windOffset.xy,-terminal*t);
+  vec3 extent=vec3(span,span,high);
+  vec3 volumeCenter=eyeTime.xyz+vec3(0.,0.,high*.17);
+  vec3 pos=volumeCenter+mod(cell+drift-volumeCenter+extent*.5,extent)-extent*.5;
+  vec3 relative=pos-eyeTime.xyz;
+  float distance=length(relative);
+  float volumeFade=smoothstep(1.2,2.3,distance)*(1.-smoothstep(span*.41,span*.52,length(relative.xy)));
+  vec4 here=vp*vec4(pos,1.);
+  vec3 v=vec3(ambientWind,-terminal);
+  if(kind>0)v.xy+=vec2(.19*cos(t*.80+a*29.),-.17*sin(t*.67+d*25.));
+  float dt=viewportTime.z;
+  vec4 old=prevVP*vec4(pos-v*dt,1.);
+  vec2 center=pixels(here);
+  vec3 relativeVelocity=v-vec3(windOffset.zw,0.);
+  // The translational airflow is physically projected at the current pose.
+  // Blend the measured rotation only at the short effective shutter; a
+  // sudden camera orbit must not smear all drops into horizontal noodles.
+  vec2 physical=pixels(vp*vec4(pos-relativeVelocity*.031,1.))-center;
+  vec2 measured=(pixels(old)-center)*(.031/max(dt,.006));
+  vec2 residual=measured-physical;
+  float limit=max(2.,length(physical)*1.1);
+  if(length(residual)>limit)residual*=limit/length(residual);
+  vec2 motion=physical+(old.w>=.10?residual*.26:vec2(0.));
+  float travel=length(motion);
+  vec2 axis=travel>.001?motion/travel:vec2(0.,1.);
+  vec2 quad=vec2(float(gl_VertexID&1),float(gl_VertexID>>1))*2.-1.;
+  float ambient=airCounts.w;
+  float opacity;
+  vec2 delta;
+  if(kind==0){
+   // Physical shutter trail. Width is subpixel-to-one pixel independent of
+   // screen aspect; projected fall length increases naturally near the eye.
+   float unit=clamp(viewportTime.y/720.,.72,1.35);
+   float lengthPx=clamp(travel,5.0*unit,viewportTime.y*.105);
+   float widthPx=max(.62,unit*mix(.53,1.02,d));
+   delta=vec2(axis.y,-axis.x)*quad.x*widthPx+axis*(quad.y+.72)*lengthPx*.5;
+   opacity=volumeFade*mix(.28,.59,c)*mix(.45,1.,ambient);
+  }else{
+   // Snow and airborne dust are gently drifting volumes, never long rain
+   // needles. A flake gets modest depth-scaled diameter and soft irregular rim.
+   float size=kind==1?clamp(viewportTime.y*(.024+.028*d)/max(1.7,here.w),.85,4.8):clamp(viewportTime.y*.037/max(2.5,here.w),.85,2.7);
+   delta=quad*size;
+   opacity=volumeFade*(kind==1?mix(.42,.81,c):mix(.12,.26,c))*mix(.48,1.,ambient);
+  }
+  if(here.w<.14||distance<1.1||volumeFade<.001){gl_Position=vec4(2.,2.,2.,1.);look=vec4(0.);uv=quad;return;}
+  gl_Position=vec4(here.xy+delta*(2./viewportTime.xy)*here.w,here.z,here.w);
+  uv=quad;look=vec4(float(kind),opacity,d,ambient);
+ }`.replace('idToFloat','(a*31.+d*17.)');
+ const fs=`#version 300 es
+ precision highp float;in vec2 uv;flat in vec4 look;out vec4 pixel;
+ void main(){
+  float k=look.x,a;
+  vec3 c;
+  if(k<.5){
+   float profile=1.-smoothstep(.08,1.,abs(uv.x));
+   float tip=smoothstep(-1.,-.48,uv.y)*(1.-smoothstep(.44,1.,uv.y));
+   a=look.y*profile*tip;c=vec3(.68,.76,.84)*(.62+.38*look.w);
+  }else if(k<1.5){
+   float petal=.07*sin(atan(uv.y,uv.x)*5.+look.z*17.);
+   float r=length(uv);
+   a=look.y*(1.-smoothstep(.12,.98,r+petal));
+   c=vec3(.88,.93,.97)*(.64+.36*look.w);
+  }else{
+   a=look.y*(1.-smoothstep(.05,1.,length(uv)));
+   c=vec3(.69,.52,.34)*(.48+.52*look.w);
+  }
+  if(a<.008)discard;pixel=vec4(c,a);
+ }`;
+ let program=null,vao=null,ready=false,last=-Infinity,windX=0,windY=0;
+ const wind=new Float64Array(2),prev=new Float32Array(16),prevEye=new Float64Array(2),uniforms={};
+ const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+ function shader(k,s){const a=gl.createShader(k);gl.shaderSource(a,s);gl.compileShader(a);
+  if(!gl.getShaderParameter(a,gl.COMPILE_STATUS)){const e=gl.getShaderInfoLog(a);gl.deleteShader(a);throw Error(e);}return a;}
+ try{const a=shader(gl.VERTEX_SHADER,vs),b=shader(gl.FRAGMENT_SHADER,fs);program=gl.createProgram();gl.attachShader(program,a);gl.attachShader(program,b);gl.linkProgram(program);gl.deleteShader(a);gl.deleteShader(b);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+  for(const n of ['vp','prevVP','eyeTime','windOffset','airCounts','viewportTime','ambientWind'])uniforms[n]=gl.getUniformLocation(program,n);
+  vao=gl.createVertexArray();ready=true;
+ }catch(err){if(program)gl.deleteProgram(program);if(vao)gl.deleteVertexArray(vao);console.warn('Airborne weather renderer unavailable',err);}
+ function draw(frame,cut,width,height){
+  if(!ready)return;
+  const w=frame.weather,typ=stage?.typ,ow=!!w;
+  const rain=clamp(ow?w.rain||0:((typ!=='swe'&&(stage?.rain||typ==='fir'||!stage)) ? .68 : 0)),
+        snow=clamp(ow?w.snow||0:((typ==='swe'&&stage?.rain) ? .64 : 0)),
+        dust=clamp(w?.extreme?.sandstorm?.local||0);
+  stats.rain=rain;stats.snow=snow;stats.dust=dust;
+  // Completely dry views submit no GPU commands and no new allocations.
+  if(Math.max(rain,snow,dust)<.015){stats.instances=0;last=-Infinity;return;}
+  if(!frame.world||!frame.eye||!(width>0&&height>0))return;
+  const t=w?.elapsed??frame.t??0,dt=frame.t-last,reset=cut||dt<=0||dt>.28||!Number.isFinite(dt);
+  rallyWeatherWind(frame,wind);
+  if(reset){prev.set(frame.world);if(!Number.isFinite(last)||dt<0){windX=t*wind[0];windY=t*wind[1];}}
+  else {windX+=dt*wind[0];windY+=dt*wind[1];}
+  // Keep long sessions numerically precise. The two periods (19,49) share
+  // the 931m repeat, making this modulo invisible to the particle field.
+  windX%=931;windY%=931;
+  // Snow belongs to the same pool, not an extra full-screen pass. In extreme
+  // mixed weather the finite cap is apportioned, preserving density balance.
+  const max=small?512:1152;
+  let nr=Math.round(max*rain),ns=Math.round((small?310:730)*snow),nd=Math.round((small?130:270)*dust);
+  const factor=Math.min(1,max/Math.max(1,nr+ns+nd));
+  nr=Math.floor(nr*factor);ns=Math.floor(ns*factor);nd=Math.floor(nd*factor);
+  const total=nr+ns+nd;if(!total)return;
+  stats.instances=total;stats.peak=Math.max(stats.peak,total);
+  const light=clamp(w?.daylight??frame.ambient??.85,.08,1);
+  gl.useProgram(program);gl.bindVertexArray(vao);
+  gl.uniformMatrix4fv(uniforms.vp,false,frame.world);gl.uniformMatrix4fv(uniforms.prevVP,false,prev);
+  gl.uniform4f(uniforms.eyeTime,frame.eye[0],frame.eye[1],frame.eye[2],t%16384);
+  let cvx=0,cvy=0;
+  if(reset){const m=frame.vehicle?.model||frame.chassis,vel=frame.vehicle?.velocity??((frame.gear<0?-1:1)*(frame.vel||0));if(m){cvx=m[4]*vel+m[0]*(frame.vehicle?.side||0);cvy=m[5]*vel+m[1]*(frame.vehicle?.side||0);}}
+  else {cvx=clamp((frame.eye[0]-prevEye[0])/dt,-85,85);cvy=clamp((frame.eye[1]-prevEye[1])/dt,-85,85);}
+  gl.uniform4f(uniforms.windOffset,windX,windY,cvx,cvy);
+  gl.uniform2f(uniforms.ambientWind,wind[0],wind[1]);
+  gl.uniform4f(uniforms.airCounts,nr,ns,nd,light);
+  gl.uniform4f(uniforms.viewportTime,width,height,reset?.030:dt,0);
+  gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+  gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,total);stats.draws++;
+  gl.depthMask(true);gl.disable(gl.BLEND);prev.set(frame.world);prevEye[0]=frame.eye[0];prevEye[1]=frame.eye[1];last=frame.t;
+ }
+ return {draw,stats};
+}
+
 function Hs(r,e){const worldMode=!!e["course.json"]?.world,perfFixedWorld=worldMode&&new URLSearchParams(typeof location!=="undefined"?location.search:"").get("perfFixed")==="1";if(!worldMode)RallyStage.prepareBackdrop(e);let t=r.getContext("webgl2",{antialias:!1,alpha:!1,powerPreference:"high-performance",depth:!1,stencil:!1});if(!t)throw Error("This game needs WebGL2. Enable hardware acceleration or try a different browser.");let n=t.getExtension("EXT_texture_filter_anisotropic"),i=t.getExtension("WEBGL_debug_renderer_info"),s=!!i&&/swiftshader|llvmpipe|software rasterizer|microsoft basic render/i.test(t.getParameter(i.UNMASKED_RENDERER_WEBGL)),a=t.getParameter(t.MAX_TEXTURE_SIZE),o=matchMedia("(pointer:coarse)").matches||a<=4096,glCacheV66=worldMode&&!o&&!/Android|iPhone|iPad|iPod/i.test(globalThis.navigator?.userAgent||"")?RallyWorldGLCacheV66(t,r):null,l=s||o,hdr=!!t.getExtension("EXT_color_buffer_float"),graphicsConfigured=(GraphicsSettings.configure(o,s,worldMode,i?t.getParameter(i.UNMASKED_RENDERER_WEBGL):''),true),lowOptics=GraphicsSettings.integrated()||GraphicsSettings.level()===0||GraphicsSettings.requested()==='auto',terrain=e["course.json"]?.stage,extra=RallyStage.maps(terrain),c=[...Object.keys(An),"outsideTex","displayTex","mirrorTex","probe","frameTex","drops","wiperTex","cabinProbe","oldProbe","probeScratch",...Object.keys(extra),"sunDepth","carDepth","sceneDepth","livery",...(worldMode?["npcAtlas"]:[])],h=(x,L,E)=>{E=RallyStage.shade(x,E,e["course.json"]?.stage);[L,E]=RallyNaturalTrees.shader(x,L,E,e["course.json"]?.stage?.typ,worldMode);if(worldMode){E=RallyWorldExtreme.shade(x,RallyWorldWeather.shade(x,globalThis.WorldLake.shade(x,globalThis.WorldRender.shade(x,E))),false,l);L=globalThis.WorldRender.vertexShader(L);L=RallyWorldWeather.shade(x,L,true);}if(worldMode&&E.includes('return mix(textureGrad(houseScan,coord,gx*span,gy*span),vec4(.5,.5,.5,tile<6?1.:.84),farFade);'))E=E.replace('return mix(textureGrad(houseScan,coord,gx*span,gy*span),vec4(.5,.5,.5,tile<6?1.:.84),farFade);','if(farFade>=1.)return vec4(.5,.5,.5,tile<6?1.:.84);return mix(textureGrad(houseScan,coord,gx*span,gy*span),vec4(.5,.5,.5,tile<6?1.:.84),farFade);');if(worldMode)E=RallyWorldOptics.shade(x,E);
  else if(!terrain||terrain.rain||terrain.typ==="fir")E=RallyWorldWeather.stageRain(x,E);
  if(worldMode)E=RallyWorldLightingPerfV64.shade(E);/* RALLY_WORLD_SDR_SKY_ROLL */ if(worldMode&&!hdr&&E.includes('uniform vec4 worldRad,worldSkyDrift;'))E=E.replace('return pow(max(vec3(0.),L),vec3(1./2.2));','float skyPeak=max(max(L.r,L.g),L.b);float skyWhite=.58+.414*(1.-exp(-max(0.,skyPeak-.58)/.53));L*=min(1.,skyWhite/max(.0001,skyPeak));return pow(max(vec3(0.),L),vec3(1./2.2));');E=rallyLensAA(x,rallyHdrShader(x,E,hdr));if(lowOptics)E=RallyLowOpticsV69.shade(x,E);
@@ -16983,8 +17196,8 @@ function advanceProbe(x,cut){
  t.uniform4f(m.u.previousOrigin,...origins[probeOld],1);t.uniform4f(m.u.currentOrigin,...origins[probeLive],1);
 }
 const worldLens=worldMode?RallyWorldOptics.camera(O):null;let photoExposure=null;const perfV64=RallyPerfV64.make(t,i,s?"software":o?"touch":"desktop");function lakeReflection(x,cut){const due=x.t-lastLakeCapture>.22,allow=cut||!probeWorked&&!worldRender?.stats.streamWork||due&&!probeWorked;const p=lakeRender?.plan(x,cut,allow);if(!p)return;I(p.frame,probePrograms);Qe.use();kn(p.frame,p.matrix,4);Qe.filter();lakeRender.complete(p);lastLakeCapture=x.t;I(x);}
-const damageFX=rallyFullDamageFX(t);
-const syncYielding=worldMode?()=>{}:RallyBarriers.propRenderer(t,earthVBO,e["earth.raw"]);function js(x){if(worldMode)updateRidges(x);syncYielding(x);if(worldRender){worldRender.prepare(x);if(!worldRender.pcVisualReady())return false;}if(x.replayReset)At.first=undefined;if(worldMode)At.intensity=x.weather.rain+x.weather.snow*.20;let L=x.chase?null:At.advance(x.t,x.vel,x.drive[2]);
+const damageFX=rallyFullDamageFX(t),airWeather=rallyAirWeather(t,terrain,l);
+const syncYielding=worldMode?()=>{}:RallyBarriers.propRenderer(t,earthVBO,e["earth.raw"]);function js(x){if(worldMode)updateRidges(x);syncYielding(x);if(worldRender){worldRender.prepare(x);if(!worldRender.pcVisualReady())return false;}if(x.replayReset)At.first=undefined;if(worldMode)At.intensity=x.weather.rain+x.weather.snow*.20;let L=x.chase?null:At.advance(x.t,x.vel,x.drive[2],x.glassMotion);
  solar.update(x);
  const cut=!!x.replayReset||!je||x.t<je.t||x.t-je.t>.40||Math.hypot(...x.probeWorldOrigin.map((v,i)=>v-je.probeWorldOrigin[i]))>6;
  const probeCut=worldMode?RallyOpticalBudget.hardCut(x,je):cut;
@@ -16992,11 +17205,11 @@ const syncYielding=worldMode?()=>{}:RallyBarriers.propRenderer(t,earthVBO,e["ear
  if(x.chase){
   exterior.prepare(x);advanceProbe(x,worldMode?probeCut:cut||!je?.chase);
   if(worldMode)lakeReflection(x,probeCut||!!x.chase!==!!je?.chase);else if(!terrain||["fir","wal","swe","alp"].includes(terrain.typ)){Qe.use();kn(x,x.mirror,2);Qe.filter()}
-  Nn.use(0,!0,resolution.msaa,!0);kn(x,x.world,0);exterior.paint(x,solar.matrix,cut||!je?.chase);damageFX.draw(x,cut);
+  Nn.use(0,!0,resolution.msaa,!0);kn(x,x.world,0);exterior.paint(x,solar.matrix,cut||!je?.chase);damageFX.draw(x,cut);airWeather.draw(x,cut,renderW,renderH);
  }else{
  if(!Fi||!lowOptics||cut||je?.chase||Bn%3===0)Js(x);captureCabin(x);
  advanceProbe(x,worldMode?probeCut:cut||!!je?.chase);if(worldMode)lakeReflection(x,probeCut||!!x.chase!==!!je?.chase);else if(!terrain||["fir","wal","swe","alp"].includes(terrain.typ)){Qe.use();kn(x,x.mirror,2);Qe.filter()}
- It.use();kn(x,x.world,0);damageFX.draw(x,cut);Ni.use();Bi(x,!0);
+ It.use();kn(x,x.world,0);damageFX.draw(x,cut);airWeather.draw(x,cut,renderW,renderH);Ni.use();Bi(x,!0);
  if(!dryDrops&&(L.length||!dryGlass)){dryGlass=!L.length;Fn.use(.5);t.disable(t.DEPTH_TEST);t.useProgram(g.p);t.bindVertexArray(Zt);t.bindBuffer(w,Kt);
   if(L.length){t.bufferSubData(w,0,L);t.drawArraysInstanced(t.TRIANGLE_STRIP,0,4,L.length/8);}
   Fn.filter();
@@ -17039,7 +17252,7 @@ return{prewarmDamage,installWorldCar:worldMode?installWorldCar:null,prewarmWorld
  const v=js(x);this.lastPresented=v!==false;return v;}finally{if(perfV64)perfV64.end(this.stats)}},cpu:s,resize:$t,scale(x){On!==x&&(On=x,resolution={...resolution,scale:x},$t())},observe(ms){trafficRender?.observe(ms);if(perfFixedWorld)return;if(this.lastPresented===false){resolution={...resolution,fast:0};return;}const previous=resolution,oldScale=On,next=GraphicsSettings.step(resolution,ms,!globalThis.document?.hidden);
  if(this.failedBoost&&next.scale>oldScale)next.scale=oldScale;
  const changed=next.msaa!==resolution.msaa;if(changed&&!next.msaa)next.scale=Math.min(next.scale,Math.round(100*renderW/Math.max(1,ot))/100);
- resolution=next;if(On!==next.scale||changed){On=next.scale;try{$t()}catch(err){if(next.scale<=oldScale)throw err;this.failedBoost=true;resolution={...previous,fast:0,cooldown:600};On=oldScale;$t();console.warn('Adaptive upscale rolled back:',err?.message||err);}}},error:()=>t.getError(),get stats(){return{width:ot,height:lt,renderWidth:renderW,renderHeight:renderH,renderScale:On,graphics:GraphicsSettings.requested(),graphicsLevel:GraphicsSettings.effectiveLabel(),msaa:resolution.msaa?(je?.chase?Nn.chaseSamples:Nn.samples):0,cpu:s,hdr,probes:Bn,drops:At.beads.length,damageFX:damageFX.stats,...(worldRender?{world:worldRender.stats,lakes:lakeRender.stats,optical:{faces:worldProbeFaces,full:worldProbeFull,phase},glCache:glCacheV66?{...glCacheV66}:null}:{})}}}}// The original no-metadata Fir Pass intentionally keeps its V7 mix bit for bit.
+ resolution=next;if(On!==next.scale||changed){On=next.scale;try{$t()}catch(err){if(next.scale<=oldScale)throw err;this.failedBoost=true;resolution={...previous,fast:0,cooldown:600};On=oldScale;$t();console.warn('Adaptive upscale rolled back:',err?.message||err);}}},error:()=>t.getError(),get stats(){return{width:ot,height:lt,renderWidth:renderW,renderHeight:renderH,renderScale:On,graphics:GraphicsSettings.requested(),graphicsLevel:GraphicsSettings.effectiveLabel(),msaa:resolution.msaa?(je?.chase?Nn.chaseSamples:Nn.samples):0,cpu:s,hdr,probes:Bn,drops:At.beads.length,damageFX:damageFX.stats,airWeather:airWeather.stats,...(worldRender?{world:worldRender.stats,lakes:lakeRender.stats,optical:{faces:worldProbeFaces,full:worldProbeFull,phase},glCache:glCacheV66?{...glCacheV66}:null}:{})}}}}// The original no-metadata Fir Pass intentionally keeps its V7 mix bit for bit.
 function rallyStageTyres(stage,d){
  if(stage?.world){const m=stage.worldMaterial||RallyWorld.materials.tarmac;return {wet:m.wet,rough:m.rough,soft:m.soft};}if(!stage||stage.typ==='fir'||typeof RallyStage==='undefined')return null;
  const m=RallyStage.surface(stage,Number.isFinite(d)?d:0);

@@ -4,9 +4,18 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play Rally World](https://fir-pass-rally.benclawbot.chatgpt.site/?v=77)** · Desktop and mobile
+**[Play Rally World](https://fir-pass-rally.benclawbot.chatgpt.site/?v=78)** · Desktop and mobile
 
 Explore a 576 km² open world based on the supplied map's traced road network, or race eight timed WRC-inspired stages from Welsh mud to Swedish snow. Formerly Fir Pass Rally; the original public URL remains valid.
+
+## V78 — Weather in motion
+
+- Thin gravity- and airflow-driven water rivulets on the car, rather than repeated white dots.
+- Real world-space rainfall and snow; changing speed and direction affect their visible trajectories. Fine tyre projections travel with ambient wind, grip, throttle and slip.
+- Windscreen runoff responds to forward/reverse motion and side-slip, keeping the physical wiper and V77 glass damage.
+- Corrected an inherited wet-weather damage shader fallback.
+
+[Weather design, before/after in-engine captures and tests](docs/weather-v78/README.md). Physical PC FPS remains to be measured.
 
 ## V77 — Full damage and severe wreck hardware test
 

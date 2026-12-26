@@ -1,0 +1,86 @@
+{
+  "candidateSHA256": "2775d9673c4e7775b69b81c981e5bb24de4eb52863495c31cdf28d2f2d69a42e",
+  "scope": "actual production draw-stream; llvmpipe GLES3 software; not physical-PC FPS",
+  "rows": [
+    {
+      "state": "stopped",
+      "width": 800,
+      "height": 450,
+      "changedPixels": 11511,
+      "maxChannelDifference": 219,
+      "absoluteMeanDelta": 0.5284009259259259,
+      "baseline": {
+        "draws": 361,
+        "instancedDrops": 4362,
+        "commands": 1848,
+        "rainAtlasDraws": 1
+      },
+      "candidate": {
+        "draws": 361,
+        "instancedDrops": 2724,
+        "commands": 1848,
+        "rainAtlasDraws": 1
+      }
+    },
+    {
+      "state": "fast",
+      "width": 800,
+      "height": 450,
+      "changedPixels": 27795,
+      "maxChannelDifference": 219,
+      "absoluteMeanDelta": 1.0780138888888888,
+      "baseline": {
+        "draws": 361,
+        "instancedDrops": 8743,
+        "commands": 1848,
+        "rainAtlasDraws": 1
+      },
+      "candidate": {
+        "draws": 361,
+        "instancedDrops": 5733,
+        "commands": 1848,
+        "rainAtlasDraws": 1
+      }
+    },
+    {
+      "state": "signed",
+      "width": 800,
+      "height": 450,
+      "changedPixels": 25145,
+      "maxChannelDifference": 207,
+      "absoluteMeanDelta": 1.015662037037037,
+      "baseline": {
+        "draws": 361,
+        "instancedDrops": 7556,
+        "commands": 1848,
+        "rainAtlasDraws": 1
+      },
+      "candidate": {
+        "draws": 361,
+        "instancedDrops": 4534,
+        "commands": 1848,
+        "rainAtlasDraws": 1
+      }
+    },
+    {
+      "state": "dry",
+      "width": 800,
+      "height": 450,
+      "changedPixels": 0,
+      "maxChannelDifference": 0,
+      "absoluteMeanDelta": 0.0,
+      "baseline": {
+        "draws": 321,
+        "instancedDrops": 0,
+        "commands": 1879,
+        "rainAtlasDraws": 0
+      },
+      "candidate": {
+        "draws": 321,
+        "instancedDrops": 0,
+        "commands": 1879,
+        "rainAtlasDraws": 0
+      }
+    }
+  ]
+}

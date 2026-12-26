@@ -1,0 +1,57 @@
+{
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "linked": true,
+  "glErrors": 0,
+  "scenes": {
+    "V77 flat-field rain": {
+      "visiblePixels": 4055,
+      "components3px": 428,
+      "elongated": 424,
+      "medianAxisDegFromVertical": 17.14343848860448,
+      "medianElongation": 7.564541519493218
+    },
+    "V78 parked": {
+      "visiblePixels": 1703,
+      "components3px": 176,
+      "elongated": 176,
+      "medianAxisDegFromVertical": 0.0,
+      "medianElongation": 31.111177777777772
+    },
+    "V78 driving ~130 km/h": {
+      "visiblePixels": 3354,
+      "components3px": 167,
+      "elongated": 166,
+      "medianAxisDegFromVertical": 45.0,
+      "medianElongation": 89.28960224600633
+    },
+    "V78 steering": {
+      "visiblePixels": 2945,
+      "components3px": 174,
+      "elongated": 173,
+      "medianAxisDegFromVertical": 45.0,
+      "medianElongation": 58.45206658326398
+    },
+    "V77 snow overlay": {
+      "visiblePixels": 1292,
+      "components3px": 106,
+      "elongated": 2,
+      "medianAxisDegFromVertical": 30.92251688149495,
+      "medianElongation": 0.9241062706270626
+    },
+    "V78 slow-falling snow": {
+      "visiblePixels": 754,
+      "components3px": 37,
+      "elongated": 0,
+      "medianAxisDegFromVertical": null,
+      "medianElongation": 1.0740650052047522
+    },
+    "V78 drifting desert dust": {
+      "visiblePixels": 93,
+      "components3px": 11,
+      "elongated": 0,
+      "medianAxisDegFromVertical": null,
+      "medianElongation": 0.9241062706270626
+    }
+  },
+  "scope": "Actual GLES shader output, controlled camera/airflow fixture; not gameplay or hardware FPS"
+}

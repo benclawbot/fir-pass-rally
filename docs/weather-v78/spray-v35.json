@@ -1,0 +1,263 @@
+[
+  {
+    "surface": "gravel",
+    "mobile": true,
+    "previous": {
+      "fine": 43.111111111111114,
+      "cloud": 44,
+      "broad": 0,
+      "fineMean": 0.017907601915607134,
+      "broadMean": 0,
+      "peak": 103,
+      "maxDraws": 1,
+      "bufferBytes": 10560
+    },
+    "current": {
+      "fine": 87.11111111111111,
+      "cloud": 36.888888888888886,
+      "broad": 52,
+      "fineMean": 0.011292646936026916,
+      "broadMean": 1.2436858232841532,
+      "peak": 197,
+      "maxDraws": 1,
+      "bufferBytes": 15360
+    },
+    "density": 2.02,
+    "sizeRatio": 0.63
+  },
+  {
+    "surface": "gravel",
+    "mobile": false,
+    "previous": {
+      "fine": 140.88888888888889,
+      "cloud": 54.666666666666664,
+      "broad": 0,
+      "fineMean": 0.01760568029294231,
+      "broadMean": 0,
+      "peak": 212,
+      "maxDraws": 1,
+      "bufferBytes": 21120
+    },
+    "current": {
+      "fine": 276.55555555555554,
+      "cloud": 53.111111111111114,
+      "broad": 79.66666666666667,
+      "fineMean": 0.011326269406410717,
+      "broadMean": 1.4931896810252296,
+      "peak": 460,
+      "maxDraws": 1,
+      "bufferBytes": 30720
+    },
+    "density": 1.96,
+    "sizeRatio": 0.64
+  },
+  {
+    "surface": "snow",
+    "mobile": true,
+    "previous": {
+      "fine": 60.888888888888886,
+      "cloud": 33.111111111111114,
+      "broad": 0,
+      "fineMean": 0.020501911262879625,
+      "broadMean": 0,
+      "peak": 108,
+      "maxDraws": 1,
+      "bufferBytes": 10560
+    },
+    "current": {
+      "fine": 126.44444444444444,
+      "cloud": 32.44444444444444,
+      "broad": 52,
+      "fineMean": 0.013170311492188507,
+      "broadMean": 0.9983950934221602,
+      "peak": 228,
+      "maxDraws": 1,
+      "bufferBytes": 15360
+    },
+    "density": 2.08,
+    "sizeRatio": 0.64
+  },
+  {
+    "surface": "snow",
+    "mobile": false,
+    "previous": {
+      "fine": 199.66666666666666,
+      "cloud": 41.44444444444444,
+      "broad": 0,
+      "fineMean": 0.019760735644961506,
+      "broadMean": 0,
+      "peak": 259,
+      "maxDraws": 1,
+      "bufferBytes": 21120
+    },
+    "current": {
+      "fine": 403.22222222222223,
+      "cloud": 41.77777777777778,
+      "broad": 79.88888888888889,
+      "fineMean": 0.01339248994716409,
+      "broadMean": 1.1578922959378763,
+      "peak": 565,
+      "maxDraws": 1,
+      "bufferBytes": 30720
+    },
+    "density": 2.02,
+    "sizeRatio": 0.68
+  },
+  {
+    "surface": "rain-film",
+    "mobile": true,
+    "previous": {
+      "fine": 38.888888888888886,
+      "cloud": 27.555555555555557,
+      "broad": 0,
+      "fineMean": 0.01245181459268289,
+      "broadMean": 0,
+      "peak": 71,
+      "maxDraws": 1,
+      "bufferBytes": 10560
+    },
+    "current": {
+      "fine": 77.66666666666667,
+      "cloud": 21.666666666666668,
+      "broad": 44.55555555555556,
+      "fineMean": 0.007811076290244623,
+      "broadMean": 0.7097294890969769,
+      "peak": 153,
+      "maxDraws": 1,
+      "bufferBytes": 15360
+    },
+    "density": 2,
+    "sizeRatio": 0.63
+  },
+  {
+    "surface": "rain-film",
+    "mobile": false,
+    "previous": {
+      "fine": 124.44444444444444,
+      "cloud": 34.111111111111114,
+      "broad": 0,
+      "fineMean": 0.011991357309826915,
+      "broadMean": 0,
+      "peak": 170,
+      "maxDraws": 1,
+      "bufferBytes": 21120
+    },
+    "current": {
+      "fine": 249.44444444444446,
+      "cloud": 31.77777777777778,
+      "broad": 54.22222222222222,
+      "fineMean": 0.007959136693533054,
+      "broadMean": 0.6788888724490267,
+      "peak": 347,
+      "maxDraws": 1,
+      "bufferBytes": 30720
+    },
+    "density": 2,
+    "sizeRatio": 0.66
+  },
+  {
+    "surface": "mud",
+    "mobile": true,
+    "previous": {
+      "fine": 41.44444444444444,
+      "cloud": 32.55555555555556,
+      "broad": 0,
+      "fineMean": 0.01657214418962478,
+      "broadMean": 0,
+      "peak": 81,
+      "maxDraws": 1,
+      "bufferBytes": 10560
+    },
+    "current": {
+      "fine": 82.22222222222223,
+      "cloud": 26,
+      "broad": 50.22222222222222,
+      "fineMean": 0.009748460078058211,
+      "broadMean": 0.8197881533904413,
+      "peak": 167,
+      "maxDraws": 1,
+      "bufferBytes": 15360
+    },
+    "density": 1.98,
+    "sizeRatio": 0.59
+  },
+  {
+    "surface": "mud",
+    "mobile": false,
+    "previous": {
+      "fine": 129.55555555555554,
+      "cloud": 41.22222222222222,
+      "broad": 0,
+      "fineMean": 0.015949123213147523,
+      "broadMean": 0,
+      "peak": 177,
+      "maxDraws": 1,
+      "bufferBytes": 21120
+    },
+    "current": {
+      "fine": 261.3333333333333,
+      "cloud": 32.77777777777778,
+      "broad": 72.33333333333333,
+      "fineMean": 0.010100156623952496,
+      "broadMean": 0.8373278742470134,
+      "peak": 376,
+      "maxDraws": 1,
+      "bufferBytes": 30720
+    },
+    "density": 2.02,
+    "sizeRatio": 0.63
+  },
+  {
+    "surface": "ford",
+    "mobile": true,
+    "previous": {
+      "fine": 146,
+      "cloud": 58.333333333333336,
+      "broad": 0,
+      "fineMean": 0.024286224591138928,
+      "broadMean": 0,
+      "peak": 213,
+      "maxDraws": 1,
+      "bufferBytes": 10560
+    },
+    "current": {
+      "fine": 208,
+      "cloud": 51.111111111111114,
+      "broad": 49.22222222222222,
+      "fineMean": 0.013574166658969246,
+      "broadMean": 0.6630159842510525,
+      "peak": 319,
+      "maxDraws": 1,
+      "bufferBytes": 15360
+    },
+    "density": 1.42,
+    "sizeRatio": 0.56
+  },
+  {
+    "surface": "ford",
+    "mobile": false,
+    "previous": {
+      "fine": 294,
+      "cloud": 76.55555555555556,
+      "broad": 0,
+      "fineMean": 0.02444408521111083,
+      "broadMean": 0,
+      "peak": 382,
+      "maxDraws": 1,
+      "bufferBytes": 21120
+    },
+    "current": {
+      "fine": 418,
+      "cloud": 68.11111111111111,
+      "broad": 76.77777777777777,
+      "fineMean": 0.01385618506654491,
+      "broadMean": 0.6636177370413685,
+      "peak": 572,
+      "maxDraws": 1,
+      "bufferBytes": 30720
+    },
+    "density": 1.42,
+    "sizeRatio": 0.57
+  }
+]
+PASS actual V33-style broad layer + V34 core simultaneously visible; denser/finer than V34, caps, single draw, no fake dry/airborne/stationary spray

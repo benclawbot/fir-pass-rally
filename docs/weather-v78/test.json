@@ -1,0 +1,19 @@
+{
+  "dryFrames": 1000,
+  "dryDraws": 0,
+  "activeScenes": [
+    "parked-rain",
+    "fast-rain",
+    "turning-rain",
+    "snow",
+    "desert-dust",
+    "mixed-cap"
+  ],
+  "activeDrawsPerFrame": 1,
+  "desktopMax": 1152,
+  "smallTest": 348,
+  "vertexUploads": 0,
+  "runtimeAllocations": 0,
+  "relativeMotion": true,
+  "stageWeatherPreserved": true
+}
