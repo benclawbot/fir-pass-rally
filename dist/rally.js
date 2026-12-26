@@ -4444,7 +4444,7 @@ vec3 rwPrecip(vec3 col,vec2 st){
 const Greenvale=(()=>{
  const active=typeof location!=='undefined'&&new URLSearchParams(location.search).get('mode')==='world'&&new URLSearchParams(location.search).get('event')==='greenvale';
  const distances=[205,390,570,755,940,1090,1245,1410,1580,1745];
- const key='rallyWorld.greenvale.310.v1';
+ const key='rallyWorld.greenvale.310.v1';let recordKey=key;
  let route,owner,elapsed=0,next=0,best=0,record=false,element,summary='';
  function gates(world){
    if(owner===world)return route;
@@ -4463,7 +4463,7 @@ const Greenvale=(()=>{
  }
  function reset(){
    next=0;elapsed=0;record=false;summary='';
-   try{best=Number(localStorage.getItem(key))||0}catch{}
+   recordKey=key+(RallyDamagePrototype.getMode()==='full'?'.full':'');try{best=Number(localStorage.getItem(recordKey))||0}catch{}
  }
  function tick(car,old,x,z,dt){
    if(next>=distances.length)return;
@@ -4477,7 +4477,7 @@ const Greenvale=(()=>{
    if(!next)elapsed=dt*(1-f);
    if(++next===distances.length){
      elapsed-=dt*(1-f);record=!best||elapsed<best;
-     if(record){best=elapsed;try{localStorage.setItem(key,String(elapsed))}catch{}}
+     if(record){best=elapsed;try{localStorage.setItem(recordKey,String(elapsed))}catch{}}
    }
  }
  function hud(car){
@@ -4543,7 +4543,7 @@ const Greenvale=(()=>{
 })();
 
 
-/* RW DAMAGE PROTOTYPE: isolated Surface-only telemetry. Never writes chassis state. */
+/* V77 FULL DAMAGE: existing collision and rendering geometry retained; healthy and Surface exact. */
 const RallyDamagePrototype=(()=>{
 'use strict';
 const zones=Object.freeze(['front','rear','left','right','roof','fl','fr','rl','rr']);
@@ -4581,15 +4581,123 @@ function zone(x,y,nx,ny,kind='body',wheel=null,p=profile){
  const dims=p.dims||profile.dims,a=Math.abs(y)/(y>=0?dims[1]:dims[2]),b=Math.abs(x)/dims[0];
  return a>b+1e-6||Math.abs(a-b)<=1e-6&&Math.abs(ny)>=Math.abs(nx)?(y>=0?'front':'rear'):(x>=0?'right':'left');
 }
+// Full mode uses a derived, bounded health state. Surface observes the very
+// same damage events, but mechanical() returns the exact healthy identity.
+const HEALTHY=Object.freeze({affected:false,engineTorque:1,frontGrip:1,rearGrip:1,steeringResponse:1,steeringPull:0,rollingResistance:0,punctureMask:0,rimMask:0,engineSmoke:false,immobilized:false});
+const replayStates=new WeakMap(),emptyReplayEvents=Object.freeze([]);
+const progress=(x,start)=>clamp((x-start)/(1-start));
+function deriveHealth(s){
+ const h=s.health,front=progress(s.front,.30),rear=progress(s.rear,.30),side=progress(Math.max(s.left,s.right),.30);
+ const pFL=progress(s.fl,.70),pFR=progress(s.fr,.70),pRL=progress(s.rl,.70),pRR=progress(s.rr,.70);
+ const f=.5*(pFL+pFR),r=.5*(pRL+pRR);
+ h.engineTorque=s.wrecked?0:1-.50*front;
+ h.frontGrip=Math.max(.60,1-.40*f);
+ h.rearGrip=Math.max(.43,(1-.30*rear)*(1-.40*r));
+ h.steeringResponse=1-.20*side;
+ // Positive steering means right in the existing coordinate system. A
+ // loaded damaged tyre pulls toward its own side; rear leverage is smaller.
+ h.steeringPull=(5*Math.PI/180)*(.70*(progress(s.fr,.40)-progress(s.fl,.40))+.30*(progress(s.rr,.40)-progress(s.rl,.40)));
+ h.rollingResistance=3.0*(f+r)+(s.wrecked?9.5:0);
+ h.punctureMask=(s.fl>=.70?1:0)|(s.fr>=.70?2:0)|(s.rl>=.70?4:0)|(s.rr>=.70?8:0);
+ h.rimMask=(s.fl>=1?1:0)|(s.fr>=1?2:0)|(s.rl>=1?4:0)|(s.rr>=1?8:0);
+ h.engineSmoke=s.front>=.70;
+ h.immobilized=s.wrecked;
+ h.affected=h.engineTorque!==1||h.frontGrip!==1||h.rearGrip!==1||h.steeringResponse!==1||h.steeringPull!==0||h.rollingResistance!==0;
+ return h;
+}
+function mechanical(car){
+ const s=getRun(car)?.s;
+ return s?.mode==='full'&&s.profile.id===vehicleId()&&!car.demo&&s.health.affected?s.health:HEALTHY;
+}
+function eventTimed(car){return !car?.c?.world||Greenvale.active;}
+function applyWreck(car){
+ const h=mechanical(car);
+ if(!h.immobilized||!eventTimed(car)||car.damageDNF)return false;
+ // Retain actual impact position, clock, contact count and recorded camera.
+ // DNF is explicitly distinct from reaching the finish line.
+ car.damageDNF=true;car.done=true;car.running=false;
+ car.vel=car.side=car.slip=0;car.gas=car.burnSpeed=0;car.limiting=false;return true;
+}
+function safeRoadPose(car){
+ const c=car.c,w=c.world,here=c.pose,nearest=w.nearestRoad(here.x,here.y,2500);
+ if(!nearest||!nearest.edge||typeof WorldRender==='undefined')return null;
+ const traffic=RallyWorldTraffic.active(w),e=nearest.edge;
+ // The nearest centre-line is the first choice. Search outward along the
+ // same road if NPCs, walls, a ford or a junction occupy that spot.
+ const dir=Math.cos(nearest.heading-here.heading)>=0?1:-1;
+ for(const ds of [0,8,-8,16,-16,24,-24,36,-36,52,-52,72,-72,100,-100]){
+  const m=clamp(nearest.distanceAlong+ds,0,e.length);
+  const p=RallyWorldTraffic.locate(e,m,dir),x=p.x,z=p.z;
+  if(!Number.isFinite(x)||!Number.isFinite(z)||w.junctionAt?.(x,z,2))continue;
+  const sample=w.sample(x,z);if(sample.water||sample.roadWeight!=null&&sample.roadWeight<.85)continue;
+  const y=RallyWorld.height(c,x,z);
+  if(traffic.contacts(x,z,y,7).length)continue;
+  const o=WorldRender.colliders(w,x,z,5);
+  // Use the live capsule witness plus generous extra separation to ensure
+  // even the wider road car has room at its repaired pose.
+  if(o.some(a=>worldNear(a,[x,z,y],p.heading)||Math.hypot(a.x-x,a.z-z)<a.r+1.24))continue;
+  return {x,z,heading:p.heading};
+ }
+ return null;
+}
+function repairWorld(car){
+ const run=getRun(car),s=run?.s;
+ if(s?.mode!=='full'||!s.wrecked||eventTimed(car)||car.done||car.t-s.wreckTime<3-1e-8||car.t<(run.nextRepair??-Infinity))return false;
+ run.nextRepair=car.t+.35;
+ const p=safeRoadPose(car);if(!p)return false;
+ // This is a repair of one car, not a world reset. Traffic, weather, route,
+ // clock, distance and world identity survive the existing recovery path.
+ RallyWorld.recover(car,p);reset(car,false);return true;
+}
+function snapshot(car){
+ const s=state(car),o={id:s.id,profile:s.profile,mode:s.mode,total:s.total,glass:s.glass,seed:s.seed,sequence:s.sequence,
+  detached:s.detached,detachedMask:s.detachedMask,roofSupported:s.roofSupported,wrecked:s.wrecked,wreckTime:s.wreckTime,
+  failure:s.failure,catastrophicZone:s.catastrophicZone,catastrophicSeverity:s.catastrophicSeverity,
+  criticalImpact:s.criticalImpact,health:Object.freeze({...s.health}),events:emptyReplayEvents,
+  stamps:Object.freeze(s.stamps.map(v=>Object.freeze({...v}))),lastContact:null};
+ for(const k of zones)o[k]=s[k];Object.defineProperty(o,'zones',{get(){return o},enumerable:false});return Object.freeze(o);
+}
+function bindReplay(car,snap){if(car&&snap)replayStates.set(car,snap);return snap;}
+// Wheel impacts are available only where the actual contacted geometry is
+// low enough to intersect the tyre band, and a real projected face/box
+// footprint lies within that specific wheel's contact ellipse. A horizontal
+// tall-wall witness alone cannot certify wheel height (nor roof/glass).
+function wheelEvidence(o,prop,p,heading,box=false){
+ const b=prop?.b||o?.b,model=RallyStage.sedan,r=model.radius??.339,track=model.track??.785,half=model.half??1.275;
+ const bottom=box?(o.y+o.bounds[0][2]*o.scale-p[2]):b?.[4]-p[2],
+       top=box?(o.y+o.bounds[1][2]*o.scale-p[2]):b?.[5]-p[2];
+ if(!Number.isFinite(bottom)||!Number.isFinite(top)||top<.075||top>2*r+.08||bottom>r+.10)return null;
+ if(!box&&!o.p)return null;
+ const si=Math.sin(heading),co=Math.cos(heading),rx=.285,ry=r+.085;
+ const coords=box?null:o.p.map(v=>[(v[0]-p[0])*co-(v[1]-p[1])*si,(v[0]-p[0])*si+(v[1]-p[1])*co]);
+ let best=null;
+ for(const [zone,x,y] of [['fl',-track,half],['fr',track,half],['rl',-track,-half],['rr',track,-half]]){
+  let dist2=Infinity;
+  if(box){
+   // Actual oriented Open World rectangle, not its broad bounding sphere.
+   const wx=p[0]+co*x+si*y,wy=p[1]-si*x+co*y,cs=Math.cos(o.heading),sn=Math.sin(o.heading),dx=wx-o.x,dy=wy-o.z;
+   const lx=dx*cs+dy*sn,ly=-dx*sn+dy*cs,qx=clamp(lx,o.bounds[0][0]*o.scale,o.bounds[1][0]*o.scale),qy=clamp(ly,o.bounds[0][1]*o.scale,o.bounds[1][1]*o.scale);
+   const ax=(lx-qx)*cs-(ly-qy)*sn,ay=(lx-qx)*sn+(ly-qy)*cs;
+   dist2=((ax*co-ay*si)/rx)**2+((ax*si+ay*co)/ry)**2;
+  }else for(let i=0;i<coords.length;i++){
+   const a=coords[i],b=coords[(i+1)%coords.length],ax=(a[0]-x)/rx,ay=(a[1]-y)/ry,dx=(b[0]-a[0])/rx,dy=(b[1]-a[1])/ry;
+   const t=clamp(-(ax*dx+ay*dy)/Math.max(dx*dx+dy*dy,1e-12));
+   dist2=Math.min(dist2,(ax+t*dx)**2+(ay+t*dy)**2);
+  }
+  if(dist2<=1&&(!best||dist2<best.distance2))best={zone,distance2:dist2,bottom,top,hubX:x,hubY:y};
+ }
+ return best;
+}
+
 function blank(id=0,p=profile){
- const s={id,profile:p,total:0,glass:0,seed:0,sequence:0,detached:0,detachedMask:0,stamps:[],events:[],lastContact:null,mode:'off',roofSupported:false};
+ const s={id,profile:p,total:0,glass:0,seed:0,sequence:0,detached:0,detachedMask:0,stamps:[],events:[],lastContact:null,mode:'off',roofSupported:false,wrecked:false,wreckTime:null,failure:'none',catastrophicZone:null,catastrophicSeverity:0,criticalImpact:false,health:{...HEALTHY}};
  for(const k of zones)s[k]=0;
  Object.defineProperty(s,"zones",{get(){return s},enumerable:false}); // direct normalized access without a per-frame copy
  return s;
 }
-const zero=blank();Object.freeze(zero.stamps);Object.freeze(zero.events);Object.freeze(zero);
+const zero=blank();Object.freeze(zero.stamps);Object.freeze(zero.events);Object.freeze(zero.health);Object.freeze(zero);
 let mode='surface',player=null,instance=0;
-try{if(new URLSearchParams(location.search).get('damage')==='off')mode='off';}catch{}
+try{const requested=new URLSearchParams(location.search).get('damage');if(['off','surface','full'].includes(requested))mode=requested;}catch{}
 const runs=new WeakMap();
 function getRun(car){
  if(!car||typeof car!=='object')return null;
@@ -4597,25 +4705,25 @@ function getRun(car){
 }
 function vehicleId(){try{return RallyStage.sedan.id}catch{return 'works'}}
 function selectedProfile(){return profiles[vehicleId()]||null;}
-function reset(car,preview=false){
+function reset(car,preview=false,chosenMode=mode){
  if(preview){if(player===car)player=null;return;}
- const p=selectedProfile();if(!p){if(player===car)player=null;return zero;}const s=blank(++instance,p);s.mode=mode;
+ const p=selectedProfile();if(!p){if(player===car)player=null;return zero;}const s=blank(++instance,p);s.mode=chosenMode;car.damageDNF=false;
  runs.set(car,{s,episodes:[],episodeCount:0,lastLandingTick:-1,lastTime:-Infinity});
  player=car;return s;
 }
 function state(car){
  if(car==='player'||car==null)car=player;
- const s=getRun(car)?.s;return s&&s.profile.id===vehicleId()?s:zero;
+ const s=replayStates.get(car)||getRun(car)?.s;return s&&s.profile.id===vehicleId()?s:zero;
 }
 function activeMode(car='player'){return state(car).mode;}
-function active(car){const s=getRun(car)?.s;return s?.mode==='surface'&&!car.demo&&s.profile.id===vehicleId();}
-function setMode(m,applyNow=false){if(m!=='off'&&m!=='surface')throw Error('Cosmetic damage supports Off and Surface only');mode=m;
- if(applyNow&&player?.c?.world&&getRun(player)?.s.mode!==m)reset(player,false);
+function active(car){const s=getRun(car)?.s;return (s?.mode==='surface'||s?.mode==='full')&&!car.demo&&s.profile.id===vehicleId();}
+function setMode(m,applyNow=false){if(!['off','surface','full'].includes(m))throw Error('Unknown damage mode');mode=m;
+ if(applyNow&&player?.c?.world&&!eventTimed(player)&&getRun(player)?.s.mode!==m)reset(player,false);
  return m;
 }
 // Invoked only after successful resident GPU asset commit. The new car is
 // repaired; world pose/weather/traffic/route and chassis values are untouched.
-function activateVehicle(id){if(player&&!player.demo&&getRun(player)?.s.profile.id!==id)reset(player,false);}
+function activateVehicle(id){if(player&&!player.demo&&getRun(player)?.s.profile.id!==id){const prior=getRun(player)?.s;reset(player,false,eventTimed(player)&&prior?prior.mode:mode);}}
 
 function setTime(s,e){let h=2166136261;for(const ch of String(e.bodyB))h=Math.imul(h^ch.charCodeAt(0),16777619);s.seed=(h^Math.imul(e.tick+1,1597334677)^Math.imul(s.sequence,3812015801))>>>0;}
 function append(s,e,delta,weights){
@@ -4625,8 +4733,13 @@ function append(s,e,delta,weights){
  // hit is allocated once, across normalized weights when necessary.
  for(const k of Object.keys(weights))s[k]=clamp(s[k]+delta*weights[k]);
  s.total=clamp(s.total+d);s.sequence++;setTime(s,e);
+ if(s.total>=1-1e-9){s.total=1;if(!s.wrecked){s.wrecked=true;s.wreckTime=e.time;s.failure='wrecked';}}
+ if(e.criticalImpact&&['front','rear','left','right'].includes(e.zone)){
+  s.criticalImpact=true;s.catastrophicZone=e.zone;s.catastrophicSeverity=1;
+ }
+ deriveHealth(s);
  const stamp={x:e.localX,y:e.localY,z:e.localZ??.55,zone:e.zone,strength:delta,seed:s.seed,tick:e.tick};
- if(e.zone!=='wheels'){
+ if(['front','rear','left','right','roof'].includes(e.zone)){
   if(s.stamps.length<4)s.stamps.push(stamp);
   else {let min=0;for(let i=1;i<s.stamps.length;i++)if(s.stamps[i].strength<s.stamps[min].strength)min=i;if(delta>=s.stamps[min].strength)s.stamps[min]=stamp;}
  }
@@ -4683,9 +4796,9 @@ function recordContact(car,e){
  // Keep a single bounded diagnostic, including zero-damage relative speed.
  const out={bodyA:s.id,bodyB:q.key,type:e.type,classification:e.massB?'kinematic':'static',
   tick:e.tick,time:e.time,localX:e.localX,localY:e.localY,localZ:e.localZ,worldPoint:e.worldPoint,normal:e.normal,velocityA:e.velocityA,velocityB:e.velocityB,angular:e.angular,closing:e.closing,energy,factor:e.factor??1,impulse:null,solverImpulseDeltaV:e.impulse??null,contactHeightEstimated:!!e.contactHeightEstimated,
-  zone:k,episode:q.id,severity:d,delta,preTotal:s.total,estimated:e.massB>0,physicalTransfer:e.physicalTransfer!==false};
+  zone:k,wheelEvidence:e.wheelEvidence??null,episode:q.id,severity:d,delta,preTotal:s.total,estimated:e.massB>0,physicalTransfer:e.physicalTransfer!==false,criticalImpact:(e.factor??1)*energy>=.5*s.profile.mass*(s.profile.vWreck/3.6)**2-1e-6};
  s.lastContact=out;
- out.postTotal=clamp(s.total+delta);if(delta>0)append(s,out,delta,{[k]:1});return out;
+ out.postTotal=clamp(s.total+delta);if(delta>0)append(s,out,delta,{[k]:1});else if(out.criticalImpact&&['front','rear','left','right'].includes(k)&&!s.criticalImpact){s.criticalImpact=true;s.catastrophicZone=k;s.catastrophicSeverity=1;s.sequence++;setTime(s,out);}return out;
 }
 function landing(car,impact,wheels=['fl','fr','rl','rr']){
  if(!active(car)||!Number.isFinite(impact)||impact<=8||!wheels.length)return;
@@ -4706,8 +4819,8 @@ function stageContact(car,o,p,ax,ay,nx,ny,heading,vx,vy,omega,impulse=null,prop=
  const localX=ax*c-ay*s,localY=ax*s+ay*c,localNX=nx*c-ny*s,localNY=nx*s+ny*c;
  const shape=prop||o,bodyB='stage:'+String(shape.damageId??(shape.first!=null?'prop:'+shape.first:shape.kind+':'+shape.b.join(',')));
  const factor=prop?(prop.fold?.08:.15):o.kind==='safety-net'?.32:1;
- const vn=closing(vx,vy,0,0,nx,ny,omega,ax,ay);
- recordContact(car,{bodyB,shape,time:car.t,tick:Math.round(car.t*120),type:shape.kind,localX,localY,localNX,localNY,worldPoint:[p[0]+ax,p[1]+ay,(p[2]??0)+.55],contactHeightEstimated:true,normal:[nx,ny,0],velocityA:[vx,vy,0],velocityB:[0,0,0],angular:omega,closing:vn,impulse,factor,physicalTransfer:vn>0});
+ const vn=closing(vx,vy,0,0,nx,ny,omega,ax,ay),wheel=wheelEvidence(o,prop,p,heading);
+ recordContact(car,{bodyB,shape,zone:wheel?.zone,wheelEvidence:wheel,time:car.t,tick:Math.round(car.t*120),type:shape.kind,localX,localY,localNX,localNY,worldPoint:[p[0]+ax,p[1]+ay,(p[2]??0)+.55],contactHeightEstimated:true,normal:[nx,ny,0],velocityA:[vx,vy,0],velocityB:[0,0,0],angular:omega,closing:vn,impulse,factor,physicalTransfer:vn>0});
 }
 function worldId(o){return o.kind==='traffic'?'traffic:'+o.id:'world:'+o.kind+':'+Math.round(o.x*1000)+':'+Math.round(o.z*1000);}
 function worldGap(ep,p){
@@ -4740,13 +4853,13 @@ function worldContact(car,o,x,y,z,heading,along,nx,ny,penetration){
  const s=Math.sin(heading),c=Math.cos(heading),ax=along*s-.91*nx,ay=along*c-.91*ny;
  const vx=car.vel*s+car.side*c,vy=car.vel*c-car.side*s,moving=o.kind==='traffic',h=o.trafficHeading??0;
  const bx=moving?(o.speed||0)*Math.sin(h):0,by=moving?(o.speed||0)*Math.cos(h):0;
- const vn=closing(vx,vy,bx,by,nx,ny,car.slip||0,ax,ay);
- recordContact(car,{bodyB:worldId(o),shape:o,world:true,bound:[o.x,o.z,moving?Math.hypot(o.r,o.length*.5):o.r],time:car.t,tick:Math.round(car.t*120),
+ const vn=closing(vx,vy,bx,by,nx,ny,car.slip||0,ax,ay),wheel=!moving&&o.bounds&&Number.isFinite(o.y)?wheelEvidence(o,null,[x,y,z],heading,true):null;
+ recordContact(car,{bodyB:worldId(o),zone:wheel?.zone,wheelEvidence:wheel,shape:o,world:true,bound:[o.x,o.z,moving?Math.hypot(o.r,o.length*.5):o.r],time:car.t,tick:Math.round(car.t*120),
   type:o.kind,localX:ax*c-ay*s,localY:ax*s+ay*c,localNX:nx*c-ny*s,localNY:nx*s+ny*c,
   worldPoint:[x+ax,y+ay,z+.55],contactHeightEstimated:true,normal:[nx,ny,0],velocityA:[vx,vy,0],velocityB:[bx,by,0],angular:car.slip||0,
   closing:vn,massB:moving?trafficMass[o.vehicleKind]||1500:0,factor:1,physicalTransfer:(vx*nx+vy*ny)<0});
 }
-return Object.freeze({get profile(){return selectedProfile()||profile},profiles,trafficMass,zones,severity,closing,zone,reset,state,active,activeMode,activateVehicle,setMode,getMode:()=>mode,recordContact,observe,stageGap,stageContact,worldContact,worldObserve,landing});
+return Object.freeze({get profile(){return selectedProfile()||profile},profiles,trafficMass,zones,severity,closing,zone,reset,state,active,activeMode,activateVehicle,setMode,getMode:()=>mode,mechanical,applyWreck,repairWorld,snapshot,bindReplay,eventTimed,recordContact,observe,stageGap,stageContact,worldContact,worldObserve,landing});
 })();
 globalThis.RallyDamagePrototype=RallyDamagePrototype;
 
@@ -4768,11 +4881,11 @@ const RallyWorld=(()=>{
  function blendedSurfaceMaterial(s){const primary=materials[s.surface]||materials.dirt,m={...primary};if(s.surfaceWeights){for(const key of ["rough","texture","density","snow","soft","wet"]){m[key]=0;for(const [name,w] of Object.entries(s.surfaceWeights))m[key]+=(materials[name]||materials.dirt)[key]*w;}}m.grip=s.grip??m.grip;return m;}
  function updateMaterial(car){const c=car.c,p=c.pose,s=c.world.sample(p.x,p.y),m=blendedSurfaceMaterial(s);c.sample=s;c.stage.worldMaterial=RallyWorldWeather.updateMaterial(c,s,m);c.stage.rain=c.weather.rain+c.weather.snow*.25>.018;car.off=(1-(s.roadWeight??(s.onRoad?1:0)))*(.38+.18*(s.surfaceWeights?.water??(s.water?1:0)));return c.stage.worldMaterial;}
  function reset(car,initial=true){if(Greenvale.active&&initial)Greenvale.reset();const c=car.c,s=initial?c.spawn:c.world.spawn(c.pose.x,c.pose.y);c.pose={x:s.x,y:s.z,heading:s.heading};car.d=car.lat=car.yaw=0;car.worldDistance=initial?0:car.worldDistance||0;updateMaterial(car);}
- function recover(car){const c=car.c,p=c.pose,road=c.world.nearestRoad(p.x,p.y,2500);if(road)c.pose={x:road.x,y:road.z,heading:road.heading};const keep={t:car.t,clock:car.clock,hits:car.hits,running:car.running,recoveries:car.recoveries+1,worldDistance:car.worldDistance};Object.assign(car,yi(),keep);car.airWorld=null;car.air=0;car.airborne=false;car.airV=0;car.bump=0;updateMaterial(car);return true;}
+ function recover(car,verifiedPose=null){const c=car.c,p=c.pose,road=verifiedPose||c.world.nearestRoad(p.x,p.y,2500);if(road)c.pose={x:road.x,y:road.z,heading:road.heading};const keep={t:car.t,clock:car.clock,hits:car.hits,running:car.running,recoveries:car.recoveries+1,worldDistance:car.worldDistance};Object.assign(car,yi(),keep);car.airWorld=null;car.air=0;car.airborne=false;car.airV=0;car.bump=0;updateMaterial(car);return true;}
  function tick(car,dt,input){if(dt>1/120+1e-8){const steps=Math.ceil(dt*120-1e-8);for(let j=0;j<steps;j++)tick(car,dt/steps,input);return;}const c=car.c,old=c.pose;if(!c.sample)updateMaterial(car);
   RallyWorldExtreme.applyWind(car,dt);car._worldInner=true;
   try{car.tick(dt,input)}finally{car._worldInner=false;}
-  const [x,y]=point(c,car.d,car.lat),heading=angle(old.heading+car.yaw),bounds=c.world.bounds,nx=clamp(x,bounds.minX,bounds.maxX),ny=clamp(y,bounds.minZ,bounds.maxZ);if(nx!==x||ny!==y){car.vel*=.25;car.side*=.25;car.slip*=.45;}car.worldDistance=(car.worldDistance||0)+Math.hypot(nx-old.x,ny-old.y);if(Greenvale.active)Greenvale.tick(car,old,nx,ny,dt);c.pose={x:nx,y:ny,heading};car.d=car.lat=car.yaw=0;updateMaterial(car);RallyWorldTraffic.active(c.world).update(dt,{x:nx,z:ny,heading,speed:Math.max(0,car.vel),length:4.7,width:1.85});car.heave=0;car.grade=0;car.crossfall=clamp((height(c,nx+Math.cos(heading)*.85,ny-Math.sin(heading)*.85)-height(c,nx-Math.cos(heading)*.85,ny+Math.sin(heading)*.85))/1.7,-.34,.34);}
+  const [x,y]=point(c,car.d,car.lat),heading=angle(old.heading+car.yaw),bounds=c.world.bounds,nx=clamp(x,bounds.minX,bounds.maxX),ny=clamp(y,bounds.minZ,bounds.maxZ);if(nx!==x||ny!==y){car.vel*=.25;car.side*=.25;car.slip*=.45;}car.worldDistance=(car.worldDistance||0)+Math.hypot(nx-old.x,ny-old.y);if(Greenvale.active&&!car.damageDNF)Greenvale.tick(car,old,nx,ny,dt);c.pose={x:nx,y:ny,heading};car.d=car.lat=car.yaw=0;updateMaterial(car);RallyWorldTraffic.active(c.world).update(dt,{x:nx,z:ny,heading,speed:Math.max(0,car.vel),length:4.7,width:1.85});car.heave=0;car.grade=0;car.crossfall=clamp((height(c,nx+Math.cos(heading)*.85,ny-Math.sin(heading)*.85)-height(c,nx-Math.cos(heading)*.85,ny+Math.sin(heading)*.85))/1.7,-.34,.34);RallyDamagePrototype.repairWorld(car);}
  function contact(car,dt){if(!dt||car.airborne&&car.air>1.8)return;const c=car.c,origin=point(c,car.d,car.lat),p=c.pose;let cache=c._contactCache;if(!cache||Math.hypot(origin[0]-cache.x,origin[1]-cache.y)>3)cache=c._contactCache={x:origin[0],y:origin[1],objects:typeof WorldRender!=="undefined"?WorldRender.colliders(c.world,origin[0],origin[1],18):[]};
  const trafficContacts=RallyWorldTraffic.active(c.world).contacts(origin[0],origin[1],origin[2],10).map(o=>({...o,heading:-o.heading,bounds:[[-o.r,-o.length*.5,0],[o.r,o.length*.5,1.8]],scale:1}));
  const contactObjects=[...(cache.objects||[]),...trafficContacts];
@@ -4837,19 +4950,20 @@ function switchResidentCar(id){
  if(!T?.c?.world||!Et?.installWorldCar)return Promise.reject(Error("Open World is not ready"));
  if(residentCarJob)return residentCarJob.id===id?residentCarJob.promise:Promise.reject(Error("Another car is being fitted"));
  if(RallyStage.sedan.id===id)return Promise.resolve(false);
+ if(Greenvale.active&&Greenvale.state.next>0&&RallyDamagePrototype.activeMode(T)==="full")return Promise.reject(Error("Restart the sprint before changing a Full-damage race car"));
  const car=T,renderer=Et,spec=RallyStage.describeVehicle(id);
  let ticket={id,promise:null};
  ticket.promise=(async()=>{
   let paint=null;
   try{
    // All requests settle before cleanup so a late bitmap after a failed sibling cannot leak.
-   const [mesh,bitmap,variant]=await Promise.allSettled([kl(spec.file,spec),
+   const [mesh,bitmap,variant,wreck]=await Promise.allSettled([kl(spec.file,spec),
     spec.paint?kl(spec.paint,spec):Promise.resolve(null),
-    cockpitVariants[spec.id]?loadCockpitVariant(spec.id).catch(err=>{console.warn("Using original cockpit fallback:",err.message);return null}):Promise.resolve(null)]);
+    cockpitVariants[spec.id]?loadCockpitVariant(spec.id).catch(err=>{console.warn("Using original cockpit fallback:",err.message);return null}):Promise.resolve(null),RallyStage.loadWreckSidecarV3(spec)]);
    if(bitmap.status==="fulfilled")paint=bitmap.value;
    if(mesh.status==="rejected")throw mesh.reason;if(bitmap.status==="rejected")throw bitmap.reason;if(variant.status==="rejected")throw variant.reason;
    if(T!==car||Et!==renderer||!T.c.world)throw Error("The active drive changed");
-   renderer.installWorldCar(spec,{mesh:mesh.value,paint,variant:variant.value});
+   renderer.installWorldCar(spec,{mesh:mesh.value,paint,variant:variant.value,wreck:wreck.status==="fulfilled"?wreck.value:null});
    try{renderer.prewarmDamage?.(car.frame(innerWidth/innerHeight,"chase"))}catch(err){console.warn("Vehicle shader warm-up:",err?.message||err)}
    try{ee.changeCar(id)}catch(err){console.warn("Car audio:",err.message)}
    try{
@@ -8510,15 +8624,154 @@ function damageFragmentV2(source){
   rough=clamp(rough+mud*.53+(fine.r-.5)*.055,.15,.98);`)
   .replace(/float metalness=([^;]+);/,'float metalness=max($1,damageBareMetal);');
 }
-function makeVehicle(gl,mesh,stage,small,bind,compile){
+
+// WRECK V3: immutable Subaru sparse delta pack from original supplied vertices.
+// Four body-zone deltas and transported normals, authored and checked offline.
+const wreckPacksV3={"works":{"supported":true,"schema":1,"model":"works","sourceSHA256":"11621cdce8bed3bb5522f788369986ee0fd2618645ae9d2a89a3c8892a8aebc2","sourceVertices":65520,"sourceTriangles":74546,"sidecarSHA256":"f38b7f2bb153dd67a68b788477041493109ab7c867aba3d7437b3192cb27372b","file":"vehicle-wreck/works-5424eff991ed69e7.bin.gz","compressedSHA256":"5424eff991ed69e74a2edbcda67371128126df4b2ec75d801e1fe20ba4d8f1a8","compressedBytes":275244,"decodedBytes":387584,"fnv32":2731433581,"recordsByZone":[10000,8566,2515,3141],"gpuBytes":3144960,"bound":0.8842},"i20":{"supported":true,"schema":1,"model":"i20","sourceSHA256":"a7b51481986b500dcd632f30f5d8ec47df94cdced8a3db94be75d495ceefd45d","sourceVertices":36672,"sourceTriangles":37647,"sidecarSHA256":"6db766a9da644b3badfa8da63f1e3ec693dd42248b3bead68ea89666c86ab88e","file":"vehicle-wreck/i20-bb6321931ad0e7da.bin.gz","compressedSHA256":"bb6321931ad0e7daf3ce698a2f8c0d34bc586f7783d31fb8bb07d9d5a3c64181","compressedBytes":221689,"decodedBytes":350064,"fnv32":2229583725,"recordsByZone":[10910,9714,630,623],"gpuBytes":1760256,"bound":0.5513},"a3":{"supported":true,"schema":1,"model":"a3","sourceSHA256":"264d62db8917824e33ee4fe088727ad5fff81e14bd8aedea465276b896f10124","sourceVertices":173225,"sourceTriangles":225142,"sidecarSHA256":"c70324ce71925f1ee8dd6956e448ce9aba3b2a4c2fd44aebf2337a88505cadc6","file":"vehicle-wreck/a3-67edd9fedaf999ac.bin.gz","compressedSHA256":"67edd9fedaf999acf9b85df4d5087518f46b70c5fec96174c7351cac3d14d027","compressedBytes":755108,"decodedBytes":1280704,"fnv32":1398953334,"recordsByZone":[29862,38794,5975,5411],"gpuBytes":8314800,"bound":0.6447},"gr":{"supported":true,"schema":1,"model":"gr","sourceSHA256":"95b898407b889955b0164552a1ed29c61dac9f0f4ac52e9b44f5ff20f9d7aad0","sourceVertices":124543,"sourceTriangles":146734,"sidecarSHA256":"edab8a117defc653306208bee2c3dd79ca13e3dca5a6ac153cf2d621ada95121","file":"vehicle-wreck/gr-44d629e354986a6e.bin.gz","compressedSHA256":"44d629e354986a6ecdc11e50feb21d7fd8c480a81de57ab23f105b86de54d776","compressedBytes":727234,"decodedBytes":1144592,"fnv32":395486032,"recordsByZone":[28676,32789,5045,5025],"gpuBytes":5978064,"bound":0.6819},"bmw":{"supported":true,"schema":1,"model":"bmw","sourceSHA256":"487b9c0fb95ac2529e755ee4892e41d3f2f263d07855c77b621fe7386ae3be94","sourceVertices":281643,"sourceTriangles":334322,"sidecarSHA256":"c3003966db6c265491c43b51fdb8958957bda3609746d86c8f0c5adf49d1acd8","file":"vehicle-wreck/bmw-4440e18d2958162f.bin.gz","compressedSHA256":"4440e18d2958162f9f895cbdc019ef88be2a13143fb3bcbb6316baa54995bed1","compressedBytes":703346,"decodedBytes":1734432,"fnv32":1307155005,"recordsByZone":[75702,28652,2023,2023],"gpuBytes":13518864,"bound":0.8326},"ferrari":{"supported":true,"schema":1,"model":"ferrari","sourceSHA256":"72a1c2bc0a5a28b02a085fbad4c00c533f29dc107403800221281a8eb381cad8","sourceVertices":147280,"sourceTriangles":181740,"sidecarSHA256":"53f42b9c36978c79958a13af4dcdefc0fa09e9638c98b30effc39790b6d12b37","file":"vehicle-wreck/ferrari-5329a511cb66e163.bin.gz","compressedSHA256":"5329a511cb66e163afb00262ab69e1b1d13f52335487067b537f48ee27a849ed","compressedBytes":211448,"decodedBytes":405216,"fnv32":2031301155,"recordsByZone":[11321,11157,1423,1423],"gpuBytes":7069440,"bound":0.9624}};
+const wreckWarmStateV3=Object.freeze({front:1,rear:1,left:1,right:1,total:1,wrecked:true,failure:"wrecked",catastrophicZone:"front",catastrophicSeverity:1});
+async function loadWreckSidecarV3(spec){
+ const pack=wreckPacksV3[spec?.id];if(!pack||pack.sourceSHA256!==spec.sha256||typeof fetch!=="function")return null;
+ // Optional asset: bounded fetch; a missing/corrupt pack retains V76 visual
+ // rather than holding startup or preventing the original mesh from loading.
+ const controller=typeof AbortController==="function"?new AbortController():null;
+ const timer=controller?setTimeout(()=>controller.abort(),8000):null;
+ try{
+  const response=await fetch("assets/"+pack.file,controller?{signal:controller.signal}:{});
+  if(!response.ok)throw Error("wreck sidecar unavailable");const compressed=await response.arrayBuffer();
+  if(compressed.byteLength!==pack.compressedBytes)throw Error("wreck sidecar size");
+  if(globalThis.crypto?.subtle){
+   const sha=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",compressed)),v=>v.toString(16).padStart(2,"0")).join("");
+   if(sha!==pack.compressedSHA256)throw Error("wreck sidecar checksum");
+  }
+  const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream("gzip"));
+  const raw=await new Response(stream).arrayBuffer();if(raw.byteLength!==pack.decodedBytes)throw Error("wreck unpack size");
+  return raw;
+ }catch(err){console.warn("Wreck sidecar optional fallback:",err?.message||err);return null;}
+ finally{if(timer)clearTimeout(timer);}
+}
+function unpackWreckV3(spec,buffers,rawBytes){
+ try{
+  const pack=wreckPacksV3[spec.id];
+  if(!pack||!rawBytes||spec.sha256!==pack.sourceSHA256||spec.vertices!==pack.sourceVertices||buffers.index.length!==pack.sourceTriangles*3)return null;
+  const raw=rawBytes instanceof Uint8Array?rawBytes:new Uint8Array(rawBytes),view=new DataView(raw.buffer,raw.byteOffset,raw.byteLength);
+  if(raw.byteLength!==pack.decodedBytes||String.fromCharCode(...raw.subarray(0,8))!=='RWRECK01'||view.getUint32(8,true)!==spec.vertices||view.getUint32(12,true)!==4)return null;
+  let hash=2166136261;for(let i=0;i<raw.length;i++)hash=Math.imul(hash^raw[i],16777619)>>>0;
+  if(hash!==pack.fnv32)return null;
+  const dense=new Int16Array(spec.vertices*24),roles=buffers.vertices;let offset=16;
+  for(let z=0;z<4;z++){
+   if(offset+4>raw.length)return null;const count=view.getUint32(offset,true);offset+=4;
+   if(count!==pack.recordsByZone[z]||offset+count*16>raw.length)return null;
+   let previous=-1;
+   for(let i=0;i<count;i++,offset+=16){
+    const index=view.getUint32(offset,true);
+    if(index>=spec.vertices||index<=previous||(roles[index*buffers.stride+23]>>5)!==0)return null;
+    previous=index;const where=index*24+z*6;
+    for(let j=0;j<6;j++)dense[where+j]=view.getInt16(offset+4+j*2,true);
+   }
+  }
+  if(offset!==raw.length)return null;
+  return dense;
+ }catch(err){console.warn('Safe intact wreck fallback:',err?.message||err);return null;}
+}
+function wreckVertexV3(){
+ const attrs=`layout(location=4) in vec3 wfD;layout(location=5) in vec3 wfN;
+ layout(location=6) in vec3 wrD;layout(location=7) in vec3 wrN;
+ layout(location=8) in vec3 wlD;layout(location=9) in vec3 wlN;
+ layout(location=10) in vec3 wxD;layout(location=11) in vec3 wxN;
+ uniform vec4 wreckZones;centroid out float wreckMagnitude;
+ `;
+ return damageVertexV2().replace('void main(){',attrs+'\nvoid main(){')
+  .replace('if(axle==0)subaruCrumple(vertex,warped,damagedNormal,damageScuff);',
+  `wreckMagnitude=0.;
+  if(axle==0){
+   subaruCrumple(vertex,warped,damagedNormal,damageScuff);
+   vec3 d=2.*(wfD*wreckZones.x+wrD*wreckZones.y+wlD*wreckZones.z+wxD*wreckZones.w);
+   vec3 dn=2.*(wfN*wreckZones.x+wrN*wreckZones.y+wlN*wreckZones.z+wxN*wreckZones.w);
+   warped+=d;wreckMagnitude=length(d);
+   if(wreckMagnitude>0.)damagedNormal=normalize(damagedNormal+dn);
+   damageScuff=max(damageScuff,clamp(wreckMagnitude*3.1,0.,1.));
+  }`);
+}
+function wreckFragmentV3(source){
+ return damageFragmentV2(source)
+ .replace('void main(){',`uniform vec4 wreckZones;centroid in float wreckMagnitude;
+ void main(){`)
+ .replace('rough=clamp(rough+mud*.53+(fine.r-.5)*.055,.15,.98);',
+ `// Severe folded panel material. Treat dark interior-looking creases and
+ // shredded coating as local features on the precomputed crushed shell.
+ vec3 wreckRest=rest/vec3(damageCageScale.x,rest.y>=0.?damageCageScale.y:damageCageScale.z,damageCageScale.w);
+ float crumple=smoothstep(.045,.39,wreckMagnitude);
+ float tearCore=smoothstep(.20,.51,wreckMagnitude);
+ float frontHit=wreckZones.x,rearHit=wreckZones.y;
+ float sgn=wreckRest.y>=0.?1.:-1.;
+ float extreme=wreckRest.y>=0.?frontHit:rearHit;
+ if(crumple>.002 && !glass && !lens && (paint||part==1||metal)){
+  float broken=smoothstep(.30,.68,.50*cloud.r+.30*fine.g+.20*fine.b);
+  float coarse=smoothstep(.37,.73,.72*cloud.g+.28*fine.r);
+  vec3 rawSteel=mix(vec3(.14,.15,.16),vec3(.57,.59,.56),broken);
+  tint=mix(tint,rawSteel,crumple*(.22+.58*broken)*(1.-.35*mud));
+  // Pressed-in bumper recess: deeper crease shading varies spatially on the
+  // original panel. No alpha-hole revealing an absent engine or chassis.
+  float cavity=smoothstep(1.45,2.0,abs(wreckRest.y))*(1.-smoothstep(.45,.77,wreckRest.z))*smoothstep(.16,.34,wreckMagnitude);
+  float tornEdge=smoothstep(.28,.49,tearCore)*(1.-smoothstep(.54,.73,tearCore))*(.35+.65*coarse);
+  float shadowCrush=tearCore*crumple*(.18+.26*coarse);
+  tint=mix(tint,vec3(.021,.027,.035),clamp(cavity*.72+shadowCrush,0.,.87));
+  tint=mix(tint,vec3(.62,.62,.57),tornEdge*.34);
+  rough=mix(rough,.82,crumple*.85);
+  damageBareMetal=max(damageBareMetal,broken*crumple*.68*(1.-cavity));
+ }
+ rough=clamp(rough+mud*.53+(fine.r-.5)*.055,.15,.98);`)
+ .replace('pixel=vec4(displayColour(col),alpha);',
+ `// Impact-cracked laminated windows and smashed-looking optical covers
+ // are drawn on the original exterior surfaces. Preserve the actual beam
+ // system and cabin camera; no fake detached planes. Mip-safe crack widths.
+ float frontGlass=smoothstep(.15,.48,wreckRest.y)*(1.-smoothstep(1.12,1.35,wreckRest.y))*smoothstep(.91,1.10,wreckRest.z)*(1.-smoothstep(.69,.84,abs(wreckRest.x)));
+ float rearGlass=smoothstep(.76,1.19,-wreckRest.y)*(1.-smoothstep(1.84,2.02,-wreckRest.y))*smoothstep(.91,1.09,wreckRest.z)*(1.-smoothstep(.69,.84,abs(wreckRest.x)));
+ float sideGlass=smoothstep(.59,.75,abs(wreckRest.x))*(1.-smoothstep(.80,1.32,abs(wreckRest.y)))*smoothstep(.89,1.10,wreckRest.z);
+ float windowHit=max(max(frontGlass*frontHit,rearGlass*rearHit),sideGlass*(wreckRest.x<0.?wreckZones.z:wreckZones.w));
+ float lampHit=extreme*smoothstep(1.39,1.62,abs(wreckRest.y))*(1.-smoothstep(.90,1.11,wreckRest.z))*smoothstep(.09,.26,wreckMagnitude);
+ // One center-biased spiderweb with irregular angular rays and cross rings.
+ vec2 gcoord=sideGlass>.35?vec2(wreckRest.y+.10,wreckRest.z-1.08):vec2(wreckRest.x-.17,wreckRest.z-1.12);
+ float radius=length(gcoord),angle=atan(gcoord.y,gcoord.x);
+ float splitPhase=angle*7.+.56*sin(13.*angle)+5.2*radius;
+ float rayDist=abs(sin(splitPhase))*max(radius,.04);
+ float ringDist=abs(sin(39.*radius+.95*sin(angle*6.)+.26*sin(angle*19.)));
+ float aa=max(.0017,max(length(dFdx(gcoord)),length(dFdy(gcoord))));
+ float spokes=(1.-smoothstep(.004,.012+aa*.50,rayDist));
+ float web=(1.-smoothstep(.08,.24+min(.2,aa*16.),ringDist));
+ float ringBreak=smoothstep(-.5,.25,sin(angle*9.+radius*21.));
+ float center=1.-smoothstep(.026,.10,radius);
+ float fracture=(spokes*.92+web*ringBreak*.60+center*.85)*(1.-smoothstep(.46,1.00,radius));
+ if(glass&&windowHit>.10){
+  float shatter=clamp(fracture*windowHit,0.,1.);
+  float clouded=smoothstep(.35,.74,.72*cloud.g+.28*fine.r)*windowHit*(1.-smoothstep(.12,.72,radius));
+  col=mix(col,col*.52+vec3(.16,.18,.19),clouded*.55);
+  col=mix(col,vec3(.62,.68,.70),shatter*.88);
+  alpha=max(alpha,clamp(shatter*.88+clouded*.56,0.,.97));
+ }else if((glass||lens)&&lampHit>.12){
+  vec2 lc=vec2(abs(wreckRest.x)-.61,wreckRest.z-.71);
+  float lrad=max(.025,length(lc)),la=atan(lc.y,lc.x);
+  float ray=abs(sin(la*5.+.45*sin(la*9.)))*lrad;
+  float split=(1.-smoothstep(.0025,.010+aa*.6,ray))*(1.-smoothstep(.09,.24,lrad));
+  float chips=smoothstep(.40,.74,.62*cloud.r+.38*fine.g);
+  // Crushed recesses in the lamp cluster preserve an underlying dim shape,
+  // interrupted by pale fractured lens strips rather than a uniform grey lens.
+  col=mix(col,vec3(.013,.018,.024),lampHit*(.66+.25*chips));
+  col=mix(col,vec3(.53,.58,.59),lampHit*split*.72);
+  if(glass)alpha=max(alpha,lampHit*(.52+.42*split));
+ }
+ pixel=vec4(displayColour(col),alpha);`);
+}
+
+function makeVehicle(gl,mesh,stage,small,bind,compile,wreckRaw){
  const k=stage?.typ||"fir",axis=climates[k][0],res=stage?.world?(small?384:768):(small?256:512);
  // World, trail, shadows, probes and environment pipelines outlive the player's body.
  const paintPrograms=new Map(),damagePaintPrograms=new Map();
- let damageDepthPass=null,activeDamage=false,override=null;const warmedDamageBodies=new Set();
- const dz=new Float32Array(4),damagedQA=new URLSearchParams(typeof location!=='undefined'?location.search:'').get('qa')==='1';
- const stats={active:false,applied:0,updates:0,shadowInvalidations:0,depthDraws:0,damageDraws:0,warmRenders:0,car:null,zones:[0,0,0,0],maxDisplacementBound:.25};
- if(damagedQA)globalThis.RallyDamageRenderQA={set(state){override=state||null},get stats(){return {...stats,zones:stats.zones.slice()}}};
- function stageBody(bytes,spec){
+ let damageDepthPass=null,activeDamage=false,override=null,wreckDepthPass=null,activeWreck=false;const wreckPaintPrograms=new Map(),warmedDamageBodies=new Set(),warmedWreckBodies=new Set();
+ const dz=new Float32Array(4),wz=new Float32Array(4),damagedQA=new URLSearchParams(typeof location!=='undefined'?location.search:'').get('qa')==='1';
+ const stats={active:false,applied:0,updates:0,shadowInvalidations:0,depthDraws:0,damageDraws:0,warmRenders:0,wreckWarmRenders:0,wreckDepthDraws:0,wreckDraws:0,wreckBufferBytes:0,wrecked:false,wreckActive:false,car:null,zones:[0,0,0,0],wreckZones:[0,0,0,0],maxDisplacementBound:.25};
+ if(damagedQA)globalThis.RallyDamageRenderQA={set(state){override=state||null},get stats(){return {...stats,zones:stats.zones.slice(),wreckZones:stats.wreckZones.slice()}}};
+ function stageBody(bytes,spec,wreckRaw){
   const buffers=unpackSedan(bytes,spec),roofCull=roofCullRanges(buffers,spec);
   let car=paintPrograms.get(spec.id);if(!car){car=compile("Works paint",vehicleVS,vehicleFS(k,spec));paintPrograms.set(spec.id,car);}
   let damagePaint=null;const profile=damageProfilesV2[spec.id],cage=profile?.sha===spec.sha256?new Float32Array(profile.scale):null;
@@ -8538,7 +8791,8 @@ function makeVehicle(gl,mesh,stage,small,bind,compile){
    }
   }
   const vao=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer();
-  const dispose=()=>{gl.deleteVertexArray(vao);gl.deleteBuffer(vb);gl.deleteBuffer(ib);};
+  let wreckVAO=null,wreckVB=null,wreckPaint=null;
+  const dispose=()=>{gl.deleteVertexArray(vao);gl.deleteBuffer(vb);gl.deleteBuffer(ib);if(wreckVAO)gl.deleteVertexArray(wreckVAO);if(wreckVB)gl.deleteBuffer(wreckVB);};
   try{
    if(!vao||!vb||!ib)throw Error("Car graphics allocation failed");
    gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,buffers.vertices,gl.STATIC_DRAW);
@@ -8547,12 +8801,33 @@ function makeVehicle(gl,mesh,stage,small,bind,compile){
    }
    if(spec.paint){gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,2,gl.FLOAT,false,32,24);}
    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,buffers.index,gl.STATIC_DRAW);
-   return {buffers,vao,roofCull,car,damagePaint,cage,damageGain:profile?.gain??1,vehicleID:spec.id,dispose};
+   // Separate VAO references the same original vertex/index buffers. The
+   // ordinary path never enables or fetches the extra wreck attributes.
+   if(cage&&wreckPacksV3[spec.id]){
+    const packed=unpackWreckV3(spec,buffers,wreckRaw);
+    if(packed)try{
+     let wreckPaintProgram=wreckPaintPrograms.get(spec.id);
+     if(!wreckPaintProgram){wreckPaintProgram=compile("Works paint",wreckVertexV3(),wreckFragmentV3(vehicleFS(k,spec)));wreckPaintPrograms.set(spec.id,wreckPaintProgram);}
+     if(!wreckDepthPass)wreckDepthPass=compile("Works shadow",wreckVertexV3(),`#version 300 es
+      precision highp float;centroid in vec2 paintUV;flat in int part;
+      uniform sampler2D livery;void main(){if(part==17&&texture(livery,paintUV).a<.48)discard;}`);
+     wreckVAO=gl.createVertexArray();wreckVB=gl.createBuffer();
+     if(!wreckVAO||!wreckVB)throw Error("wreck buffers");
+     gl.bindVertexArray(wreckVAO);gl.bindBuffer(gl.ARRAY_BUFFER,vb);
+     for(const [index,count,type,offset] of [[0,3,gl.FLOAT,0],[1,4,gl.SHORT,12],[2,4,gl.UNSIGNED_BYTE,20]]){gl.enableVertexAttribArray(index);gl.vertexAttribPointer(index,count,type,index!==0,buffers.stride,offset);}
+     if(spec.paint){gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,2,gl.FLOAT,false,32,24);}
+     gl.bindBuffer(gl.ARRAY_BUFFER,wreckVB);gl.bufferData(gl.ARRAY_BUFFER,packed,gl.STATIC_DRAW);
+     for(let i=0;i<8;i++){gl.enableVertexAttribArray(4+i);gl.vertexAttribPointer(4+i,3,gl.SHORT,true,48,i*6);}
+     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);wreckPaint=wreckPaintProgram;
+    }catch(err){if(wreckVAO)gl.deleteVertexArray(wreckVAO);if(wreckVB)gl.deleteBuffer(wreckVB);wreckVAO=wreckVB=wreckPaint=null;console.warn("Wreck variant unavailable; retaining V76:",err?.message||err);}
+   }
+   gl.bindVertexArray(vao);
+   return {buffers,vao,roofCull,car,damagePaint,cage,damageGain:profile?.gain??1,vehicleID:spec.id,wreckVAO,wreckVB,wreckPaint,dispose};
   }catch(err){dispose();throw err}
  }
- let currentBody=stageBody(mesh,sedan),{buffers,vao,roofCull,car,damagePaint}=currentBody,paintActive=car;
+ let currentBody=stageBody(mesh,sedan,wreckRaw),{buffers,vao,roofCull,car,damagePaint}=currentBody,paintActive=car;
  function commitBody(next){
-  const old=currentBody;currentBody=next;({buffers,vao,roofCull,car,damagePaint}=next);paintActive=car;activeDamage=false;dz.fill(0);shadowCache=null;old.dispose();
+  const old=currentBody;currentBody=next;({buffers,vao,roofCull,car,damagePaint}=next);paintActive=car;activeDamage=false;activeWreck=false;dz.fill(0);wz.fill(0);shadowCache=null;old.dispose();
  }
  const depthPass=compile("Works shadow",vehicleVS,`#version 300 es
  precision highp float;
@@ -8579,29 +8854,40 @@ function makeVehicle(gl,mesh,stage,small,bind,compile){
  function sampleDamage(x){
   // The active body is already transactionally selected. Only Subaru may
   // read damage data, so other models keep program, geometry and draws.
-  const state=damagePaint&&(x.damageWarmV2?damageWarmStateV2:override||x.vehicle?.damage||globalThis.RallyDamagePrototype?.state?.('player'));
+  const state=damagePaint&&(x.wreckWarmV3?wreckWarmStateV3:x.damageWarmV2?damageWarmStateV2:override||x.vehicle?.damage||globalThis.RallyDamagePrototype?.state?.('player'));
   stats.car=currentBody.vehicleID;
-  let changed=false,amount=0;
+  let changed=false,amount=0,wreckAmount=0;
+  const severe=!!(currentBody.wreckPaint&&wreckDepthPass&&state?.wrecked===true);
+  stats.wrecked=!!state?.wrecked;stats.wreckBufferBytes=currentBody.wreckVB?(wreckPacksV3[currentBody.vehicleID]?.gpuBytes||0):0;
   for(let i=0;i<4;i++){
    const key=i===0?'front':i===1?'rear':i===2?'left':'right',raw=Number(state?.[key]||0);
    const q=Math.fround(Number.isFinite(raw)?Math.max(0,Math.min(1,raw)):0);
-   const shaderQ=Math.fround(q*currentBody.damageGain);if(shaderQ!==dz[i]){changed=true;dz[i]=shaderQ;}
-   amount+=q;stats.zones[i]=q;
+   // A terminal run from accumulated minor hits must not invent a deep
+   // frontal wreck. Only an actual catastrophic zone or a near-saturated
+   // individual zone invokes the precomputed deformation for that zone.
+   let w=0;
+   if(severe){
+    if(state.catastrophicZone===key)w=Math.max(.9,Math.min(1,Number(state.catastrophicSeverity)||1));
+    else if(q>=.92)w=Math.max(.68,Math.min(1,(q-.80)/.20));
+   }
+   w=Math.fround(w);if(w!==wz[i]){changed=true;wz[i]=w;}
+   const shaderQ=Math.fround((w>0?0:q)*currentBody.damageGain);if(shaderQ!==dz[i]){changed=true;dz[i]=shaderQ;}
+   amount+=q;wreckAmount+=w;stats.zones[i]=q;stats.wreckZones[i]=w;
   }
-  activeDamage=!!(damagePaint&&damageDepthPass&&amount>0);paintActive=activeDamage?damagePaint:car;stats.active=activeDamage;
+  activeWreck=!!(currentBody.wreckPaint&&wreckDepthPass&&wreckAmount>0);activeDamage=!!(damagePaint&&damageDepthPass&&(amount>0||activeWreck));paintActive=activeWreck?currentBody.wreckPaint:activeDamage?damagePaint:car;stats.active=activeDamage;stats.wreckActive=activeWreck;stats.maxDisplacementBound=activeWreck?(wreckPacksV3[currentBody.vehicleID]?.bound||.94):.25;
   if(activeDamage)stats.applied++;
   // Re-render even at rest if the damage field just changed or was repaired.
   if(changed){stats.updates++;stats.shadowInvalidations++;shadowCache=null;}
  }
  function pose(prog,x,view){
-  gl.useProgram(prog.p);gl.bindVertexArray(vao);
+  gl.useProgram(prog.p);gl.bindVertexArray(activeWreck?currentBody.wreckVAO:vao);
   const u=prog.u;
   // Multiply in double precision first. At kilometre offsets, doing both
   // translations in the vertex shader causes the lamp covers to z-fight.
   const localVP=new O().fromArray(view).multiply(new O().fromArray(x.vehicle.model));
   gl.uniformMatrix4fv(u.vp,false,localVP.elements);
   gl.uniformMatrix4fv(u.body,false,x.vehicle.model);
-  if(u.damageZones){gl.uniform4fv(u.damageZones,dz);gl.uniform4fv(u.damageCageScale,currentBody.cage);}
+  if(u.damageZones){gl.uniform4fv(u.damageZones,dz);gl.uniform4fv(u.damageCageScale,currentBody.cage);}if(u.wreckZones)gl.uniform4fv(u.wreckZones,wz);
   for(let j=0;j<4;j++)gl.uniformMatrix4fv(u["wheel"+j],false,x.vehicle.tyre[j]);
   return localVP.elements;
  }
@@ -8619,8 +8905,8 @@ function makeVehicle(gl,mesh,stage,small,bind,compile){
   }
   gl.bindFramebuffer(gl.FRAMEBUFFER,target);gl.viewport(0,0,res,res);
   gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);
-  pose(activeDamage?damageDepthPass:depthPass,x,sun);
-  if(activeDamage)stats.depthDraws++;
+  pose(activeWreck?wreckDepthPass:activeDamage?damageDepthPass:depthPass,x,sun);
+  if(activeDamage)stats.depthDraws++;if(activeWreck)stats.wreckDepthDraws++;
   gl.drawElements(gl.TRIANGLES,buffers.solid,gl.UNSIGNED_INT,0);
  }
  function cast(u,x){
@@ -8635,10 +8921,10 @@ function makeVehicle(gl,mesh,stage,small,bind,compile){
   gl.enable(gl.DEPTH_TEST);
   const localVP=pose(paintActive,x,x.world);
   const u=paintActive.u,v=x.vehicle;
-  if(activeDamage)stats.damageDraws++;
+  if(activeDamage)stats.damageDraws++;if(activeWreck)stats.wreckDraws++;
   const drawBody=(which)=>{
    const start=which?buffers.solid:0,end=which?buffers.index.length:buffers.solid;
-   if(x.roof&&roofCull){for(const [first,last] of roofCull.frame(localVP,v.tyre,which,activeDamage?.25:0))gl.drawElements(gl.TRIANGLES,last-first,gl.UNSIGNED_INT,first*4);}
+   if(x.roof&&roofCull){for(const [first,last] of roofCull.frame(localVP,v.tyre,which,activeWreck?(wreckPacksV3[currentBody.vehicleID]?.bound||.94):activeDamage?.25:0))gl.drawElements(gl.TRIANGLES,last-first,gl.UNSIGNED_INT,first*4);}
    else gl.drawElements(gl.TRIANGLES,end-start,gl.UNSIGNED_INT,start*4);
   };
   if(x.weather)RallyWorldWeather.uniforms(gl,u,x.weather);
@@ -8664,8 +8950,11 @@ function makeVehicle(gl,mesh,stage,small,bind,compile){
    gl.uniform4f(u.currentOrigin,...to,1);
  }
  return {prepare,cast,paint,reflection,stageBody,commitBody,
- damageWarmNeeded(){return !!(damagePaint&&damageDepthPass&&!warmedDamageBodies.has(currentBody.vehicleID));},
- damageWarmDone(){warmedDamageBodies.add(currentBody.vehicleID);stats.warmRenders++;}};
+ damageWarmNeeded(){return !!(damagePaint&&damageDepthPass&&!warmedDamageBodies.has(currentBody.vehicleID)||currentBody.wreckPaint&&wreckDepthPass&&!warmedWreckBodies.has(currentBody.vehicleID));},
+ mildWarmNeeded(){return !!(damagePaint&&damageDepthPass&&!warmedDamageBodies.has(currentBody.vehicleID));},
+ wreckWarmNeeded(){return !!(currentBody.wreckPaint&&wreckDepthPass&&!warmedWreckBodies.has(currentBody.vehicleID));},
+ damageWarmDone(){warmedDamageBodies.add(currentBody.vehicleID);stats.warmRenders++;},
+ wreckWarmDone(){warmedWreckBodies.add(currentBody.vehicleID);stats.wreckWarmRenders++;}};
 }
 
 // The vertex stream comes directly from the evaluated Blender objects. Normals
@@ -9517,7 +9806,7 @@ function makeTrail(gl,k,small,compile){
 }
 
  const dryRain={beads:[],empty:new Float32Array(0),advance(){return this.empty}};
- return {all,find,active,parse,fetchPack,surface,roadFeelProfile,suspension,inSight,prepareBackdrop,landscapePages,landscapePlanes,preloadFrusta,plantVisible,insidePlant,insideLandscape,prepareLandscape,drawLandscape,plantPages,compactTreeMeshes:botanicalTrees,treeModels,coverage,shade,maps,makeSun,groundCover,dryRain,files,get sedan(){return sedan},describeVehicle,activateVehicle(spec){sedan=spec;RallyDamagePrototype.activateVehicle(spec.id)},fleet,chaseFrame,cinematicFrame,chaseDefaults,normalizeChase,adjustChase,makeVehicle,chaseLens}
+ return {all,find,active,parse,fetchPack,surface,roadFeelProfile,suspension,inSight,prepareBackdrop,landscapePages,landscapePlanes,preloadFrusta,plantVisible,insidePlant,insideLandscape,prepareLandscape,drawLandscape,plantPages,compactTreeMeshes:botanicalTrees,treeModels,coverage,shade,maps,makeSun,groundCover,dryRain,files,get sedan(){return sedan},describeVehicle,activateVehicle(spec){sedan=spec;RallyDamagePrototype.activateVehicle(spec.id)},fleet,chaseFrame,cinematicFrame,chaseDefaults,normalizeChase,adjustChase,makeVehicle,chaseLens,loadWreckSidecarV3,wreckProfiles:()=>wreckPacksV3}
 })();
 /* END_TOUR_MODULE *//* WORLD_BARRIER_CONTACTS */
 // World-space roadside contacts. Inputs are the *rendered* earth faces and grove
@@ -9827,7 +10116,7 @@ function rallySteeringDemand(input,level){
  return input===0||level===0?input:Math.sign(input)*Math.pow(Math.abs(input),Math.exp(-.265*level));
 }
 function rallySkidStep(car,dt,S,cmd){
- const {steer,drive,pedal,pressure,grip,rough,grade,resist,assist=true,balance=0,powerTurn=0}=cmd;
+ const {steer,drive,pedal,pressure,grip,rough,grade,resist,assist=true,balance=0,powerTurn=0}=cmd;const damage=cmd.damage||RallyDamagePrototype.mechanical(car);
  const state=car.skid,af=1.17,ar=1.38,wb=af+ar,iz=1.98*RallyStage.sedan.inertia;
  // Ordinary lift/trail braking uses a rear-stable tyre setup. Retain the
  // locked-rear force response while a real handbrake slide is caught.
@@ -9861,7 +10150,8 @@ function rallySkidStep(car,dt,S,cmd){
   // Tune front/rear lateral reserve and cornering stiffness only as the
   // tyres work sideways. A straight stop retains the original capacities.
   const axleTune=balance*Y((Math.abs(steer)*Math.abs(u)+Math.abs(v)+1.2*Math.abs(rate))/2.6,0,1);
-  const cf=9.81*(.945+(-.021+.111*bite)*roadBalance+.045*pressure)*(1-.095*trailLoad-.16*leverLoad)*mu*frontShare*(1+.13*axleTune),cr=9.81*(1.08+.23*roadBalance*(1-powerTurn-.15*turnBrake)-.05*powerTurn)*mu*(1-frontShare)*(1-.13*axleTune);
+  let cf=9.81*(.945+(-.021+.111*bite)*roadBalance+.045*pressure)*(1-.095*trailLoad-.16*leverLoad)*mu*frontShare*(1+.13*axleTune),cr=9.81*(1.08+.23*roadBalance*(1-powerTurn-.15*turnBrake)-.05*powerTurn)*mu*(1-frontShare)*(1-.13*axleTune);
+  if(damage.affected){cf*=damage.frontGrip;cr*=damage.rearGrip;}
   const stiffnessF=(9.2+2.7*bite*roadBalance)*(1+.16*axleTune);
   const frontV=v+af*rate,rearV=v-ar*rate;
   const longF=cw*u+sw*frontV,sideF=cw*frontV-sw*u;
@@ -9982,7 +10272,7 @@ function rallySkidStep(car,dt,S,cmd){
  return dyaw;
 }
 function ls(r,e){
- const f=rallyDrive(),scale=f.scale,top=f.gears.length-1;
+ const f=rallyDrive(),scale=f.scale,top=f.gears.length-1,damage=RallyDamagePrototype.mechanical(this);
  // In-place vehicle changes preserve world momentum. A 7->5 gear transition
  // remaps only an unavailable gear; it never zeros, clamps or snaps chassis speed.
  if(this.gear>top){this.gear=top;this.shift=0;this.dir=0;this.override=0;}
@@ -9990,8 +10280,9 @@ function ls(r,e){
  // Sensitivity changes input shape and approach speed, not the tyre setup.
  // Keep full low-speed steering lock and explicit neutral at every setting.
  const sensitivity=rallyHandlingLevel(e.steeringSensitivity),balance=.5*rallyHandlingLevel(e.handlingBalance);
- const response=Math.exp(.18*sensitivity);
+ const response=Math.exp(.18*sensitivity)*(damage.affected?damage.steeringResponse:1);
  i=rallySteeringDemand(i,sensitivity);
+ if(damage.immobilized){t=n=i=s=o=0;a=false;}
  this.rackTrim=0;
  // A brake-first automatic launch must not get trapped in pedal-selected R.
  // Preserve deliberate manual/back-button reverse and never snap a moving car.
@@ -10096,9 +10387,10 @@ let d=this.gear<0;
  let p=(revN>=8820?0:t)*shiftDrive*available*Y(1-(revN-(d?7920:8560))/425,0,1)*(1-.25*h)*(this.c.stage?Math.pow(effectiveGrip,.62)*contact:1);
  // Sprint acceleration/drag is exactly unchanged below the old 5->6 shift
  // for the Subaru and Audi; only the high-speed aero and 6th gear differ from V73.
+ if(damage.affected)p*=damage.engineTorque;
  const legacyCd=.00219-.00052*Y((c*3.6-100)/100,0,1);
  const mixCd=Y((c*3.6-134)/66,0,1),cd=d?legacyCd:f.wheelPower?f.aero:ne(legacyCd,f.aero,mixCd*mixCd*(3-2*mixCd));
- const resistance=.21+c*c*cd+(1-grip)*(.22+c*.009)+h*(.81+c*.3)+(1-t)*.56;
+ const resistance=.21+c*c*cd+(1-grip)*(.22+c*.009)+h*(.81+c*.3)+(1-t)*.56+(damage.affected?damage.rollingResistance:0);
  // A real speed governor reduces positive wheel torque smoothly, rather
  // than braking the car or discarding sideways velocity when it cuts in.
  if(!d&&f.governor&&p>0)p=Math.min(p,Math.max(0,resistance+(f.governor/3.6-c)*2.4));
@@ -10129,6 +10421,8 @@ let d=this.gear<0;
  const steerRate=this.skid && i*this.slip<0?ne(22,24,drift):baseRate+3.1*drift*this.handPressure*(1-Y((c-9)/7,0,1));
  this.steer=ne(this.steer,input*1.43,1-yt(-steerRate*r*response));
  let w=this.steer/1.43*I,yawStep;
+ const damagePull=damage.affected?Y(damage.steeringPull*Y(c/3,0,1),-.55*I,.55*I):0;
+ if(damagePull&&!this.skid){w=Y(w+damagePull,-I,I);this.rackTrim=Y(1.43*w/I,-1.43,1.43)-this.steer;}
  if(this.skid){
   const pressure=this.handPressure,angle=Math.abs(Math.atan2(this.side,Math.max(2,c)));
   // Give deliberate countersteering usable lock. No input adds a yaw command;
@@ -10152,18 +10446,19 @@ let d=this.gear<0;
    const gain=(assist?.82:.42)*Y((this.skid.entrySpeed-11.5)/4.5,0,1)*neutral*(1-Y(pressure/.55,0,1))*Y((c-3)/5,0,1);
    target=ne(target,Y(motion,-.36,.36),gain*Y((angle-.012)/.13,0,1));
   }
+  if(damagePull)target=Y(target+damagePull,-travel,travel);
   const last=this.roadWheelAngle??w;
   w=last+Y(target-last,-4.8*r*response,4.8*r*response);
   // Use the very same rack position for the cockpit rim and gloves. Replay
   // records the small correction; the original filtered input stays untouched.
-  if(this.skid.entrySpeed>0)this.rackTrim=Y(1.43*w/travel,-1.43,1.43)-this.steer;
+  if(this.skid.entrySpeed>0||damagePull)this.rackTrim=Y(1.43*w/travel,-1.43,1.43)-this.steer;
   const targetPower=powerRequest*(1-Y((this.skid.drift||0)/.1,0,1));
   this.skid.powerTurn=ne(this.skid.powerTurn||0,targetPower,1-yt(-r*(targetPower>(this.skid.powerTurn||0)?9:18)));
   const powerTurn=this.skid.powerTurn*(1-Y(n/.06,0,1))*(1-Y(pressure/.025,0,1));
-  yawStep=rallySkidStep(this,r,S,{steer:w,drive:p,pedal:n,pressure,grip,rough:h,grade,resist:resistance,assist,balance,powerTurn});
+  yawStep=rallySkidStep(this,r,S,{steer:w,drive:p,pedal:n,pressure,grip,rough:h,grade,resist:resistance,assist,balance,powerTurn,damage});
   this.pitch=ne(this.pitch,Y(-this.skid.accel*.0028,-.025,.053),1-yt(-6*r));
   const speed=Math.hypot(this.vel,this.side),beta=Math.abs(Math.atan2(this.side,Math.max(.01,this.vel)));
-  const setup=balance*Y((c-2)/12,0,1),steadyLimit=15.8*grip/ge(2,c)*(1+.10*setup);
+  const setup=balance*Y((c-2)/12,0,1),steadyLimit=15.8*grip/ge(2,c)*(1+.10*setup)*(damage.affected?Math.min(damage.frontGrip,damage.rearGrip):1);
   const ordinaryRate=Y(this.vel*Math.tan(w)/2.45/(1-.20*setup),-steadyLimit,steadyLimit);
   const wheelRolling=Math.abs(this.skid.frontWheel-this.skid.frontContact)<Math.max(.65,c*.10)&&Math.abs(this.skid.wheel-this.vel)<Math.max(.65,c*.10);
   if(n<.03 && pressure<.01 && wheelRolling && beta<.071 && Math.abs(this.slip-ordinaryRate)<.26)this.skid.settle+=r;
@@ -10173,14 +10468,14 @@ let d=this.gear<0;
   // the car could remain in transient skid steering for the entire exit.
   // Return to ordinary cornering only at genuinely matched physical state;
   // continue the axle solver under braking, wheelspin or active power turn.
-  const ordinarySide=-(.019+.12*(1-grip)+.072*h)*ordinaryRate*this.vel*(1+.42*setup);
+  const ordinarySide=-(.019+.12*(1-grip)+.072*h)*ordinaryRate*this.vel*(1+.42*setup)*(damage.affected?1+.55*(1-damage.rearGrip):1);
   const matchedExit=this.skid.wasLever&&beta<.045&&Math.abs(this.slip-ordinaryRate)<.245
        &&Math.abs(this.side-ordinarySide)<Math.max(.25,c*.036)
        &&powerRequest<.10&&(this.skid.powerTurn||0)<.10&&(this.skid.catch||0)<.035;
   if((this.skid.settle>.24 && (Math.abs(this.steer)<.24 && beta<.025||matchedExit)) || speed<1.55){this.skid=null;this.rearLock=0;}
  }else{
   // Preserve the full steady-state lateral budget for sustained bends and jump approaches.
-  const g=resistance+n*13.8*grip*contact*rallyBrakeLongGrip(this.c,n)+s*4.8*grip*contact*(1-.7*n),b=this.vel+r*(p-grade);
+  const g=resistance+n*13.8*grip*contact*rallyBrakeLongGrip(this.c,n)*(damage.affected?.65*damage.frontGrip+.35*damage.rearGrip:1)+s*4.8*grip*contact*(1-.7*n)*(damage.affected?damage.rearGrip:1),b=this.vel+r*(p-grade);
   this.vel=vi(b)*ge(0,_e(b)-r*g);
   if(d)this.vel=ge(-9.5,this.vel);
   const M=(this.vel-S)/ge(.001,r);
@@ -10189,9 +10484,9 @@ let d=this.gear<0;
   // branch above resolves individual axle forces. Both honor the same
   // understeer gradient without inventing lateral velocity at zero steer.
   const setup=balance*Y((c-2)/12,0,1);
-  const D=this.vel*Math.tan(w)/2.45/(1-.20*setup),U=(15.8-h*7)*grip/ge(2,c)*(1+.10*setup);
+  const D=this.vel*Math.tan(w)/2.45/(1-.20*setup),U=(15.8-h*7)*grip/ge(2,c)*(1+.10*setup)*(damage.affected?Math.min(damage.frontGrip,damage.rearGrip):1);
   this.slip=ne(this.slip,Y(D,-U,U),1-yt(-(9-h*2.6)*r*(.50+.50*grip)*contact));
-  this.side=ne(this.side,-(.019+.12*(1-grip)+.072*h)*this.slip*this.vel*(1+.42*setup),1-yt(-r*(12.5-6.3*h)*grip));
+  this.side=ne(this.side,-(.019+.12*(1-grip)+.072*h)*this.slip*this.vel*(1+.42*setup)*(damage.affected?1+.55*(1-damage.rearGrip):1),1-yt(-r*(12.5-6.3*h)*grip));
   this.rearLock=s>.98&&c<.1?1:0;
   yawStep=this.slip*r;
  }
@@ -10349,16 +10644,16 @@ function rallyDirtRead(car){
  const expected=rate=>1-Math.exp(-m.density*travel*rate);
  return [Math.max(expected(.0025),car.dirtFront||0),Math.max(expected(.0036),car.dirtRear||0),Math.max(expected(.0020),car.dirtWake||0),m.snow];
 }
-var{sin:le,cos:vs,abs:xl,sqrt:om,PI:ys,exp:Ms}=Math,wi=new C(1,0,0),Ss=new C(0,1,0),Mn=new C(0,0,1),lm=new C,it=(r,e,t)=>new O().makeTranslation(r,e,t),Re=(r,e)=>new O().makeRotationAxis(r,e),bs=(r,e,t,n)=>it(r,e,t).multiply(n).multiply(it(-r,-e,-t)),ws=(r,e)=>new C(0,r,e).normalize(),Sn=class{constructor(e){this.c=e,this.cells=rs(e),this.reset(!0)}reset(e=!1){if(this.c.world)e=false;RallyBarriers.reset(this);this.airWorld=null,this.airV=0,this.air=0,this.bump=0,this.airborne=false,this.airTrim=0,this.lastLanding=0,Object.assign(this,yi()),this.demo=e,this.done=!1,this.running=!1,this.c.world&&RallyWorld.reset(this),RallyDamagePrototype.reset(this,e),e?rallyPreviewStart(this):this.tick(0,{})}change(e,t=!1){return as.call(this,e,t)}recover(){return this.c.world?RallyWorld.recover(this):os.call(this)}tick(e,t){if(this.c.world&&!this._worldInner)return RallyWorld.tick(this,e,t);if((this.demo||this.c.stage||this.airborne)&&e>1/120+1e-8){const steps=Math.ceil(e*120-1e-8);for(let k=0;k<steps&&!this.done;k++)this.tick(e/steps,t);return}if(!this.done){if(this.t+=e,this.shift=Math.max(0,this.shift-e),this.deny=Math.max(0,this.deny-e),this.crash*=Ms(-e*7),this.demo){if(this.t>=20||this.d>=this.c.length-2){this.reset(!0);return}
+var{sin:le,cos:vs,abs:xl,sqrt:om,PI:ys,exp:Ms}=Math,wi=new C(1,0,0),Ss=new C(0,1,0),Mn=new C(0,0,1),lm=new C,it=(r,e,t)=>new O().makeTranslation(r,e,t),Re=(r,e)=>new O().makeRotationAxis(r,e),bs=(r,e,t,n)=>it(r,e,t).multiply(n).multiply(it(-r,-e,-t)),ws=(r,e)=>new C(0,r,e).normalize(),Sn=class{constructor(e){this.c=e,this.cells=rs(e),this.reset(!0)}reset(e=!1){if(this.c.world)e=false;RallyBarriers.reset(this);this.airWorld=null,this.airV=0,this.air=0,this.bump=0,this.airborne=false,this.airTrim=0,this.lastLanding=0,Object.assign(this,yi()),this.demo=e,this.done=!1,this.running=!1,this.c.world&&RallyWorld.reset(this),RallyDamagePrototype.reset(this,e),e?rallyPreviewStart(this):this.tick(0,{})}change(e,t=!1){if(RallyDamagePrototype.mechanical(this).immobilized)return false;return as.call(this,e,t)}recover(){if(RallyDamagePrototype.mechanical(this).immobilized)return false;return this.c.world?RallyWorld.recover(this):os.call(this)}tick(e,t){if(this.c.world&&!this._worldInner)return RallyWorld.tick(this,e,t);if((this.demo||this.c.stage||this.airborne)&&e>1/120+1e-8){const steps=Math.ceil(e*120-1e-8);for(let k=0;k<steps&&!this.done;k++)this.tick(e/steps,t);return}if(!this.done){if(this.t+=e,this.shift=Math.max(0,this.shift-e),this.deny=Math.max(0,this.deny-e),this.crash*=Ms(-e*7),this.demo){if(this.t>=20||this.d>=this.c.length-2){this.reset(!0);return}
  if(e>0){RallyBarriers.begin(this);ls.call(this,e,rallyPreviewInput(this));if(this.done){this.reset(!0);return}}
- }else{RallyBarriers.begin(this);ls.call(this,e,t);}
+ }else{RallyBarriers.begin(this);ls.call(this,e,t);RallyDamagePrototype.applyWreck(this);}
  const travel=e*this.vel/.339;
  rallyDirtTick(this,e);
  this.frontSpin=(this.frontSpin-(this.skid?e*this.skid.frontWheel/.339:travel))%6.283185307179586;
  this.rearSpin=(this.rearSpin-(this.burnSpeed?e*this.burnSpeed/.339:this.skid?e*this.skid.wheel/.339:travel*(1-this.rearLock)))%6.283185307179586;
  const rpmScale=rallyDrive().scale;this.rev=ne(this.rev,Math.min(8900*rpmScale,this.burnSpeed?Mt(this.burnSpeed,this.gear):Mt(this.vel,this.gear)+(this.shift>0&&this.dir<0?320*rpmScale:0)+(this.airborne?this.gas*700*rpmScale:0)),1-Ms(-e*20));
  this.limiting=!this.demo&&!this.done&&this.gas>.25&&this.shift<=0&&this.rev>=(this.limiting?8390:8600)*rpmScale;
- }}frame(e,t=!1){const cinema=t==="cinematic",roof=t==="roof",chase=t==="chase"||cinema||roof;if(chase)t=false;let[n,i,s,a,o]=ie(this.c,this.d),l=ie(this.c,this.d+1.24),c=ie(this.c,this.d-1.24),h=Math.atan((l[2]-c[2])/2.48),u=this.t,f=xl(this.vel),feedback=RallyStage.roadFeelProfile(this,Math.hypot(this.vel,this.side)),d=Math.min(1,f/14)*feedback.visual,p=feedback.lift+d*(.004*le(this.d*.84)+.002*le(this.d*2.04)+.0028*le(this.d*.45))+.018*this.crash*le(u*85)+.025*(this.landingShake||0)*le(u*47),g=d*(.0024*le(49*u)+.002*le(69*u)+.0036*le(17.7*u))+.019*this.crash*le(u*71)+.022*(this.landingShake||0)*le(u*58),m=h+this.grade+this.pitch*.62+g*.6+(this.airTrim||0),_=it(n+vs(a)*this.lat,i-le(a)*this.lat,s+1.334+o*this.lat+p+this.heave+this.rough+(this.air||0)-(this.bump||0)).multiply(Re(Mn,-a-this.yaw)).multiply(Re(wi,m)).multiply(Re(Ss,-o-this.crossfall+this.roll+this.rough*.76+g*.6)).multiply(it(.137,-.43,0)),y=null,b=this.d+50,S=Math.floor(b),M=this.c.lights?ne(this.c.lights[S],this.c.lights[S+1],b-S):1,I=t?new C(-.518+.014*le(u*3)*d,.463,.026+p):new C(0,.067,.001+p*.28),w=t?this.steer*.052+g*1.2:-.035+(y?-y.dx/1420:g+.004*le(u*3.2)*d),D=t?-.179+g*1.6:-.065+(y?y.dy/1400:g*.65),icView=t?"driver":"behind",sourceRhd=activeCockpitVariant==="works"&&!chase,behindClose=(!chase&&!t)?(sourceRhd?(I.x=-.02,I.y=.06,I.z=.14+p*.28,D=-.135+g*.65):activeCockpitVariant==="gr"?(I.x=-.16,I.y=.105,I.z=.065+p*.28,D=-.137+g*.65):I.x=-.18,1):0,icPose=chase?null:interiorCameraPose(icView,(sourceRhd&&t?I.x+=.828:I.x,I),sourceRhd&&!t?-w:w,D,this.interiorSettings?.[icView]),U=it(...I.toArray()).multiply(Re(Mn,-(icPose?.yaw??w))).multiply(Re(wi,ys/2+(icPose?.pitch??D))).multiply(Re(Mn,g*.53)),J=new O,X=.043,q=t?.51:sourceRhd?.51:.466;e<1.68&&(q*=Math.min(1.68/e,1.53)),J.makePerspective(-q*e*X,q*e*X,q*X,-q*X,X,4096);let $=J.clone().multiply(U.clone().invert()),k=$.clone().multiply(_.clone().invert()),ce=bs(-.518,1,-.315,Re(ws(vs(.237),-le(.237)),this.steer+(this.rackTrim||0))),he=Y(this.steer*.8+this.slip*.29,-.43,.87),[be,Ie,Ve,we,He,qt]=y?.head??[-.517+.03*he+.0025*d*le(u*3),.395-.018*he,.004+1.36*p,-.411-.39*he-.034*d*le(u*2),-.165+this.pitch*.65+.019*le(u*4)*d,-.069+.223*he+this.roll],Pe=it(be+(activeCockpitVariant==="works"?.047:activeCockpitVariant==="i20"?-.025:-.047),Ie-.017,Ve).multiply(Re(Mn,we)).multiply(Re(wi,He)).multiply(Re(Ss,qt)),{angle:Yt,extension:Ke,rate:Zt}=this.c.stage?.rain===false?rallyWiperRest():nt(u),Kt=bs(-.072,1.546,-.329,Re(ws(.822,.57),Yt)),At=y?y.press:le(ys*Y(this.shift/.182,0,1)),Dn=adaptCockpitPose([new O,ce,Pe,Kt,...xs(ce,y?y.hand:this.dir,At),Kt.clone().multiply(it(0,-.57*Ke,.822*Ke))]),Je=I.clone().applyMatrix4(_),Rt=$.clone().invert(),Ct=Qe=>Qe.applyMatrix4($),Le=Ct(new C(0,1e3,0)),$e=Ct(new C(1e3,1e3,0)),at=($e.y-Le.y)/($e.x-Le.x),Ge=(1+Le.y-Le.x*at)*.5,It={s:this.d,t:u,stageClock:this.demo?0:Math.min(599999,Math.max(0,Math.floor((this.clock||0)*100))),gear:this.gear,rpm:this.rev,gas:this.gas,vel:f,shift:this.shift,dir:this.dir,cam:U.elements,chassis:_.elements,eye:[...Je.toArray(),f],local:[...I.toArray(),Yt],info:[u,this.d,Ge,at],ambient:this.c.stage?((this.c.stage.typ==="alp"?.37:.20)+(this.c.stage.typ==="alp"?.18:.82)*M):(y?.light??.26+.81*M),led:y?Math.min(14,Math.floor((y.led+8)/23)):Y(Math.floor((this.rev-5500)/214),0,14),press:At,rate:Zt,extension:Ke,world:k.elements,view:$.elements,inv:Rt.elements,parts:Dn.map(Qe=>Qe.elements),fp:t,drive:[Le.x*.5+.5,Le.y*.5+.5,this.steer,M],yaw:this.yaw};if(chase)RallyStage.chaseFrame(It,this,e,feedback);if(roof)roofCameraFrame(It,this,e);if(cinema)RallyStage.cinematicFrame(It,this,e);if(this.c.world){It.weather=this.c.weather;It.ambient=.27+.73*It.weather.daylight*(1-.38*It.weather.cover);}It.propRun=this._propRun||this.replayTimeline?.propRun;return Object.assign(It,cs(It,this.c,this.d,this.yaw,this.lat))}};// Centre-top windscreen action-camera, anchored to the real chassis and
+ }}frame(e,t=!1){const cinema=t==="cinematic",roof=t==="roof",chase=t==="chase"||cinema||roof;if(chase)t=false;let[n,i,s,a,o]=ie(this.c,this.d),l=ie(this.c,this.d+1.24),c=ie(this.c,this.d-1.24),h=Math.atan((l[2]-c[2])/2.48),u=this.t,f=xl(this.vel),feedback=RallyStage.roadFeelProfile(this,Math.hypot(this.vel,this.side)),d=Math.min(1,f/14)*feedback.visual,p=feedback.lift+d*(.004*le(this.d*.84)+.002*le(this.d*2.04)+.0028*le(this.d*.45))+.018*this.crash*le(u*85)+.025*(this.landingShake||0)*le(u*47),g=d*(.0024*le(49*u)+.002*le(69*u)+.0036*le(17.7*u))+.019*this.crash*le(u*71)+.022*(this.landingShake||0)*le(u*58),m=h+this.grade+this.pitch*.62+g*.6+(this.airTrim||0),_=it(n+vs(a)*this.lat,i-le(a)*this.lat,s+1.334+o*this.lat+p+this.heave+this.rough+(this.air||0)-(this.bump||0)).multiply(Re(Mn,-a-this.yaw)).multiply(Re(wi,m)).multiply(Re(Ss,-o-this.crossfall+this.roll+this.rough*.76+g*.6)).multiply(it(.137,-.43,0)),y=null,b=this.d+50,S=Math.floor(b),M=this.c.lights?ne(this.c.lights[S],this.c.lights[S+1],b-S):1,I=t?new C(-.518+.014*le(u*3)*d,.463,.026+p):new C(0,.067,.001+p*.28),w=t?this.steer*.052+g*1.2:-.035+(y?-y.dx/1420:g+.004*le(u*3.2)*d),D=t?-.179+g*1.6:-.065+(y?y.dy/1400:g*.65),icView=t?"driver":"behind",sourceRhd=activeCockpitVariant==="works"&&!chase,behindClose=(!chase&&!t)?(sourceRhd?(I.x=-.02,I.y=.06,I.z=.14+p*.28,D=-.135+g*.65):activeCockpitVariant==="gr"?(I.x=-.16,I.y=.105,I.z=.065+p*.28,D=-.137+g*.65):I.x=-.18,1):0,icPose=chase?null:interiorCameraPose(icView,(sourceRhd&&t?I.x+=.828:I.x,I),sourceRhd&&!t?-w:w,D,this.interiorSettings?.[icView]),U=it(...I.toArray()).multiply(Re(Mn,-(icPose?.yaw??w))).multiply(Re(wi,ys/2+(icPose?.pitch??D))).multiply(Re(Mn,g*.53)),J=new O,X=.043,q=t?.51:sourceRhd?.51:.466;e<1.68&&(q*=Math.min(1.68/e,1.53)),J.makePerspective(-q*e*X,q*e*X,q*X,-q*X,X,4096);let $=J.clone().multiply(U.clone().invert()),k=$.clone().multiply(_.clone().invert()),ce=bs(-.518,1,-.315,Re(ws(vs(.237),-le(.237)),this.steer+(this.rackTrim||0))),he=Y(this.steer*.8+this.slip*.29,-.43,.87),[be,Ie,Ve,we,He,qt]=y?.head??[-.517+.03*he+.0025*d*le(u*3),.395-.018*he,.004+1.36*p,-.411-.39*he-.034*d*le(u*2),-.165+this.pitch*.65+.019*le(u*4)*d,-.069+.223*he+this.roll],Pe=it(be+(activeCockpitVariant==="works"?.047:activeCockpitVariant==="i20"?-.025:-.047),Ie-.017,Ve).multiply(Re(Mn,we)).multiply(Re(wi,He)).multiply(Re(Ss,qt)),{angle:Yt,extension:Ke,rate:Zt}=this.c.stage?.rain===false?rallyWiperRest():nt(u),Kt=bs(-.072,1.546,-.329,Re(ws(.822,.57),Yt)),At=y?y.press:le(ys*Y(this.shift/.182,0,1)),Dn=adaptCockpitPose([new O,ce,Pe,Kt,...xs(ce,y?y.hand:this.dir,At),Kt.clone().multiply(it(0,-.57*Ke,.822*Ke))]),Je=I.clone().applyMatrix4(_),Rt=$.clone().invert(),Ct=Qe=>Qe.applyMatrix4($),Le=Ct(new C(0,1e3,0)),$e=Ct(new C(1e3,1e3,0)),at=($e.y-Le.y)/($e.x-Le.x),Ge=(1+Le.y-Le.x*at)*.5,It={s:this.d,t:u,stageClock:this.demo?0:Math.min(599999,Math.max(0,Math.floor((this.clock||0)*100))),gear:this.gear,rpm:this.rev,gas:this.gas,vel:f,shift:this.shift,dir:this.dir,cam:U.elements,chassis:_.elements,eye:[...Je.toArray(),f],local:[...I.toArray(),Yt],info:[u,this.d,Ge,at],ambient:this.c.stage?((this.c.stage.typ==="alp"?.37:.20)+(this.c.stage.typ==="alp"?.18:.82)*M):(y?.light??.26+.81*M),led:y?Math.min(14,Math.floor((y.led+8)/23)):Y(Math.floor((this.rev-5500)/214),0,14),press:At,rate:Zt,extension:Ke,world:k.elements,view:$.elements,inv:Rt.elements,parts:Dn.map(Qe=>Qe.elements),fp:t,drive:[Le.x*.5+.5,Le.y*.5+.5,this.steer,M],yaw:this.yaw};if(chase)RallyStage.chaseFrame(It,this,e,feedback);else It.cabinDamage=RallyDamagePrototype.state(this);if(roof)roofCameraFrame(It,this,e);if(cinema)RallyStage.cinematicFrame(It,this,e);if(this.c.world){It.weather=this.c.weather;It.ambient=.27+.73*It.weather.daylight*(1-.38*It.weather.cover);}It.propRun=this._propRun||this.replayTimeline?.propRun;return Object.assign(It,cs(It,this.c,this.d,this.yaw,this.lat))}};// Centre-top windscreen action-camera, anchored to the real chassis and
 // actual exterior model dimensions, including pitch, roll and jump motion.
 function roofCameraFrame(frame,car,aspect){
  const model=new O().fromArray(frame.vehicle.model);
@@ -10396,7 +10691,7 @@ class RallyRunTape {
  constructor(car){
   this.course=car.c;this.propRun=car._propRun;this.carId=RallyStage.sedan.id;this.stageId=car.c.stage?.id||"fir-pass";
   this.chunks=[];this.length=0;this.duration=0;this.resultClock=0;this.resultHits=0;
-  this.origin=null;this.sealed=false;this.overflow=false;this.invalid=false;
+  this.origin=null;this.sealed=false;this.overflow=false;this.invalid=false;this.damageMode=RallyDamagePrototype.activeMode(car);this.damageTimeline=[{t:car.t,state:RallyDamagePrototype.snapshot(car)}];this.resultDNF=false;
   this.pending=this.read(car);
  }
  read(car){
@@ -10414,7 +10709,7 @@ class RallyRunTape {
  }
  append(snapshot){
   const i=this.length,c=Math.floor(i/rallyReplayChunk),j=i%rallyReplayChunk;
-  if(c>=rallyReplayMaxChunks){this.overflow=true;this.chunks=[];this.length=0;this.pending=null;return;}
+  if(c>=rallyReplayMaxChunks){this.overflow=true;this.chunks=[];this.length=0;this.pending=null;this.damageTimeline=[];return;}
   if(!this.chunks[c])this.chunks[c]={time:new Float64Array(rallyReplayChunk),clock:new Float64Array(rallyReplayChunk),values:new Float32Array(rallyReplayChunk*rallyReplayStride)};
   const chunk=this.chunks[c];chunk.time[j]=snapshot.t;chunk.clock[j]=snapshot.clock;chunk.values.set(snapshot.v,j*rallyReplayStride);
   this.length++;this.duration=Math.max(0,snapshot.t-this.origin);
@@ -10425,6 +10720,11 @@ class RallyRunTape {
   if(this.sealed||this.overflow||this.invalid||car.demo)return;
   if(!Number.isFinite(car.t)||!Number.isFinite(car.d)||!Number.isFinite(car.vel)){this.invalid=true;return;}
   const next=this.read(car);
+  const d=RallyDamagePrototype.state(car),lastDamage=this.damageTimeline.at(-1)?.state;
+  if(d.sequence!==lastDamage?.sequence||d.id!==lastDamage?.id){
+   if(this.damageTimeline.length>=4096){this.invalid=true;return;}
+   this.damageTimeline.push({t:car.t,state:RallyDamagePrototype.snapshot(car)});
+  }
   if(this.origin===null){
    // Skip indefinite parked waiting before the first driving/pre-launch
    // input. Keep the last authentic idle pose so the actual rev rise starts.
@@ -10439,11 +10739,14 @@ class RallyRunTape {
  seal(car){
   if(this.sealed)return this.playable;
   this.capture(car,true);this.sealed=true;this.pending=null;this.completed=!!car.done;
-  this.resultClock=car.clock;this.resultHits=car.hits;
+  this.resultClock=car.clock;this.resultHits=car.hits;this.resultDNF=!!car.damageDNF;
   return this.playable;
  }
  get playable(){return this.sealed&&this.completed&&!this.overflow&&!this.invalid&&this.length>=2&&this.duration>0;}
  get bytes(){return this.chunks.length*rallyReplayChunk*(16+4*rallyReplayStride);}
+ // Separate bounded compact JS checkpoint estimate, not GPU memory.
+ get damageBytes(){return this.damageTimeline.length*512;}
+ damageAt(t){const a=this.damageTimeline;if(!a.length)return null;let lo=0,hi=a.length;while(lo<hi){const mid=(lo+hi)>>1;if(a[mid].t<=t+1e-8)lo=mid+1;else hi=mid;}return a[Math.max(0,lo-1)].state;}
  // Pure, O(log N) sample; a separate object for each call. Discrete events
  // use the preceding sample, not fractional gears/hit counts. Duplicate
  // timestamps intentionally preserve both sides of an explicit recovery.
@@ -10482,6 +10785,7 @@ class RallyReplaySession {
   const prior=this.state.recoveries,sample=this.tape.sample(this.time);
   Object.assign(this.state,sample,{replayTime:this.time,replayDuration:this.tape.duration,
    replayTimeline:this.tape,replaySeekSerial:this.seekSerial,replaySeeking:this.visualReset});
+  RallyDamagePrototype.bindReplay(this.state,this.tape.damageAt(sample.t));this.state.damageDNF=this.tape.resultDNF&&this.time>=this.tape.duration-1e-8;
   if(prior!==undefined&&prior!==sample.recoveries)this.resetHistory();
  }
  resetHistory(){this.seekSerial++;this.visualReset=this.audioReset=true;this.state.replaySeekSerial=this.seekSerial;this.state.replaySeeking=true;}
@@ -11423,12 +11727,32 @@ void main(){
  if(tag>=34&&tag<=39){paint=((tag==34||tag>=37)?texture(livery,uv).rgb:C)*(.32+.52*sky)*ao;}
  pixel=vec4(paint+vec3(.009,.010,.012),1.);
 }`;
+/* RALLY_GENUINE_PANE_CRACK_V3: cosmetic laminated-glass stress fractures.
+ * Severity derives from chassis-zone telemetry, not a fabricated glass contact.
+ * The existing ray-plane Windscreen shader and its opaque-cabin depth test
+ * remain responsible for projection and visibility. */
+const RallyCabinGlassDamage=(()=>{
+ 'use strict';
+ const clean=Object.freeze([0,0,0,0]);
+ const amount=v=>Number.isFinite(v)?Math.max(0,Math.min(1,v)):0;
+ const smooth=(lo,hi,x)=>{const u=Math.max(0,Math.min(1,(x-lo)/(hi-lo)));return u*u*(3-2*u)};
+ function uniforms(s){
+  if(!s||!(s.mode==='surface'||s.mode==='full'))return clean;
+  const cat=s.criticalImpact===true&&amount(s.catastrophicSeverity)>0?s.catastrophicZone:null;
+  const severe=zone=>smooth(s.wrecked ? .31 : .43,.86,Math.max(amount(s[zone]),cat===zone?1:0));
+  const front=severe('front'),left=Math.max(severe('left'),front*.90),right=Math.max(severe('right'),front*front*.58);
+  if(!(left>0||right>0))return clean;
+  return [left,right,0,0];
+ }
+ return Object.freeze({uniforms});
+})();
+
 var Bs=`#version 300 es
 precision highp float;
 in vec2 uv;
 uniform sampler2D outsideTex,grit,drops,wiperTex;
 uniform mat4 inv,vp;
-uniform vec4 info,eye,localEye,drive,lighting;
+uniform vec4 info,eye,localEye,drive,lighting,rwGlassCrack;
 out vec4 pixel;
 float hash(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
 float sat(float a){return clamp(a,0.,1.);}
@@ -11450,6 +11774,43 @@ vec2 project(vec2 p){
  return .5+.5*q.xy/q.w;
 }
 vec3 windRadiance(sampler2D source,vec2 p){return texture(source,p).rgb;}
+// Laminated windshield stress cracks: thin dark core and angled bright rim.
+// All coordinates are local to the existing windshield, not screen UV.
+float rwGlassSegment(vec2 p,vec2 a,vec2 b){
+ vec2 d=b-a,u=p-a;
+ return length(u-d*clamp(dot(u,d)/max(1.e-6,dot(d,d)),0.,1.));
+}
+float rwGlassLines(vec2 p){
+ const vec2 a=vec2(.621,.185);
+ float d=rwGlassSegment(p,a,vec2(.568,.229));
+ d=min(d,rwGlassSegment(p,vec2(.568,.229),vec2(.514,.243)));
+ d=min(d,rwGlassSegment(p,vec2(.514,.243),vec2(.447,.296)));
+ d=min(d,rwGlassSegment(p,vec2(.447,.296),vec2(.390,.321)));
+ d=min(d,rwGlassSegment(p,vec2(.447,.296),vec2(.438,.350)));
+ d=min(d,rwGlassSegment(p,vec2(.438,.350),vec2(.411,.385)));
+ d=min(d,rwGlassSegment(p,vec2(.535,.237),vec2(.499,.190)));
+ d=min(d,rwGlassSegment(p,a,vec2(.648,.252)));
+ d=min(d,rwGlassSegment(p,vec2(.648,.252),vec2(.666,.317)));
+ d=min(d,rwGlassSegment(p,vec2(.666,.317),vec2(.626,.371)));
+ d=min(d,rwGlassSegment(p,vec2(.666,.317),vec2(.706,.352)));
+ d=min(d,rwGlassSegment(p,a,vec2(.674,.202)));
+ d=min(d,rwGlassSegment(p,vec2(.674,.202),vec2(.724,.173)));
+ d=min(d,rwGlassSegment(p,a,vec2(.607,.131)));
+ d=min(d,rwGlassSegment(p,vec2(.607,.131),vec2(.565,.063)));
+ d=min(d,rwGlassSegment(p,a,vec2(.562,.154)));
+ d=min(d,rwGlassSegment(p,vec2(.562,.154),vec2(.512,.117)));
+ d=min(d,rwGlassSegment(p,vec2(.512,.117),vec2(.442,.103)));
+ d=min(d,rwGlassSegment(p,vec2(.512,.117),vec2(.484,.065)));
+ d=min(d,rwGlassSegment(p,a,vec2(.667,.142)));
+ d=min(d,rwGlassSegment(p,vec2(.667,.142),vec2(.699,.081)));
+ // Irregular short connected inner cracks, not a printed concentric ring.
+ d=min(d,rwGlassSegment(p,vec2(.598,.204),vec2(.621,.217)));
+ d=min(d,rwGlassSegment(p,vec2(.621,.217),vec2(.649,.207)));
+ d=min(d,rwGlassSegment(p,vec2(.649,.207),vec2(.643,.159)));
+ d=min(d,rwGlassSegment(p,vec2(.643,.159),vec2(.607,.161)));
+ return d;
+}
+
 void main(){
  vec4 back=inv*vec4(uv*2.-1.,.1,1.);
  vec3 ray=normalize(back.xyz/back.w-localEye.xyz);
@@ -11512,6 +11873,32 @@ void main(){
  c+=vec3(.065,.071,.074)*(.325+scratches*.57+wipe*.38)*fresh;
  c+=.021*(1.-inside)+.017*scratches;
  if(side)c=c*.651+vec3(.007,.009,.012);
+ // Only the existing windshield pane can carry cracks. Cabin, wiper and
+ // hands still use their original depth/overlay; no obstruction at centre.
+ if(rwGlassCrack.x+rwGlassCrack.y>0.){
+  float glassAA=clamp(.63*max(length(dFdx(w)),length(dFdy(w))),.00035,.0055);
+  float qx=abs(x),facing=dot(N,ray),distanceToPane=dot(N,O-localEye.xyz)/max(.012,facing);
+  float strength=x<0.?rwGlassCrack.x:rwGlassCrack.y;
+  if(!side&&facing>.12&&distanceToPane>.045&&strength>0.&&qx>.350&&qx<.72&&w.y>.025&&w.y<arch-.025){
+   // Both edge networks keep the driving horizon clear; different orientation.
+   // These deliberately permanent coordinates do not depend on camera/time.
+   vec2 cp=vec2(qx,x<0.?w.y:.400-w.y*.93);
+   float border=smoothstep(.350,.408,qx)*(1.-smoothstep(.68,.72,qx))*
+                smoothstep(.025,.06,w.y)*(1.-smoothstep(arch-.058,arch-.025,w.y));
+   float line=rwGlassLines(cp);
+   float core=1.-smoothstep(.00045,.00090+glassAA,line);
+   float rim=1.-smoothstep(.0015,.0020+glassAA,line);
+   float chipDistance=length(cp-vec2(.621,.185));
+   float chip=1.-smoothstep(.0045,.0105+glassAA,chipDistance);
+   float frost=(1.-smoothstep(.017,.049,chipDistance))*(.42+.58*rim);
+   float alpha=strength*border;
+   // Small transmitted shadow and light-scattering fracture facets. No
+   // opaque white shard, central bloom, motion blur or simulated glass hole.
+   float lit=clamp(.18+.55*lighting.x+.40*dot(c,vec3(.213,.715,.072)),.18,.98);
+   c*=1.-alpha*.33*core;
+   c=mix(c,vec3(.94,.95,.96)*lit,alpha*clamp(.72*rim+.18*chip+.11*frost,0.,.88));
+  }
+ }
  // Shutter integration of the moving 3D wiper and telescoping link.
  if(!side&&abs(a-localEye.w)<.56&&len<.858){
   float h=lighting.z*.0068;
@@ -11664,6 +12051,7 @@ async function Vs(r){
  let e=0,t={},world=RallyWorld.enabled(),selected=world?RallyStage.find("ouninpohja"):RallyStage.active();
  const visual=[...new Set(Object.values(RallyStage.maps(world?{...selected,world:true}:selected)))];
  const requested=Ri.concat(visual,RallyStage.sedan.file);if(RallyStage.sedan.paint)requested.push(RallyStage.sedan.paint);
+ const wreckPromise=RallyStage.loadWreckSidecarV3(RallyStage.sedan);
  if(globalThis.BUNDLE){
   await Promise.all(requested.map(async n=>{t[n]=await kl(n);r(++e/requested.length)}));
   checkCockpitMesh(t["cabin.raw"],t["indices.raw"],t["cabin.json"]);
@@ -11673,7 +12061,8 @@ async function Vs(r){
   const id=RallyStage.sedan.id,addendum=cockpitVariants[id]?loadCockpitVariant(id).then(v=>{t["cabin.variant"]=v}).catch(error=>{console.warn("Using original cockpit fallback:",error.message)}).finally(()=>r(++e/total)):null;
   await Promise.all([pack,addendum,loadCockpitPack().then(mesh=>{Object.assign(t,mesh);r(++e/total)}),...rest.map(async n=>{t[n]=await kl(n);r(++e/total)})]);
  }
- if(globalThis.BUNDLE&&selected.id!=="fir-pass")Object.assign(t,await RallyStage.fetchPack(selected));return t;
+ if(globalThis.BUNDLE&&selected.id!=="fir-pass")Object.assign(t,await RallyStage.fetchPack(selected));
+ const wreck=await wreckPromise;if(wreck)t["wreck.pack"]=wreck;return t;
 }
 // Exact original FIRCOCK6 static mounting components: 668 shaft triangles,
 // 1936 receiver/quick-release triangles, 4146 instrument-pod triangles.
@@ -15969,6 +16358,152 @@ vec3 rallyEdgeResolve(vec2 p,vec2 texel,vec3 centre){
 })();
 
 
+// V77_FULL_DAMAGE_FX: cosmetic only, bounded single-pass world-space billboards.
+// Smoke is time/pose-derived so seeking a replay doesn't spawn fake old contacts.
+// Bursts consume only new, live, high-severity contact events.
+function rallyFullDamageFX(gl){
+ const smokeMax=16,chipMax=20,cap=smokeMax+chipMax,stride=12,chipStride=11;
+ const raw=new Float32Array(cap*stride),batch=new Float32Array(cap*stride),chips=new Float64Array(chipMax*chipStride),distances=new Float64Array(cap),order=new Int16Array(cap);
+ const stats={draws:0,smoke:0,debris:0,peak:0,uploadBytes:0},
+  vs=`#version 300 es
+ precision highp float;
+ layout(location=0) in vec4 center;
+ layout(location=1) in vec4 tint;
+ layout(location=2) in vec4 detail;
+ uniform mat4 vp,inv;
+ out vec2 uv;out vec4 color;flat out vec4 state;
+ void main(){vec2 corner=vec2(float(gl_VertexID&1),float(gl_VertexID>>1))*2.-1.;
+   vec3 R=normalize(inv[0].xyz),U=normalize(inv[1].xyz);
+   float c=cos(detail.y),s=sin(detail.y);
+   vec2 v=vec2(c*corner.x-s*corner.y*detail.z,s*corner.x+c*corner.y*detail.z);
+   gl_Position=vp*vec4(center.xyz+center.w*(R*v.x+U*v.y),1.);
+   uv=corner;color=tint;state=detail;
+ }`,
+ fs=`#version 300 es
+ precision highp float;
+ in vec2 uv;in vec4 color;flat in vec4 state;out vec4 pixel;
+ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ void main(){
+   if(state.x<.5){float r=length(uv);if(r>1.)discard;
+     vec2 p=uv*3.1+vec2(state.w*17.,state.w*29.);
+     float a=n(p),b=n(p*2.7+vec2(a,-a)*.7);
+     float density=smoothstep(.015,.58,1.-r+.38*(a-.5)+.18*(b-.5));
+     float edge=(1.-smoothstep(.67,1.,r));
+     pixel=vec4(color.rgb*(.70+.32*a+.20*b),color.a*density*edge*(.57+.48*b));
+   }else if(state.x<1.5){
+     float shape=max(abs(uv.x+.21*uv.y)+.22*abs(uv.y),abs(uv.y-.13*uv.x)+.32*abs(uv.x));
+     if(shape>.99)discard;
+     float facet=uv.y>.22*uv.x?.93:uv.x<-.22?.47:.68;
+     pixel=vec4(color.rgb*facet,color.a*(1.-smoothstep(.76,.99,shape)));
+   }else{
+     float a=(1.-smoothstep(.07,1.,abs(uv.x)))*(1.-smoothstep(.20,1.,abs(uv.y)));
+     pixel=vec4(mix(color.rgb,vec3(1.,.82,.38),max(0.,1.-2.5*abs(uv.x))),color.a*a);
+   }
+   if(pixel.a<.008)discard;
+ }`;
+ // Compile at normal renderer creation, never on the first contact. The shader
+ // is independent of the authored surface/world shader and uses no textures.
+ function compile(kind,source){const s=gl.createShader(kind);gl.shaderSource(s,source);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){const m=gl.getShaderInfoLog(s);gl.deleteShader(s);throw Error(m||'damage effect shader');}return s;}
+ let program=null,vao=null,vbo=null,uVP=null,uInv=null,failed=false,run=-1,seq=0,lastTime=-Infinity,live=0,write=0,count=0,smokes=0,debris=0;
+ try{const a=compile(gl.VERTEX_SHADER,vs),b=compile(gl.FRAGMENT_SHADER,fs);program=gl.createProgram();
+  gl.attachShader(program,a);gl.attachShader(program,b);gl.linkProgram(program);gl.deleteShader(a);gl.deleteShader(b);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program)||'damage effect link');
+  uVP=gl.getUniformLocation(program,'vp');uInv=gl.getUniformLocation(program,'inv');
+  vao=gl.createVertexArray();vbo=gl.createBuffer();gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,batch.byteLength,gl.DYNAMIC_DRAW);
+  for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,stride*4,16*i);gl.vertexAttribDivisor(i,1);}
+  gl.bindVertexArray(null);
+ }catch(e){failed=true;if(program)gl.deleteProgram(program);if(vao)gl.deleteVertexArray(vao);if(vbo)gl.deleteBuffer(vbo);console.warn('Cosmetic damage particles unavailable',e);}
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hash=n=>{const f=Math.sin(n*12.9898+78.233)*43758.5453;return f-Math.floor(f);};
+ function clear(id,sequence){run=id;seq=sequence;live=0;write=0;lastTime=-Infinity;stats.smoke=stats.debris=stats.uploadBytes=0;for(let i=0;i<chipMax;i++)chips[i*chipStride+6]=-Infinity;}
+ function put(eye,x,y,z,r,red,green,blue,a,kind,rotation,aspect,seed){
+  if(count>=cap||a<.009)return;
+  const dx=x-eye[0],dy=y-eye[1],dz=z-eye[2],distance=dx*dx+dy*dy+dz*dz;
+  // No clipping through the camera plane or filling the screen at contact.
+  if(distance<.32||distance>8100)return;
+  const o=count*stride;raw[o]=x;raw[o+1]=y;raw[o+2]=z;raw[o+3]=r;
+  raw[o+4]=red;raw[o+5]=green;raw[o+6]=blue;raw[o+7]=a;raw[o+8]=kind;raw[o+9]=rotation;raw[o+10]=aspect;raw[o+11]=seed;
+  distances[count]=distance;let j=count;while(j&&distances[order[j-1]]<distance){order[j]=order[j-1];j--;}order[j]=count++;if(kind===0)smokes++;else debris++;
+ }
+ function emit(e,d){
+  if(e.physicalTransfer===false||!(e.criticalImpact||e.severity>=.73&&e.closing>=16)||!(e.delta>0)||!e.worldPoint||!e.normal||!Number.isFinite(e.time))return;
+  const p=e.worldPoint,n=e.normal;if(!Number.isFinite(p[0]+p[1]+p[2]+n[0]+n[1]))return;
+  // Direction comes from the actual resolved outward contact normal; wooden
+  // posts and vegetation produce fragments only, not gratuitous sparks.
+  const metal=/guardrail|barrier|wall|concrete|traffic|car|rock|stone/i.test(e.type||''),num=e.criticalImpact?16:9,base=Number(d.seed||0)+Number(e.sequence||e.tick||0)*13;
+  for(let j=0;j<num;j++){
+   const seed=base+j*7.17,q=chipStride*(write++%chipMax),spark=metal&&hash(seed+7)>.37;
+   const scatter=(hash(seed+1)-.5)*5.2,force=1.3+hash(seed+2)*5.4;
+   chips[q]=p[0]+n[0]*.045;chips[q+1]=p[1]+n[1]*.045;chips[q+2]=p[2]+.01;
+   chips[q+3]=n[0]*force+n[1]*scatter;chips[q+4]=n[1]*force-n[0]*scatter;
+   chips[q+5]=1.15+hash(seed+3)*(spark?3.7:2.4);chips[q+6]=e.time;
+   chips[q+7]=spark?.18+hash(seed+4)*.23:.32+hash(seed+4)*.30;
+   chips[q+8]=spark?.016+hash(seed+5)*.023:.023+hash(seed+5)*.040;
+   chips[q+9]=spark?2:1;chips[q+10]=hash(seed+6);
+  }
+  live=Math.min(chipMax,live+num);
+ }
+ function draw(frame,cut=false){
+  if(failed)return;
+  const d=frame.vehicle?.damage||frame.cabinDamage;
+  // Healthy, Off and Surface frames have no particle submissions/allocations.
+  if(!d||d.mode!=='full'||!(d.total>0)){if(live||run!==-1)clear(-1,0);return;}
+  const time=Number(frame.t),backwards=time<lastTime,reset=run!==d.id||d.sequence<seq||backwards||frame.replayReset||time-lastTime>.55;
+  if(reset)clear(d.id,Math.max(0,d.sequence-1));
+  // Replay snapshots deliberately carry empty events. No fabricated replay
+  // sparks and no emission from stale contact markers after camera changes.
+  if(d.sequence!==seq&&d.events?.length){
+   for(let j=d.events.length-1;j>=0;j--){const e=d.events[j];if(e.sequence<=seq||e.time<time-.23)break;if(e.time<=time+.002)emit(e,d);}
+  }
+  seq=d.sequence;lastTime=time;
+  const smoke=!!d.health?.engineSmoke&&d.front>=.70;
+  if(!smoke&&!live){stats.smoke=stats.debris=stats.uploadBytes=0;return;}
+  const eye=frame.eye,m=frame.vehicle?.model||frame.chassis;
+  if(!m||!eye||!frame.inv||!frame.world)return;
+  count=smokes=debris=0;
+  const light=clamp(frame.weather?.daylight??frame.ambient??.75,.075,1),fill=.14+.63*light,seed=Number(d.seed||0);
+  if(smoke){
+   const intensity=clamp((d.front-.70)/.30,0,1),speed=Math.abs(frame.vehicle?.velocity??frame.vel??0),
+    rear=.32+Math.min(2.2,speed*.075),life=1.20+intensity*.38,step=life/smokeMax,source=.74*(d.profile?.dims?.[1]??2.0);
+   // Chase body is rooted at its contact plane. The cockpit chassis frame
+   // origin is offset (+.137,-.43,1.334), so undo that local translation.
+   const cx=frame.vehicle?0:-.137,cy=frame.vehicle?0:.43,cz=frame.vehicle?0:-1.334,
+    phase=Math.floor(time/step),sub=time/step-phase;
+   for(let j=0;j<smokeMax;j++){
+    const a=(j+sub)/smokeMax,born=phase-j,h=hash(seed+born),k=hash(seed+born*3+17),
+     u=cx+(h-.5)*(.10+.59*a),v=cy+source-rear*(a*a*life)+(k-.5)*.17,
+     z=cz+.81+(.75+.22*intensity)*a+.40*a*a+(k-.5)*.17*a;
+    const x=m[12]+m[0]*u+m[4]*v+m[8]*z,y=m[13]+m[1]*u+m[5]*v+m[9]*z,w=m[14]+m[2]*u+m[6]*v+m[10]*z,
+     radius=.12+.38*a+.07*h,alpha=(.20+.17*intensity)*Math.min(1,a*14+.12)*(1-a)**1.5;
+    put(eye,x,y,w,radius,fill*.50,fill*.535,fill*.57,alpha,0,6.283*k+a*.8,1+.18*h,h);
+   }
+  }
+  if(live){
+   let remaining=0;
+   for(let j=0;j<chipMax;j++){
+    const o=j*chipStride,t=time-chips[o+6],life=chips[o+7];
+    if(t<0||t>=life){chips[o+6]=-Infinity;continue;}remaining++;
+    const a=t/life,k=chips[o+9],p=chips[o+10],vx=chips[o+3],vy=chips[o+4],vz=chips[o+5],
+     x=chips[o]+vx*t,y=chips[o+1]+vy*t,z=chips[o+2]+vz*t-4.9*t*t;
+    const red=k===2?1:fill*.82,green=k===2?.36:fill*.85,blue=k===2?.055:fill*.89;
+    const rotation=k===2?Math.atan2(vy,vx)+p*.8:p*6.283+t*9;
+    put(eye,x,y,z,chips[o+8]*(1-.23*a),red,green,blue,.85*(1-a),k,rotation,k===2?3.0:1.25,p);
+   }
+   live=remaining;
+  }
+  stats.smoke=smokes;stats.debris=debris;stats.uploadBytes=count*stride*4;stats.peak=Math.max(stats.peak,count);
+  if(!count)return;
+  for(let i=0;i<count;i++){const at=order[i]*stride;for(let j=0;j<stride;j++)batch[i*stride+j]=raw[at+j];}
+  gl.useProgram(program);gl.uniformMatrix4fv(uVP,false,frame.world);gl.uniformMatrix4fv(uInv,false,frame.inv);
+  gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,batch,0,count*stride);
+  gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+  gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,count);stats.draws++;
+  gl.depthMask(true);gl.disable(gl.BLEND);
+ }
+ return {draw,stats};
+}
+
 function Hs(r,e){const worldMode=!!e["course.json"]?.world,perfFixedWorld=worldMode&&new URLSearchParams(typeof location!=="undefined"?location.search:"").get("perfFixed")==="1";if(!worldMode)RallyStage.prepareBackdrop(e);let t=r.getContext("webgl2",{antialias:!1,alpha:!1,powerPreference:"high-performance",depth:!1,stencil:!1});if(!t)throw Error("This game needs WebGL2. Enable hardware acceleration or try a different browser.");let n=t.getExtension("EXT_texture_filter_anisotropic"),i=t.getExtension("WEBGL_debug_renderer_info"),s=!!i&&/swiftshader|llvmpipe|software rasterizer|microsoft basic render/i.test(t.getParameter(i.UNMASKED_RENDERER_WEBGL)),a=t.getParameter(t.MAX_TEXTURE_SIZE),o=matchMedia("(pointer:coarse)").matches||a<=4096,glCacheV66=worldMode&&!o&&!/Android|iPhone|iPad|iPod/i.test(globalThis.navigator?.userAgent||"")?RallyWorldGLCacheV66(t,r):null,l=s||o,hdr=!!t.getExtension("EXT_color_buffer_float"),graphicsConfigured=(GraphicsSettings.configure(o,s,worldMode,i?t.getParameter(i.UNMASKED_RENDERER_WEBGL):''),true),lowOptics=GraphicsSettings.integrated()||GraphicsSettings.level()===0||GraphicsSettings.requested()==='auto',terrain=e["course.json"]?.stage,extra=RallyStage.maps(terrain),c=[...Object.keys(An),"outsideTex","displayTex","mirrorTex","probe","frameTex","drops","wiperTex","cabinProbe","oldProbe","probeScratch",...Object.keys(extra),"sunDepth","carDepth","sceneDepth","livery",...(worldMode?["npcAtlas"]:[])],h=(x,L,E)=>{E=RallyStage.shade(x,E,e["course.json"]?.stage);[L,E]=RallyNaturalTrees.shader(x,L,E,e["course.json"]?.stage?.typ,worldMode);if(worldMode){E=RallyWorldExtreme.shade(x,RallyWorldWeather.shade(x,globalThis.WorldLake.shade(x,globalThis.WorldRender.shade(x,E))),false,l);L=globalThis.WorldRender.vertexShader(L);L=RallyWorldWeather.shade(x,L,true);}if(worldMode&&E.includes('return mix(textureGrad(houseScan,coord,gx*span,gy*span),vec4(.5,.5,.5,tile<6?1.:.84),farFade);'))E=E.replace('return mix(textureGrad(houseScan,coord,gx*span,gy*span),vec4(.5,.5,.5,tile<6?1.:.84),farFade);','if(farFade>=1.)return vec4(.5,.5,.5,tile<6?1.:.84);return mix(textureGrad(houseScan,coord,gx*span,gy*span),vec4(.5,.5,.5,tile<6?1.:.84),farFade);');if(worldMode)E=RallyWorldOptics.shade(x,E);
  else if(!terrain||terrain.rain||terrain.typ==="fir")E=RallyWorldWeather.stageRain(x,E);
  if(worldMode)E=RallyWorldLightingPerfV64.shade(E);/* RALLY_WORLD_SDR_SKY_ROLL */ if(worldMode&&!hdr&&E.includes('uniform vec4 worldRad,worldSkyDrift;'))E=E.replace('return pow(max(vec3(0.),L),vec3(1./2.2));','float skyPeak=max(max(L.r,L.g),L.b);float skyWhite=.58+.414*(1.-exp(-max(0.,skyPeak-.58)/.53));L*=min(1.,skyWhite/max(.0001,skyPeak));return pow(max(vec3(0.),L),vec3(1./2.2));');E=rallyLensAA(x,rallyHdrShader(x,E,hdr));if(lowOptics)E=RallyLowOpticsV69.shade(x,E);
@@ -16197,7 +16732,8 @@ const solar=RallyStage.makeSun(t,terrain,l,$e,h,Ci,Is,Ct,ce,Ve,Je,be,src=>{
  t.bindBuffer(w,He);t.bufferSubData(w,0,src);
  for(let j=0;j<3;j++)t.vertexAttribPointer(5+j,4,t.FLOAT,!1,48,16*j);
 },landscape,worldRender,worldPlantConfig);
-const exterior=RallyStage.makeVehicle(t,e[RallyStage.sedan.file],terrain,l,$e,h);
+const exterior=RallyStage.makeVehicle(t,e[RallyStage.sedan.file],terrain,l,$e,h,e["wreck.pack"]);
+ delete e["wreck.pack"];
 // Stage replacement assets off to the side, then commit synchronously. No world create/prewarm,
  // no touch to navigation, traffic, weather, course clock, motion or the terrain streaming window.
 function installWorldCar(spec,assets){
@@ -16205,7 +16741,7 @@ function installWorldCar(spec,assets){
  const previous=RallyStage.sedan,previousRig=activeCockpitVariant;
  let nextBody=null,nextCabin=null,nextTexture=null,rig=null,installed=false;
  try{
-  nextBody=exterior.stageBody(assets.mesh,spec);
+  nextBody=exterior.stageBody(assets.mesh,spec,assets.wreck);
   // cabinView chooses a fallback or imported mount. Do not leak its staging state on error.
   activeCockpitVariant=null;
   const cabin=cabinView({"cabin.raw":e["cabin.raw"],"indices.raw":e["indices.raw"],"cabin.json":e["cabin.json"],"cabin.variant":assets.variant},spec.id);
@@ -16447,6 +16983,7 @@ function advanceProbe(x,cut){
  t.uniform4f(m.u.previousOrigin,...origins[probeOld],1);t.uniform4f(m.u.currentOrigin,...origins[probeLive],1);
 }
 const worldLens=worldMode?RallyWorldOptics.camera(O):null;let photoExposure=null;const perfV64=RallyPerfV64.make(t,i,s?"software":o?"touch":"desktop");function lakeReflection(x,cut){const due=x.t-lastLakeCapture>.22,allow=cut||!probeWorked&&!worldRender?.stats.streamWork||due&&!probeWorked;const p=lakeRender?.plan(x,cut,allow);if(!p)return;I(p.frame,probePrograms);Qe.use();kn(p.frame,p.matrix,4);Qe.filter();lakeRender.complete(p);lastLakeCapture=x.t;I(x);}
+const damageFX=rallyFullDamageFX(t);
 const syncYielding=worldMode?()=>{}:RallyBarriers.propRenderer(t,earthVBO,e["earth.raw"]);function js(x){if(worldMode)updateRidges(x);syncYielding(x);if(worldRender){worldRender.prepare(x);if(!worldRender.pcVisualReady())return false;}if(x.replayReset)At.first=undefined;if(worldMode)At.intensity=x.weather.rain+x.weather.snow*.20;let L=x.chase?null:At.advance(x.t,x.vel,x.drive[2]);
  solar.update(x);
  const cut=!!x.replayReset||!je||x.t<je.t||x.t-je.t>.40||Math.hypot(...x.probeWorldOrigin.map((v,i)=>v-je.probeWorldOrigin[i]))>6;
@@ -16455,16 +16992,16 @@ const syncYielding=worldMode?()=>{}:RallyBarriers.propRenderer(t,earthVBO,e["ear
  if(x.chase){
   exterior.prepare(x);advanceProbe(x,worldMode?probeCut:cut||!je?.chase);
   if(worldMode)lakeReflection(x,probeCut||!!x.chase!==!!je?.chase);else if(!terrain||["fir","wal","swe","alp"].includes(terrain.typ)){Qe.use();kn(x,x.mirror,2);Qe.filter()}
-  Nn.use(0,!0,resolution.msaa,!0);kn(x,x.world,0);exterior.paint(x,solar.matrix,cut||!je?.chase);
+  Nn.use(0,!0,resolution.msaa,!0);kn(x,x.world,0);exterior.paint(x,solar.matrix,cut||!je?.chase);damageFX.draw(x,cut);
  }else{
  if(!Fi||!lowOptics||cut||je?.chase||Bn%3===0)Js(x);captureCabin(x);
  advanceProbe(x,worldMode?probeCut:cut||!!je?.chase);if(worldMode)lakeReflection(x,probeCut||!!x.chase!==!!je?.chase);else if(!terrain||["fir","wal","swe","alp"].includes(terrain.typ)){Qe.use();kn(x,x.mirror,2);Qe.filter()}
- It.use();kn(x,x.world,0);Ni.use();Bi(x,!0);
+ It.use();kn(x,x.world,0);damageFX.draw(x,cut);Ni.use();Bi(x,!0);
  if(!dryDrops&&(L.length||!dryGlass)){dryGlass=!L.length;Fn.use(.5);t.disable(t.DEPTH_TEST);t.useProgram(g.p);t.bindVertexArray(Zt);t.bindBuffer(w,Kt);
   if(L.length){t.bufferSubData(w,0,L);t.drawArraysInstanced(t.TRIANGLE_STRIP,0,4,L.length/8);}
   Fn.filter();
  }
- Nn.use(0,!0,resolution.msaa);Bi(x,!1);t.useProgram(_.p);M(_.u.vp,x.view);if(worldLens){It.bindOpticsDepth();worldLens.write(t,_.u);}background(_);if(worldLens)Nn.bindOpticsDepth();
+ Nn.use(0,!0,resolution.msaa);Bi(x,!1);t.useProgram(_.p);if(_.u.rwGlassCrack)t.uniform4fv(_.u.rwGlassCrack,RallyCabinGlassDamage.uniforms(x.vehicle?.damage??x.cabinDamage));M(_.u.vp,x.view);if(worldLens){It.bindOpticsDepth();worldLens.write(t,_.u);}background(_);if(worldLens)Nn.bindOpticsDepth();
 }Nn.filter(),t.bindFramebuffer(t.FRAMEBUFFER,null),t.viewport(0,0,ot,lt),t.disable(t.DEPTH_TEST),(t.useProgram(tracking.p),t.uniform1i(tracking.u.cinematic,x.cinematic?1:x.roof?2:0));
  const output=x.chase?tracking:y,night=x.weather?x.weather.daylight<.11:terrain?.typ==="alp";
  photoExposure=photoExposureStep(photoExposure,x,night,cut);
@@ -16477,11 +17014,17 @@ const syncYielding=worldMode?()=>{}:RallyBarriers.propRenderer(t,earthVBO,e["ear
  if(!x?.chase||!exterior.damageWarmNeeded())return false;
  const saved=x.replayReset;let shown=false;
  try{
-  x.damageWarmV2=true;x.replayReset=true;
-  shown=js(x)!==false;
-  if(shown)exterior.damageWarmDone();
+  x.replayReset=true;
+  if(exterior.mildWarmNeeded()){
+   x.damageWarmV2=true;shown=js(x)!==false;x.damageWarmV2=false;
+   if(shown)exterior.damageWarmDone();else return false;
+  }
+  if(exterior.wreckWarmNeeded()){
+   x.wreckWarmV3=true;const wreckShown=js(x)!==false;x.wreckWarmV3=false;
+   if(wreckShown){shown=true;exterior.wreckWarmDone();}
+  }
  }finally{
-  x.damageWarmV2=false;x.replayReset=saved;
+  x.damageWarmV2=false;x.wreckWarmV3=false;x.replayReset=saved;
   if(shown){
    const restore=x.replayReset;x.replayReset=true;
    try{js(x);}finally{x.replayReset=restore;}
@@ -16496,7 +17039,7 @@ return{prewarmDamage,installWorldCar:worldMode?installWorldCar:null,prewarmWorld
  const v=js(x);this.lastPresented=v!==false;return v;}finally{if(perfV64)perfV64.end(this.stats)}},cpu:s,resize:$t,scale(x){On!==x&&(On=x,resolution={...resolution,scale:x},$t())},observe(ms){trafficRender?.observe(ms);if(perfFixedWorld)return;if(this.lastPresented===false){resolution={...resolution,fast:0};return;}const previous=resolution,oldScale=On,next=GraphicsSettings.step(resolution,ms,!globalThis.document?.hidden);
  if(this.failedBoost&&next.scale>oldScale)next.scale=oldScale;
  const changed=next.msaa!==resolution.msaa;if(changed&&!next.msaa)next.scale=Math.min(next.scale,Math.round(100*renderW/Math.max(1,ot))/100);
- resolution=next;if(On!==next.scale||changed){On=next.scale;try{$t()}catch(err){if(next.scale<=oldScale)throw err;this.failedBoost=true;resolution={...previous,fast:0,cooldown:600};On=oldScale;$t();console.warn('Adaptive upscale rolled back:',err?.message||err);}}},error:()=>t.getError(),get stats(){return{width:ot,height:lt,renderWidth:renderW,renderHeight:renderH,renderScale:On,graphics:GraphicsSettings.requested(),graphicsLevel:GraphicsSettings.effectiveLabel(),msaa:resolution.msaa?(je?.chase?Nn.chaseSamples:Nn.samples):0,cpu:s,hdr,probes:Bn,drops:At.beads.length,...(worldRender?{world:worldRender.stats,lakes:lakeRender.stats,optical:{faces:worldProbeFaces,full:worldProbeFull,phase},glCache:glCacheV66?{...glCacheV66}:null}:{})}}}}// The original no-metadata Fir Pass intentionally keeps its V7 mix bit for bit.
+ resolution=next;if(On!==next.scale||changed){On=next.scale;try{$t()}catch(err){if(next.scale<=oldScale)throw err;this.failedBoost=true;resolution={...previous,fast:0,cooldown:600};On=oldScale;$t();console.warn('Adaptive upscale rolled back:',err?.message||err);}}},error:()=>t.getError(),get stats(){return{width:ot,height:lt,renderWidth:renderW,renderHeight:renderH,renderScale:On,graphics:GraphicsSettings.requested(),graphicsLevel:GraphicsSettings.effectiveLabel(),msaa:resolution.msaa?(je?.chase?Nn.chaseSamples:Nn.samples):0,cpu:s,hdr,probes:Bn,drops:At.beads.length,damageFX:damageFX.stats,...(worldRender?{world:worldRender.stats,lakes:lakeRender.stats,optical:{faces:worldProbeFaces,full:worldProbeFull,phase},glCache:glCacheV66?{...glCacheV66}:null}:{})}}}}// The original no-metadata Fir Pass intentionally keeps its V7 mix bit for bit.
 function rallyStageTyres(stage,d){
  if(stage?.world){const m=stage.worldMaterial||RallyWorld.materials.tarmac;return {wet:m.wet,rough:m.rough,soft:m.soft};}if(!stage||stage.typ==='fir'||typeof RallyStage==='undefined')return null;
  const m=RallyStage.surface(stage,Number.isFinite(d)?d:0);
@@ -17333,7 +17876,12 @@ function bt(r=!1){if(rallyReplay)replayExit(false);T.reset(r);rallyTape=r||T.c.w
 function toggleGearbox(){Be=!Be;T.override=0;Xs();st(Be?"Automatic gearbox":"Manual paddles");Ce()}function wt(r){
  if(rallyReplay)return;
  if(r==="KeyJ"){cycleVibration();return}
-if(T.demo&&menuGatePending()&&["Enter","KeyW","KeyA","KeyD","KeyS","KeyZ","Space","KeyQ","KeyE"].includes(r)&&navigator.userActivation?.isActive!==false){unlockMenuMusic();return}if(r==="Escape"||r==="KeyP"){rt(!Se);return}if(r==="KeyR"){bt();return}if(r==="Backspace"){rallyTape?.capture(T,true);T.recover()&&(rallyTape?.capture(T,true),fe.clear(),Se&&rt(!1),Ln(.19,70),st("Back on the road"),Ce());return}if(r==="Enter"){if(T.demo){WorldMenu.open();return}Se?rt(!1):T.done&&bt();return}if(r==="KeyM"){ee.toggle(!T.demo),Ce();syncMenuMusic(true);return}if(r==="KeyF"){if(!T.demo)ee.wake();else syncMenuMusic(true);rallyFullscreen(true);Ce();return}if(!(Se||T.done)){if(!T.demo&&ee.wake(),r==="KeyC"&&cycleCamera(),r==="KeyG"&&toggleGearbox(),r==="KeyH"&&(In=!In),r==="KeyV"){bt(!0);return}if(["KeyW","KeyA","KeyD","KeyS","KeyZ","Space","KeyQ","KeyE"].includes(r)&&(T.demo?bt():rallyFullscreen()),r==="KeyQ"||r==="KeyE"){let e=T.change(r==="KeyQ"?-1:1,Be);T.deny>0?st("Shift blocked"):e&&Ln(.25,55)}Ce()}}function Vl(){rallyTape?.seal(T);let r=T.c.stage?"firPass.tour.v1."+T.c.stage.id:"firPass.v1",e=0;try{e=parseFloat(localStorage.getItem(r))||0,(!e||T.clock<e)&&localStorage.setItem(r,T.clock)}catch{}V("result").textContent=Di(T.clock),V("best").textContent=(e&&e<=T.clock?"Best  "+Di(e):"Personal best")+"   /   "+T.hits+" barrier contacts   /   Press Enter or A to drive again",Ce(),ee.update(T,!0),Ln(.48,165)}/* HANDLING_SETTINGS */
+if(T.demo&&menuGatePending()&&["Enter","KeyW","KeyA","KeyD","KeyS","KeyZ","Space","KeyQ","KeyE"].includes(r)&&navigator.userActivation?.isActive!==false){unlockMenuMusic();return}if(r==="Escape"||r==="KeyP"){rt(!Se);return}if(r==="KeyR"){bt();return}if(r==="Backspace"){rallyTape?.capture(T,true);T.recover()&&(rallyTape?.capture(T,true),fe.clear(),Se&&rt(!1),Ln(.19,70),st("Back on the road"),Ce());return}if(r==="Enter"){if(T.demo){WorldMenu.open();return}Se?rt(!1):T.done&&bt();return}if(r==="KeyM"){ee.toggle(!T.demo),Ce();syncMenuMusic(true);return}if(r==="KeyF"){if(!T.demo)ee.wake();else syncMenuMusic(true);rallyFullscreen(true);Ce();return}if(!(Se||T.done)){if(!T.demo&&ee.wake(),r==="KeyC"&&cycleCamera(),r==="KeyG"&&toggleGearbox(),r==="KeyH"&&(In=!In),r==="KeyV"){bt(!0);return}if(["KeyW","KeyA","KeyD","KeyS","KeyZ","Space","KeyQ","KeyE"].includes(r)&&(T.demo?bt():rallyFullscreen()),r==="KeyQ"||r==="KeyE"){let e=T.change(r==="KeyQ"?-1:1,Be);T.deny>0?st("Shift blocked"):e&&Ln(.25,55)}Ce()}}function rallyDamageRecordKey(course,mode){return (course.stage?"firPass.tour.v1."+course.stage.id:"firPass.v1")+(mode==="full"?".full":"")}
+function Vl(){rallyTape?.seal(T);const full=RallyDamagePrototype.activeMode(T)==="full";
+ if(T.damageDNF){V("result").textContent="DNF";V("best").textContent="Vehicle wrecked   /   "+T.hits+" barrier contacts   /   No personal best · Press Enter or A to retry";Ce();ee.update(T,!0);Ln(.48,165);return;}
+ let r=rallyDamageRecordKey(T.c,full?"full":"surface"),e=0;try{e=parseFloat(localStorage.getItem(r))||0,(!e||T.clock<e)&&localStorage.setItem(r,T.clock)}catch{}
+ V("result").textContent=Di(T.clock),V("best").textContent=(e&&e<=T.clock?"Best  "+Di(e):"Personal best")+(full?" (Full damage)":"")+"   /   "+T.hits+" barrier contacts   /   Press Enter or A to drive again",Ce(),ee.update(T,!0),Ln(.48,165)
+}/* HANDLING_SETTINGS */
 const handlingFields=["steeringSensitivity","handlingBalance"],handlingIds=["steering-sensitivity","handling-balance"];
 const handlingLabels=[["Very low","Low","Normal","High","Very high"],["More understeer","Understeer","Balanced","Oversteer","More oversteer"]];
 let handlingSettings={steeringSensitivity:0,handlingBalance:0};
@@ -17889,7 +18437,7 @@ function stageUI(){
   V("stage-status").textContent=staged?"Current stage":"Preview";V("stage-status").dataset.loaded=String(staged);
   V("stage-region").textContent=it.event;V("stage-title").textContent=it.name;
   V("stage-distance").textContent=dist(it);V("stage-surface").textContent=it.surface;V("stage-conditions").textContent=it.condition;V("stage-summary").textContent=it.summary;
-  const pb=(()=>{try{return Number(localStorage.getItem(it.id==="fir-pass"?"firPass.v1":"firPass.tour.v1."+it.id))||0}catch{return 0}})();
+  const pb=(()=>{try{return Number(localStorage.getItem((it.id==="fir-pass"?"firPass.v1":"firPass.tour.v1."+it.id)+(RallyDamagePrototype.getMode()==="full"?".full":"")))||0}catch{return 0}})();
   V("stage-pb").textContent=pb>0?Di(pb):"Not set";
  }
  function close(){menu.hidden=true;if(!wasPaused&&Se&&!T.done)rt(false);returnTo?.focus?.()}
@@ -18065,41 +18613,52 @@ function graphicsPanelKey(event){
  return true; // native button activation and Tab navigation stay intact.
 }
 
-/* V76 Surface damage setting (run-locked on WRC). */
+
+/* V77 Full damage setting (run-locked on WRC). */
+const damageModeNames={off:'Off',surface:'Surface',full:'Full'};
+const damageModes=['off','surface','full'];
+const damageModeDescription={off:'No persistent damage.',surface:'Cosmetic body damage only; driving is unchanged.',full:'Damage affects power, steering and grip. A wreck ends the stage or triggers recovery in Open World.'};
 let damageMeterState=null,damageMeterSequence=-1;
 function updateDamageMeter(){
  const el=V('body-damage'),s=globalThis.RallyDamagePrototype?.state?.('player');
  if(!el||!s)return;
  if(damageMeterState===s&&damageMeterSequence===s.sequence)return;
  damageMeterState=s;damageMeterSequence=s.sequence;
- el.hidden=s.mode!=='surface'||s.total<=0;
- if(!el.hidden)el.textContent='BODY '+Math.round(s.total*100)+'%';
+ const full=s.mode==='full',damaged=s.total>0,wreck=!!(s.wrecked||s.catastrophic||s.total>=1);
+ el.hidden=s.mode==='off'||!damaged;
+ if(!el.hidden){
+  el.textContent=full&&wreck?'WRECKED':(full?'DAMAGE ':'BODY ')+Math.round(100*s.total)+'%';
+  el.style.color=full&&wreck?'#ff6b55':full&&s.total>=.4?'#ff9e54':'var(--gold)';
+ }
 }
 function syncDamageUI(){
  const d=globalThis.RallyDamagePrototype;if(!d)return;
  updateDamageMeter();
- const requested=d.getMode(),current=d.activeMode('player'),world=!!T?.c?.world,preview=!!T?.demo;
- const label=m=>m==='surface'?'Surface':'Off';
+ const requested=d.getMode(),current=d.activeMode('player'),world=!!T?.c?.world&&!d.eventTimed(T),preview=!!T?.demo;
  for(const id of ['damage-main','damage-pause']){
   const b=V(id);if(!b)continue;
   const queued=id==='damage-pause'&&!world&&!preview&&current!==requested;
-  b.textContent='Damage: '+label(requested)+(queued?' (next run)':'');
-  b.setAttribute('aria-pressed',String(requested==='surface'));
-  b.title=world?'Visual body damage only; changing mode repairs the current car without reloading the world.':'Visual body damage only; change takes effect on the next stage run.';
-  if(id==='damage-pause'&&queued)b.title+=' Current run: '+label(current)+'.';
+  b.textContent='Damage: '+(damageModeNames[requested]||'Surface')+(queued?' (next run)':'');
+  b.removeAttribute('aria-pressed');
+  b.setAttribute('aria-label',b.textContent+'. '+damageModeDescription[requested]+' Select to cycle.');
+  b.title=damageModeDescription[requested]+(world?' Switching repairs the current car, retaining the world.':' Timed-event changes take effect on the next run.');
+  if(queued)b.title+=' Current run: '+damageModeNames[current]+'.';
  }
+}
+const damageModeKey='rallyWorld.damage.v1';
+function loadDamagePreference(){
+ let pref='surface';
+ try{const saved=localStorage.getItem(damageModeKey);if(damageModes.includes(saved))pref=saved;
+ const q=new URLSearchParams(location.search).get('damage');if(damageModes.includes(q))pref=q;}catch{}
+ return pref;
 }
 function installDamageUI(){
  const d=globalThis.RallyDamagePrototype;if(!d)return;
- const key='rallyWorld.damage.v1';
- let pref='surface';
- try{const saved=localStorage.getItem(key);if(saved==='off'||saved==='surface')pref=saved;
- const q=new URLSearchParams(location.search).get('damage');if(q==='off'||q==='surface')pref=q;}catch{}
- d.setMode(pref,!!T?.c?.world);
+ d.setMode(loadDamagePreference(),!!T?.c?.world&&!d.eventTimed(T));
  for(const id of ['damage-main','damage-pause'])V(id).onclick=()=>{
-  const next=d.getMode()==='surface'?'off':'surface',world=!!T?.c?.world;
+  const next=damageModes[(damageModes.indexOf(d.getMode())+1)%damageModes.length],world=!!T?.c?.world&&!d.eventTimed(T);
   d.setMode(next,world);
-  try{localStorage.setItem(key,next)}catch{}
+  try{localStorage.setItem(damageModeKey,next)}catch{}
   syncDamageUI();
  };
  syncDamageUI();
@@ -18127,7 +18686,7 @@ function Hl(){for(let[r,e]of Object.entries({camera:"KeyC",sound:"KeyM",full:"Ke
  let r=await Vs(e=>progress(worldBoot?e*25:Math.round(e*100),worldBoot?"Loading game assets · "+Math.round(e*100)+"%":undefined));
  if(worldBoot){progress(27,"Preparing the graphics engine…");await yieldPaint();}
  else message.textContent="Preparing the cockpit…";
- T=new Sn(r["course.json"]);Et=Hs(V("road"),r);Hl();stageUI();garageUI();WorldMenu.install();Ce();
+ RallyDamagePrototype.setMode(loadDamagePreference());T=new Sn(r["course.json"]);Et=Hs(V("road"),r);Hl();stageUI();garageUI();WorldMenu.install();Ce();
  if(worldBoot&&Et.prewarmWorld){
   T.chaseSettings=cameraTunings.chase;T.interiorSettings=cameraTunings;
   const bootFrame=T.frame(innerWidth/innerHeight,ze);
@@ -18137,4 +18696,4 @@ function Hl(){for(let[r,e]of Object.entries({camera:"KeyC",sound:"KeyM",full:"Ke
   Et.prewarmDamage(T.frame(innerWidth/innerHeight,"chase"));Et.paint(bootFrame);progress(100,"Ready to drive");await yieldPaint();
  }
  if(!worldBoot){progress(96,"Preparing vehicle shaders…");await yieldPaint();Et.prewarmDamage(T.frame(innerWidth/innerHeight,"chase"));}
- se("boot",!1);directStageStart&&(directStageStart=false,bt(),(()=>{try{const u=new URL(location.href);u.searchParams.delete("start");history.replaceState(history.state,"",u.href)}catch{}})()),location.search.includes("qa=1")&&(window.stageTest={run:T,game:Et,get sound(){return ee.scene},action:wt,controls:Zs,get levers(){return Cn},get chase(){return{...cameraTunings.chase,mode:cameraModes.chase}},get cameras(){return Object.fromEntries(Object.keys(cameraTunings).map(view=>[view,{...cameraTunings[view],mode:cameraModes[view]}]))},get replay(){return rallyReplay?{time:rallyReplay.time,duration:rallyReplay.tape.duration,playing:rallyReplay.playing,view:rallyReplay.view,s:rallyReplay.state.d,clock:rallyReplay.state.clock,hitCount:rallyReplay.state.hits,gear:rallyReplay.state.gear,rpm:rallyReplay.state.rev,length:rallyReplay.tape.length}:null},get tape(){return rallyTape?{length:rallyTape.length,duration:rallyTape.duration,playable:rallyTape.playable,bytes:rallyTape.bytes}:null},get data(){return{fp:ze===true,view:cameraName(),auto:Be,brakeAssist,feel,handling:{...handlingSettings},paused:Se,hits:T.hits,yaw:T.yaw,off:T.off,lat:T.lat,recoveries:T.recoveries,gear:T.gear,speed:T.vel,rpm:T.rev,d:T.d,demo:T.demo,live:ee.live,hud:In,joy:!!Oe,error:Et.error(),audio:ee.ctx?.state,node:ee.node?.constructor.name}}}),Tt=performance.now(),Ks(Tt)}installMenuMusic();Gl().catch(r=>{menuMusic.sync(false);console.error(r),V("message").textContent=r.message,se("boot",!0)});})();
+ se("boot",!1);directStageStart&&(directStageStart=false,bt(),(()=>{try{const u=new URL(location.href);u.searchParams.delete("start");history.replaceState(history.state,"",u.href)}catch{}})()),location.search.includes("qa=1")&&(window.stageTest={run:T,game:Et,get sound(){return ee.scene},action:wt,controls:Zs,get levers(){return Cn},get chase(){return{...cameraTunings.chase,mode:cameraModes.chase}},get cameras(){return Object.fromEntries(Object.keys(cameraTunings).map(view=>[view,{...cameraTunings[view],mode:cameraModes[view]}]))},get replay(){return rallyReplay?{time:rallyReplay.time,duration:rallyReplay.tape.duration,playing:rallyReplay.playing,view:rallyReplay.view,s:rallyReplay.state.d,clock:rallyReplay.state.clock,hitCount:rallyReplay.state.hits,gear:rallyReplay.state.gear,rpm:rallyReplay.state.rev,length:rallyReplay.tape.length}:null},get tape(){return rallyTape?{length:rallyTape.length,duration:rallyTape.duration,playable:rallyTape.playable,bytes:rallyTape.bytes,damageMode:rallyTape.damageMode,damageBytes:rallyTape.damageBytes,resultDNF:rallyTape.resultDNF}:null},get data(){return{fp:ze===true,view:cameraName(),auto:Be,brakeAssist,feel,handling:{...handlingSettings},paused:Se,hits:T.hits,damageDNF:!!T.damageDNF,damageMode:RallyDamagePrototype.activeMode(T),yaw:T.yaw,off:T.off,lat:T.lat,recoveries:T.recoveries,gear:T.gear,speed:T.vel,rpm:T.rev,d:T.d,demo:T.demo,live:ee.live,hud:In,joy:!!Oe,error:Et.error(),audio:ee.ctx?.state,node:ee.node?.constructor.name}}}),Tt=performance.now(),Ks(Tt)}installMenuMusic();Gl().catch(r=>{menuMusic.sync(false);console.error(r),V("message").textContent=r.message,se("boot",!0)});})();

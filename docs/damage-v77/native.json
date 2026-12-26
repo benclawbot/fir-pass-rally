@@ -1,0 +1,28 @@
+{
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "linked": true,
+  "scenes": {
+    "chase": {
+      "instances": 14,
+      "changedPixels": 1251,
+      "fraction": 0.015082465277777778,
+      "maxPixelDelta": 143,
+      "glError": 0
+    },
+    "driver": {
+      "instances": 14,
+      "changedPixels": 22420,
+      "fraction": 0.2703028549382716,
+      "maxPixelDelta": 137,
+      "glError": 0
+    },
+    "impact": {
+      "instances": 31,
+      "changedPixels": 1359,
+      "fraction": 0.016384548611111112,
+      "maxPixelDelta": 151,
+      "glError": 0
+    }
+  },
+  "note": "isolated actual GLES particle shader, not game rendering benchmark"
+}

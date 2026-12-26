@@ -1,0 +1,272 @@
+[
+  {
+    "model": "works",
+    "glErrors": 0,
+    "cleanVsV76Exact": true,
+    "nativeCommands": 12867,
+    "wreckTrue": true,
+    "damageTotal": 1,
+    "changedPixels": 36975,
+    "bufferBytes": 3144960,
+    "sidecarWrites": [
+      662
+    ],
+    "firstWarmCommand": 988,
+    "drawsMedian": 39.0,
+    "trianglesMedian": 165447.0,
+    "damageRenderStats": {
+      "active": true,
+      "applied": 20,
+      "updates": 4,
+      "shadowInvalidations": 4,
+      "depthDraws": 20,
+      "damageDraws": 20,
+      "warmRenders": 1,
+      "wreckWarmRenders": 1,
+      "wreckDepthDraws": 19,
+      "wreckDraws": 19,
+      "wreckBufferBytes": 3144960,
+      "wrecked": true,
+      "wreckActive": true,
+      "car": "works",
+      "zones": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "wreckZones": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "maxDisplacementBound": 0.8842
+    }
+  },
+  {
+    "model": "i20",
+    "glErrors": 0,
+    "cleanVsV76Exact": true,
+    "nativeCommands": 12867,
+    "wreckTrue": true,
+    "damageTotal": 1,
+    "changedPixels": 27927,
+    "bufferBytes": 1760256,
+    "sidecarWrites": [
+      662
+    ],
+    "firstWarmCommand": 988,
+    "drawsMedian": 39.0,
+    "trianglesMedian": 90007.0,
+    "damageRenderStats": {
+      "active": true,
+      "applied": 20,
+      "updates": 4,
+      "shadowInvalidations": 4,
+      "depthDraws": 20,
+      "damageDraws": 20,
+      "warmRenders": 1,
+      "wreckWarmRenders": 1,
+      "wreckDepthDraws": 19,
+      "wreckDraws": 19,
+      "wreckBufferBytes": 1760256,
+      "wrecked": true,
+      "wreckActive": true,
+      "car": "i20",
+      "zones": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "wreckZones": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "maxDisplacementBound": 0.5513
+    }
+  },
+  {
+    "model": "gr",
+    "glErrors": 0,
+    "cleanVsV76Exact": true,
+    "nativeCommands": 12867,
+    "wreckTrue": true,
+    "damageTotal": 1,
+    "changedPixels": 34226,
+    "bufferBytes": 5978064,
+    "sidecarWrites": [
+      662
+    ],
+    "firstWarmCommand": 988,
+    "drawsMedian": 39.0,
+    "trianglesMedian": 307179.0,
+    "damageRenderStats": {
+      "active": true,
+      "applied": 20,
+      "updates": 4,
+      "shadowInvalidations": 4,
+      "depthDraws": 20,
+      "damageDraws": 20,
+      "warmRenders": 1,
+      "wreckWarmRenders": 1,
+      "wreckDepthDraws": 19,
+      "wreckDraws": 19,
+      "wreckBufferBytes": 5978064,
+      "wrecked": true,
+      "wreckActive": true,
+      "car": "gr",
+      "zones": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "wreckZones": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "maxDisplacementBound": 0.6819
+    }
+  },
+  {
+    "model": "a3",
+    "glErrors": 0,
+    "cleanVsV76Exact": true,
+    "nativeCommands": 12867,
+    "wreckTrue": true,
+    "damageTotal": 1,
+    "changedPixels": 33289,
+    "bufferBytes": 8314800,
+    "sidecarWrites": [
+      662
+    ],
+    "firstWarmCommand": 988,
+    "drawsMedian": 39.0,
+    "trianglesMedian": 461391.0,
+    "damageRenderStats": {
+      "active": true,
+      "applied": 20,
+      "updates": 4,
+      "shadowInvalidations": 4,
+      "depthDraws": 20,
+      "damageDraws": 20,
+      "warmRenders": 1,
+      "wreckWarmRenders": 1,
+      "wreckDepthDraws": 19,
+      "wreckDraws": 19,
+      "wreckBufferBytes": 8314800,
+      "wrecked": true,
+      "wreckActive": true,
+      "car": "a3",
+      "zones": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "wreckZones": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "maxDisplacementBound": 0.6447
+    }
+  },
+  {
+    "model": "bmw",
+    "glErrors": 0,
+    "cleanVsV76Exact": true,
+    "nativeCommands": 12867,
+    "wreckTrue": true,
+    "damageTotal": 1,
+    "changedPixels": 28237,
+    "bufferBytes": 13518864,
+    "sidecarWrites": [
+      662
+    ],
+    "firstWarmCommand": 988,
+    "drawsMedian": 39.0,
+    "trianglesMedian": 669951.0,
+    "damageRenderStats": {
+      "active": true,
+      "applied": 20,
+      "updates": 4,
+      "shadowInvalidations": 4,
+      "depthDraws": 20,
+      "damageDraws": 20,
+      "warmRenders": 1,
+      "wreckWarmRenders": 1,
+      "wreckDepthDraws": 19,
+      "wreckDraws": 19,
+      "wreckBufferBytes": 13518864,
+      "wrecked": true,
+      "wreckActive": true,
+      "car": "bmw",
+      "zones": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "wreckZones": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "maxDisplacementBound": 0.8326
+    }
+  },
+  {
+    "model": "ferrari",
+    "glErrors": 0,
+    "cleanVsV76Exact": true,
+    "nativeCommands": 12854,
+    "wreckTrue": true,
+    "damageTotal": 1,
+    "changedPixels": 36414,
+    "bufferBytes": 7069440,
+    "sidecarWrites": [
+      649
+    ],
+    "firstWarmCommand": 975,
+    "drawsMedian": 39.0,
+    "trianglesMedian": 379607.0,
+    "damageRenderStats": {
+      "active": true,
+      "applied": 20,
+      "updates": 4,
+      "shadowInvalidations": 4,
+      "depthDraws": 20,
+      "damageDraws": 20,
+      "warmRenders": 1,
+      "wreckWarmRenders": 1,
+      "wreckDepthDraws": 19,
+      "wreckDraws": 19,
+      "wreckBufferBytes": 7069440,
+      "wrecked": true,
+      "wreckActive": true,
+      "car": "ferrari",
+      "zones": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "wreckZones": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "maxDisplacementBound": 0.9624
+    }
+  }
+]

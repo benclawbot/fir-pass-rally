@@ -1,0 +1,578 @@
+{
+  "works": {
+    "supported": true,
+    "schema": 1,
+    "model": "works",
+    "sourceSHA256": "11621cdce8bed3bb5522f788369986ee0fd2618645ae9d2a89a3c8892a8aebc2",
+    "sourceVertices": 65520,
+    "sourceTriangles": 74546,
+    "sidecarSHA256": "f38b7f2bb153dd67a68b788477041493109ab7c867aba3d7437b3192cb27372b",
+    "file": "vehicle-wreck/works-5424eff991ed69e7.bin.gz",
+    "compressedSHA256": "5424eff991ed69e74a2edbcda67371128126df4b2ec75d801e1fe20ba4d8f1a8",
+    "compressedBytes": 275244,
+    "decodedBytes": 387584,
+    "fnv32": 2731433581,
+    "recordsByZone": [
+      10000,
+      8566,
+      2515,
+      3141
+    ],
+    "gpuBytes": 3144960,
+    "gains": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "strategies": [
+      "normalized",
+      "normalized",
+      "normalized",
+      "normalized"
+    ],
+    "zones": [
+      {
+        "maxDisplacement": 0.6142080641495363,
+        "maxLongitudinal": 0.5849787896359142,
+        "maxVertical": 0.24323252052369762,
+        "maxLateral": 0.039979247413556324,
+        "minimumJacobian": 0.23918222142086587,
+        "inverted": 0,
+        "collapse": 0,
+        "minAreaRatio": 0.09692640836845594,
+        "wheelChanged": 0,
+        "newWheelIntrusion": 0,
+        "affected": 9975
+      },
+      {
+        "maxDisplacement": 0.5565896046144048,
+        "maxLongitudinal": 0.54292428357799,
+        "maxVertical": 0.1762749107333598,
+        "maxLateral": 0.020020142216254158,
+        "minimumJacobian": 0.2964175984673839,
+        "inverted": 0,
+        "collapse": 0,
+        "minAreaRatio": 0.15060587109525697,
+        "wheelChanged": 0,
+        "newWheelIntrusion": 0,
+        "affected": 8480
+      },
+      {
+        "maxDisplacement": 0.2489362473439694,
+        "maxLongitudinal": 0.008117923520615253,
+        "maxVertical": 0.03076265755180517,
+        "maxLateral": 0.2468947416608173,
+        "minimumJacobian": 0.25156061520702505,
+        "inverted": 0,
+        "collapse": 0,
+        "minAreaRatio": 0.27409009963326564,
+        "wheelChanged": 0,
+        "newWheelIntrusion": 0,
+        "affected": 2416
+      },
+      {
+        "maxDisplacement": 0.2489362473439694,
+        "maxLongitudinal": 0.008117923520615253,
+        "maxVertical": 0.03076265755180517,
+        "maxLateral": 0.2468947416608173,
+        "minimumJacobian": 0.25156061520702505,
+        "inverted": 0,
+        "collapse": 0,
+        "minAreaRatio": 0.27409009963326564,
+        "wheelChanged": 0,
+        "newWheelIntrusion": 0,
+        "affected": 2943
+      }
+    ],
+    "worstBlends": {
+      "maxDisplacement": 0.6142080641495363,
+      "minimumJacobian": 0.23918222142086587,
+      "inverted": 0,
+      "collapse": 0,
+      "wheelChanged": 0,
+      "newWheelIntrusion": 0,
+      "minAreaRatio": 0.09692640836845594
+    }
+  },
+  "i20": {
+    "supported": true,
+    "schema": 1,
+    "model": "i20",
+    "sourceSHA256": "a7b51481986b500dcd632f30f5d8ec47df94cdced8a3db94be75d495ceefd45d",
+    "sourceVertices": 36672,
+    "sourceTriangles": 37647,
+    "sidecarSHA256": "6db766a9da644b3badfa8da63f1e3ec693dd42248b3bead68ea89666c86ab88e",
+    "file": "vehicle-wreck/i20-bb6321931ad0e7da.bin.gz",
+    "compressedSHA256": "bb6321931ad0e7daf3ce698a2f8c0d34bc586f7783d31fb8bb07d9d5a3c64181",
+    "compressedBytes": 221689,
+    "decodedBytes": 350064,
+    "fnv32": 2229583725,
+    "recordsByZone": [
+      10910,
+      9714,
+      630,
+      623
+    ],
+    "gpuBytes": 1760256,
+    "gains": [
+      1,
+      0.56,
+      1,
+      1
+    ],
+    "strategies": [
+      "safeEnd",
+      "normalized",
+      "normalized",
+      "normalized"
+    ],
+    "zones": [
+      {
+        "maxDisplacement": 0.2812585833307901,
+        "maxLongitudinal": 0.2812585833307901,
+        "maxVertical": 0.1599780266731773,
+        "maxLateral": 0.0,
+        "minimumJacobian": 0.18041208732066852,
+        "inverted": 0,
+        "collapse": 0,
+        "minAreaRatio": 0.17468331151851454,
+        "wheelChanged": 0,
+        "newWheelIntrusion": 0,
+        "affected": 10878
+      },
+      {
+        "maxDisplacement": 0.2719594912833288,
+        "maxLongitudinal": 0.26459547715689563,
+        "maxVertical": 0.09399700918607136,
+        "maxLateral": 0.011108737449262978,
+        "minimumJacobian": 0.4598043650414475,
+        "inverted": 0,
+        "collapse": 0,
+        "minAreaRatio": 0.40557264524545406,
+        "wheelChanged": 0,
+        "newWheelIntrusion": 0,
+        "affected": 9621
+      },
+      {
+        "maxDisplacement": 0.2537616320160072,
+        "maxLongitudinal": 0.0,
+        "maxVertical": 0.02966399121066927,
+        "maxLateral": 0.2520218512527848,
+        "minimumJacobian": 0.28587846056898814,
+        "inverted": 0,
+        "collapse": 0,
+        "minAreaRatio": 0.3022252003060219,
+        "wheelChanged": 0,
+        "newWheelIntrusion": 0,
+        "affected": 603
+      },
+      {
+        "maxDisplacement": 0.2537616320160072,
+        "maxLongitudinal": 0.0,
+        "maxVertical": 0.02966399121066927,
+        "maxLateral": 0.2520218512527848,
+        "minimumJacobian": 0.28587846056898814,
+        "inverted": 0,
+        "collapse": 0,
+        "minAreaRatio": 0.302225200306022,
+        "wheelChanged": 0,
+        "newWheelIntrusion": 0,
+        "affected": 597
+      }
+    ],
+    "worstBlends": {
+      "maxDisplacement": 0.2812585833307901,
+      "minimumJacobian": 0.18041208732066852,
+      "inverted": 0,
+      "collapse": 0,
+      "wheelChanged": 0,
+      "newWheelIntrusion": 0,
+      "minAreaRatio": 0.17468331151851454
+    }
+  },
+  "a3": {
+    "supported": true,
+    "schema": 1,
+    "model": "a3",
+    "sourceSHA256": "264d62db8917824e33ee4fe088727ad5fff81e14bd8aedea465276b896f10124",
+    "sourceVertices": 173225,
+    "sourceTriangles": 225142,
+    "sidecarSHA256": "c70324ce71925f1ee8dd6956e448ce9aba3b2a4c2fd44aebf2337a88505cadc6",
+    "file": "vehicle-wreck/a3-67edd9fedaf999ac.bin.gz",
+    "compressedSHA256": "67edd9fedaf999acf9b85df4d5087518f46b70c5fec96174c7351cac3d14d027",
+    "compressedBytes": 755108,
+    "decodedBytes": 1280704,
+    "fnv32": 1398953334,
+    "recordsByZone": [
+      29862,
+      38794,
+      5975,
+      5411
+    ],
+    "gpuBytes": 8314800,
+    "gains": [
+      1,
+      1,
+      0.64,
+      0.64
+    ],
+    "strategies": [
+      "safeEnd",
+      "safeEnd",
+      "normalized",
+      "normalized"
+    ],
+    "zones": [
+      {
+        "maxDisplacement": 0.37470625934629354,
+        "maxLongitudinal": 0.37470625934629354,
+        "maxVertical": 0.1663258766441847,
+        "maxLateral": 0.0,
+        "minimumJacobian": 0.1800460174351528,
+        "inverted": 0,
+        "collapse": 0,
+        "minAreaRatio": 0.1324409647024752,
+        "wheelChanged": 0,
+        "newWheelIntrusion": 0,
+        "affected": 29525
+      },
+      {
+        "maxDisplacement": 0.3659779656361583,
+        "maxLongitudinal": 0.3659779656361583,
+        "maxVertical": 0.1228675191503647,
+        "maxLateral": 0.0,
+        "minimumJacobian": 0.12640656299884764,
+        "inverted": 0,
+        "collapse": 0,
+        "minAreaRatio": 0.12303817188312069,
+        "wheelChanged": 0,
+        "newWheelIntrusion": 0,
+        "affected": 38492
+      },
+      {
+        "maxDisplacement": 0.17680098214985307,
+        "maxLongitudinal": 0.0,
+        "maxVertical": 0.021057771538438064,
+        "maxLateral": 0.17554246650593586,
+        "minimumJacobian": 0.5072190944327079,
+        "inverted": 0,
+        "collapse": 0,
+        "minAreaRatio": 0.23652255132118077,
+        "wheelChanged": 0,
+        "newWheelIntrusion": 0,
+        "affected": 5729
+      },
+      {
+        "maxDisplacement": 0.17680098214985307,
+        "maxLongitudinal": 0.0,
+        "maxVertical": 0.021057771538438064,
+        "maxLateral": 0.17554246650593586,
+        "minimumJacobian": 0.5072190944327079,
+        "inverted": 0,
+        "collapse": 0,
+        "minAreaRatio": 0.236522551321181,
+        "wheelChanged": 0,
+        "newWheelIntrusion": 0,
+        "affected": 5257
+      }
+    ],
+    "worstBlends": {
+      "maxDisplacement": 0.37470625934629354,
+      "minimumJacobian": 0.12640656299884764,
+      "inverted": 0,
+      "collapse": 0,
+      "wheelChanged": 0,
+      "newWheelIntrusion": 0,
+      "minAreaRatio": 0.12303817188312069
+    }
+  },
+  "gr": {
+    "supported": true,
+    "schema": 1,
+    "model": "gr",
+    "sourceSHA256": "95b898407b889955b0164552a1ed29c61dac9f0f4ac52e9b44f5ff20f9d7aad0",
+    "sourceVertices": 124543,
+    "sourceTriangles": 146734,
+    "sidecarSHA256": "edab8a117defc653306208bee2c3dd79ca13e3dca5a6ac153cf2d621ada95121",
+    "file": "vehicle-wreck/gr-44d629e354986a6e.bin.gz",
+    "compressedSHA256": "44d629e354986a6ecdc11e50feb21d7fd8c480a81de57ab23f105b86de54d776",
+    "compressedBytes": 727234,
+    "decodedBytes": 1144592,
+    "fnv32": 395486032,
+    "recordsByZone": [
+      28676,
+      32789,
+      5045,
+      5025
+    ],
+    "gpuBytes": 5978064,
+    "gains": [
+      1,
+      0.6,
+      1,
+      1
+    ],
+    "strategies": [
+      "safeEnd",
+      "normalized",
+      "normalized",
+      "normalized"
+    ],
+    "zones": [
+      {
+        "maxDisplacement": 0.4118778038880581,
+        "maxLongitudinal": 0.4118778038880581,
+        "maxVertical": 0.17743461409344768,
+        "maxLateral": 0.0,
+        "minimumJacobian": 0.18001925432342603,
+        "inverted": 0,
+        "collapse": 0,
+        "minAreaRatio": 0.14541979534147348,
+        "wheelChanged": 0,
+        "newWheelIntrusion": 0,
+        "affected": 27132
+      },
+      {
+        "maxDisplacement": 0.2940204837476051,
+        "maxLongitudinal": 0.2862636188848537,
+        "maxVertical": 0.11181981872005371,
+        "maxLateral": 0.0119632557145909,
+        "minimumJacobian": 0.46623485603880394,
+        "inverted": 0,
+        "collapse": 0,
+        "minAreaRatio": 0.212208871980642,
+        "wheelChanged": 0,
+        "newWheelIntrusion": 0,
+        "affected": 32472
+      },
+      {
+        "maxDisplacement": 0.2653861788740535,
+        "maxLongitudinal": 0.0,
+        "maxVertical": 0.03405865657521287,
+        "maxLateral": 0.2631916257209998,
+        "minimumJacobian": 0.3574840547381047,
+        "inverted": 0,
+        "collapse": 0,
+        "minAreaRatio": 0.4085708603938985,
+        "wheelChanged": 0,
+        "newWheelIntrusion": 0,
+        "affected": 4943
+      },
+      {
+        "maxDisplacement": 0.26679409453196623,
+        "maxLongitudinal": 0.0,
+        "maxVertical": 0.034180730613116855,
+        "maxLateral": 0.26459547715689563,
+        "minimumJacobian": 0.36006285139324845,
+        "inverted": 0,
+        "collapse": 0,
+        "minAreaRatio": 0.4079209061082023,
+        "wheelChanged": 0,
+        "newWheelIntrusion": 0,
+        "affected": 4923
+      }
+    ],
+    "worstBlends": {
+      "maxDisplacement": 0.4118778038880581,
+      "minimumJacobian": 0.18001925432342603,
+      "inverted": 0,
+      "collapse": 0,
+      "wheelChanged": 0,
+      "newWheelIntrusion": 0,
+      "minAreaRatio": 0.14541979534147348
+    }
+  },
+  "bmw": {
+    "supported": true,
+    "schema": 1,
+    "model": "bmw",
+    "sourceSHA256": "487b9c0fb95ac2529e755ee4892e41d3f2f263d07855c77b621fe7386ae3be94",
+    "sourceVertices": 281643,
+    "sourceTriangles": 334322,
+    "sidecarSHA256": "c3003966db6c265491c43b51fdb8958957bda3609746d86c8f0c5adf49d1acd8",
+    "file": "vehicle-wreck/bmw-4440e18d2958162f.bin.gz",
+    "compressedSHA256": "4440e18d2958162f9f895cbdc019ef88be2a13143fb3bcbb6316baa54995bed1",
+    "compressedBytes": 703346,
+    "decodedBytes": 1734432,
+    "fnv32": 1307155005,
+    "recordsByZone": [
+      75702,
+      28652,
+      2023,
+      2023
+    ],
+    "gpuBytes": 13518864,
+    "gains": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "strategies": [
+      "safeEnd",
+      "longitudinal",
+      "normalized",
+      "normalized"
+    ],
+    "zones": [
+      {
+        "maxDisplacement": 0.32874538407544174,
+        "maxLongitudinal": 0.32874538407544174,
+        "maxVertical": 0.16113773003326518,
+        "maxLateral": 0.0,
+        "minimumJacobian": 0.18013523189208588,
+        "inverted": 0,
+        "collapse": 0,
+        "minAreaRatio": 0.01505471813265832,
+        "wheelChanged": 0,
+        "newWheelIntrusion": 0,
+        "affected": 75554
+      },
+      {
+        "maxDisplacement": 0.5626029702451631,
+        "maxLongitudinal": 0.5595873897518845,
+        "maxVertical": 0.10199285866878262,
+        "maxLateral": 0.0,
+        "minimumJacobian": 0.09999999999743456,
+        "inverted": 0,
+        "collapse": 0,
+        "minAreaRatio": 0.06332427925348678,
+        "wheelChanged": 0,
+        "newWheelIntrusion": 0,
+        "affected": 28479
+      },
+      {
+        "maxDisplacement": 0.2627403760306581,
+        "maxLongitudinal": 0.0,
+        "maxVertical": 0.03076265755180517,
+        "maxLateral": 0.260933256019776,
+        "minimumJacobian": 0.23279442388806476,
+        "inverted": 0,
+        "collapse": 0,
+        "minAreaRatio": 0.26424874959821115,
+        "wheelChanged": 0,
+        "newWheelIntrusion": 0,
+        "affected": 1942
+      },
+      {
+        "maxDisplacement": 0.2627403760306581,
+        "maxLongitudinal": 0.0,
+        "maxVertical": 0.03076265755180517,
+        "maxLateral": 0.260933256019776,
+        "minimumJacobian": 0.23279443873178235,
+        "inverted": 0,
+        "collapse": 0,
+        "minAreaRatio": 0.2642485495637248,
+        "wheelChanged": 0,
+        "newWheelIntrusion": 0,
+        "affected": 1942
+      }
+    ],
+    "worstBlends": {
+      "maxDisplacement": 0.5626029702451631,
+      "minimumJacobian": 0.09999999999743456,
+      "inverted": 0,
+      "collapse": 0,
+      "wheelChanged": 0,
+      "newWheelIntrusion": 0,
+      "minAreaRatio": 0.01505471813265832
+    }
+  },
+  "ferrari": {
+    "supported": true,
+    "schema": 1,
+    "model": "ferrari",
+    "sourceSHA256": "72a1c2bc0a5a28b02a085fbad4c00c533f29dc107403800221281a8eb381cad8",
+    "sourceVertices": 147280,
+    "sourceTriangles": 181740,
+    "sidecarSHA256": "53f42b9c36978c79958a13af4dcdefc0fa09e9638c98b30effc39790b6d12b37",
+    "file": "vehicle-wreck/ferrari-5329a511cb66e163.bin.gz",
+    "compressedSHA256": "5329a511cb66e163afb00262ab69e1b1d13f52335487067b537f48ee27a849ed",
+    "compressedBytes": 211448,
+    "decodedBytes": 405216,
+    "fnv32": 2031301155,
+    "recordsByZone": [
+      11321,
+      11157,
+      1423,
+      1423
+    ],
+    "gpuBytes": 7069440,
+    "gains": [
+      1,
+      1,
+      0.4,
+      0.4
+    ],
+    "strategies": [
+      "safeEnd",
+      "safeEnd",
+      "normalized",
+      "normalized"
+    ],
+    "zones": [
+      {
+        "maxDisplacement": 0.6924039429914243,
+        "maxLongitudinal": 0.6924039429914243,
+        "maxVertical": 0.0024414807580797754,
+        "maxLateral": 0.0,
+        "minimumJacobian": 0.18000002675166904,
+        "inverted": 0,
+        "collapse": 0,
+        "minAreaRatio": 0.15347225164811118,
+        "wheelChanged": 0,
+        "newWheelIntrusion": 0,
+        "affected": 11187
+      },
+      {
+        "maxDisplacement": 0.24500259407330546,
+        "maxLongitudinal": 0.24500259407330546,
+        "maxVertical": 0.09503463850825526,
+        "maxLateral": 0.0,
+        "minimumJacobian": 0.180964951874806,
+        "inverted": 0,
+        "collapse": 0,
+        "minAreaRatio": 0.1515707782993035,
+        "wheelChanged": 0,
+        "newWheelIntrusion": 0,
+        "affected": 11128
+      },
+      {
+        "maxDisplacement": 0.13892712028885684,
+        "maxLongitudinal": 0.0,
+        "maxVertical": 0.011719107638782922,
+        "maxLateral": 0.13843195898312327,
+        "minimumJacobian": 0.7338143545511785,
+        "inverted": 0,
+        "collapse": 0,
+        "minAreaRatio": 0.32129623397836465,
+        "wheelChanged": 0,
+        "newWheelIntrusion": 0,
+        "affected": 1337
+      },
+      {
+        "maxDisplacement": 0.13892712028885684,
+        "maxLongitudinal": 0.0,
+        "maxVertical": 0.011719107638782922,
+        "maxLateral": 0.13843195898312327,
+        "minimumJacobian": 0.7339792117401897,
+        "inverted": 0,
+        "collapse": 0,
+        "minAreaRatio": 0.3161990218094483,
+        "wheelChanged": 0,
+        "newWheelIntrusion": 0,
+        "affected": 1337
+      }
+    ],
+    "worstBlends": {
+      "maxDisplacement": 0.6924039429914243,
+      "minimumJacobian": 0.18000002675166904,
+      "inverted": 0,
+      "collapse": 0,
+      "wheelChanged": 0,
+      "newWheelIntrusion": 0,
+      "minAreaRatio": 0.1515707782993035
+    }
+  }
+}

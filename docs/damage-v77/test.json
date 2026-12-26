@@ -1,0 +1,20 @@
+{
+  "healthyFrames": 3000,
+  "healthyDraws": 0,
+  "smokeCap": 16,
+  "fragmentCap": 20,
+  "peak": 31,
+  "maxBytes": 1728,
+  "cockpit": true,
+  "gates": [
+    "Off",
+    "Surface",
+    "<70%",
+    "no impulse",
+    "weak impact",
+    "rewind",
+    "repair"
+  ],
+  "determinism": true,
+  "persistentAllocation": 2
+}

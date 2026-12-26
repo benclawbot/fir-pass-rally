@@ -1,0 +1,18 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+const s=fs.readFileSync(process.argv[2],'utf8'),a=s.indexOf('/* V77 Full damage setting'),b=s.indexOf('function installGraphicsUI',a);
+assert(a>=0&&b>a);
+const buttons=Object.fromEntries(['damage-main','damage-pause','body-damage'].map(id=>[id,{style:{},setAttribute(k,v){this[k]=v},removeAttribute(k){delete this[k]}}]));
+let mode='surface',active='surface',saved='off',T={demo:false,c:{world:false}};
+const st={mode:'surface',total:0,sequence:0};
+const d={eventTimed:t=>!t.c.world||!!t.c.event,state:()=>st,getMode:()=>mode,activeMode:()=>active,setMode(m,immediate){mode=m;if(immediate){active=m;st.mode=m;st.sequence++;st.total=0;}}};
+const c={T,V:id=>buttons[id],RallyDamagePrototype:d,localStorage:{getItem:()=>saved,setItem(k,v){saved=v}},URLSearchParams,location:{search:''}};
+vm.runInNewContext(s.slice(a,b)+';this.run=installDamageUI;this.sync=syncDamageUI;this.meter=updateDamageMeter;',c);
+c.run();assert.equal(mode,'off');assert.equal(active,'surface');assert.equal(buttons['damage-pause'].textContent,'Damage: Off (next run)');
+buttons['damage-pause'].onclick();assert.equal(mode,'surface');assert.equal(saved,'surface');
+buttons['damage-pause'].onclick();assert.equal(mode,'full');assert.equal(saved,'full');assert.equal(buttons['damage-pause'].textContent,'Damage: Full (next run)');assert.equal(active,'surface');
+T.c.world=true;buttons['damage-pause'].onclick();assert.equal(active,'off');assert.equal(mode,'off');assert.equal(buttons['damage-pause'].textContent,'Damage: Off');
+c.location.search='?damage=full';c.run();assert.equal(active,'full');assert.equal(mode,'full');
+assert.equal(buttons['body-damage'].hidden,true);st.total=.53;st.sequence++;c.meter();assert.equal(buttons['body-damage'].hidden,false);assert.equal(buttons['body-damage'].textContent,'DAMAGE 53%');
+st.total=1;st.catastrophic=true;st.sequence++;c.meter();assert.equal(buttons['body-damage'].textContent,'WRECKED');
+T.c.event=true;buttons['damage-pause'].onclick();assert.equal(active,'full');assert.equal(mode,'off');assert.equal(buttons['damage-pause'].textContent,'Damage: Off (next run)');
+console.log('Full damage UI: tri-state persistence, stage lock, live OW mode, query preference, damage/wreck meter passed');

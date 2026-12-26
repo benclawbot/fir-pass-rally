@@ -1,0 +1,349 @@
+{
+  "healthy": [
+    {
+      "id": "works",
+      "hz": 30,
+      "frames": 180
+    },
+    {
+      "id": "works",
+      "hz": 60,
+      "frames": 360
+    },
+    {
+      "id": "works",
+      "hz": 120,
+      "frames": 720
+    },
+    {
+      "id": "a3",
+      "hz": 30,
+      "frames": 180
+    },
+    {
+      "id": "a3",
+      "hz": 60,
+      "frames": 360
+    },
+    {
+      "id": "a3",
+      "hz": 120,
+      "frames": 720
+    },
+    {
+      "id": "gr",
+      "hz": 30,
+      "frames": 180
+    },
+    {
+      "id": "gr",
+      "hz": 60,
+      "frames": 360
+    },
+    {
+      "id": "gr",
+      "hz": 120,
+      "frames": 720
+    },
+    {
+      "id": "i20",
+      "hz": 30,
+      "frames": 180
+    },
+    {
+      "id": "i20",
+      "hz": 60,
+      "frames": 360
+    },
+    {
+      "id": "i20",
+      "hz": 120,
+      "frames": 720
+    },
+    {
+      "id": "bmw",
+      "hz": 30,
+      "frames": 180
+    },
+    {
+      "id": "bmw",
+      "hz": 60,
+      "frames": 360
+    },
+    {
+      "id": "bmw",
+      "hz": 120,
+      "frames": 720
+    },
+    {
+      "id": "ferrari",
+      "hz": 30,
+      "frames": 180
+    },
+    {
+      "id": "ferrari",
+      "hz": 60,
+      "frames": 360
+    },
+    {
+      "id": "ferrari",
+      "hz": 120,
+      "frames": 720
+    }
+  ],
+  "forces": [
+    {
+      "id": "works",
+      "healthyKmh": 116.4090820873769,
+      "frontDamageKmh": 95.1528123267366,
+      "reverseKmh": -20.02160022377541,
+      "healthyRearCapacity": 5.591142822840113,
+      "damagedRearCapacity": 4.764907198782398,
+      "pullDegrees": -2.5083333333333333,
+      "leftYaw": -0.23825575409331265,
+      "rightYaw": 0.23825575409331265
+    },
+    {
+      "id": "a3",
+      "healthyKmh": 117.08987174320164,
+      "frontDamageKmh": 95.68896274641448,
+      "reverseKmh": -20.197700627325275,
+      "healthyRearCapacity": 5.662823028603712,
+      "damagedRearCapacity": 4.8213256323282545,
+      "pullDegrees": -2.5083333333333333,
+      "leftYaw": -0.2385497236869377,
+      "rightYaw": 0.2385497236869377
+    },
+    {
+      "id": "gr",
+      "healthyKmh": 130.68606297015958,
+      "frontDamageKmh": 104.67134484493971,
+      "reverseKmh": -20.48962352435642,
+      "healthyRearCapacity": 5.770153077151091,
+      "damagedRearCapacity": 4.915120580875257,
+      "pullDegrees": -2.5083333333333333,
+      "leftYaw": -0.23963648724294068,
+      "rightYaw": 0.23963648724294068
+    },
+    {
+      "id": "i20",
+      "healthyKmh": 110.76452687599512,
+      "frontDamageKmh": 92.24368409045006,
+      "reverseKmh": -20.02160022377541,
+      "healthyRearCapacity": 5.587370810498096,
+      "damagedRearCapacity": 4.765390535561807,
+      "pullDegrees": -2.5083333333333333,
+      "leftYaw": -0.2374717555393045,
+      "rightYaw": 0.2374717555393045
+    },
+    {
+      "id": "bmw",
+      "healthyKmh": 117.8906437208507,
+      "frontDamageKmh": 96.27944342088605,
+      "reverseKmh": -20.247484337854694,
+      "healthyRearCapacity": 6.219459526455604,
+      "damagedRearCapacity": 5.2899913502424125,
+      "pullDegrees": -2.5083333333333324,
+      "leftYaw": -0.2369676680936127,
+      "rightYaw": 0.2369676680936127
+    },
+    {
+      "id": "ferrari",
+      "healthyKmh": 161.7734341712945,
+      "frontDamageKmh": 128.3675541052995,
+      "reverseKmh": -20.27340832941899,
+      "healthyRearCapacity": 6.321190659255077,
+      "damagedRearCapacity": 5.376974043572664,
+      "pullDegrees": -2.5083333333333333,
+      "leftYaw": -0.242980166851983,
+      "rightYaw": 0.242980166851983
+    }
+  ],
+  "stage": [
+    {
+      "id": "works",
+      "hz": 30,
+      "closingKmh": 184.03466392187696,
+      "zone": "front",
+      "DNF": true,
+      "surfaceDrives": true,
+      "damageMode": "full",
+      "tapeFrames": 4
+    },
+    {
+      "id": "works",
+      "hz": 60,
+      "closingKmh": 184.03466392187696,
+      "zone": "front",
+      "DNF": true,
+      "surfaceDrives": true,
+      "damageMode": "full",
+      "tapeFrames": 6
+    },
+    {
+      "id": "works",
+      "hz": 120,
+      "closingKmh": 184.03466392187696,
+      "zone": "front",
+      "DNF": true,
+      "surfaceDrives": true,
+      "damageMode": "full",
+      "tapeFrames": 9
+    },
+    {
+      "id": "a3",
+      "hz": 30,
+      "closingKmh": 183.9988054090585,
+      "zone": "front",
+      "DNF": true,
+      "surfaceDrives": true,
+      "damageMode": "full",
+      "tapeFrames": 4
+    },
+    {
+      "id": "a3",
+      "hz": 60,
+      "closingKmh": 183.9988054090585,
+      "zone": "front",
+      "DNF": true,
+      "surfaceDrives": true,
+      "damageMode": "full",
+      "tapeFrames": 6
+    },
+    {
+      "id": "a3",
+      "hz": 120,
+      "closingKmh": 183.9988054090585,
+      "zone": "front",
+      "DNF": true,
+      "surfaceDrives": true,
+      "damageMode": "full",
+      "tapeFrames": 9
+    },
+    {
+      "id": "gr",
+      "hz": 30,
+      "closingKmh": 183.91762363547022,
+      "zone": "front",
+      "DNF": true,
+      "surfaceDrives": true,
+      "damageMode": "full",
+      "tapeFrames": 4
+    },
+    {
+      "id": "gr",
+      "hz": 60,
+      "closingKmh": 183.91762363547022,
+      "zone": "front",
+      "DNF": true,
+      "surfaceDrives": true,
+      "damageMode": "full",
+      "tapeFrames": 6
+    },
+    {
+      "id": "gr",
+      "hz": 120,
+      "closingKmh": 183.91762363547022,
+      "zone": "front",
+      "DNF": true,
+      "surfaceDrives": true,
+      "damageMode": "full",
+      "tapeFrames": 9
+    },
+    {
+      "id": "i20",
+      "hz": 30,
+      "closingKmh": 183.91379236855667,
+      "zone": "front",
+      "DNF": true,
+      "surfaceDrives": true,
+      "damageMode": "full",
+      "tapeFrames": 4
+    },
+    {
+      "id": "i20",
+      "hz": 60,
+      "closingKmh": 183.91379236855667,
+      "zone": "front",
+      "DNF": true,
+      "surfaceDrives": true,
+      "damageMode": "full",
+      "tapeFrames": 6
+    },
+    {
+      "id": "i20",
+      "hz": 120,
+      "closingKmh": 183.91379236855667,
+      "zone": "front",
+      "DNF": true,
+      "surfaceDrives": true,
+      "damageMode": "full",
+      "tapeFrames": 9
+    }
+  ],
+  "world": [
+    {
+      "id": "works",
+      "closingKmh": 189.86895262743272,
+      "delay": 2.999999999999992,
+      "worldIdentity": true,
+      "weatherClockPreserved": true,
+      "damageAfter": 0,
+      "repairSpeed": 0
+    },
+    {
+      "id": "a3",
+      "closingKmh": 189.86304524610546,
+      "delay": 2.999999999999992,
+      "worldIdentity": true,
+      "weatherClockPreserved": true,
+      "damageAfter": 0,
+      "repairSpeed": 0
+    },
+    {
+      "id": "gr",
+      "closingKmh": 189.84964065957683,
+      "delay": 2.999999999999992,
+      "worldIdentity": true,
+      "weatherClockPreserved": true,
+      "damageAfter": 0,
+      "repairSpeed": 0
+    },
+    {
+      "id": "i20",
+      "closingKmh": 189.84896292477404,
+      "delay": 2.999999999999992,
+      "worldIdentity": true,
+      "weatherClockPreserved": true,
+      "damageAfter": 0,
+      "repairSpeed": 0
+    },
+    {
+      "id": "bmw",
+      "closingKmh": 189.96503117516966,
+      "delay": 2.999999999999992,
+      "worldIdentity": true,
+      "weatherClockPreserved": true,
+      "damageAfter": 0,
+      "repairSpeed": 0
+    },
+    {
+      "id": "ferrari",
+      "closingKmh": 189.95804256034734,
+      "delay": 2.999999999999992,
+      "worldIdentity": true,
+      "weatherClockPreserved": true,
+      "damageAfter": 0,
+      "repairSpeed": 0
+    }
+  ],
+  "replay": [],
+  "records": [
+    {
+      "DNF": "no PB",
+      "full": "50",
+      "surface": "40"
+    }
+  ],
+  "notes": []
+}

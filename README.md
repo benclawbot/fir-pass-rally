@@ -4,9 +4,17 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play Rally World](https://fir-pass-rally.benclawbot.chatgpt.site/?v=76)** · Desktop and mobile
+**[Play Rally World](https://fir-pass-rally.benclawbot.chatgpt.site/?v=77)** · Desktop and mobile
 
 Explore a 576 km² open world based on the supplied map's traced road network, or race eight timed WRC-inspired stages from Welsh mud to Swedish snow. Formerly Fir Pass Rally; the original public URL remains valid.
+
+## V77 — Full damage and severe wreck hardware test
+
+- Three selectable damage modes: **Off**, **Surface** (cosmetic), and **Full** (progressive real mechanical effects). Existing physics is identical when healthy, Off or cosmetic; Full damage degrades torque, grip, steering and wheel response. Damage locks for timed events.
+- All six original player vehicles have calibrated catastrophic body packs. A genuine severe collision can visibly shorten and crumple an end panel, buckle the hood/trunk, crush a side and fracture optics. Windshield stress-fracture appearance remains anchored to the interior glass, leaving the road sightline clear.
+- Full-mode wrecks cause DNF with no personal best in WRC; separate completed Full PBs. In free roam a wreck repairs at a checked clear road pose after three seconds of simulation, without reloading the world. Replay remembers persistent damage and restores it on both-way seek.
+- Smoke from damaged engine and bounded, short-lived contact sparks/fragments in Full; no healthy particle draws. All six wreck meshes validated offline; selected model's compressed sidecar is checked/loaded during preparation, never rebuilt at impact. Missing/corrupt sidecars safely retain V76 deformation.
+- **Prototype limitations:** no live soft-body physics, actual detachable bumper/part collision physics, NPC vehicle deformation, or visual wheel loss. Final interleaved software benchmark: +2.06 ms average (+4.38% while fully wrecked with smoke); physical Windows integrated-GPU FPS is still a hardware-test gate. See [V77 QA, performance and known limitations](docs/damage-v77/README.md).
 
 ## V76 — Surface damage hardware test (all six vehicles)
 

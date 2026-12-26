@@ -1,0 +1,26 @@
+[
+  {
+    "id": "fir-pass",
+    "length": 1850,
+    "time": 123.88,
+    "replayTime": 123.875,
+    "frames": 14867,
+    "MB": 3.28,
+    "matchedKeyframes": 60,
+    "replayPoseChecks": 24
+  },
+  {
+    "id": "fafe",
+    "length": 1880,
+    "time": 133.1,
+    "replayTime": 133.1,
+    "frames": 15974,
+    "MB": 3.5,
+    "matchedKeyframes": 64,
+    "replayPoseChecks": 24
+  }
+]
+PASS 2 complete loaded stage replays, 3730 m actual live driving; 124 measured keyframes retained.
+{"jumpHeight":2.795301159951825,"airborneSubsteps":185,"landingCount":1,"recordedLanding":9.359586715698242,"driftLock":1,"recoveryBoundary":0.9999999999999989,"maxTapeMinutes":31.146666666666665}
+PASS actual jump/landing, wheel phase, handbrake, recovery cut, finite cameras, both-way seek, pause/restart, immutable finished state and bounded memory.
+PASS replay audio bridge: existing RPM/gear and actual landing telemetry, no skipped-event sounds, exactly one real landing, silence at pause/finish.

@@ -1,0 +1,51 @@
+{
+  "candidateSha256": "122f0e2e864aec72fe499032b4b10838e0d92037e0c0cdf0ac061462897defc7",
+  "nativeSoftwareRenderer": "EGL GLES3 llvmpipe; actual game draw stream, not hardware FPS",
+  "controlledInput": "Severe actual player state with front,left,right damage; no collision replay asserted here",
+  "rows": [
+    {
+      "view": "behind",
+      "width": 640,
+      "height": 360,
+      "cleanChangedRGBPixels": 0,
+      "damageChangedPixels": 1570,
+      "maxChannelDifference": 138,
+      "bbox": [
+        80,
+        173,
+        463,
+        233
+      ],
+      "physicalCentralPaneChangedPixels": 0,
+      "roadVanishingEllipseChangedPixels": 0,
+      "drawCalls": {
+        "baseline": 354,
+        "final-clean": 354,
+        "final-damaged": 354
+      },
+      "meanRGBDelta": 0.2459910300925926
+    },
+    {
+      "view": "driver",
+      "width": 640,
+      "height": 360,
+      "cleanChangedRGBPixels": 0,
+      "damageChangedPixels": 1306,
+      "maxChannelDifference": 107,
+      "bbox": [
+        16,
+        138,
+        420,
+        214
+      ],
+      "physicalCentralPaneChangedPixels": 0,
+      "roadVanishingEllipseChangedPixels": 0,
+      "drawCalls": {
+        "baseline": 346,
+        "final-clean": 346,
+        "final-damaged": 346
+      },
+      "meanRGBDelta": 0.11638310185185186
+    }
+  ]
+}
