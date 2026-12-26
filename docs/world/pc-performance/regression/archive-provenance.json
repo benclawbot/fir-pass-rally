@@ -1,0 +1,288 @@
+{
+  "rally-0ab6aa231a94adec.js": {
+    "tests": [
+      "tools/test_clearcoat_v42.cjs"
+    ],
+    "status": "recovered",
+    "sha": "0ab6aa231a94adec7a19470a7b0d22e2d1e99d9523cc9894b08633eed5e91e7b",
+    "revision": "68d9b1538a7ed27e9afd113feaa5657c5dc95170"
+  },
+  "rally-0f5ba27f3e1c3a42.js": {
+    "tests": [
+      "tools/test_subaru_v50.cjs"
+    ],
+    "status": "recovered",
+    "sha": "0f5ba27f3e1c3a42b1463a38f29b8680a06596f9217fb3bfce83c9ecd0817d43",
+    "revision": "cf1bc310e7fdfa0c70ed72367cf3221da57b81db"
+  },
+  "rally-15fc0fff4739cec8.js": {
+    "tests": [
+      "tools/test_handbrake_drift.cjs"
+    ],
+    "status": "recovered",
+    "sha": "15fc0fff4739cec85eac944313602df0c86f861ab7a8560ca684c04bcdb32948",
+    "revision": "04d50ce45e02b8744e9ff20d79d49ace9f7e9bbd"
+  },
+  "rally-1b5ae15ad999a857.js": {
+    "tests": [
+      "tools/test_weathering_v52.cjs"
+    ],
+    "status": "recovered",
+    "sha": "1b5ae15ad999a8573a7c2c07f736a53bde349c0c3d8ef01f199d0568f09438c7",
+    "revision": "8688ff6de4625c120cbf7a51d0b9ec48dbe2152e"
+  },
+  "rally-245976ee2bb28cb9.js": {
+    "tests": [
+      "tools/test_handling_options_v39.cjs"
+    ],
+    "status": "recovered",
+    "sha": "245976ee2bb28cb994d272138a5416daaab269c9e9dd2217dc29c9b82f5b05dd",
+    "revision": "d80b30ebba2bdaacb1e0bfda82c477db9a2f13b3"
+  },
+  "rally-27d91ba6ae05c5a3.js": {
+    "tests": [
+      "tools/test_render_quality_v47.cjs"
+    ],
+    "status": "recovered",
+    "sha": "27d91ba6ae05c5a30295aa9384ce6bec34f12b8c035d28795a98520df2eeafa0",
+    "revision": "96e6eca3a68fde487e2c833d5fc5f386f229d12c"
+  },
+  "rally-4027e35a335e515c.js": {
+    "tests": [
+      "tools/test_render_quality_v48.cjs",
+      "tools/test_ground_detail_v48.cjs"
+    ],
+    "status": "recovered",
+    "sha": "4027e35a335e515c6eb5fac5d3155d132953fd8662eea80bc1a7787c5341ab14",
+    "revision": "9379cef50dcce5c5e254c65e5bb917d3d9f81dce"
+  },
+  "rally-49a00bb5b4dfb285.js": {
+    "tests": [
+      "tools/test_sprint_sample_revs_v34.cjs",
+      "tools/verify_sprint_gears.cjs",
+      "tools/verify_200kmh_gearing.cjs"
+    ],
+    "status": "recovered",
+    "sha": "49a00bb5b4dfb285a988f5a478284a99f17029ef21517fef3aa10cc5ab64fadc",
+    "revision": "89115a2fcd5614fa4f997ee347879f42a5434605"
+  },
+  "rally-4a0978772bb3d35e.js": {
+    "tests": [
+      "tools/test_preview_drive_v36.cjs"
+    ],
+    "status": "recovered",
+    "sha": "4a0978772bb3d35eb0e960265c17e9defb3043794b3987957df39c3074644144",
+    "revision": "b6dfa56523b3bba1329b023b1fe27ea80b38dbc9"
+  },
+  "rally-4a7ec2305c17c4cc.js": {
+    "tests": [
+      "tools/test_works_audi_gearing_v35.cjs",
+      "tools/test_spray_v35.cjs",
+      "tools/test_interior_camera_v35.cjs"
+    ],
+    "status": "recovered",
+    "sha": "4a7ec2305c17c4ccfa85bcf2e221aa26a24ad79a727f815bf519264ecfd1343f",
+    "revision": "7871f8cafb899d4c5630b29dcd4e060de924b855"
+  },
+  "rally-51e79347d1ba7ef3.js": {
+    "tests": [
+      "tools/test_cabin_material_v37.cjs"
+    ],
+    "status": "recovered",
+    "sha": "51e79347d1ba7ef3a771be18ce52468687e092587204c50ff93eb120bc856166",
+    "revision": "7c28167042322222ab385e636b31f52102c3f5bc"
+  },
+  "rally-5282734a6d48b7b3.js": {
+    "tests": [
+      "tools/test_clearcoat_v42.cjs",
+      "tools/test_hdr_v43.cjs"
+    ],
+    "status": "recovered",
+    "sha": "5282734a6d48b7b365d1dd1eeb09763e804f7f0afa95090e6d12195ec77a4702",
+    "revision": "3cb4e2289789896da32116045908e4fbf7590583"
+  },
+  "rally-579311c24dc5bbd4.js": {
+    "tests": [
+      "tools/test_roadside_v38.cjs",
+      "tools/test_cabin_material_v37.cjs",
+      "tools/test_braking_balance_v38.cjs"
+    ],
+    "status": "recovered",
+    "sha": "579311c24dc5bbd4be8599dc88ea2b4e3e36e3268b4cda07ce35fed214bb1bd2",
+    "revision": "84195ace076ce53532825ea49dcca115dfa65608"
+  },
+  "rally-5ae5bfbe703d8e7a.js": {
+    "tests": [
+      "tools/test_chase_v32.cjs",
+      "tools/test_chase_adjustment.cjs"
+    ],
+    "status": "recovered",
+    "sha": "5ae5bfbe703d8e7a8a24563a04511b80bee1159ae9894488e245d9e09c5cc982",
+    "revision": "e13336293791ed744842af17a0a81af580c13874"
+  },
+  "rally-61ff0ddbf5ec3ae4.js": {
+    "tests": [
+      "tools/stages/natural-trees/test_natural_trees.cjs",
+      "tools/world/v65/test_regional_architecture.cjs",
+      "tools/world/v65/optics/test_panel_sampling_v65.cjs"
+    ],
+    "status": "recovered",
+    "sha": "61ff0ddbf5ec3ae4dc881bc7e11475cebfd0a5ecc137dcfb88c662793b98bd13",
+    "revision": "9f2704300acdd0604cff90a20c4ca8aba66d4846"
+  },
+  "rally-776500f744e36dfe.js": {
+    "tests": [
+      "tools/test_handbrake_exit_v53.cjs",
+      "tools/test_handbrake_exit_v53.cjs"
+    ],
+    "status": "recovered",
+    "sha": "776500f744e36dfe6ca773cb9bcc75aac57f70d0eb9d24172d6c50d3495b4edf",
+    "revision": "ac888198b4ca10b143c4784e20630b0ad29db1b9"
+  },
+  "rally-7bf11500113edec0.js": {
+    "tests": [
+      "tools/world/test_v63_optics.cjs",
+      "tools/world/test_lighting_v63.cjs"
+    ],
+    "status": "recovered",
+    "sha": "7bf11500113edec046d46562000ab4d60631f7388725f6e7dc25f85adc95e883",
+    "revision": "9eb65471ab5fadfd49bb048268515fa55584eae3"
+  },
+  "rally-86cf3683221bef78.js": {
+    "tests": [
+      "tools/test_handbrake_rotation.cjs"
+    ],
+    "status": "recovered",
+    "sha": "86cf3683221bef786eab7e9f80531acf587cd53349a8807d250ba11b742449ed",
+    "revision": "bcf443bce6f021c989e08443725cdb530f2c78f4"
+  },
+  "rally-8d72e58a4c5e9992.js": {
+    "tests": [
+      "tools/verify_rally_audio.cjs"
+    ],
+    "status": "recovered",
+    "sha": "8d72e58a4c5e9992116cb1dac3d87f2f48313abb1d68cf81fb84205920359a98",
+    "revision": "64bf7ee9260c75d1bfadf45651be0f452cf6bf01"
+  },
+  "rally-8e48b2f09245d6ab.js": {
+    "tests": [
+      "tools/test_aerial_lighting_v49.cjs"
+    ],
+    "status": "recovered",
+    "sha": "8e48b2f09245d6ab949cae0a1b4f8e25c3f1974a6fcca584cef0b41194557aab",
+    "revision": "9a31ce1c4211abe725345d6d75d4bc00e22e92b2"
+  },
+  "rally-9085042139620664.js": {
+    "tests": [
+      "tools/world/test_perf_geo_v64.cjs"
+    ],
+    "status": "recovered",
+    "sha": "9085042139620664137bb5a5152f7fae56cd191c2d3ac38da26480c0ba01473a",
+    "revision": "b3fc49f2b65fba0ad022d4ac608e6135db1bbb56"
+  },
+  "rally-b404ba78f86562c6.js": {
+    "tests": [
+      "tools/test_sprint_sample_revs_v34.cjs"
+    ],
+    "status": "recovered",
+    "sha": "b404ba78f86562c6f37a330621b1381f4304d51f59c2b97e55c455b986c4b9cf",
+    "revision": "b10af6c92961c2056a92bab2c9c4ba24ce5af92d"
+  },
+  "rally-b7b7b197648497c2.js": {
+    "tests": [
+      "tools/test_braking_v33.cjs"
+    ],
+    "status": "recovered",
+    "sha": "b7b7b197648497c2f9dc9889831557fe12c268fd7db6de01901765617744deec",
+    "revision": "7e74272a2ab8669843f471e3ee7a62126ab78c0b"
+  },
+  "rally-baa3e12fcc8efc18.js": {
+    "tests": [
+      "tools/test_interior_camera_v74.cjs"
+    ],
+    "status": "existing-filename-diverges",
+    "sha": "ce71a20c94be9850226c03539b23bf3582ae0c0b02760c2070aa44e04322770e"
+  },
+  "rally-c20beddfcb19bcac.js": {
+    "tests": [
+      "tools/verify_sprint_gears.cjs"
+    ],
+    "status": "recovered",
+    "sha": "c20beddfcb19bcac54fc154f750883d4cf421ad3ac732f08a99d05d6c6ce4073",
+    "revision": "967d10262f1709b07bb232a60f203a4db7c95a44"
+  },
+  "rally-c386468ee3565643.js": {
+    "tests": [
+      "tools/test_braking_v44.cjs",
+      "tools/test_asphalt_feedback_v44.cjs",
+      "tools/test_wiper_v45.cjs",
+      "tools/test_handling_options_v44.cjs"
+    ],
+    "status": "recovered",
+    "sha": "c386468ee3565643530429825ca2614ebde5e8365bace48e704ed54e2916b83b",
+    "revision": "c90ad71746249c06819fb1f56a97c1ff15cbc8c0"
+  },
+  "rally-c3e60fd32b7d1410.js": {
+    "tests": [
+      "tools/test_chase_closeup.cjs",
+      "tools/test_sprint_sample_revs_v34.cjs"
+    ],
+    "status": "recovered",
+    "sha": "c3e60fd32b7d141074989ee4d9a6c8bb9e742dc889d183a299f223d14d9f73f2",
+    "revision": "9eaa784faf46b4fa2b9a2ffefab946c8266742e0"
+  },
+  "rally-c545ca0b9634702b.js": {
+    "tests": [
+      "tools/test_handbrake_drift.cjs"
+    ],
+    "status": "recovered",
+    "sha": "c545ca0b9634702bee5787e2fd6e96801d7f0d57de3de07ca966cb00930ec86c",
+    "revision": "883651bff74d2000e660d054b0bfe7de49a29db7"
+  },
+  "rally-c5ab64738457d6f6.js": {
+    "tests": [
+      "tools/test_handbrake_rotation.cjs"
+    ],
+    "status": "recovered",
+    "sha": "c5ab64738457d6f6369eece869351ca9454dd431ac99eaee1640a38a420db4ae",
+    "revision": "3e425a43ee935fa2099f181890517f85df8b9ed5"
+  },
+  "rally-e3045239a8257695.js": {
+    "tests": [
+      "tools/test_rain_puddles_v41.cjs"
+    ],
+    "status": "recovered",
+    "sha": "e3045239a8257695754d6a6574740016e9d7c4039c655e867f41b3b6e2c90212",
+    "revision": "33b27eada7bf4e047c6b23f6657910c2f674bddc"
+  },
+  "rally-f757b5fb6ad3d8ac.js": {
+    "tests": [
+      "tools/test_brake_pedal_corner_v46.cjs",
+      "tools/test_surface_feedback_v46.cjs",
+      "tools/test_power_turn_v46.cjs",
+      "tools/test_braking_v46.cjs"
+    ],
+    "status": "recovered",
+    "sha": "f757b5fb6ad3d8ac925386688530422e60d0051e4afa243c3ed296d33c7f1f9f",
+    "revision": "548f90e007e097d06c25350795824575e8100bf1"
+  },
+  "rally-fafe891656d2a9de.js": {
+    "tests": [
+      "tools/test_auto_reverse_v34.cjs",
+      "tools/test_sprint_sample_revs_v34.cjs"
+    ],
+    "status": "recovered",
+    "sha": "fafe891656d2a9dea44fbceba4a6c0ec95784e503a0a2065e34ce031f93af9ca",
+    "revision": "aa6b547e2203c7cbc11c2e8f39f6d85004699a0d"
+  },
+  "rally-fc4c4474d0b12e2d.js": {
+    "tests": [
+      "tools/test_handling_v30.cjs",
+      "tools/test_side_barriers.cjs",
+      "tools/test_chase_closeup.cjs"
+    ],
+    "status": "recovered",
+    "sha": "fc4c4474d0b12e2dba02188fefa5fc9697731cb783febd7d3befe2e2179bccf1",
+    "revision": "e5e3fe47ece8d09fd294ca85288b668b6f4ba935"
+  }
+}

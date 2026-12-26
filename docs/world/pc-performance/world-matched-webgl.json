@@ -1,0 +1,43 @@
+[
+  {
+    "mode": "world-roof",
+    "size": [
+      512,
+      288
+    ],
+    "changedPixels": 0,
+    "maxChannelDiff": 0,
+    "meanAbsDiff": 0.0,
+    "frames": [
+      "world-roof-before.png",
+      "world-roof-after.png"
+    ],
+    "renderer": "Chromium ANGLE SwiftShader",
+    "initialAndSteadyLogicalAndDriverCalls": [
+      [
+        {
+          "native": 152,
+          "batches": 0,
+          "logical": 152
+        },
+        {
+          "native": 91,
+          "batches": 0,
+          "logical": 91
+        }
+      ],
+      [
+        {
+          "native": 152,
+          "batches": 0,
+          "logical": 152
+        },
+        {
+          "native": 91,
+          "batches": 0,
+          "logical": 91
+        }
+      ]
+    ]
+  }
+]

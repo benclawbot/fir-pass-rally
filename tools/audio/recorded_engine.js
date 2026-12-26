@@ -7,14 +7,14 @@ class RallyRecordedEngine {
   this.events=[];this.voices=new Set();this.bangIndex=0;this.flutterIndex=0;this.boost=0;
   this.prevGear=null;this.prevPedal=0;this.downshift=false;this.lastEvent=-10;this.lastTick=null;this.armed=false;
   this.bus=ctx.createGain();this.bus.gain.value=1;
-  if(ctx.createDynamicsCompressor){const comp=ctx.createDynamicsCompressor();comp.threshold.value=-8;comp.knee.value=9;
+  if(ctx.createDynamicsCompressor){const comp=this.compressor=ctx.createDynamicsCompressor();comp.threshold.value=-8;comp.knee.value=9;
    comp.ratio.value=3;comp.attack.value=.005;comp.release.value=.085;this.bus.connect(comp);comp.connect(out);}
   else this.bus.connect(out);
   const records=(this.definition?.tracks||[]).filter(t=>t.asset);
   this.loading=Promise.allSettled(records.map(async t=>{
     const response=await fetch('assets/recorded-engine/'+t.asset);
     if(!response.ok)throw Error('Could not load '+t.name);
-    const b=await ctx.decodeAudioData(await response.arrayBuffer());if(ctx.state==='closed')return;
+    const b=await ctx.decodeAudioData(await response.arrayBuffer());if(ctx.state==='closed'||this.disposed)return;
     const entry={...t,buffer:b};
     if(t.loop){
      const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=b;s.loop=true;g.gain.value=0;
@@ -27,8 +27,14 @@ class RallyRecordedEngine {
     this.tracks.set(t.name,entry);
    })).then(result=>{
     this.failed=result.filter(r=>r.status==='rejected').length;
-    if(ctx.state!=='closed'){this.ready=true;onReady();}return this;
+    if(ctx.state!=='closed'&&!this.disposed){this.ready=true;onReady();}return this;
    });
+ }
+ dispose(){
+  this.disposed=true;this.ready=false;
+  for(const t of this.tracks.values()){if(t.source){try{t.source.stop();t.source.disconnect()}catch{}}}
+  for(const v of this.voices){try{v.s.stop()}catch{}}
+  this.tracks.clear();this.bus.disconnect();this.compressor?.disconnect();
  }
  get(kind){return Array.from(this.tracks.values()).filter(t=>t.kind===kind);}
  clamp(v,a=0,b=1){return Math.min(b,Math.max(a,v));}

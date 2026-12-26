@@ -1,0 +1,14 @@
+Baking 12 lakes (desktop), seed 61
+0 981 2141 ms -> 7.5 ms 327910 bytes verified exact
+1 1609 3463 ms -> 11.9 ms 507136 bytes verified exact
+2 1760 3876 ms -> 20.8 ms 566754 bytes verified exact
+3 2074 4675 ms -> 6.2 ms 677858 bytes verified exact
+4 1835 4940 ms -> 8.5 ms 577567 bytes verified exact
+5 2061 4508 ms -> 7.3 ms 643201 bytes verified exact
+6 1081 2489 ms -> 9.0 ms 359145 bytes verified exact
+7 1245 2729 ms -> 5.7 ms 417171 bytes verified exact
+8 1157 2519 ms -> 3.4 ms 364478 bytes verified exact
+9 880 2115 ms -> 2.7 ms 312886 bytes verified exact
+10 1131 2934 ms -> 3.5 ms 373015 bytes verified exact
+11 830 2315 ms -> 2.0 ms 242803 bytes verified exact
+{"generator":"WorldLake.build","seed":61,"lakes":12,"buildMs":38704.16778599999,"decodeMs":88.44153400001142,"rawGPUBytes":35752272,"packedBytes":5369924,"metaBytes":5987,"node":"v24.24.0","platform":"linux","arch":"x64","cpus":"AMD EPYC 9V45 96-Core Processor"}

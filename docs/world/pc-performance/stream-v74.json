@@ -1,0 +1,188 @@
+{
+  "file": "V74 prior released runtime",
+  "boot": 38790.009652,
+  "initial": {
+    "tiles": 293,
+    "pending": 0,
+    "bytes": 61029288
+  },
+  "all": {
+    "count": 3000,
+    "median": 0.012778999996953644,
+    "p95": 9.539023000004818,
+    "p99": 169.238820999999,
+    "max": 278.81704300000274,
+    "over4": 175,
+    "over12": 146,
+    "over16": 123
+  },
+  "work": {
+    "count": 199,
+    "median": 2.5969530000002123,
+    "p95": 75.60769900000014,
+    "p99": 185.7716580000124,
+    "max": 193.24985000000743,
+    "over4": 85,
+    "over12": 60,
+    "over16": 37
+  },
+  "final": {
+    "tiles": 322,
+    "pending": 0,
+    "bytes": 49896236
+  },
+  "uploads": 1244,
+  "dataBytes": 90918100,
+  "worst": [
+    {
+      "i": 2464,
+      "dt": 278.81704300000274,
+      "uploads": 0,
+      "stats": {
+        "tiles": 315,
+        "quads": 210016,
+        "bytes": 49633072,
+        "draws": 0,
+        "drawRange": 2100,
+        "residentRange": 2470,
+        "uploadedThisFrame": true,
+        "pending": 11
+      }
+    },
+    {
+      "i": 2463,
+      "dt": 255.5219209999923,
+      "uploads": 0,
+      "stats": {
+        "tiles": 315,
+        "quads": 210016,
+        "bytes": 49633072,
+        "draws": 0,
+        "drawRange": 2100,
+        "residentRange": 2470,
+        "uploadedThisFrame": true,
+        "pending": 12
+      }
+    },
+    {
+      "i": 949,
+      "dt": 240.96589700000186,
+      "uploads": 0,
+      "stats": {
+        "tiles": 312,
+        "quads": 254930,
+        "bytes": 59698744,
+        "draws": 0,
+        "drawRange": 2100,
+        "residentRange": 2470,
+        "uploadedThisFrame": true,
+        "pending": 13
+      }
+    },
+    {
+      "i": 1523,
+      "dt": 237.1049420000054,
+      "uploads": 0,
+      "stats": {
+        "tiles": 314,
+        "quads": 242898,
+        "bytes": 56879376,
+        "draws": 0,
+        "drawRange": 2100,
+        "residentRange": 2470,
+        "uploadedThisFrame": true,
+        "pending": 9
+      }
+    },
+    {
+      "i": 2172,
+      "dt": 217.1339769999904,
+      "uploads": 0,
+      "stats": {
+        "tiles": 313,
+        "quads": 201253,
+        "bytes": 47785132,
+        "draws": 0,
+        "drawRange": 2100,
+        "residentRange": 2470,
+        "uploadedThisFrame": true,
+        "pending": 13
+      }
+    },
+    {
+      "i": 1360,
+      "dt": 207.8189260000072,
+      "uploads": 0,
+      "stats": {
+        "tiles": 313,
+        "quads": 240868,
+        "bytes": 56337688,
+        "draws": 0,
+        "drawRange": 2100,
+        "residentRange": 2470,
+        "uploadedThisFrame": true,
+        "pending": 11
+      }
+    },
+    {
+      "i": 1912,
+      "dt": 204.75529099999403,
+      "uploads": 0,
+      "stats": {
+        "tiles": 317,
+        "quads": 223898,
+        "bytes": 52331376,
+        "draws": 0,
+        "drawRange": 2100,
+        "residentRange": 2470,
+        "uploadedThisFrame": true,
+        "pending": 6
+      }
+    },
+    {
+      "i": 2852,
+      "dt": 203.11903200000233,
+      "uploads": 0,
+      "stats": {
+        "tiles": 317,
+        "quads": 206636,
+        "bytes": 48757088,
+        "draws": 0,
+        "drawRange": 2100,
+        "residentRange": 2470,
+        "uploadedThisFrame": true,
+        "pending": 12
+      }
+    },
+    {
+      "i": 1260,
+      "dt": 198.6587109999964,
+      "uploads": 0,
+      "stats": {
+        "tiles": 316,
+        "quads": 260621,
+        "bytes": 60872524,
+        "draws": 0,
+        "drawRange": 2100,
+        "residentRange": 2470,
+        "uploadedThisFrame": true,
+        "pending": 3
+      }
+    },
+    {
+      "i": 2465,
+      "dt": 195.3088279999938,
+      "uploads": 0,
+      "stats": {
+        "tiles": 315,
+        "quads": 210016,
+        "bytes": 49633072,
+        "draws": 0,
+        "drawRange": 2100,
+        "residentRange": 2470,
+        "uploadedThisFrame": true,
+        "pending": 10
+      }
+    }
+  ]
+}

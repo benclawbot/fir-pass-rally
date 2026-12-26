@@ -1,0 +1,75 @@
+{
+  "checks": "Sync makeMesh vs incremental worker GPU upload under intervening VAO rebind; identical buffer bytes, VAO formats, bounds, both index widths, 0 bytes retained on forced cancellation at every yield.",
+  "results": [
+    {
+      "quads": 1,
+      "vertices": 4,
+      "indexType": 5123,
+      "bytes": 220,
+      "yields": 4,
+      "alloc": 2,
+      "sub": 2,
+      "max": 208,
+      "sha256": [
+        "696ad8dec51242293e41a86c0806b770126a91dd511b6d2e5c972a265dfb0f68",
+        "4a16b824acb5d55f3f9fcaca42323d856db13089fdde0166ae1699c89a2710b0"
+      ]
+    },
+    {
+      "quads": 1500,
+      "vertices": 6000,
+      "indexType": 5123,
+      "bytes": 330000,
+      "yields": 4,
+      "alloc": 2,
+      "sub": 2,
+      "max": 312000,
+      "sha256": [
+        "93c365f39b62c4bb77d2e641cb567b4759036337adc8613af101169db57a6726",
+        "dd7cdf7be60d28f72001bdbd9b263ec7e4a2a3357d99e0dfa6b969ca1e1d1689"
+      ]
+    },
+    {
+      "quads": 16384,
+      "vertices": 65536,
+      "indexType": 5123,
+      "bytes": 3604480,
+      "yields": 10,
+      "alloc": 2,
+      "sub": 8,
+      "max": 524288,
+      "sha256": [
+        "c8bc412d99c81da98229720141a3c6ac2ab4e7b3a6ab440e95526eeea5ddf370",
+        "3a7272d10ed6ba7d6c5f561205bab8a565a3d2f815af0514a7e86d22d6394d68"
+      ]
+    },
+    {
+      "quads": 16385,
+      "vertices": 65540,
+      "indexType": 5125,
+      "bytes": 3801320,
+      "yields": 10,
+      "alloc": 2,
+      "sub": 8,
+      "max": 524288,
+      "sha256": [
+        "de6e8b425b9474616e0636eb13a390ccfd9b0a2ecfba507ae209806a5b6ef4c6",
+        "25db0a86900ba7369af975c8f6fe9b36c3060d6fa30d92c734037bca2eb45bfe"
+      ]
+    },
+    {
+      "quads": 18000,
+      "vertices": 72000,
+      "indexType": 5125,
+      "bytes": 4176000,
+      "yields": 11,
+      "alloc": 2,
+      "sub": 9,
+      "max": 524288,
+      "sha256": [
+        "a7db879bae7fec4e0261c7212ab01e42a25034a1912524a240d281f9ab49cb7f",
+        "f8a04a490ec6fa345b16b242cc71342aa23b6fb9bb4bf9b63f74680aaf7b8dc3"
+      ]
+    }
+  ]
+}

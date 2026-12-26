@@ -1,0 +1,287 @@
+{
+  "sha": "0619dd5b60e7855fd340b6243dc407213a45567c933d9ac8b95fa0a4496cef61",
+  "profile": "Iris Xe / Auto settings; native host V8 context (no instrumented-global proxy); actual source prepare/draw/foliage/contact, WebGL calls stubbed, no GPU/raster FPS. One moving camera main pass; excludes reflections/other forward passes/vehicle/full physics.",
+  "route": "World edge 310; start at 180m; 1.62m/step, position reverses after 1100m; 1942.38m cumulative",
+  "cameraReversal": true,
+  "bootMs": 6918.6563129999995,
+  "wallMs": 29472.329285,
+  "frameCount": 1200,
+  "sprint": true,
+  "counts": {
+    "initial": 293,
+    "final": 315
+  },
+  "requiredMs": [
+    [
+      0,
+      8,
+      644.0554900000006,
+      2292.0343980000007
+    ],
+    [
+      88,
+      1,
+      348.15698300000076,
+      354.00683000000026
+    ],
+    [
+      117,
+      1,
+      365.8581520000007,
+      369.57871499999965
+    ],
+    [
+      263,
+      1,
+      68.27997200000027,
+      78.71575200000007
+    ],
+    [
+      269,
+      1,
+      23.267407999999705,
+      36.53787200000079
+    ],
+    [
+      280,
+      1,
+      268.6753860000026,
+      274.78592800000115
+    ],
+    [
+      359,
+      1,
+      11.1438530000014,
+      14.52455099999861
+    ],
+    [
+      488,
+      1,
+      20.53844200000094,
+      24.017689000000246
+    ],
+    [
+      518,
+      1,
+      53.995748999997886,
+      63.95422700000199
+    ],
+    [
+      641,
+      1,
+      41.73386699999901,
+      48.50491899999906
+    ],
+    [
+      650,
+      1,
+      13.886907000000065,
+      17.64165200000207
+    ],
+    [
+      651,
+      1,
+      9.600006000000576,
+      13.183462000000873
+    ]
+  ],
+  "visibleHoleSamples": 0,
+  "sampledEvery": 5,
+  "missingDrawFrames": 0,
+  "missingNearUnderCar": 0,
+  "gapMax": 0,
+  "stats": {
+    "slices": 538,
+    "commits": 484,
+    "steps": 1952,
+    "maxSliceMs": 18.795780000000377,
+    "maxStepMs": 4.286389999999301,
+    "stage": "commit",
+    "deferredEvictions": 0,
+    "lastSliceMs": 0.22667399999772897
+  },
+  "summary": {
+    "total": {
+      "count": 1200,
+      "median": 5.823387000000366,
+      "p95": 25.132612000001245,
+      "p99": 176.61195099999895,
+      "max": 2316.933236,
+      "over4": 1029,
+      "over12": 206,
+      "over16": 119
+    },
+    "prepare": {
+      "count": 1200,
+      "median": 0.18825500000093598,
+      "p95": 1.1329459999979008,
+      "p99": 6.041247000001022,
+      "max": 101.44694100000197,
+      "over4": 19,
+      "over12": 5,
+      "over16": 3
+    },
+    "objects": {
+      "count": 1200,
+      "median": 0.40699600000152714,
+      "p95": 2.4795630000007804,
+      "p99": 16.153557000005094,
+      "max": 59.803635999996914,
+      "over4": 37,
+      "over12": 18,
+      "over16": 11
+    },
+    "foliage": {
+      "count": 1200,
+      "median": 4.833709000000454,
+      "p95": 23.493682000000263,
+      "p99": 148.53944900000351,
+      "max": 2292.0343980000007,
+      "over4": 831,
+      "over12": 164,
+      "over16": 95
+    },
+    "contacts": {
+      "count": 1200,
+      "median": 0.07735699999830103,
+      "p95": 0.47359100000176113,
+      "p99": 4.044214000001375,
+      "max": 13.531786999999895,
+      "over4": 12,
+      "over12": 1,
+      "over16": 0
+    }
+  },
+  "slowest": [
+    {
+      "frame": 0,
+      "d": 180,
+      "parts": {
+        "total": 2316.93,
+        "prepare": 0.01,
+        "objects": 14.05,
+        "foliage": 2292.03,
+        "contacts": 10.84
+      },
+      "slices": "idle",
+      "foliage": 8
+    },
+    {
+      "frame": 117,
+      "d": 369.54,
+      "parts": {
+        "total": 370.09,
+        "prepare": 0.14,
+        "objects": 0.26,
+        "foliage": 369.58,
+        "contacts": 0.12
+      },
+      "slices": "commit",
+      "foliage": 10
+    },
+    {
+      "frame": 88,
+      "d": 322.56,
+      "parts": {
+        "total": 354.48,
+        "prepare": 0.1,
+        "objects": 0.21,
+        "foliage": 354.01,
+        "contacts": 0.16
+      },
+      "slices": "commit",
+      "foliage": 9
+    },
+    {
+      "frame": 918,
+      "d": 892.8399999999999,
+      "parts": {
+        "total": 353.64,
+        "prepare": 101.45,
+        "objects": 34.61,
+        "foliage": 217.29,
+        "contacts": 0.29
+      },
+      "slices": "commit",
+      "foliage": 19
+    },
+    {
+      "frame": 280,
+      "d": 633.6,
+      "parts": {
+        "total": 275.3,
+        "prepare": 0.15,
+        "objects": 0.27,
+        "foliage": 274.79,
+        "contacts": 0.09
+      },
+      "slices": "commit",
+      "foliage": 13
+    },
+    {
+      "frame": 915,
+      "d": 897.6999999999998,
+      "parts": {
+        "total": 241.33,
+        "prepare": 5.2,
+        "objects": 16.78,
+        "foliage": 216.23,
+        "contacts": 3.12
+      },
+      "slices": "feature placement",
+      "foliage": 19
+    },
+    {
+      "frame": 1038,
+      "d": 698.4399999999998,
+      "parts": {
+        "total": 219.12,
+        "prepare": 16.52,
+        "objects": 11.18,
+        "foliage": 180.78,
+        "contacts": 10.64
+      },
+      "slices": "commit",
+      "foliage": 19
+    },
+    {
+      "frame": 1039,
+      "d": 696.8199999999999,
+      "parts": {
+        "total": 214.56,
+        "prepare": 2.53,
+        "objects": 59.8,
+        "foliage": 148.54,
+        "contacts": 3.69
+      },
+      "slices": "commit",
+      "foliage": 19
+    },
+    {
+      "frame": 914,
+      "d": 899.3199999999999,
+      "parts": {
+        "total": 193.95,
+        "prepare": 1.55,
+        "objects": 1.61,
+        "foliage": 180.18,
+        "contacts": 10.61
+      },
+      "slices": "commit",
+      "foliage": 19
+    },
+    {
+      "frame": 917,
+      "d": 894.4599999999998,
+      "parts": {
+        "total": 181.47,
+        "prepare": 32.98,
+        "objects": 12.57,
+        "foliage": 135.63,
+        "contacts": 0.3
+      },
+      "slices": "commit",
+      "foliage": 19
+    }
+  ]
+}

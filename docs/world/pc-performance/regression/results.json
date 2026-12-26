@@ -1,0 +1,353 @@
+{
+  "verify_stage_loader": {
+    "code": 1,
+    "seconds": 0.672,
+    "command": "node tools/verify_stage_loader.cjs",
+    "log": "logs/verify_stage_loader.log",
+    "highlights": [
+      "ReferenceError: lowTextureEntryV69 is not defined"
+    ]
+  },
+  "test_stage_entry": {
+    "code": 1,
+    "seconds": 2.526,
+    "command": "node tools/test_stage_entry.cjs",
+    "log": "logs/test_stage_entry.log",
+    "highlights": [
+      "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    ]
+  },
+  "test_stage_entry-direct-stage": {
+    "code": 0,
+    "seconds": 47.298,
+    "command": "node tools/test_stage_entry.cjs --direct-stage",
+    "log": "logs/test_stage_entry-direct-stage.log",
+    "highlights": [
+      "PASS direct boot, keyboard one-action launch, non-activating preview, same-stage restart: vargasen",
+      "PASS direct boot, keyboard one-action launch, non-activating preview, same-stage restart: panzerplatte",
+      "PASS direct boot, keyboard one-action launch, non-activating preview, same-stage restart: sweet-lamb",
+      "PASS one controller A press, D-pad preview only fir-pass",
+      "PASS one controller A press, D-pad preview only fafe"
+    ]
+  },
+  "test_stage_entry-gamepad": {
+    "code": 1,
+    "seconds": 2.077,
+    "command": "node tools/test_stage_entry.cjs --gamepad",
+    "log": "logs/test_stage_entry-gamepad.log",
+    "highlights": [
+      "AssertionError [ERR_ASSERTION]: Expected gamepad focus: mode"
+    ]
+  },
+  "test_stage_entry-replay-quick": {
+    "code": 1,
+    "seconds": 2.085,
+    "command": "node tools/test_stage_entry.cjs --replay-quick",
+    "log": "logs/test_stage_entry-replay-quick.log",
+    "highlights": [
+      "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    ]
+  },
+  "test_stage_tour": {
+    "code": 0,
+    "seconds": 4.701,
+    "command": "node tools/test_stage_tour.cjs",
+    "log": "logs/test_stage_tour.log",
+    "highlights": [
+      "    \"id\": \"fir-pass\","
+    ]
+  },
+  "test_full_geometry_drive": {
+    "code": 0,
+    "seconds": 14.651,
+    "command": "node tools/test_full_geometry_drive.cjs",
+    "log": "logs/test_full_geometry_drive.log",
+    "highlights": [
+      "    \"id\": \"fir-pass\",",
+      "PASS all 8 stages, 15940 m of uninterrupted ordinary driving with loaded geometry, zero wall hits, no recoveries."
+    ]
+  },
+  "test_player_replay": {
+    "code": 0,
+    "seconds": 17.824,
+    "command": "node tools/test_player_replay.cjs",
+    "log": "logs/test_player_replay.log",
+    "highlights": [
+      "    \"id\": \"fir-pass\",",
+      "PASS 8 complete loaded stage replays, 15940 m actual live driving; 587 measured keyframes retained.",
+      "PASS actual jump/landing, wheel phase, handbrake, recovery cut, finite cameras, both-way seek, pause/restart, immutable finished state and bounded memory.",
+      "PASS replay audio bridge: existing RPM/gear and actual landing telemetry, no skipped-event sounds, exactly one real landing, silence at pause/finish."
+    ]
+  },
+  "test_turn_signs": {
+    "code": 0,
+    "seconds": 0.999,
+    "command": "node tools/test_turn_signs.cjs",
+    "log": "logs/test_turn_signs.log",
+    "highlights": [
+      "PASS: 12/12 turn boards across eight stage assets; no other paint or geometry changed."
+    ]
+  },
+  "test_side_barriers": {
+    "code": 0,
+    "seconds": 11.391,
+    "command": "node tools/test_side_barriers.cjs",
+    "log": "logs/test_side_barriers.log",
+    "highlights": [
+      "\u2502 1       \u2502 'fir-pass'         \u2502 'gr'    \u2502 'fir-fence/post' \u2502 62.5    \u2502 -5.16 \u2502 -2.251    \u2502 1    \u2502 'fir-fence/post' \u2502 1.3   \u2502",
+      "\u2502 2       \u2502 'fir-pass'         \u2502 'i20'   \u2502 'fir-fence/post' \u2502 62.5    \u2502 -5.16 \u2502 -2.057    \u2502 1    \u2502 'fir-fence/post' \u2502 1.3   \u2502",
+      "\u2502 3       \u2502 'fir-pass'         \u2502 'a3'    \u2502 'fir-fence/post' \u2502 62.5    \u2502 -5.16 \u2502 -2.235    \u2502 1    \u2502 'fir-fence/post' \u2502 1.3   \u2502",
+      "  'fir-pass': { 'fir-fence/post': 3675, marker: 577, trunk: 7560 },",
+      "PASS: 4 chassis \u00d7 8 stage-specific impacts, known V29 concrete pass-through, 20/30/60/120 Hz, 200 km/h through a lost 200 ms frame, actual hinkelsteins, wall scrapes, pressure/reverse, openings/unfenced verges, high clear / low blocked airborne cases, 4516 unobstructed centreline drives."
+    ]
+  },
+  "test_roadside_v38": {
+    "code": 1,
+    "seconds": 6.704,
+    "command": "node tools/test_roadside_v38.cjs",
+    "log": "logs/test_roadside_v38.log",
+    "highlights": [
+      "Error: ENOENT: no such file or directory, open 'dist/assets/stage-tour/fafe-6882c63a6800fc.bin.gz'",
+      "  code: 'ENOENT',"
+    ]
+  },
+  "verify_200kmh_gearing": {
+    "code": 0,
+    "seconds": 1.575,
+    "command": "node tools/verify_200kmh_gearing.cjs",
+    "log": "logs/verify_200kmh_gearing.log",
+    "highlights": [
+      "Actual production long straight: 200 km/h cap, short lower gears, high-rev downshifts, manual overrev/lock/reverse/no hunting passed."
+    ]
+  },
+  "test_works_audi_gearing_v35": {
+    "code": 1,
+    "seconds": 0.065,
+    "command": "node tools/test_works_audi_gearing_v35.cjs",
+    "log": "logs/test_works_audi_gearing_v35.log",
+    "highlights": [
+      "  throw new AssertionError(obj);",
+      "AssertionError [ERR_ASSERTION]: Distinct car recordings and audio playback must remain unchanged."
+    ]
+  },
+  "test_sprint_sample_revs_v34": {
+    "code": 1,
+    "seconds": 0.064,
+    "command": "node tools/test_sprint_sample_revs_v34.cjs",
+    "log": "logs/test_sprint_sample_revs_v34.log",
+    "highlights": [
+      "    \"    this.failed=result.filter(r=>r.status==='rejected').length;\\n\" +",
+      "    \"      const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=9500;f.Q.value=.65;\\n\" +",
+      "    \"    this.failed=result.filter(r=>r.status==='rejected').length;\\n\" +",
+      "    \"      const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=9500;f.Q.value=.65;\\n\" +",
+      "    \"    this.failed=result.filter(r=>r.status==='rejected').length;\\n\" +"
+    ]
+  },
+  "test_auto_reverse_v34": {
+    "code": 0,
+    "seconds": 3.55,
+    "command": "node tools/test_auto_reverse_v34.cjs",
+    "log": "logs/test_auto_reverse_v34.log",
+    "highlights": [
+      "        \"stage\": \"fir-pass\",",
+      "        \"stage\": \"fir-pass\",",
+      "        \"stage\": \"fir-pass\",",
+      "        \"stage\": \"fir-pass\",",
+      "PASS 4 chassis \u00d7 2 brake assists \u00d7 5 real surface stations; full/partial auto brake-to-R with steering, moving-stop direction safety, manual reverse, blips/redline, brake reapplication, airborne guard and 30/60/120Hz."
+    ]
+  },
+  "test_launch_recorded": {
+    "code": 0,
+    "seconds": 0.921,
+    "command": "node tools/test_launch_recorded.cjs",
+    "log": "logs/test_launch_recorded.log",
+    "highlights": [
+      "PASS 48 actual stationary launch tests with decoded profile PCM, real RPM/sample routing, full/partial trigger, brake-first auto-reverse regression, repeated throttle lift, intentional reverse, rolling braking and launch release."
+    ]
+  },
+  "test_handbrake_rotation": {
+    "code": 1,
+    "seconds": 0.115,
+    "command": "node tools/test_handbrake_rotation.cjs",
+    "log": "logs/test_handbrake_rotation.log",
+    "highlights": [
+      "Error: ENOENT: no such file or directory, open 'dist/assets/stage-tour/ouninpohja-4cee7e26c815a4.bin.gz'",
+      "  code: 'ENOENT',"
+    ]
+  },
+  "test_handbrake_exit_v53": {
+    "code": 1,
+    "seconds": 0.969,
+    "command": "node tools/test_handbrake_exit_v53.cjs",
+    "log": "logs/test_handbrake_exit_v53.log",
+    "highlights": [
+      "Error: ENOENT: no such file or directory, open 'dist/assets/stage-tour/monte-lerno-39f21f107bbe7f.bin.gz'",
+      "  code: 'ENOENT',"
+    ]
+  },
+  "test_brake_pedal_corner_v46": {
+    "code": 1,
+    "seconds": 0.218,
+    "command": "node tools/test_brake_pedal_corner_v46.cjs",
+    "log": "logs/test_brake_pedal_corner_v46.log",
+    "highlights": [
+      "Error: ENOENT: no such file or directory, open 'dist/assets/stage-tour/ouninpohja-4cee7e26c815a4.bin.gz'",
+      "  code: 'ENOENT',"
+    ]
+  },
+  "test_braking_v46": {
+    "code": 1,
+    "seconds": 0.42,
+    "command": "node tools/test_braking_v46.cjs",
+    "log": "logs/test_braking_v46.log",
+    "highlights": [
+      "Error: ENOENT: no such file or directory, open 'dist/assets/stage-tour/ouninpohja-4cee7e26c815a4.bin.gz'",
+      "  code: 'ENOENT',"
+    ]
+  },
+  "test_power_turn_v46": {
+    "code": 1,
+    "seconds": 0.271,
+    "command": "node tools/test_power_turn_v46.cjs",
+    "log": "logs/test_power_turn_v46.log",
+    "highlights": [
+      "Error: ENOENT: no such file or directory, open 'dist/assets/stage-tour/ouninpohja-4cee7e26c815a4.bin.gz'",
+      "  code: 'ENOENT',"
+    ]
+  },
+  "test_handling_options_v44": {
+    "code": 1,
+    "seconds": 1.566,
+    "command": "node tools/test_handling_options_v44.cjs",
+    "log": "logs/test_handling_options_v44.log",
+    "highlights": [
+      "Error: ENOENT: no such file or directory, open 'dist/assets/stage-tour/ouninpohja-4cee7e26c815a4.bin.gz'",
+      "  code: 'ENOENT',"
+    ]
+  },
+  "test_surface_feel": {
+    "code": 1,
+    "seconds": 0.733,
+    "command": "node tools/test_surface_feel.cjs",
+    "log": "logs/test_surface_feel.log",
+    "highlights": [
+      "AssertionError [ERR_ASSERTION]: ouninpohja hit an obstacle"
+    ]
+  },
+  "test_jump_landing": {
+    "code": 0,
+    "seconds": 2.959,
+    "command": "node tools/test_jump_landing.cjs",
+    "log": "logs/test_jump_landing.log",
+    "highlights": []
+  },
+  "test_terrain_contact": {
+    "code": 0,
+    "seconds": 8.974,
+    "command": "node tools/test_terrain_contact.cjs",
+    "log": "logs/test_terrain_contact.log",
+    "highlights": [
+      "fir-pass 1520 0"
+    ]
+  },
+  "test_surface_feedback_v46": {
+    "code": 1,
+    "seconds": 0.831,
+    "command": "node tools/test_surface_feedback_v46.cjs",
+    "log": "logs/test_surface_feedback_v46.log",
+    "highlights": [
+      "Error: ENOENT: no such file or directory, open 'dist/assets/stage-tour/fafe-6882c63a6800fc.bin.gz'",
+      "  code: 'ENOENT',"
+    ]
+  },
+  "test_vibration_v38": {
+    "code": 0,
+    "seconds": 0.994,
+    "command": "node tools/test_vibration_v38.cjs",
+    "log": "logs/test_vibration_v38.log",
+    "highlights": [
+      "PASS: saved 3-level vibration, exact half-strength dual motors, legacy pulse fallback, bounded mobile pulses, and cancellation when paused, hidden, airborne, off, preview or finished"
+    ]
+  },
+  "test_brake_lamps": {
+    "code": 1,
+    "seconds": 0.382,
+    "command": "node tools/test_brake_lamps.cjs",
+    "log": "logs/test_brake_lamps.log",
+    "highlights": [
+      "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /const id=sedan.id\\|\\|\"works\"/. Input:"
+    ]
+  },
+  "test_pad_menu_geometry": {
+    "code": 0,
+    "seconds": 0.37,
+    "command": "node tools/test_pad_menu_geometry.cjs",
+    "log": "logs/test_pad_menu_geometry.log",
+    "highlights": []
+  },
+  "test_chase_adjustment": {
+    "code": 0,
+    "seconds": 11.295,
+    "command": "node tools/test_chase_adjustment.cjs",
+    "log": "logs/test_chase_adjustment.log",
+    "highlights": [
+      "PASS safe right-stick orbit/elevation/distance/pan across all cars, stages, jumps, and screen ratios."
+    ]
+  },
+  "test_interior_camera_v74": {
+    "code": 0,
+    "seconds": 4.155,
+    "command": "node tools/test_interior_camera_v74.cjs",
+    "log": "logs/test_interior_camera_v74.log",
+    "highlights": [
+      "PASS all four real cabin meshes, authored driver/behind views, extreme controls, wheel/driver pose independence, four screen ratios, and near-plane clearance."
+    ]
+  },
+  "test_replay_cameras": {
+    "code": 0,
+    "seconds": 120.497,
+    "command": "node tools/test_replay_cameras.cjs",
+    "log": "logs/test_replay_cameras.log",
+    "highlights": [
+      "        \"low-pass\",",
+      "        \"low-pass\",",
+      "        \"low-pass\",",
+      "        \"low-pass\",",
+      "        \"low-pass\","
+    ]
+  },
+  "audio-verify_recorded_sources": {
+    "code": 0,
+    "seconds": 1.624,
+    "command": "node tools/audio/verify_recorded_sources.cjs",
+    "log": "logs/audio-verify_recorded_sources.log",
+    "highlights": [
+      "PASS 58 actual WAV decodes, 34 seamless loops, 12 measured power and nine measured coasting excerpts, 1,872 sample-coverage checkpoints, four independent profiles, RPM/throttle/limit/shift/lift/one-shot routing and failed-file fallback."
+    ]
+  },
+  "verify_rally_audio": {
+    "code": 0,
+    "seconds": 4.756,
+    "command": "node tools/verify_rally_audio.cjs",
+    "log": "logs/verify_rally_audio.log",
+    "highlights": []
+  },
+  "verify_stage_audio": {
+    "code": 1,
+    "seconds": 0.132,
+    "command": "node tools/verify_stage_audio.cjs",
+    "log": "logs/verify_stage_audio.log",
+    "highlights": [
+      "ReferenceError: RallyWorld is not defined"
+    ]
+  },
+  "test_stage_entry-early-music": {
+    "code": 1,
+    "seconds": 5.489,
+    "command": "node tools/test_stage_entry.cjs --early-music",
+    "log": "logs/test_stage_entry-early-music.log",
+    "highlights": [
+      "TypeError: document.getElementById is not a function"
+    ]
+  }
+}

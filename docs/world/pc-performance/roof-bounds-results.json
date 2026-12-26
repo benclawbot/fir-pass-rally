@@ -1,0 +1,92 @@
+[
+  {
+    "id": "works",
+    "sourceTris": 74546,
+    "poses": 16,
+    "sourceTrisTested": 1192736,
+    "provenInvisibleTriangles": 581472,
+    "savedPercentRange": [
+      45.66039760684678,
+      51.84181579159177
+    ],
+    "meanPlayerDraws": 13,
+    "exactBoundComparisons": 636,
+    "buildAtRuntimeMs": 332.31513799999993,
+    "bakedDecodeMs": 0.25213200000000313
+  },
+  {
+    "id": "i20",
+    "sourceTris": 37647,
+    "poses": 16,
+    "sourceTrisTested": 602352,
+    "provenInvisibleTriangles": 149136,
+    "savedPercentRange": [
+      22.718941748346477,
+      26.798948123356446
+    ],
+    "meanPlayerDraws": 5.5,
+    "exactBoundComparisons": 324,
+    "buildAtRuntimeMs": 243.38202700000056,
+    "bakedDecodeMs": 0.20983799999976327
+  },
+  {
+    "id": "a3",
+    "sourceTris": 225142,
+    "poses": 16,
+    "sourceTrisTested": 3602272,
+    "provenInvisibleTriangles": 2196480,
+    "savedPercentRange": [
+      58.331186540050275,
+      63.447957289177495
+    ],
+    "meanPlayerDraws": 14,
+    "exactBoundComparisons": 1818,
+    "buildAtRuntimeMs": 1000.8415330000007,
+    "bakedDecodeMs": 0.5999590000001263
+  },
+  {
+    "id": "gr",
+    "sourceTris": 146734,
+    "poses": 16,
+    "sourceTrisTested": 2347744,
+    "provenInvisibleTriangles": 1145056,
+    "savedPercentRange": [
+      47.038859432714986,
+      50.702631973503074
+    ],
+    "meanPlayerDraws": 12.375,
+    "exactBoundComparisons": 1176,
+    "buildAtRuntimeMs": 554.447741,
+    "bakedDecodeMs": 0.14925599999878614
+  },
+  {
+    "id": "bmw",
+    "sourceTris": 334322,
+    "poses": 16,
+    "sourceTrisTested": 5349152,
+    "provenInvisibleTriangles": 3503648,
+    "savedPercentRange": [
+      63.015296630194854,
+      68.0691070285533
+    ],
+    "meanPlayerDraws": 14,
+    "exactBoundComparisons": 2700,
+    "buildAtRuntimeMs": 1392.9348729999983,
+    "bakedDecodeMs": 0.5277790000000095
+  },
+  {
+    "id": "ferrari",
+    "sourceTris": 181740,
+    "poses": 16,
+    "sourceTrisTested": 2907840,
+    "provenInvisibleTriangles": 1434624,
+    "savedPercentRange": [
+      47.32915153516012,
+      51.13238692637834
+    ],
+    "meanPlayerDraws": 13,
+    "exactBoundComparisons": 1482,
+    "buildAtRuntimeMs": 771.1290120000049,
+    "bakedDecodeMs": 0.8274330000022019
+  }
+]

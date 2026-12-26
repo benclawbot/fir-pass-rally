@@ -1,0 +1,47 @@
+[
+  {
+    "mode": "wrc-roof",
+    "size": [
+      512,
+      288
+    ],
+    "changedPixels": 0,
+    "maxChannelDiff": 0,
+    "meanAbsDiff": 0.0,
+    "frames": [
+      "wrc-roof-before.png",
+      "wrc-roof-after.png"
+    ],
+    "renderer": "Chromium ANGLE SwiftShader"
+  },
+  {
+    "mode": "wrc-driver",
+    "size": [
+      512,
+      288
+    ],
+    "changedPixels": 0,
+    "maxChannelDiff": 0,
+    "meanAbsDiff": 0.0,
+    "frames": [
+      "wrc-driver-before.png",
+      "wrc-driver-after.png"
+    ],
+    "renderer": "Chromium ANGLE SwiftShader"
+  },
+  {
+    "mode": "world-roof",
+    "size": [
+      512,
+      288
+    ],
+    "changedPixels": 15900,
+    "maxChannelDiff": 42,
+    "meanAbsDiff": 0.23992467809606483,
+    "frames": [
+      "world-roof-before.png",
+      "world-roof-after.png"
+    ],
+    "renderer": "Chromium ANGLE SwiftShader"
+  }
+]

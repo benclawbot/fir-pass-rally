@@ -1,0 +1,163 @@
+{
+  "format": 1,
+  "seed": 61,
+  "lakes": [
+    {
+      "id": "0",
+      "shape": 1308365841,
+      "n": 981,
+      "bytes": 327910,
+      "file": "lake-v1-d8b6ece84f6715b5b174.bin.gz",
+      "sha256": "d8b6ece84f6715b5b1741180d8bc14a6a4dae93581bb00469f444606a7dcf9aa",
+      "sourceSHA256": [
+        "9cce5225ec26cb2904ed53f566e73f32c4e7e4fbab9fe407c2d7cf2cef25ce0c",
+        "3b0d3568608df26e3124dde1851dd4823993c79242ba5bf0a66cde52147b098f",
+        "2e5a3c4abdea0c72723c8eec78cbb05ca39ce76b474ef2fb6834b1402f382a48"
+      ]
+    },
+    {
+      "id": "1",
+      "shape": 1125152344,
+      "n": 1609,
+      "bytes": 507136,
+      "file": "lake-v1-f8c44c6a3787d76c4229.bin.gz",
+      "sha256": "f8c44c6a3787d76c422940e8b0d6dc6a759cdd984ab496b22dd3453babdce3f8",
+      "sourceSHA256": [
+        "dc2a16d4b0c49cd2f17b257ef2eebc8238b999955ae94d5dec72bb628410d33b",
+        "920c8f3e4438419c766b11f5d279d7e74eafbc9f60ddcd8d2d80763fc20e5680",
+        "d3c55b6632cdcba0fb5aa6d6a8343d79f857e7edf067256f78989e5316ad0da3"
+      ]
+    },
+    {
+      "id": "2",
+      "shape": 1228086095,
+      "n": 1760,
+      "bytes": 566754,
+      "file": "lake-v1-aec009527c026518503c.bin.gz",
+      "sha256": "aec009527c026518503cfb74c3b3edbcdde8f6205ef4773b49041b39bc45b251",
+      "sourceSHA256": [
+        "bb72b95f11bc67cc5ccb67a7307542e803b848e8f752f712ea0f49995d7692fd",
+        "fae7db4610c16155843464426a4b02f99c9d3f66394250b0e8ad0fbe0ffcb3d0",
+        "bc83816fa0302fa9200093dbd505506d8a7219c3a0c5119b6036c5f3624bb02f"
+      ]
+    },
+    {
+      "id": "3",
+      "shape": 1245791782,
+      "n": 2074,
+      "bytes": 677858,
+      "file": "lake-v1-df04d446326450f33cf3.bin.gz",
+      "sha256": "df04d446326450f33cf3eaa60337872fda24d6db6f9600d50af6513eabfe1a96",
+      "sourceSHA256": [
+        "1d6315def7b3d6446637f81090ae0ee43dba4697fba5c3dbcc110048cf4748dc",
+        "1eb1940befef28afd806e1c21b7d8a5ed6a5a996953df36e418b38b409ceccc0",
+        "49ef55113dc45fb4ff97158379170676964affe78d99bf725f48623548dc1aa3"
+      ]
+    },
+    {
+      "id": "4",
+      "shape": 3040996990,
+      "n": 1835,
+      "bytes": 577567,
+      "file": "lake-v1-217c48daf3cd1a713e45.bin.gz",
+      "sha256": "217c48daf3cd1a713e45204bde767d9e3420cabed2c685b72fc13d3ce47ef28f",
+      "sourceSHA256": [
+        "cff958b71eaa34a2ed5de8093008743649d9ccfbeed9699a0f90b1f9794102df",
+        "d5b788881323bafaf0cda834e51885341c4dfe24325bce84fcc5e4d3fd087be0",
+        "3e78ac3e67df9e4576c817e4cbc3ea51a54031e5f899596910cff7217166ad69"
+      ]
+    },
+    {
+      "id": "5",
+      "shape": 2547089312,
+      "n": 2061,
+      "bytes": 643201,
+      "file": "lake-v1-d63f0e9109d671b6b8d8.bin.gz",
+      "sha256": "d63f0e9109d671b6b8d84dd6829078987332b75cd8f1a40291eb52d21311d23f",
+      "sourceSHA256": [
+        "018f6a64f8917bacf80027387aef9058f7852342da7db9bd0c4585d2702dfc68",
+        "11b29edd99fe4988973228786b3f0e8449455d9a6411203e421f9799a02efa0c",
+        "4be138bd8a0e7c09026fe7f6d9c29c37d5edfa05a85a158ead49497b61ee0bab"
+      ]
+    },
+    {
+      "id": "6",
+      "shape": 2643124379,
+      "n": 1081,
+      "bytes": 359145,
+      "file": "lake-v1-1a6d3cead76eb6e412c1.bin.gz",
+      "sha256": "1a6d3cead76eb6e412c17aaaf20436b1369afc9c7e70b2a98100d2bf78d39b43",
+      "sourceSHA256": [
+        "f9931cd78e4d8ac1fcb2b861c857cf5af3e3febf066b6c2c92b4d12d7bf2cf22",
+        "27c3b69e83b40cdfa3a149fffc10d956d53f4e8ec1d0cf15cde6a35d404d146b",
+        "fa3399bbf318da7af6eb84bc6d119e2154558bc72c95f1c8142f77c3438f0de4"
+      ]
+    },
+    {
+      "id": "7",
+      "shape": 3824276455,
+      "n": 1245,
+      "bytes": 417171,
+      "file": "lake-v1-eeab9d8b9737116ea0c7.bin.gz",
+      "sha256": "eeab9d8b9737116ea0c73f9a5e7b6372ae8124fd03dee14b3d8e242824742b12",
+      "sourceSHA256": [
+        "c41107d54b465222fe06eeffbc6a8740de6155bb696b45a9cdd85363c170e755",
+        "76b0ab52952e521774dafb0a25c30456b76b07c2f2a20ce63e922125a3193656",
+        "ad97e5a726aaae1e3d7ec076e03ca2a1e690c9a72ff23b08294fa80e0bb0426c"
+      ]
+    },
+    {
+      "id": "8",
+      "shape": 1681400356,
+      "n": 1157,
+      "bytes": 364478,
+      "file": "lake-v1-666303979c84f88e5f32.bin.gz",
+      "sha256": "666303979c84f88e5f3221403cae2ba06cb7a5c61380d78a604abf74256627e1",
+      "sourceSHA256": [
+        "3a98b094f628432203629baf4b178ecf685cdcf9b1055ab1f5977963fa66b4d9",
+        "42acdd282c2b5e7f0d5f92a1e47c2ab76a267cfd19ace97812c9ed1af7f3745f",
+        "ca1f0f66c78a94904e7b6782fb4130c89e378a14d6234623dd2443d6682d2633"
+      ]
+    },
+    {
+      "id": "9",
+      "shape": 490269792,
+      "n": 880,
+      "bytes": 312886,
+      "file": "lake-v1-9476d10f824ab73f6d15.bin.gz",
+      "sha256": "9476d10f824ab73f6d150c51399ab98af16ecdd61230e7a6a8c68abdcd54ffdd",
+      "sourceSHA256": [
+        "f8e5078ecefc1c61f01f760e19fa7f965b4c424c48ff2e827f85905b67ac15e0",
+        "7e9aac11d85d0bda5e9a89b54e038bebd4074e4a484fbf4c3118aff3341eb9b2",
+        "52736a6b5149ac04b9f371d4298161ee84f267787cefad48623e7db27fe856ec"
+      ]
+    },
+    {
+      "id": "10",
+      "shape": 3118375576,
+      "n": 1131,
+      "bytes": 373015,
+      "file": "lake-v1-ead3fdd8ef668671e187.bin.gz",
+      "sha256": "ead3fdd8ef668671e187eafe09689e8e107a3c81058324a666db311368bdacd2",
+      "sourceSHA256": [
+        "94b9be63eb73549d640d8792a73a70f73ee8d25caaa9418c87e56232ef556f98",
+        "52ef649bf8cfa2f47205adf2869472e4da036a0e679ca2d2ec29c39e51df2d5e",
+        "a56e2e52f1b23511cd3be2892032d1c9d4aa90f89c4ee8ce44e9d6c539a4f472"
+      ]
+    },
+    {
+      "id": "11",
+      "shape": 2517834155,
+      "n": 830,
+      "bytes": 242803,
+      "file": "lake-v1-4931a695a052afc08af7.bin.gz",
+      "sha256": "4931a695a052afc08af7c3175e075fcb126a557c87925d8d7bf8efe8a5af38ac",
+      "sourceSHA256": [
+        "09928c70a07e0db92616e3c02ae0e00b37d70ac16638a30b3c49e6d70883769f",
+        "f02ade4eec86a157d84f50a31ec03de504b0db02ab40ce42c0eb3b2b68d5820e",
+        "7ddfed4363ee348296beb6a2b604b28822f2037e605adb968bae86392ffe7c7e"
+      ]
+    }
+  ],
+  "codeKey": 4254960480
+}

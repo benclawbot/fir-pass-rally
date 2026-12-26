@@ -1,0 +1,117 @@
+{
+  "sha": "006abe826f13cdcc3507d980e939293bbabf3443ef355e0e3163d40b91dd6bb7",
+  "profile": "Iris Xe settings; native host V8 context (no instrumented-global proxy); actual source prepare/draw/foliage/contact, WebGL calls stubbed, no GPU/raster FPS. One moving camera main pass; excludes reflections/other forward passes/vehicle/full physics.",
+  "route": "World edge 310, distance 180→249.51999999999998m, 0.88m/f",
+  "bootMs": 9848.371823000001,
+  "wallMs": 1390.3680700000004,
+  "frameCount": 80,
+  "sprint": false,
+  "counts": {
+    "initial": 293,
+    "final": 293
+  },
+  "requiredMs": [],
+  "visibleHoleSamples": 0,
+  "sampledEvery": 5,
+  "missingDrawFrames": 0,
+  "missingNearUnderCar": 0,
+  "gapMax": 0,
+  "stats": {
+    "slices": 11,
+    "commits": 6,
+    "steps": 20,
+    "maxSliceMs": 67.07281800000055,
+    "maxStepMs": 66.92293000000063,
+    "stage": "commit",
+    "deferredEvictions": 0,
+    "lastSliceMs": 0.1129110000001674
+  },
+  "pcDecor": {
+    "requested": 25,
+    "ready": 24,
+    "decoded": 24,
+    "fallback": 25,
+    "drawHolds": 0,
+    "lateTiles": 0,
+    "peakTiles": 24,
+    "retainedBytes": 10102784
+  },
+  "summary": {
+    "total": {
+      "count": 80,
+      "median": 3.0011389999999665,
+      "p95": 9.96998799999892,
+      "p99": 71.5277729999998,
+      "max": 71.5277729999998,
+      "over4": 23,
+      "over12": 3,
+      "over16": 2
+    },
+    "prepare": {
+      "count": 80,
+      "median": 0.04133200000069337,
+      "p95": 5.767733999999109,
+      "p99": 69.36972499999865,
+      "max": 69.36972499999865,
+      "over4": 4,
+      "over12": 1,
+      "over16": 1
+    },
+    "objects": {
+      "count": 80,
+      "median": 0.2792829999998503,
+      "p95": 0.5672040000008565,
+      "p99": 1.4409820000000764,
+      "max": 1.4409820000000764,
+      "over4": 0,
+      "over12": 0,
+      "over16": 0
+    },
+    "foliage": {
+      "count": 80,
+      "median": 2.3522119999997813,
+      "p95": 5.3020700000015495,
+      "p99": 18.616445999999996,
+      "max": 18.616445999999996,
+      "over4": 8,
+      "over12": 1,
+      "over16": 1
+    },
+    "contacts": {
+      "count": 80,
+      "median": 0.02370599999994738,
+      "p95": 0.1755859999993845,
+      "p99": 0.3839909999987867,
+      "max": 0.3839909999987867,
+      "over4": 0,
+      "over12": 0,
+      "over16": 0
+    }
+  },
+  "slowest": [
+    {
+      "frame": 69,
+      "d": 240.72,
+      "parts": {
+        "total": 71.53,
+        "prepare": 69.37,
+        "objects": 0.19,
+        "foliage": 1.95,
+        "contacts": 0.02
+      },
+      "slices": "terrain source"
+    },
+    {
+      "frame": 0,
+      "d": 180,
+      "parts": {
+        "total": 20.36,
+        "prepare": 0.11,
+        "objects": 1.44,
+        "foliage": 18.62,
+        "contacts": 0.19
+      },
+      "slices": "idle"
+    }
+  ]
+}

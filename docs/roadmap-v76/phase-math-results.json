@@ -1,0 +1,82 @@
+{
+  "checks": 2605569,
+  "screens_tested": [
+    [
+      256,
+      256
+    ],
+    [
+      512,
+      288
+    ],
+    [
+      3840,
+      2160
+    ],
+    [
+      7680,
+      4320
+    ]
+  ],
+  "full_tile_counts_unchanged": true,
+  "complement_all_257_levels_verified": true,
+  "zero_coverage_early_cull_unchanged": true,
+  "spectral_mask_comparison_only": [
+    {
+      "coverage": 0.0625,
+      "coherent_peak_old": 0.0625,
+      "coherent_peak_new": 0.018602592084108003,
+      "relative_reduction_pct": 70.2358526654272
+    },
+    {
+      "coverage": 0.125,
+      "coherent_peak_old": 0.125,
+      "coherent_peak_new": 0.02916115851609899,
+      "relative_reduction_pct": 76.67107318712081
+    },
+    {
+      "coverage": 0.25,
+      "coherent_peak_old": 0.25,
+      "coherent_peak_new": 0.04891968484605311,
+      "relative_reduction_pct": 80.43212606157876
+    },
+    {
+      "coverage": 0.375,
+      "coherent_peak_old": 0.375,
+      "coherent_peak_new": 0.02972105076030711,
+      "relative_reduction_pct": 92.07438646391809
+    },
+    {
+      "coverage": 0.5,
+      "coherent_peak_old": 0.5,
+      "coherent_peak_new": 0.03554565834739546,
+      "relative_reduction_pct": 92.8908683305209
+    },
+    {
+      "coverage": 0.625,
+      "coherent_peak_old": 0.375,
+      "coherent_peak_new": 0.02914312048390857,
+      "relative_reduction_pct": 92.22850120429105
+    },
+    {
+      "coverage": 0.75,
+      "coherent_peak_old": 0.25,
+      "coherent_peak_new": 0.048926990545320466,
+      "relative_reduction_pct": 80.42920378187182
+    },
+    {
+      "coverage": 0.875,
+      "coherent_peak_old": 0.125,
+      "coherent_peak_new": 0.0292527742973767,
+      "relative_reduction_pct": 76.59778056209863
+    },
+    {
+      "coverage": 0.9375,
+      "coherent_peak_old": 0.0625,
+      "coherent_peak_new": 0.01882769902565111,
+      "relative_reduction_pct": 69.87568155895822
+    }
+  ],
+  "shader_snapshot_sha256": "8598a13e4c91b9c02e1fbc2fa0a2220c1297ff9d7c33d84d29c994f8483e51b0",
+  "native_render_or_fps_claim": false
+}

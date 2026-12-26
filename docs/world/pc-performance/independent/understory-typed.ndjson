@@ -1,0 +1,5 @@
+{"event":false,"ix":-3,"iz":-2,"bins":64,"rows":4637,"vergeScalars":33648,"vergeSHA256":"6c7d56585a9c8180732076312306f928c298e1ee1195bd381677a84061b37a08","exact":true}
+{"event":false,"ix":17,"iz":-11,"bins":63,"rows":2658,"vergeScalars":12784,"vergeSHA256":"49629a19a41ddf7269a570536449d9b0c8573814c2c53d9c3e4dd5a0fe25c284","exact":true}
+{"event":false,"ix":-23,"iz":3,"bins":64,"rows":3911,"vergeScalars":32592,"vergeSHA256":"dca1fd7482948c980bdc540d1429f09d0b0d78ad85f139efcbca283cae663211","exact":true}
+{"event":false,"ix":12,"iz":6,"bins":64,"rows":4347,"vergeScalars":20880,"vergeSHA256":"72d1f47dcc82dbe659eec56cb79f9026a44dc8cd5c50d3000a0975d7f21ec2e5","exact":true}
+{"event":true,"ix":-3,"iz":-2,"bins":64,"rows":4637,"vergeScalars":33648,"vergeSHA256":"6c7d56585a9c8180732076312306f928c298e1ee1195bd381677a84061b37a08","exact":true}

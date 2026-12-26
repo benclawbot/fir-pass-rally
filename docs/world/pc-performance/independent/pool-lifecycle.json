@@ -1,0 +1,8 @@
+{
+  "passed": [
+    "12 reordered boot results, bounded lookahead=7; retained two workers; 150 reordered live results across 50 queue resets with exact coordinates/flags",
+    "malformed object pack releases failed request, stops workers, future requests resolve null for fallback",
+    "stale fingerprint aborts entire boot pool and unblocks waiting client",
+    "explicit close terminates all workers and resolves pending promises"
+  ]
+}

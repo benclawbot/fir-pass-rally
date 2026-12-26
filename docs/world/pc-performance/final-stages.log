@@ -1,0 +1,137 @@
+PASS direct boot, keyboard one-action launch, non-activating preview, same-stage restart: fir-pass
+PASS direct boot, keyboard one-action launch, non-activating preview, same-stage restart: ouninpohja
+PASS direct boot, keyboard one-action launch, non-activating preview, same-stage restart: fafe
+PASS direct boot, keyboard one-action launch, non-activating preview, same-stage restart: monte-lerno
+PASS direct boot, keyboard one-action launch, non-activating preview, same-stage restart: turini-entrevaux
+PASS direct boot, keyboard one-action launch, non-activating preview, same-stage restart: vargasen
+PASS direct boot, keyboard one-action launch, non-activating preview, same-stage restart: panzerplatte
+PASS direct boot, keyboard one-action launch, non-activating preview, same-stage restart: sweet-lamb
+PASS one controller A press, D-pad preview only fir-pass
+PASS one controller A press, D-pad preview only fafe
+{
+  "matrixChecks": 4096,
+  "minClearance": {
+    "id": "i20",
+    "view": "behind",
+    "eye": [
+      -0.27,
+      0.067,
+      -0.148276239662698
+    ],
+    "tune": {
+      "yaw": -0.35,
+      "pitch": -0.15,
+      "distance": 0.8,
+      "offset": -0.09,
+      "height": -0.12
+    },
+    "pose": {
+      "steer": -1.43,
+      "vel": 25,
+      "slip": -0.65,
+      "yaw": -0.7,
+      "pitch": 0.034,
+      "air": 0,
+      "shift": 0.11,
+      "dir": -1,
+      "t": 1.7,
+      "crash": 0.3,
+      "landingShake": 0.55
+    },
+    "dist": 0.06316750818139548,
+    "g": 10
+  },
+  "perCar": [
+    {
+      "id": "works",
+      "minEyeClearanceM": 0.06448829912397042
+    },
+    {
+      "id": "i20",
+      "minEyeClearanceM": 0.06316750818139548
+    },
+    {
+      "id": "gr",
+      "minEyeClearanceM": 0.07949371848152825
+    },
+    {
+      "id": "a3",
+      "minEyeClearanceM": 0.10266113406775512
+    }
+  ],
+  "worst": []
+}
+PASS all four real cabin meshes, authored driver/behind views, extreme controls, wheel/driver pose independence, four screen ratios, and near-plane clearance.
+{
+  moved: 562,
+  delta: 0.02749653398522847,
+  max: 0.37970437293255527,
+  jumps: 0,
+  fast: 1,
+  count: 161344,
+  worst: [
+    469,
+    136,
+    0.37970437293255527,
+    19.323333333333228,
+    1.9428052408036836,
+    1.9253356784848428,
+    1073.0895259380927,
+    0.26636220980768566
+  ]
+}
+[
+  {
+    "id": "works",
+    "redLensVertices": {
+      "left": 59,
+      "right": 59
+    },
+    "brakeFrames": [
+      0,
+      0.35,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "a3",
+    "redLensVertices": {
+      "left": 2781,
+      "right": 2774
+    },
+    "brakeFrames": [
+      0,
+      0.35,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "gr",
+    "redLensVertices": {
+      "left": 282,
+      "right": 282
+    },
+    "brakeFrames": [
+      0,
+      0.35,
+      1,
+      0
+    ]
+  },
+  {
+    "id": "i20",
+    "redLensVertices": {
+      "left": 65,
+      "right": 43
+    },
+    "brakeFrames": [
+      0,
+      0.35,
+      1,
+      0
+    ]
+  }
+]
+PASS all actual chassis rear lens meshes and analogue brake → chase lamp uniforms; release restores zero emission.

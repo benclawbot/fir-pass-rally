@@ -1,0 +1,151 @@
+{
+  "source": "integrated-candidate.js",
+  "roads": 562,
+  "events": [
+    {
+      "id": "white-ridge-frost",
+      "region": "White Ridge",
+      "edge": 346,
+      "surface": "snow",
+      "type": "Time trial",
+      "metres": 2490,
+      "checkpoints": 55,
+      "elevationChange": 40,
+      "testTime": 83.00000000001212,
+      "pbKey": "rallyWorld.trial.61-v1.white-ridge-frost.works",
+      "approach": {
+        "x": 8602.209273741215,
+        "z": -5526.143247431493,
+        "y": 820.1366696608235,
+        "d": 2662
+      }
+    },
+    {
+      "id": "highland-hairpins",
+      "region": "Highland Pass",
+      "edge": 81,
+      "surface": "tarmac",
+      "type": "Time trial",
+      "metres": 2400,
+      "checkpoints": 53,
+      "elevationChange": 42,
+      "testTime": 80.00000000000973,
+      "pbKey": "rallyWorld.trial.61-v1.highland-hairpins.works",
+      "approach": {
+        "x": -3363.1059769961726,
+        "z": -3309.893056054062,
+        "y": 639.1743190554365,
+        "d": 3432
+      }
+    },
+    {
+      "id": "pinehaven-forest",
+      "region": "Pinehaven",
+      "edge": 508,
+      "surface": "gravel",
+      "type": "Time trial",
+      "metres": 2660,
+      "checkpoints": 58,
+      "elevationChange": -2,
+      "testTime": 88.6666666666833,
+      "pbKey": "rallyWorld.trial.61-v1.pinehaven-forest.works",
+      "approach": {
+        "x": -10550.949387364584,
+        "z": -602.7440152574906,
+        "y": 332.4394824850853,
+        "d": 88
+      }
+    },
+    {
+      "id": "lake-shore",
+      "region": "Lake District",
+      "edge": 103,
+      "surface": "tarmac",
+      "type": "Time trial",
+      "metres": 1715,
+      "checkpoints": 38,
+      "elevationChange": -75,
+      "testTime": 57.166666666664064,
+      "pbKey": "rallyWorld.trial.61-v1.lake-shore.works",
+      "approach": {
+        "x": 6122.86439271716,
+        "z": -3388.9265863864016,
+        "y": 615.3482278373477,
+        "d": 103
+      }
+    },
+    {
+      "id": "copper-ascent",
+      "region": "Copper Creek",
+      "edge": 494,
+      "surface": "gravel",
+      "type": "Hill climb",
+      "metres": 2100,
+      "checkpoints": 46,
+      "elevationChange": 176,
+      "testTime": 70.00000000000178,
+      "pbKey": "rallyWorld.trial.61-v1.copper-ascent.works",
+      "approach": {
+        "x": 14560.033480651595,
+        "z": -3596.714413510457,
+        "y": 600.5754980147143,
+        "d": 88
+      }
+    },
+    {
+      "id": "dunes-sprint",
+      "region": "Saffron Dunes",
+      "edge": 237,
+      "surface": "tarmac",
+      "type": "Time trial",
+      "metres": 1680,
+      "checkpoints": 37,
+      "elevationChange": -49,
+      "testTime": 55.99999999999746,
+      "pbKey": "rallyWorld.trial.61-v1.dunes-sprint.works",
+      "approach": {
+        "x": 108.83333009764819,
+        "z": 4822.447717048587,
+        "y": 475.1384448522334,
+        "d": 88
+      }
+    },
+    {
+      "id": "redstone-canyon",
+      "region": "Redstone Canyon",
+      "edge": 290,
+      "surface": "gravel",
+      "type": "Time trial",
+      "metres": 3090,
+      "checkpoints": 68,
+      "elevationChange": -2,
+      "testTime": 103.00000000002804,
+      "pbKey": "rallyWorld.trial.61-v1.redstone-canyon.works",
+      "approach": {
+        "x": 4140.004445071284,
+        "z": 5049.675467377168,
+        "y": 444.4300472066285,
+        "d": 118
+      }
+    },
+    {
+      "id": "mesa-sunset",
+      "region": "Sunset Mesa",
+      "edge": 84,
+      "surface": "tarmac",
+      "type": "Time trial",
+      "metres": 2650,
+      "checkpoints": 58,
+      "elevationChange": 38,
+      "testTime": 88.3333333333497,
+      "pbKey": "rallyWorld.trial.61-v1.mesa-sunset.works",
+      "approach": {
+        "x": 11514.380911085043,
+        "z": 4159.444995149672,
+        "y": 418.10894122043373,
+        "d": 768
+      }
+    }
+  ],
+  "assertions": "all passed: exact graph route, directional checkpoint, timed interpolation, best per vehicle, invalid car swap/recovery, skip/teleport guards"
+}

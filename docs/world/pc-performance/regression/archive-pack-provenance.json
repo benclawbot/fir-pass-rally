@@ -1,0 +1,54 @@
+{
+  "fafe-6882c63a6800fc.bin.gz": {
+    "sha": "6882c63a6800fc3f78269ec79652ef3fc632aa21c8fec4bea272686f05f622e4",
+    "revision": "bcf443bce6f021c989e08443725cdb530f2c78f4"
+  },
+  "fafe-89441db538794d.bin.gz": {
+    "sha": "89441db538794dd9ccc47d0d0e1acce854de9504d4c59b07443e8d763e5413ac",
+    "revision": "c6a4064048f0ed6d6ac7f39eb1a2e4dcf002be58"
+  },
+  "monte-lerno-39f21f107bbe7f.bin.gz": {
+    "sha": "39f21f107bbe7f9f65ee6758e9ba9c87c1437783edfdafb04060cfb900f59e1e",
+    "revision": "bcf443bce6f021c989e08443725cdb530f2c78f4"
+  },
+  "monte-lerno-586be6daaf006d.bin.gz": {
+    "sha": "586be6daaf006d3f890c92128594131d7b68ce68450611645e399a6c091309eb",
+    "revision": "c6a4064048f0ed6d6ac7f39eb1a2e4dcf002be58"
+  },
+  "monte-lerno-88ae04a80a3d0e.bin.gz": {
+    "sha": "88ae04a80a3d0ed545df9cddff13b3ef55836e70de005cb6a6bc6f00b80a1f72",
+    "revision": "ab6aa551bbd786759c6ec891e877b3ac6be9b51e"
+  },
+  "ouninpohja-4cee7e26c815a4.bin.gz": {
+    "sha": "4cee7e26c815a40b4e4cd2d15d870f674d24dde834a39e4f6c0ca7088d0237b9",
+    "revision": "bcf443bce6f021c989e08443725cdb530f2c78f4"
+  },
+  "ouninpohja-ccd14c209e7811.bin.gz": {
+    "sha": "ccd14c209e7811efbb3c7d69e6450e5c24cce911d488343bbca13c22c69b7b97",
+    "revision": "f63eed455a6994cedd03d488dd42b2a220ff88f0"
+  },
+  "panzerplatte-af20beafcbfa90.bin.gz": {
+    "sha": "af20beafcbfa90dfa10c6ca3cfd6987301bafeb65a22418bed9391541de3390f",
+    "revision": "c6a4064048f0ed6d6ac7f39eb1a2e4dcf002be58"
+  },
+  "sweet-lamb-1759553098b038.bin.gz": {
+    "sha": "1759553098b0388566d243bd8db04e1c4021ca392784f8a6e5d9b0832469af5c",
+    "revision": "bcf443bce6f021c989e08443725cdb530f2c78f4"
+  },
+  "sweet-lamb-972480baf98c1f.bin.gz": {
+    "sha": "972480baf98c1f28a34a8cd9f8e0447a18e524aef6b9092714b89980a83dff5b",
+    "revision": "f63eed455a6994cedd03d488dd42b2a220ff88f0"
+  },
+  "turini-entrevaux-bb20f3f11fc13f.bin.gz": {
+    "sha": "bb20f3f11fc13f70b0bf65df821a0088a0f189a7507b594037a128a5daaaa044",
+    "revision": "f63eed455a6994cedd03d488dd42b2a220ff88f0"
+  },
+  "turini-entrevaux-bcf95e17a9a9ef.bin.gz": {
+    "sha": "bcf95e17a9a9efb4ec843ab41e4e8de808c36eca4d9509f484cf16bba3b8b20e",
+    "revision": "bcf443bce6f021c989e08443725cdb530f2c78f4"
+  },
+  "vargasen-f12b0b38d22033.bin.gz": {
+    "sha": "f12b0b38d2203378d8883a7f70824021b551ef254e2d6897bb5c888f36adb0fc",
+    "revision": "c6a4064048f0ed6d6ac7f39eb1a2e4dcf002be58"
+  }
+}

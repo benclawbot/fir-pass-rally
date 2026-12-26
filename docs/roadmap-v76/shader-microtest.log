@@ -1,0 +1,2 @@
+Renderer: llvmpipe (LLVM 19.1.7, 256 bits)
+PASS 65 complementary transitions and 133,120 actual tiny-mask pixel comparisons; both exact integrated GLSL discard blocks compiled and rendered.

@@ -1,0 +1,1 @@
+PASS opt-in map controls and pins, nearby prompt, resident car fit, checkpoint navigation, recovery/cancel, initial world launch and deep-link consumption. No browser/hardware claim.

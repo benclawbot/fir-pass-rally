@@ -1,0 +1,70 @@
+{
+  "test_roadside_v38": {
+    "code": 1,
+    "seconds": 22.29,
+    "log": "logs/test_roadside_v38-recovered.log",
+    "highlights": [
+      "AssertionError [ERR_ASSERTION]: fafe lost expected geometry"
+    ]
+  },
+  "test_handbrake_rotation": {
+    "code": 1,
+    "seconds": 0.84,
+    "log": "logs/test_handbrake_rotation-recovered.log",
+    "highlights": [
+      "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:"
+    ]
+  },
+  "test_handbrake_exit_v53": {
+    "code": 0,
+    "seconds": 19.59,
+    "log": "logs/test_handbrake_exit_v53-recovered.log",
+    "highlights": [
+      "      \"stage\": \"fir-pass\",",
+      "      \"stage\": \"fir-pass\",",
+      "      \"stage\": \"fir-pass\",",
+      "      \"stage\": \"fir-pass\",",
+      "PASS physically matched continuing-steer handoff, 4 cars/surfaces, exact no-lever parity, real hairpins, mirrored and three tick rates."
+    ]
+  },
+  "test_brake_pedal_corner_v46": {
+    "code": 0,
+    "seconds": 13.35,
+    "log": "logs/test_brake_pedal_corner_v46-recovered.log",
+    "highlights": [
+      "PASS three brake pressures, three speeds, real surfaces and all four cars."
+    ]
+  },
+  "test_braking_v46": {
+    "code": 0,
+    "seconds": 64.33,
+    "log": "logs/test_braking_v46-recovered.log",
+    "highlights": [
+      "PASS V46 combined turn/brake handling, unchanged straight and direct braking, real collision improvement, lever hairpins, mirroring and timestep checks."
+    ]
+  },
+  "test_power_turn_v46": {
+    "code": 0,
+    "seconds": 8.59,
+    "log": "logs/test_power_turn_v46-recovered.log",
+    "highlights": [
+      "PASS V46 power-on side slip follows torque and surface, real axle friction budget, mirrored behavior, exact straight acceleration, and recoverable slides."
+    ]
+  },
+  "test_handling_options_v44": {
+    "code": 0,
+    "seconds": 44.63,
+    "log": "logs/test_handling_options_v44-recovered.log",
+    "highlights": [
+      "PASS V44 independent steering sensitivity and handling balance, unchanged ordinary/lever default behavior and setting-independent straight stops."
+    ]
+  },
+  "test_surface_feedback_v46": {
+    "code": 1,
+    "seconds": 1.22,
+    "log": "logs/test_surface_feedback_v46-recovered.log",
+    "highlights": [
+      "AssertionError [ERR_ASSERTION]: slab joints lost"
+    ]
+  }
+}

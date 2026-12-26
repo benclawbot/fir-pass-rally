@@ -1,0 +1,210 @@
+[
+  {
+    "d": 180,
+    "pass": 0,
+    "hash": "9f92e98ceaaa0c38f7c138361b270002bd7e7f46b2a095ccc9366fa38393cf62",
+    "draws": 6,
+    "instances": [
+      1297,
+      66,
+      1767,
+      77
+    ],
+    "bytes": 204016
+  },
+  {
+    "d": 180,
+    "pass": 1,
+    "hash": "c90a12a3de372a577a1e91d5a3e09f59a42ed6e8fac8134e499222b6fd1ebb5c",
+    "draws": 3,
+    "instances": [
+      154,
+      120,
+      1767,
+      0
+    ],
+    "bytes": 130624
+  },
+  {
+    "d": 180,
+    "pass": 2,
+    "hash": "2d775bb06e5000e9642de660e7b1aaa16e49c0ea6136a55774b3084af838d8b2",
+    "draws": 6,
+    "instances": [
+      1160,
+      66,
+      1767,
+      77
+    ],
+    "bytes": 195248
+  },
+  {
+    "d": 180,
+    "pass": 3,
+    "hash": "1b89ce21ea59e0dbdb633c5aa86596a4e7e54ae9c32238a5e14d3e109a3c9a56",
+    "draws": 12,
+    "instances": [
+      0,
+      0,
+      0,
+      106
+    ],
+    "bytes": 5088
+  },
+  {
+    "d": 204,
+    "pass": 0,
+    "hash": "832b1f756183d2de11804d8356dd55d794cee539169faf5fd7f757af46e475ff",
+    "draws": 6,
+    "instances": [
+      1339,
+      52,
+      1667,
+      77
+    ],
+    "bytes": 199408
+  },
+  {
+    "d": 204,
+    "pass": 1,
+    "hash": "87c835430fe267cdbbc8e88c6a4a13c23b178c53e3dddbbe946d2213c36a291f",
+    "draws": 3,
+    "instances": [
+      182,
+      117,
+      1667,
+      0
+    ],
+    "bytes": 125824
+  },
+  {
+    "d": 204,
+    "pass": 2,
+    "hash": "9858b909197c78a01be2cdb0c358155c6351a2eb5615f20515c326bd91d3bc01",
+    "draws": 6,
+    "instances": [
+      1182,
+      52,
+      1667,
+      77
+    ],
+    "bytes": 189360
+  },
+  {
+    "d": 204,
+    "pass": 3,
+    "hash": "826c3ca91058a1184d2217b0a0c7632dce138802145a5735a03456f7f51ed867",
+    "draws": 13,
+    "instances": [
+      0,
+      0,
+      0,
+      115
+    ],
+    "bytes": 5520
+  },
+  {
+    "d": 276,
+    "pass": 0,
+    "hash": "b887794ca950baf2fe9803397f74415a84f99ade3befc71027ea68f116ae7027",
+    "draws": 8,
+    "instances": [
+      1397,
+      48,
+      2000,
+      72
+    ],
+    "bytes": 223936
+  },
+  {
+    "d": 276,
+    "pass": 1,
+    "hash": "3942f885442338e11a9293c7a446f8cc76b33a12104c29d6e19e0d624a928fdd",
+    "draws": 3,
+    "instances": [
+      243,
+      103,
+      2000,
+      0
+    ],
+    "bytes": 150144
+  },
+  {
+    "d": 276,
+    "pass": 2,
+    "hash": "c493f5959105034fb76bc4d02d5001bca7da1e16859deed66aada8d3e56735e8",
+    "draws": 8,
+    "instances": [
+      1221,
+      48,
+      2000,
+      72
+    ],
+    "bytes": 212672
+  },
+  {
+    "d": 276,
+    "pass": 3,
+    "hash": "5287fe6b562ff6a78bf4c75d28e2dc2770a653656330efbb0cef32fd7cfbb15b",
+    "draws": 13,
+    "instances": [
+      0,
+      0,
+      0,
+      104
+    ],
+    "bytes": 4992
+  },
+  {
+    "d": 332,
+    "pass": 0,
+    "hash": "226a95d663a7ae71d8797f1b5c6bd3eeb01e4d206b9cc86a072f7afb0b270491",
+    "draws": 11,
+    "instances": [
+      1413,
+      68,
+      1999,
+      61
+    ],
+    "bytes": 225648
+  },
+  {
+    "d": 332,
+    "pass": 1,
+    "hash": "39048c82042fe0ba13329f3eb8be567bb7254d5b9ee49158bc1c1842b8d33d97",
+    "draws": 3,
+    "instances": [
+      272,
+      117,
+      1999,
+      0
+    ],
+    "bytes": 152832
+  },
+  {
+    "d": 332,
+    "pass": 2,
+    "hash": "e1c21ea6ef025860d20f57cf12d7c370aa19928405e51c5a93166bbb9ce8e934",
+    "draws": 11,
+    "instances": [
+      1182,
+      68,
+      1999,
+      61
+    ],
+    "bytes": 210864
+  },
+  {
+    "d": 332,
+    "pass": 3,
+    "hash": "6c7b4b9003cb8e8dd4271bb5fd77e940b3c3c3cbf1260a82717e0ea7912ff59c",
+    "draws": 13,
+    "instances": [
+      0,
+      0,
+      0,
+      113
+    ],
+    "bytes": 5424
+  }
+]

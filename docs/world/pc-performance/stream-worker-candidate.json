@@ -1,0 +1,308 @@
+{
+  "file": "V75 worker/packed-upload candidate",
+  "boot": 21898.475580000002,
+  "initial": {
+    "tiles": 293,
+    "pending": 0,
+    "bytes": 61029288
+  },
+  "all": {
+    "count": 3000,
+    "median": 0.019489999998768326,
+    "p95": 0.5777050000033341,
+    "p99": 2.955695000004198,
+    "max": 27.684454000002006,
+    "over4": 21,
+    "over12": 7,
+    "over16": 3
+  },
+  "work": {
+    "count": 527,
+    "median": 0.3528440000009141,
+    "p95": 2.8458899999968708,
+    "p99": 9.67116199999873,
+    "max": 27.684454000002006,
+    "over4": 17,
+    "over12": 5,
+    "over16": 2
+  },
+  "final": {
+    "tiles": 322,
+    "pending": 0,
+    "bytes": 49896236
+  },
+  "uploads": 1326,
+  "dataBytes": 104219960,
+  "worst": [
+    {
+      "i": 1963,
+      "dt": 27.684454000002006,
+      "uploads": 0,
+      "stats": {
+        "tiles": 317,
+        "quads": 223898,
+        "bytes": 52331376,
+        "draws": 0,
+        "drawRange": 2100,
+        "residentRange": 2470,
+        "streamPerf": {
+          "slices": 323,
+          "commits": 268,
+          "steps": 1082,
+          "maxSliceMs": 16.39223000000129,
+          "maxStepMs": 16.244738000001234,
+          "stage": "commit",
+          "deferredEvictions": 0,
+          "lastSliceMs": 0.04391600000235485
+        },
+        "streamChanged": true,
+        "streamWork": true,
+        "uploadedThisFrame": true,
+        "pending": 3
+      }
+    },
+    {
+      "i": 2208,
+      "dt": 24.10380100000475,
+      "uploads": 0,
+      "stats": {
+        "tiles": 313,
+        "quads": 201308,
+        "bytes": 47797232,
+        "draws": 0,
+        "drawRange": 2100,
+        "residentRange": 2470,
+        "streamPerf": {
+          "slices": 366,
+          "commits": 301,
+          "steps": 1191,
+          "maxSliceMs": 16.39223000000129,
+          "maxStepMs": 16.244738000001234,
+          "stage": "commit",
+          "deferredEvictions": 0,
+          "lastSliceMs": 2.041532000002917
+        },
+        "streamChanged": false,
+        "streamWork": false,
+        "uploadedThisFrame": false,
+        "pending": 18
+      }
+    },
+    {
+      "i": 2081,
+      "dt": 19.482570000000123,
+      "uploads": 1,
+      "stats": {
+        "tiles": 315,
+        "quads": 205692,
+        "bytes": 48298544,
+        "draws": 0,
+        "drawRange": 2100,
+        "residentRange": 2470,
+        "streamPerf": {
+          "slices": 348,
+          "commits": 287,
+          "steps": 1140,
+          "maxSliceMs": 16.39223000000129,
+          "maxStepMs": 16.244738000001234,
+          "stage": "commit",
+          "deferredEvictions": 0,
+          "lastSliceMs": 0.625105999999505
+        },
+        "streamChanged": true,
+        "streamWork": true,
+        "uploadedThisFrame": true,
+        "pending": 5
+      }
+    },
+    {
+      "i": 196,
+      "dt": 16.407854000000953,
+      "uploads": 4,
+      "stats": {
+        "tiles": 294,
+        "quads": 262244,
+        "bytes": 60997416,
+        "draws": 0,
+        "drawRange": 2100,
+        "residentRange": 2470,
+        "streamPerf": {
+          "slices": 12,
+          "commits": 11,
+          "steps": 43,
+          "maxSliceMs": 16.39223000000129,
+          "maxStepMs": 16.244738000001234,
+          "stage": "road upload",
+          "deferredEvictions": 0,
+          "lastSliceMs": 16.39223000000129
+        },
+        "streamChanged": false,
+        "streamWork": true,
+        "uploadedThisFrame": true,
+        "pending": 2
+      }
+    },
+    {
+      "i": 1747,
+      "dt": 15.141299000002618,
+      "uploads": 4,
+      "stats": {
+        "tiles": 312,
+        "quads": 246865,
+        "bytes": 57546388,
+        "draws": 0,
+        "drawRange": 2100,
+        "residentRange": 2470,
+        "streamPerf": {
+          "slices": 272,
+          "commits": 228,
+          "steps": 915,
+          "maxSliceMs": 16.39223000000129,
+          "maxStepMs": 16.244738000001234,
+          "stage": "road upload",
+          "deferredEvictions": 2,
+          "lastSliceMs": 15.127258000000438
+        },
+        "streamChanged": false,
+        "streamWork": true,
+        "uploadedThisFrame": true,
+        "pending": 28
+      }
+    },
+    {
+      "i": 534,
+      "dt": 12.697187999998278,
+      "uploads": 0,
+      "stats": {
+        "tiles": 307,
+        "quads": 269735,
+        "bytes": 62735932,
+        "draws": 0,
+        "drawRange": 2100,
+        "residentRange": 2470,
+        "streamPerf": {
+          "slices": 50,
+          "commits": 47,
+          "steps": 212,
+          "maxSliceMs": 16.39223000000129,
+          "maxStepMs": 16.244738000001234,
+          "stage": "commit",
+          "deferredEvictions": 0,
+          "lastSliceMs": 0.06526899999880698
+        },
+        "streamChanged": false,
+        "streamWork": false,
+        "uploadedThisFrame": false,
+        "pending": 0
+      }
+    },
+    {
+      "i": 851,
+      "dt": 12.60425799999939,
+      "uploads": 4,
+      "stats": {
+        "tiles": 316,
+        "quads": 248908,
+        "bytes": 58319920,
+        "draws": 0,
+        "drawRange": 2100,
+        "residentRange": 2470,
+        "streamPerf": {
+          "slices": 108,
+          "commits": 98,
+          "steps": 428,
+          "maxSliceMs": 16.39223000000129,
+          "maxStepMs": 16.244738000001234,
+          "stage": "road upload",
+          "deferredEvictions": 0,
+          "lastSliceMs": 12.586740999999165
+        },
+        "streamChanged": false,
+        "streamWork": true,
+        "uploadedThisFrame": true,
+        "pending": 1
+      }
+    },
+    {
+      "i": 1865,
+      "dt": 9.67116199999873,
+      "uploads": 4,
+      "stats": {
+        "tiles": 319,
+        "quads": 257748,
+        "bytes": 60276984,
+        "draws": 0,
+        "drawRange": 2100,
+        "residentRange": 2470,
+        "streamPerf": {
+          "slices": 303,
+          "commits": 253,
+          "steps": 1032,
+          "maxSliceMs": 16.39223000000129,
+          "maxStepMs": 16.244738000001234,
+          "stage": "road upload",
+          "deferredEvictions": 0,
+          "lastSliceMs": 9.660236000003351
+        },
+        "streamChanged": false,
+        "streamWork": true,
+        "uploadedThisFrame": true,
+        "pending": 2
+      }
+    },
+    {
+      "i": 996,
+      "dt": 9.625456000001577,
+      "uploads": 0,
+      "stats": {
+        "tiles": 312,
+        "quads": 254930,
+        "bytes": 59698744,
+        "draws": 0,
+        "drawRange": 2100,
+        "residentRange": 2470,
+        "streamPerf": {
+          "slices": 123,
+          "commits": 108,
+          "steps": 463,
+          "maxSliceMs": 16.39223000000129,
+          "maxStepMs": 16.244738000001234,
+          "stage": "commit",
+          "deferredEvictions": 0,
+          "lastSliceMs": 0.47913600000174483
+        },
+        "streamChanged": true,
+        "streamWork": true,
+        "uploadedThisFrame": true,
+        "pending": 16
+      }
+    },
+    {
+      "i": 1971,
+      "dt": 9.465032000000065,
+      "uploads": 4,
+      "stats": {
+        "tiles": 317,
+        "quads": 223898,
+        "bytes": 52331376,
+        "draws": 0,
+        "drawRange": 2100,
+        "residentRange": 2470,
+        "streamPerf": {
+          "slices": 326,
+          "commits": 270,
+          "steps": 1092,
+          "maxSliceMs": 16.39223000000129,
+          "maxStepMs": 16.244738000001234,
+          "stage": "road upload",
+          "deferredEvictions": 0,
+          "lastSliceMs": 9.448707000003196
+        },
+        "streamChanged": false,
+        "streamWork": true,
+        "uploadedThisFrame": true,
+        "pending": 1
+      }
+    }
+  ]
+}

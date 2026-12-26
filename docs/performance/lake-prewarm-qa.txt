@@ -1,0 +1,4 @@
+PASS all 12 desktop lakes: exact 36 GPU inputs, mixed gz/pre-inflated responses, single fetch/upload per lake, no fallback; 638.0 ms for complete VM preload including digest, timers and QA hashing, local files (not real GPU upload).
+PASS corrupted lake recovers with byte-exact cooperative source mesh in 4611.8 ms.
+PASS HTTP 404 recovers with byte-exact cooperative source mesh in 620.2 ms.
+PASS no bake fetch on small profile.

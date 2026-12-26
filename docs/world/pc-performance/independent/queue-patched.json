@@ -1,0 +1,10 @@
+{
+  "tile": "0:0",
+  "submitDistance": 892,
+  "afterReversalDistance": 827,
+  "expectedLoD": 8,
+  "meshBefore": 8,
+  "meshAfter60": 8,
+  "queuedForTile": 0,
+  "jobForTile": 0
+}

@@ -1,0 +1,84 @@
+[
+  {
+    "mode": "wrc-roof",
+    "size": [
+      512,
+      288
+    ],
+    "changedPixels": 0,
+    "maxChannelDiff": 0,
+    "meanAbsDiff": 0.0,
+    "frames": [
+      "wrc-roof-before.png",
+      "wrc-roof-after.png"
+    ],
+    "renderer": "Chromium ANGLE SwiftShader",
+    "initialAndSteadyLogicalAndDriverCalls": [
+      [
+        {
+          "native": 322,
+          "batches": 0,
+          "logical": 322
+        },
+        {
+          "native": 183,
+          "batches": 0,
+          "logical": 183
+        }
+      ],
+      [
+        {
+          "native": 96,
+          "batches": 12,
+          "logical": 322
+        },
+        {
+          "native": 39,
+          "batches": 2,
+          "logical": 183
+        }
+      ]
+    ]
+  },
+  {
+    "mode": "wrc-driver",
+    "size": [
+      512,
+      288
+    ],
+    "changedPixels": 0,
+    "maxChannelDiff": 0,
+    "meanAbsDiff": 0.0,
+    "frames": [
+      "wrc-driver-before.png",
+      "wrc-driver-after.png"
+    ],
+    "renderer": "Chromium ANGLE SwiftShader",
+    "initialAndSteadyLogicalAndDriverCalls": [
+      [
+        {
+          "native": 317,
+          "batches": 0,
+          "logical": 317
+        },
+        {
+          "native": 177,
+          "batches": 0,
+          "logical": 177
+        }
+      ],
+      [
+        {
+          "native": 91,
+          "batches": 12,
+          "logical": 317
+        },
+        {
+          "native": 33,
+          "batches": 2,
+          "logical": 177
+        }
+      ]
+    ]
+  }
+]

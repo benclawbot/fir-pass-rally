@@ -1,0 +1,312 @@
+{
+  "candidateSHA256": "13c60bd62fadd21af5d6cffb0167ea42ee242508f2c2a21ad704120e40378b1b",
+  "renderer": "Chromium ANGLE SwiftShader; QA overrides renderer string ONLY to enter full PC geometry branch. Not Intel hardware.",
+  "records": [
+    {
+      "firstPresented": true,
+      "presented": true,
+      "weather": {
+        "elapsed": 0,
+        "phase": "Daylight",
+        "condition": "Blue sky",
+        "rain": 0.0007754677381684172,
+        "snow": 0,
+        "wetness": 0.029279095204097022
+      },
+      "stage": "open-world",
+      "region": "Greenvale",
+      "eye": [
+        -835.9197247367828,
+        -360.04344767996724,
+        311.9198422779421,
+        25
+      ],
+      "width": 512,
+      "height": 288,
+      "seat": "roof",
+      "counterFirst": {
+        "native": 157,
+        "batches": 0,
+        "logical": 157
+      },
+      "counterSteady": {
+        "native": 91,
+        "batches": 0,
+        "logical": 91
+      },
+      "gl": 0,
+      "renderW": 410,
+      "renderH": 230,
+      "rendererStats": {
+        "width": 512,
+        "height": 288,
+        "renderWidth": 410,
+        "renderHeight": 230,
+        "renderScale": 0.8,
+        "graphics": "high",
+        "graphicsLevel": "High",
+        "msaa": 0,
+        "cpu": false,
+        "hdr": true,
+        "probes": 2,
+        "drops": 0,
+        "world": {
+          "tiles": 288,
+          "quads": 267511,
+          "bytes": 61918292,
+          "draws": 44,
+          "drawRange": 2100,
+          "residentRange": 2470,
+          "pcDecor": {
+            "requested": 6,
+            "ready": 28,
+            "decoded": 4,
+            "fallback": 0,
+            "drawHolds": 4,
+            "lateTiles": 8,
+            "peakTiles": 24,
+            "retainedBytes": 9505152
+          },
+          "streamPerf": {
+            "slices": 6,
+            "commits": 3,
+            "steps": 15,
+            "maxSliceMs": 0.5999999998603016,
+            "maxStepMs": 0.19999999995343387,
+            "stage": "commit",
+            "deferredEvictions": 16,
+            "lastSliceMs": 0.19999999995343387
+          },
+          "streamChanged": true,
+          "streamWork": true,
+          "uploadedThisFrame": true,
+          "pending": 144,
+          "lowPages": {
+            "allocated": 3015168,
+            "used": 1819248,
+            "count": 26,
+            "mainPageDraws": 15
+          },
+          "vegetation": {
+            "0": {
+              "draws": 10,
+              "crownInstances": 1125,
+              "brushInstances": 68,
+              "bladeInstances": 1921,
+              "meshInstances": 90,
+              "streamBytes": 203616,
+              "horizonHidden": 0,
+              "horizonRadius": 0
+            },
+            "1": {
+              "draws": 3,
+              "crownInstances": 2,
+              "brushInstances": 15,
+              "bladeInstances": 283,
+              "meshInstances": 0,
+              "streamBytes": 19200,
+              "horizonHidden": 0,
+              "horizonRadius": 0
+            },
+            "3": {
+              "draws": 13,
+              "crownInstances": 0,
+              "brushInstances": 0,
+              "bladeInstances": 0,
+              "meshInstances": 437,
+              "streamBytes": 20976,
+              "horizonHidden": 0,
+              "horizonRadius": 0
+            }
+          },
+          "horizonTerrainHidden": 0,
+          "lowShoulders": {
+            "tiles": 5,
+            "trianglesSaved": 3624,
+            "conservativeHeightErrorMetres": 0.15977590148611398
+          },
+          "roadDepth": "measuring"
+        },
+        "lakes": {
+          "passes": 0,
+          "triangles": 0,
+          "bytes": 0,
+          "active": null,
+          "baked": 12,
+          "bakeFallback": 0
+        },
+        "optical": {
+          "faces": 6,
+          "full": 1,
+          "phase": 0
+        },
+        "glCache": {
+          "uniformCalls": 570,
+          "uniformSkipped": 267,
+          "programCalls": 130,
+          "programSkipped": 15
+        }
+      },
+      "mode": "greenvale",
+      "requestedWeather": "day",
+      "std": 62.817528178305345,
+      "min": 7,
+      "max": 255,
+      "screenshot": "greenvale-roof-day.png"
+    },
+    {
+      "firstPresented": true,
+      "presented": true,
+      "weather": {
+        "elapsed": 270,
+        "phase": "Daylight",
+        "condition": "Rain",
+        "rain": 0.2973288731877988,
+        "snow": 0,
+        "wetness": 0.2576367002769825
+      },
+      "stage": "open-world",
+      "region": "Greenvale",
+      "eye": [
+        -842.3825184679662,
+        -357.2482052104081,
+        312.54954746178555,
+        25
+      ],
+      "width": 512,
+      "height": 288,
+      "seat": "chase",
+      "counterFirst": {
+        "native": 143,
+        "batches": 0,
+        "logical": 143
+      },
+      "counterSteady": {
+        "native": 78,
+        "batches": 0,
+        "logical": 78
+      },
+      "gl": 0,
+      "renderW": 410,
+      "renderH": 230,
+      "rendererStats": {
+        "width": 512,
+        "height": 288,
+        "renderWidth": 410,
+        "renderHeight": 230,
+        "renderScale": 0.8,
+        "graphics": "high",
+        "graphicsLevel": "High",
+        "msaa": 0,
+        "cpu": false,
+        "hdr": true,
+        "probes": 4,
+        "drops": 0,
+        "world": {
+          "tiles": 288,
+          "quads": 268553,
+          "bytes": 62028492,
+          "draws": 42,
+          "drawRange": 2100,
+          "residentRange": 2470,
+          "pcDecor": {
+            "requested": 8,
+            "ready": 30,
+            "decoded": 6,
+            "fallback": 0,
+            "drawHolds": 4,
+            "lateTiles": 8,
+            "peakTiles": 24,
+            "retainedBytes": 10933632
+          },
+          "streamPerf": {
+            "slices": 8,
+            "commits": 4,
+            "steps": 25,
+            "maxSliceMs": 4.5,
+            "maxStepMs": 4.300000000046566,
+            "stage": "terrain upload",
+            "deferredEvictions": 16,
+            "lastSliceMs": 4.5
+          },
+          "streamChanged": false,
+          "streamWork": true,
+          "uploadedThisFrame": true,
+          "pending": 143,
+          "lowPages": {
+            "allocated": 3015168,
+            "used": 1812000,
+            "count": 26,
+            "mainPageDraws": 14
+          },
+          "vegetation": {
+            "0": {
+              "draws": 11,
+              "crownInstances": 940,
+              "brushInstances": 60,
+              "bladeInstances": 2007,
+              "meshInstances": 97,
+              "streamBytes": 197104,
+              "horizonHidden": 0,
+              "horizonRadius": 0
+            },
+            "1": {
+              "draws": 3,
+              "crownInstances": 2,
+              "brushInstances": 15,
+              "bladeInstances": 283,
+              "meshInstances": 0,
+              "streamBytes": 19200,
+              "horizonHidden": 0,
+              "horizonRadius": 0
+            },
+            "3": {
+              "draws": 13,
+              "crownInstances": 0,
+              "brushInstances": 0,
+              "bladeInstances": 0,
+              "meshInstances": 425,
+              "streamBytes": 20400,
+              "horizonHidden": 0,
+              "horizonRadius": 0
+            }
+          },
+          "horizonTerrainHidden": 0,
+          "lowShoulders": {
+            "tiles": 5,
+            "trianglesSaved": 3624,
+            "conservativeHeightErrorMetres": 0.15977590148611398
+          },
+          "roadDepth": "measuring"
+        },
+        "lakes": {
+          "passes": 0,
+          "triangles": 0,
+          "bytes": 0,
+          "active": null,
+          "baked": 12,
+          "bakeFallback": 0
+        },
+        "optical": {
+          "faces": 12,
+          "full": 2,
+          "phase": 0
+        },
+        "glCache": {
+          "uniformCalls": 1074,
+          "uniformSkipped": 563,
+          "programCalls": 239,
+          "programSkipped": 30
+        }
+      },
+      "mode": "greenvale",
+      "requestedWeather": "rain",
+      "std": 45.65876319968759,
+      "min": 12,
+      "max": 255,
+      "screenshot": "greenvale-chase-rain.png"
+    }
+  ],
+  "hud": [],
+  "errors": []
+}

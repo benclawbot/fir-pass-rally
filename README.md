@@ -4,9 +4,50 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play V70](https://fir-pass-rally.benclawbot.chatgpt.site/?v=70)** · Desktop and mobile
+**[Play Rally World](https://fir-pass-rally.benclawbot.chatgpt.site/?v=75)** · Desktop and mobile
 
 Explore a 576 km² open world based on the supplied map's traced road network, or race eight timed WRC-inspired stages from Welsh mud to Swedish snow. Formerly Fir Pass Rally; the original public URL remains valid.
+
+## V75 — PC frame stability and car upgrades
+
+- Background world geometry and feature generation, atomic streaming uploads, and conservative stale-job revalidation. Desktop frame pacing diagnostics report 1% lows and P95/P99 in addition to average FPS.
+- Desktop Auto starts at the existing resolution and scales toward native resolution only after sustained headroom. The game retains the user's selected quality policy and scene detail.
+- Resident car switching in Open World, preserving location, route, time, weather and traffic. BMW and LaFerrari offer a functional shared rally cockpit, not an OEM recreation.
+- Model-specific acceleration, gearing and top-speed envelopes replace the universal 200 km/h clamp; the six tested flat-road results are 231.1 (Subaru), 226.0 (Audi proxy), 201.1 (Toyota), 204.7 (Hyundai estimate), 250.0 (BMW stock limiter) and 349.7 km/h (LaFerrari). [Vehicle references and test scope](docs/vehicle-speed-references.md).
+- [Performance and verification](docs/world/pc-performance/README.md).
+- [Next-phase roadmap and staged trial/visual prototypes](docs/roadmap-v76/README.md) (not activated in V75).
+
+### Reusable game-development skills
+
+| Skill | Purpose |
+|---|---|
+| [Game performance](skills/game-performance/SKILL.md) | Frame-time profiling, render budgets, buffering and evidence-based optimization |
+| [World generation](skills/world-generation/SKILL.md) | Routes, biomes, surfaces, terrain, waterways and grounded deterministic assets |
+| [Lighting and rendering](skills/lighting-rendering/SKILL.md) | PBR, HDR lighting, photographic materials, optics, LOD, reflections and visual QA |
+| [Vehicle dynamics](skills/vehicle-dynamics/SKILL.md) | Engine, gearing, steering, braking, grip, suspension and launch calibration |
+| [Sound design](skills/game-sound-design/SKILL.md) | RPM-driven engines, gear changes, ambience, surface audio and effects |
+| [Controllers and haptics](skills/controller-haptics/SKILL.md) | Standard mappings, deadzones, cameras, vibration and verification |
+
+## V74 driving and cockpit update
+
+Use **Auto** for adaptive resolution and reduced reflection work. In **Driver** or **Behind**, open the four-arrow camera control and adjust **Seat height**. The two views save their own heights. The lowest positions move the rear camera clear of the harness when necessary. The interior mirror is gone and both doors have inner panels.
+
+Rain builds on the paint and changes reflections across the asphalt. The sky, spray, rain and snow ease through changes in conditions. Traffic follows curved paths through junctions and slows for tighter turns.
+
+![Lowered behind-driver view in Vargåsen](docs/v74-cabin.jpg)
+![Rain on the car and asphalt in Pinehaven](docs/v74-rain.jpg)
+
+The static entry in `dist/index.html` uses a SHA-256 fingerprint of `dist/rally.js`. Terrain lighting combines a 128 m baked visibility and single-bounce field with filtered scene probes. Auto spreads tile uploads and reflection captures across frames. Integrated Intel graphics use cheaper optical effects and batched terrain even with manual quality presets. Under prolonged overload manual presets can also reduce antialiasing and internal resolution.
+
+Run these checks from the repository root with Node.
+
+```sh
+node tools/test_pwa.cjs
+node tools/test_stage_entry.cjs --direct-stage
+node tools/test_interior_camera_v74.cjs
+node tools/test_traffic_turns_v74.cjs
+node tools/world/bake-light-v74.cjs
+```
 
 ## V70 • Greenvale, GPS and sound
 
@@ -605,4 +646,3 @@ With Playwright and Chrome installed, run `node tools/test_views_browser.cjs` fo
 [Poly Haven](https://polyhaven.com/license) supplied CC0 sky panoramas and scanned terrain materials. See the [per-stage asset list](tools/stages/SCENERY.md).
 
 Menu music: **Nightly Build Sprint** by Neon Husky, produced by Kristian Arvidsson with Mureka, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Track and license](https://neonhusky.dev/tracks/nightly-build-sprint/) · [Asset attribution](dist/assets/MENU-MUSIC-LICENSE.txt). Game code and assets are published here by their owner; no blanket third-party license is implied.
-

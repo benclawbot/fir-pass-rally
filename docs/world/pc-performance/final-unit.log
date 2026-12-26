@@ -1,0 +1,186 @@
+EXACT -16 -3 8 161 1264848 14157
+EXACT -44 -10 32 162 0 1053
+EXACT 13 19 32 9 832 1053
+EXACT -12 -8 8 315 172640 14157
+PASS desktop initial 1408×880; sustained headroom reaches 2560×1600; isolated hitch ignored; prolonged pressure adapts; mobile severe stall responds
+{
+  "fixture": "long level road / tarmac grip 0.99; physical Sn.tick, no traffic",
+  "flat": {
+    "works": {
+      "target": 232,
+      "peakKmh": 231.104,
+      "peak30Hz": 231.104,
+      "flatSnow40s": 150.67,
+      "availableGears": 6,
+      "wotUps": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "down": [
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "zeroTo100s": 3.975,
+      "zeroTo200s": 14.708,
+      "parkedLimiterRPM": 8856
+    },
+    "a3": {
+      "target": 226,
+      "peakKmh": 225.987,
+      "peak30Hz": 225.987,
+      "flatSnow40s": 151.296,
+      "availableGears": 6,
+      "wotUps": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "down": [
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "zeroTo100s": 3.95,
+      "zeroTo200s": 14.967,
+      "parkedLimiterRPM": 8856
+    },
+    "gr": {
+      "target": 201,
+      "peakKmh": 201.071,
+      "peak30Hz": 201.071,
+      "flatSnow40s": 170.623,
+      "availableGears": 5,
+      "wotUps": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "down": [
+        4,
+        3,
+        2,
+        1
+      ],
+      "zeroTo100s": 3.442,
+      "zeroTo200s": 11.733,
+      "parkedLimiterRPM": 8856
+    },
+    "i20": {
+      "target": 205,
+      "peakKmh": 204.664,
+      "peak30Hz": 204.664,
+      "flatSnow40s": 141.19,
+      "availableGears": 6,
+      "wotUps": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "down": [
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "zeroTo100s": 4.275,
+      "zeroTo200s": 22.542,
+      "parkedLimiterRPM": 8856
+    },
+    "bmw": {
+      "target": 250,
+      "peakKmh": 250,
+      "peak30Hz": 250,
+      "flatSnow40s": 216.995,
+      "availableGears": 7,
+      "wotUps": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "down": [
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "zeroTo100s": 4.008,
+      "zeroTo200s": 12.492,
+      "parkedLimiterRPM": 7562.427
+    },
+    "ferrari": {
+      "target": 350,
+      "peakKmh": 349.665,
+      "peak30Hz": 349.665,
+      "flatSnow40s": 279.969,
+      "availableGears": 7,
+      "wotUps": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "down": [
+        6,
+        5,
+        4,
+        3,
+        2,
+        1
+      ],
+      "zeroTo100s": 2.85,
+      "zeroTo200s": 6.85,
+      "parkedLimiterRPM": 9204.269
+    }
+  },
+  "smoke": {
+    "works": {
+      "stage": "panzerplatte",
+      "metres": 5.745,
+      "speedKmh": 27.066
+    },
+    "a3": {
+      "stage": "panzerplatte",
+      "metres": 5.796,
+      "speedKmh": 27.31
+    },
+    "gr": {
+      "stage": "panzerplatte",
+      "metres": 6.213,
+      "speedKmh": 29.292
+    },
+    "i20": {
+      "stage": "panzerplatte",
+      "metres": 5.311,
+      "speedKmh": 25.004
+    }
+  },
+  "hotSwap": {
+    "actualWorldMotion": true,
+    "sevenToFive": true,
+    "worldIdentityPreserved": true,
+    "changedProfiles": true
+  }
+}
+PASS all 12 desktop lakes: exact 36 GPU inputs, mixed gz/pre-inflated responses, single fetch/upload per lake, no fallback; 258.1 ms for complete VM preload including digest, timers and QA hashing, local files (not real GPU upload).
+PASS corrupted lake recovers with byte-exact cooperative source mesh in 3346.8 ms.
+PASS HTTP 404 recovers with byte-exact cooperative source mesh in 584.7 ms.
+PASS no bake fetch on small profile.

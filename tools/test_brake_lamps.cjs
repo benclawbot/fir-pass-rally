@@ -26,7 +26,7 @@ for(const id of ['works','a3','gr','i20']){
  }
  // Source mask is keyed by selected car's genuine lens/glass materials,
  // not arbitrary red livery or a full screen overlay.
- assert.match(src,/const id=sedan.id\|\|"works"/);
+ assert.match(src,/const id=sedan(?:Spec)?\.id\|\|"works"/);
  assert.match(src,/float lit=emissive\*stop/);
  results.push({id,redLensVertices:{left:l,right:r},brakeFrames:frames});
 }

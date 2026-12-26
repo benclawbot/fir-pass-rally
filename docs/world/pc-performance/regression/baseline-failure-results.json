@@ -1,0 +1,27 @@
+{
+  "test_works_audi_gearing_v35": {
+    "code": 1,
+    "seconds": 6.69,
+    "log": "baseline/logs/test_works_audi_gearing_v35.log",
+    "highlights": [
+      "  throw new AssertionError(obj);",
+      "AssertionError [ERR_ASSERTION]: works brake-only path changed on fir-pass 45"
+    ]
+  },
+  "test_sprint_sample_revs_v34": {
+    "code": 0,
+    "seconds": 4.58,
+    "log": "baseline/logs/test_sprint_sample_revs_v34.log",
+    "highlights": [
+      "PASS all 20 high-rev upshifts, 20 automatic and 180 manual downshifts at zero accelerator including brakes, approved physical sprint and 200km/h max, no artificial pitch or new audio assets."
+    ]
+  },
+  "test_surface_feel": {
+    "code": 1,
+    "seconds": 2.43,
+    "log": "baseline/logs/test_surface_feel.log",
+    "highlights": [
+      "AssertionError [ERR_ASSERTION]: ouninpohja hit an obstacle"
+    ]
+  }
+}

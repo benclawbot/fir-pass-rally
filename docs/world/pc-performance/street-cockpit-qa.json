@@ -1,0 +1,152 @@
+{
+  "garage": [
+    [
+      {
+        "id": "i20",
+        "seat": "i20",
+        "camera": "driver",
+        "gl": 0,
+        "sameRun": true,
+        "sameWorld": true,
+        "samePose": true,
+        "sameWeather": true,
+        "sameEvent": true,
+        "sameGPS": true,
+        "sameResources": true,
+        "samePage": true
+      },
+      21
+    ],
+    [
+      {
+        "id": "bmw",
+        "seat": "shared",
+        "camera": "driver",
+        "gl": 0,
+        "sameRun": true,
+        "sameWorld": true,
+        "samePose": true,
+        "sameWeather": true,
+        "sameEvent": true,
+        "sameGPS": true,
+        "sameResources": true,
+        "samePage": true
+      },
+      6
+    ],
+    [
+      {
+        "id": "ferrari",
+        "seat": "shared",
+        "camera": "driver",
+        "gl": 0,
+        "sameRun": true,
+        "sameWorld": true,
+        "samePose": true,
+        "sameWeather": true,
+        "sameEvent": true,
+        "sameGPS": true,
+        "sameResources": true,
+        "samePage": true
+      },
+      4
+    ],
+    [
+      {
+        "id": "gr",
+        "seat": "gr",
+        "camera": "driver",
+        "gl": 0,
+        "sameRun": true,
+        "sameWorld": true,
+        "samePose": true,
+        "sameWeather": true,
+        "sameEvent": true,
+        "sameGPS": true,
+        "sameResources": true,
+        "samePage": true
+      },
+      22
+    ],
+    [
+      {
+        "id": "a3",
+        "seat": "a3",
+        "camera": "driver",
+        "gl": 0,
+        "sameRun": true,
+        "sameWorld": true,
+        "samePose": true,
+        "sameWeather": true,
+        "sameEvent": true,
+        "sameGPS": true,
+        "sameResources": true,
+        "samePage": true
+      },
+      21
+    ],
+    [
+      {
+        "id": "works",
+        "seat": "works",
+        "camera": "driver",
+        "gl": 0,
+        "sameRun": true,
+        "sameWorld": true,
+        "samePose": true,
+        "sameWeather": true,
+        "sameEvent": true,
+        "sameGPS": true,
+        "sameResources": true,
+        "samePage": true
+      },
+      22
+    ]
+  ],
+  "failedCandidate": {
+    "id": "works",
+    "seat": "works",
+    "route": true,
+    "resident": true,
+    "sameRun": true,
+    "err": "Could not change car: Car model failed its integrity check",
+    "gl": 0
+  },
+  "map": {
+    "car": "i20",
+    "event": true,
+    "samePage": true,
+    "sameRun": true,
+    "route": true,
+    "resources": true,
+    "gl": 0
+  },
+  "httpErrors": [],
+  "pageErrors": [],
+  "testRenderer": "Chromium WebGL2 software rendering at Low; not hardware FPS",
+  "cameraCycles": {
+    "bmw": [
+      "driver",
+      "behind",
+      "roof",
+      "chase"
+    ],
+    "ferrari": [
+      "driver",
+      "behind",
+      "roof",
+      "chase"
+    ]
+  },
+  "cockpit": "A polished shared rally-spec cockpit using the existing verified left-hand rig and mount, not OEM",
+  "steeringBindings": "Finite dynamic steering and glove matrices changed between -.7 and +.7",
+  "coldSmokeComplete": true,
+  "sourceSHA256": "1be8e6078bf2d1145dc2d770f768ef7453c852e76428c176e487853e3d6929ba",
+  "coldModes": [
+    "LaFerrari normal entry",
+    "BMW driver",
+    "LaFerrari behind-driver",
+    "BMW/Ferrari \u2192 Subaru",
+    "WRC Fafe restart"
+  ]
+}

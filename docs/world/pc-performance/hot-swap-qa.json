@@ -1,0 +1,129 @@
+{
+  "garage": [
+    [
+      {
+        "id": "i20",
+        "seat": "i20",
+        "camera": "driver",
+        "gl": 0,
+        "sameRun": true,
+        "sameWorld": true,
+        "samePose": true,
+        "sameWeather": true,
+        "sameEvent": true,
+        "sameGPS": true,
+        "sameResources": true,
+        "samePage": true
+      },
+      21
+    ],
+    [
+      {
+        "id": "bmw",
+        "seat": null,
+        "camera": "chase",
+        "gl": 0,
+        "sameRun": true,
+        "sameWorld": true,
+        "samePose": true,
+        "sameWeather": true,
+        "sameEvent": true,
+        "sameGPS": true,
+        "sameResources": true,
+        "samePage": true
+      },
+      6
+    ],
+    [
+      {
+        "id": "ferrari",
+        "seat": null,
+        "camera": "chase",
+        "gl": 0,
+        "sameRun": true,
+        "sameWorld": true,
+        "samePose": true,
+        "sameWeather": true,
+        "sameEvent": true,
+        "sameGPS": true,
+        "sameResources": true,
+        "samePage": true
+      },
+      4
+    ],
+    [
+      {
+        "id": "gr",
+        "seat": "gr",
+        "camera": "chase",
+        "gl": 0,
+        "sameRun": true,
+        "sameWorld": true,
+        "samePose": true,
+        "sameWeather": true,
+        "sameEvent": true,
+        "sameGPS": true,
+        "sameResources": true,
+        "samePage": true
+      },
+      22
+    ],
+    [
+      {
+        "id": "a3",
+        "seat": "a3",
+        "camera": "chase",
+        "gl": 0,
+        "sameRun": true,
+        "sameWorld": true,
+        "samePose": true,
+        "sameWeather": true,
+        "sameEvent": true,
+        "sameGPS": true,
+        "sameResources": true,
+        "samePage": true
+      },
+      21
+    ],
+    [
+      {
+        "id": "works",
+        "seat": "works",
+        "camera": "chase",
+        "gl": 0,
+        "sameRun": true,
+        "sameWorld": true,
+        "samePose": true,
+        "sameWeather": true,
+        "sameEvent": true,
+        "sameGPS": true,
+        "sameResources": true,
+        "samePage": true
+      },
+      22
+    ]
+  ],
+  "failedCandidate": {
+    "id": "works",
+    "seat": "works",
+    "route": true,
+    "resident": true,
+    "sameRun": true,
+    "err": "Could not change car: Car model failed its integrity check",
+    "gl": 0
+  },
+  "map": {
+    "car": "i20",
+    "event": true,
+    "samePage": true,
+    "sameRun": true,
+    "route": true,
+    "resources": true,
+    "gl": 0
+  },
+  "httpErrors": [],
+  "pageErrors": [],
+  "runtime": "Chromium WebGL2 / SwiftShader; local fixture. Not a hardware FPS measurement.",
+  "sourceSHA256": "4adf0309d26aa750bcf18ceae11bc71e2a9808d82e731cf77c3dd7143d1ba9dd",
+  "extraInitialAndWrcChecks": true
+}

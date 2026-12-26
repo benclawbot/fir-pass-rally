@@ -1,0 +1,587 @@
+{
+  "candidateSHA256": "13c60bd62fadd21af5d6cffb0167ea42ee242508f2c2a21ad704120e40378b1b",
+  "renderer": "Chromium ANGLE SwiftShader (software WebGL2; not Intel Iris Xe)",
+  "records": [
+    {
+      "firstPresented": true,
+      "presented": true,
+      "weather": {
+        "elapsed": 0,
+        "phase": "Daylight",
+        "condition": "Blue sky",
+        "rain": 0.0007754677381684172,
+        "snow": 0,
+        "wetness": 0.029279095204097022
+      },
+      "stage": "open-world",
+      "region": "Greenvale",
+      "eye": [
+        -836.5369244432947,
+        -360.2405807146382,
+        311.75525349754884,
+        25
+      ],
+      "width": 512,
+      "height": 288,
+      "seat": "driver",
+      "counterFirst": {
+        "native": 149,
+        "batches": 0,
+        "logical": 149
+      },
+      "counterSteady": {
+        "native": 84,
+        "batches": 0,
+        "logical": 84
+      },
+      "gl": 0,
+      "renderW": 471,
+      "renderH": 265,
+      "mode": "greenvale",
+      "requestedWeather": "day",
+      "std": 41.348494715521184,
+      "min": 0,
+      "max": 255,
+      "screenshot": "greenvale-driver-day.png"
+    },
+    {
+      "firstPresented": true,
+      "presented": true,
+      "weather": {
+        "elapsed": 270,
+        "phase": "Daylight",
+        "condition": "Rain",
+        "rain": 0.2973288731877988,
+        "snow": 0,
+        "wetness": 0.2576367002769825
+      },
+      "stage": "open-world",
+      "region": "Greenvale",
+      "eye": [
+        -836.7532873885594,
+        -359.77462584083065,
+        311.8920126071006,
+        25
+      ],
+      "width": 512,
+      "height": 288,
+      "seat": "behind",
+      "counterFirst": {
+        "native": 155,
+        "batches": 0,
+        "logical": 155
+      },
+      "counterSteady": {
+        "native": 86,
+        "batches": 0,
+        "logical": 86
+      },
+      "gl": 0,
+      "renderW": 471,
+      "renderH": 265,
+      "mode": "greenvale",
+      "requestedWeather": "rain",
+      "std": 27.96683998537919,
+      "min": 1,
+      "max": 241,
+      "screenshot": "greenvale-behind-rain.png"
+    },
+    {
+      "firstPresented": true,
+      "presented": true,
+      "weather": {
+        "elapsed": 0,
+        "phase": "Daylight",
+        "condition": "Blue sky",
+        "rain": 0.0007754677381684172,
+        "snow": 0,
+        "wetness": 0.029279095204097022
+      },
+      "stage": "open-world",
+      "region": "Greenvale",
+      "eye": [
+        -835.9197247367828,
+        -360.04344767996724,
+        311.9198422779421,
+        25
+      ],
+      "width": 512,
+      "height": 288,
+      "seat": "roof",
+      "counterFirst": {
+        "native": 154,
+        "batches": 0,
+        "logical": 154
+      },
+      "counterSteady": {
+        "native": 90,
+        "batches": 0,
+        "logical": 90
+      },
+      "gl": 0,
+      "renderW": 471,
+      "renderH": 265,
+      "mode": "greenvale",
+      "requestedWeather": "day",
+      "std": 62.021336590774794,
+      "min": 7,
+      "max": 255,
+      "screenshot": "greenvale-roof-day.png"
+    },
+    {
+      "firstPresented": true,
+      "presented": true,
+      "weather": {
+        "elapsed": 1620,
+        "phase": "Night",
+        "condition": "Rain",
+        "rain": 0.21486457399907224,
+        "snow": 0,
+        "wetness": 0.2791053385106832
+      },
+      "stage": "open-world",
+      "region": "Greenvale",
+      "eye": [
+        -842.3825184679662,
+        -357.2482052104081,
+        312.54954746178555,
+        25
+      ],
+      "width": 512,
+      "height": 288,
+      "seat": "chase",
+      "counterFirst": {
+        "native": 138,
+        "batches": 0,
+        "logical": 138
+      },
+      "counterSteady": {
+        "native": 75,
+        "batches": 0,
+        "logical": 75
+      },
+      "gl": 0,
+      "renderW": 471,
+      "renderH": 265,
+      "mode": "greenvale",
+      "requestedWeather": "night",
+      "std": 14.369914503800256,
+      "min": 0,
+      "max": 197,
+      "screenshot": "greenvale-chase-night.png"
+    },
+    {
+      "firstPresented": true,
+      "presented": true,
+      "weather": {
+        "elapsed": 0,
+        "phase": "Daylight",
+        "condition": "Blue sky",
+        "rain": 0.0007754677381684172,
+        "snow": 0,
+        "wetness": 0.029279095204097022
+      },
+      "stage": "open-world",
+      "region": "Greenvale",
+      "eye": [
+        -842.3825184679662,
+        -357.2482052104081,
+        312.54954746178555,
+        25
+      ],
+      "width": 512,
+      "height": 288,
+      "seat": "chase",
+      "counterFirst": {
+        "native": 139,
+        "batches": 0,
+        "logical": 139
+      },
+      "counterSteady": {
+        "native": 59,
+        "batches": 0,
+        "logical": 59
+      },
+      "gl": 0,
+      "renderW": 471,
+      "renderH": 265,
+      "mode": "greenvale",
+      "requestedWeather": "day",
+      "std": 65.11841358552115,
+      "min": 8,
+      "max": 255,
+      "screenshot": "greenvale-chase-day.png"
+    },
+    {
+      "firstPresented": true,
+      "presented": true,
+      "weather": null,
+      "stage": "ouninpohja",
+      "region": null,
+      "eye": [
+        9.0390836617483,
+        578.1190221812348,
+        5.463203433283628,
+        25
+      ],
+      "width": 512,
+      "height": 288,
+      "seat": "roof",
+      "counterFirst": {
+        "native": 96,
+        "batches": 12,
+        "logical": 322
+      },
+      "counterSteady": {
+        "native": 39,
+        "batches": 2,
+        "logical": 183
+      },
+      "gl": 0,
+      "renderW": 384,
+      "renderH": 216,
+      "mode": "finland",
+      "requestedWeather": "stage",
+      "std": 56.684646050769935,
+      "min": 5,
+      "max": 255,
+      "screenshot": "finland-roof-stage.png"
+    },
+    {
+      "firstPresented": true,
+      "presented": true,
+      "weather": null,
+      "stage": "ouninpohja",
+      "region": null,
+      "eye": [
+        8.630966626709702,
+        577.7116829235486,
+        5.375625811260316,
+        25
+      ],
+      "width": 512,
+      "height": 288,
+      "seat": "driver",
+      "counterFirst": {
+        "native": 53,
+        "batches": 12,
+        "logical": 279
+      },
+      "counterSteady": {
+        "native": 33,
+        "batches": 2,
+        "logical": 177
+      },
+      "gl": 0,
+      "renderW": 384,
+      "renderH": 216,
+      "mode": "finland",
+      "requestedWeather": "stage",
+      "std": 45.36051435353924,
+      "min": 0,
+      "max": 255,
+      "screenshot": "finland-driver-stage.png"
+    },
+    {
+      "firstPresented": true,
+      "presented": true,
+      "weather": null,
+      "stage": "ouninpohja",
+      "region": null,
+      "eye": [
+        8.97127444106336,
+        577.3156149735933,
+        5.351253767257468,
+        25
+      ],
+      "width": 512,
+      "height": 288,
+      "seat": "behind",
+      "counterFirst": {
+        "native": 61,
+        "batches": 12,
+        "logical": 287
+      },
+      "counterSteady": {
+        "native": 35,
+        "batches": 2,
+        "logical": 179
+      },
+      "gl": 0,
+      "renderW": 384,
+      "renderH": 216,
+      "mode": "finland",
+      "requestedWeather": "stage",
+      "std": 35.293832735039274,
+      "min": 0,
+      "max": 254,
+      "screenshot": "finland-behind-stage.png"
+    },
+    {
+      "firstPresented": true,
+      "presented": true,
+      "weather": null,
+      "stage": "ouninpohja",
+      "region": null,
+      "eye": [
+        9.415231436340129,
+        571.5484813672088,
+        6.9784715355206615,
+        25
+      ],
+      "width": 512,
+      "height": 288,
+      "seat": "chase",
+      "counterFirst": {
+        "native": 46,
+        "batches": 12,
+        "logical": 272
+      },
+      "counterSteady": {
+        "native": 27,
+        "batches": 2,
+        "logical": 171
+      },
+      "gl": 0,
+      "renderW": 384,
+      "renderH": 216,
+      "mode": "finland",
+      "requestedWeather": "stage",
+      "std": 43.11510515780891,
+      "min": 6,
+      "max": 254,
+      "screenshot": "finland-chase-stage.png"
+    },
+    {
+      "firstPresented": true,
+      "presented": true,
+      "weather": null,
+      "stage": "ouninpohja",
+      "region": null,
+      "eye": [
+        11.788587488198184,
+        564.7767315164252,
+        11.879744119833989,
+        25
+      ],
+      "width": 512,
+      "height": 288,
+      "seat": "cinematic",
+      "counterFirst": {
+        "native": 85,
+        "batches": 12,
+        "logical": 189
+      },
+      "counterSteady": {
+        "native": 30,
+        "batches": 4,
+        "logical": 74
+      },
+      "gl": 0,
+      "renderW": 384,
+      "renderH": 216,
+      "mode": "finland",
+      "requestedWeather": "stage",
+      "std": 43.75500236795388,
+      "min": 7,
+      "max": 253,
+      "screenshot": "finland-cinematic-stage.png"
+    }
+  ],
+  "hud": [
+    {
+      "hud": "10.2 FPS \u00b7 98.0 ms\nAUTO / ADAPTIVE \u00b7 471\u00d7265",
+      "visible": true,
+      "stats": {
+        "width": 512,
+        "height": 288,
+        "renderWidth": 471,
+        "renderHeight": 265,
+        "renderScale": 0.92,
+        "graphics": "auto",
+        "graphicsLevel": "Adaptive",
+        "msaa": 0,
+        "cpu": true,
+        "hdr": true,
+        "probes": 20,
+        "drops": 0,
+        "world": {
+          "tiles": 293,
+          "quads": 187295,
+          "bytes": 43678612,
+          "draws": 71,
+          "drawRange": 2100,
+          "residentRange": 2470,
+          "pcDecor": {
+            "requested": 0,
+            "ready": 0,
+            "decoded": 0,
+            "fallback": 0,
+            "drawHolds": 0,
+            "lateTiles": 0,
+            "peakTiles": 0,
+            "retainedBytes": 0
+          },
+          "streamPerf": {
+            "slices": 0,
+            "commits": 0,
+            "steps": 0,
+            "maxSliceMs": 0,
+            "maxStepMs": 0,
+            "stage": "idle",
+            "deferredEvictions": 0
+          },
+          "streamChanged": false,
+          "streamWork": false,
+          "uploadedThisFrame": false,
+          "pending": 0,
+          "lowPages": {
+            "allocated": 3015168,
+            "used": 1884480,
+            "count": 26,
+            "mainPageDraws": 15
+          },
+          "floraWarm": {
+            "completed": 0,
+            "required": 8,
+            "requiredMs": 389.80000000004657,
+            "sliceMs": 0.9000000001396984
+          },
+          "vegetation": {
+            "0": {
+              "draws": 5,
+              "crownInstances": 1099,
+              "brushInstances": 21,
+              "bladeInstances": 584,
+              "meshInstances": 23,
+              "streamBytes": 110160,
+              "horizonHidden": 0,
+              "horizonRadius": 0
+            },
+            "1": {
+              "draws": 2,
+              "crownInstances": 0,
+              "brushInstances": 3,
+              "bladeInstances": 97,
+              "meshInstances": 0,
+              "streamBytes": 6400,
+              "horizonHidden": 0,
+              "horizonRadius": 0
+            },
+            "3": {
+              "draws": 10,
+              "crownInstances": 0,
+              "brushInstances": 0,
+              "bladeInstances": 0,
+              "meshInstances": 136,
+              "streamBytes": 6528,
+              "horizonHidden": 0,
+              "horizonRadius": 0
+            }
+          },
+          "horizonTerrainHidden": 0,
+          "lowShoulders": {
+            "tiles": 11,
+            "trianglesSaved": 7140,
+            "conservativeHeightErrorMetres": 0.15977046962234454
+          },
+          "roadDepth": "measuring"
+        },
+        "lakes": {
+          "passes": 0,
+          "triangles": 48555,
+          "bytes": 2674340,
+          "active": null
+        },
+        "optical": {
+          "faces": 6,
+          "full": 1,
+          "phase": 0
+        },
+        "glCache": {
+          "uniformCalls": 2975,
+          "uniformSkipped": 1728,
+          "programCalls": 492,
+          "programSkipped": 69
+        }
+      },
+      "liveState": {
+        "fp": false,
+        "view": "chase",
+        "auto": true,
+        "brakeAssist": true,
+        "feel": 1,
+        "handling": {
+          "steeringSensitivity": 0,
+          "handlingBalance": 0
+        },
+        "paused": false,
+        "hits": 0,
+        "yaw": 0,
+        "off": 0,
+        "lat": 0,
+        "recoveries": 0,
+        "gear": 1,
+        "speed": 0,
+        "rpm": 1150,
+        "d": 0,
+        "demo": false,
+        "live": true,
+        "hud": true,
+        "joy": false,
+        "error": 0,
+        "audio": "running",
+        "node": "AudioWorkletNode"
+      },
+      "mode": "greenvale"
+    },
+    {
+      "hud": "0.3 FPS \u00b7 3799.9 ms\nAUTO / HIGH \u00b7 512\u00d7288",
+      "visible": true,
+      "stats": {
+        "width": 512,
+        "height": 288,
+        "renderWidth": 384,
+        "renderHeight": 216,
+        "renderScale": 0.75,
+        "graphics": "auto",
+        "graphicsLevel": "High",
+        "msaa": 0,
+        "cpu": true,
+        "hdr": true,
+        "probes": 5,
+        "drops": 0
+      },
+      "liveState": {
+        "fp": false,
+        "view": "chase",
+        "auto": true,
+        "brakeAssist": true,
+        "feel": 1,
+        "handling": {
+          "steeringSensitivity": 0,
+          "handlingBalance": 0
+        },
+        "paused": false,
+        "hits": 0,
+        "yaw": 0,
+        "off": 0,
+        "lat": 0,
+        "recoveries": 0,
+        "gear": 1,
+        "speed": 0,
+        "rpm": 1150,
+        "d": 0,
+        "demo": false,
+        "live": true,
+        "hud": true,
+        "joy": false,
+        "error": 0,
+        "audio": "running",
+        "node": "AudioWorkletNode"
+      },
+      "mode": "finland"
+    }
+  ],
+  "errors": []
+}

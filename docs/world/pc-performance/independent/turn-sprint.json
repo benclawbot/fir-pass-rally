@@ -1,0 +1,215 @@
+{
+  "sha": "13c60bd62fadd21af5d6cffb0167ea42ee242508f2c2a21ad704120e40378b1b",
+  "profile": "Iris Xe / Auto settings; native host V8 context (no instrumented-global proxy); actual source prepare/draw/foliage/contact, WebGL calls stubbed, no GPU/raster FPS. One moving camera main pass; excludes reflections/other forward passes/vehicle/full physics.",
+  "route": "World edge 310; start at 180m; 1.62m/step, position reverses after 1100m; 1942.38m cumulative",
+  "cameraReversal": true,
+  "bootMs": 6918.229869,
+  "wallMs": 22669.868068,
+  "frameCount": 1200,
+  "sprint": true,
+  "counts": {
+    "initial": 293,
+    "final": 307
+  },
+  "requiredMs": [],
+  "visibleHoleSamples": 0,
+  "sampledEvery": 5,
+  "missingDrawFrames": 0,
+  "missingNearUnderCar": 0,
+  "gapMax": 0,
+  "stats": {
+    "slices": 515,
+    "commits": 468,
+    "steps": 1874,
+    "maxSliceMs": 35.76215000000229,
+    "maxStepMs": 9.949109999997745,
+    "stage": "commit",
+    "deferredEvictions": 0,
+    "lastSliceMs": 0.1529819999996107,
+    "stale": 2
+  },
+  "pcDecor": {
+    "requested": 38,
+    "ready": 62,
+    "decoded": 38,
+    "fallback": 0,
+    "drawHolds": 0,
+    "lateTiles": 0,
+    "peakTiles": 33,
+    "retainedBytes": 14543488
+  },
+  "summary": {
+    "total": {
+      "count": 1200,
+      "median": 3.2640730000020994,
+      "p95": 12.090949000001274,
+      "p99": 33.76223299999947,
+      "max": 139.30751800000144,
+      "over4": 394,
+      "over12": 60,
+      "over16": 30
+    },
+    "prepare": {
+      "count": 1200,
+      "median": 0.17592599999989034,
+      "p95": 0.706849999998667,
+      "p99": 4.554806999998618,
+      "max": 73.9653470000012,
+      "over4": 13,
+      "over12": 3,
+      "over16": 3
+    },
+    "objects": {
+      "count": 1200,
+      "median": 0.34324000000196975,
+      "p95": 1.1147170000003825,
+      "p99": 6.814363000001322,
+      "max": 52.86342599999989,
+      "over4": 20,
+      "over12": 4,
+      "over16": 3
+    },
+    "foliage": {
+      "count": 1200,
+      "median": 2.585044999999809,
+      "p95": 10.337503000000652,
+      "p99": 21.0635340000008,
+      "max": 81.70633200000157,
+      "over4": 259,
+      "over12": 39,
+      "over16": 15
+    },
+    "contacts": {
+      "count": 1200,
+      "median": 0.05009599999903003,
+      "p95": 0.12813400000050024,
+      "p99": 2.0817930000011984,
+      "max": 17.88675200000216,
+      "over4": 7,
+      "over12": 1,
+      "over16": 1
+    }
+  },
+  "slowest": [
+    {
+      "frame": 1085,
+      "d": 622.3,
+      "parts": {
+        "total": 139.31,
+        "prepare": 73.97,
+        "objects": 52.86,
+        "foliage": 10.36,
+        "contacts": 2.12
+      },
+      "slices": "commit"
+    },
+    {
+      "frame": 627,
+      "d": 1195.7400000000002,
+      "parts": {
+        "total": 92.42,
+        "prepare": 0.44,
+        "objects": 9.94,
+        "foliage": 81.71,
+        "contacts": 0.34
+      },
+      "slices": "commit"
+    },
+    {
+      "frame": 516,
+      "d": 1015.9200000000001,
+      "parts": {
+        "total": 78.24,
+        "prepare": 44.89,
+        "objects": 18.49,
+        "foliage": 14.78,
+        "contacts": 0.07
+      },
+      "slices": "commit"
+    },
+    {
+      "frame": 515,
+      "d": 1014.3000000000001,
+      "parts": {
+        "total": 77.1,
+        "prepare": 10.63,
+        "objects": 7.22,
+        "foliage": 58.99,
+        "contacts": 0.27
+      },
+      "slices": "object upload"
+    },
+    {
+      "frame": 743,
+      "d": 1176.34,
+      "parts": {
+        "total": 71.97,
+        "prepare": 0.24,
+        "objects": 1.31,
+        "foliage": 70.04,
+        "contacts": 0.38
+      },
+      "slices": "commit"
+    },
+    {
+      "frame": 0,
+      "d": 180,
+      "parts": {
+        "total": 69.73,
+        "prepare": 0.26,
+        "objects": 1.59,
+        "foliage": 66.39,
+        "contacts": 1.49
+      },
+      "slices": "idle"
+    },
+    {
+      "frame": 739,
+      "d": 1182.82,
+      "parts": {
+        "total": 54.97,
+        "prepare": 0.06,
+        "objects": 0.99,
+        "foliage": 53.19,
+        "contacts": 0.72
+      },
+      "slices": "commit"
+    },
+    {
+      "frame": 630,
+      "d": 1200.6,
+      "parts": {
+        "total": 38.09,
+        "prepare": 11.05,
+        "objects": 17.27,
+        "foliage": 9.64,
+        "contacts": 0.13
+      },
+      "slices": "terrain source"
+    },
+    {
+      "frame": 742,
+      "d": 1177.9599999999998,
+      "parts": {
+        "total": 37.87,
+        "prepare": 0.26,
+        "objects": 12.77,
+        "foliage": 24.55,
+        "contacts": 0.29
+      },
+      "slices": "commit"
+    },
+    {
+      "frame": 282,
+      "d": 636.84,
+      "parts": {
+        "total": 37.31,
+        "prepare": 1.64,
+        "objects": 0.36,
+        "foliage": 33.85,
+        "contacts": 1.46
+      },
+      "slices": "commit"
+    }
+  ]
+}
