@@ -4,9 +4,17 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play Rally World](https://fir-pass-rally.benclawbot.chatgpt.site/?v=79)** · Desktop and mobile
+**[Play Rally World](https://fir-pass-rally.benclawbot.chatgpt.site/?v=80)** · Desktop and mobile
 
 Explore a 576 km² open world based on the supplied map's traced road network, or race eight timed WRC-inspired stages from Welsh mud to Swedish snow. Formerly Fir Pass Rally; the original public URL remains valid.
+
+## V80 — Moving vehicle collisions
+
+Open World car-to-car contacts use swept oriented collision geometry and finite-mass impulses. Both vehicles exchange momentum, and off-centre impacts generate yaw. Gentle sideswipes no longer stop the player, equal-speed/separating overlaps correct position without braking, and impacted traffic returns safely to its lane. The existing true high-energy Full damage path still produces a wreck and safe recovery; WRC and static roadside physics are preserved.
+
+![Actual rear-end collision sequence](docs/traffic-contact-v80/rear-end-before-after.jpg)
+
+[Collision design, independent tests and in-engine evidence](docs/traffic-contact-v80/README.md).
 
 ## V79 — Night traffic and vehicle headlights
 

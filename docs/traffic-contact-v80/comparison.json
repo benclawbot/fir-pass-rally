@@ -1,0 +1,1302 @@
+{
+  "baselineSHA": "9d8a6d5c0dc5ceebb945ec3ec04682cc5999be608c9793bfd094e4b6edc601c5",
+  "candidateSHA": "33ea156c3991f474d5c39f8f4445c26ef128f9050e1cbcf8e567ac6ef2bf3d1c",
+  "gates": [
+    {
+      "name": "actual impulse conservation rear-end-slower",
+      "pass": true,
+      "detail": 2.2737367544323206e-13
+    },
+    {
+      "name": "no false impact matched-speed-contact",
+      "pass": true,
+      "detail": {
+        "id": 3,
+        "kind": "bmw",
+        "x": -13387.458112349475,
+        "z": -238.52823100376338,
+        "y": 307.864350886336,
+        "heading": -1.5247749288768553,
+        "s": 120,
+        "speed": 18,
+        "velocity": {
+          "x": -17.98094164251024,
+          "z": 0.8280927777980128,
+          "angular": 0
+        },
+        "brake": false,
+        "impact": {
+          "age": 0,
+          "remaining": 0.008333333333333333,
+          "strength": 0,
+          "correctionOnly": true,
+          "target": null
+        },
+        "lastImpact": null
+      }
+    },
+    {
+      "name": "no false impact separating",
+      "pass": true,
+      "detail": {
+        "id": 6,
+        "kind": "bmw",
+        "x": -13387.458112349475,
+        "z": -238.52823100376338,
+        "y": 307.864350886336,
+        "heading": -1.5247749288768553,
+        "s": 120,
+        "speed": 18,
+        "velocity": {
+          "x": -17.98094164251024,
+          "z": 0.8280927777980128,
+          "angular": 0
+        },
+        "brake": false,
+        "impact": {
+          "age": 0,
+          "remaining": 0.008333333333333333,
+          "strength": 0,
+          "correctionOnly": true,
+          "target": null
+        },
+        "lastImpact": null
+      }
+    },
+    {
+      "name": "actual impulse conservation parked-npc",
+      "pass": true,
+      "detail": 3.637978807091713e-12
+    },
+    {
+      "name": "actual impulse conservation npc-hits-player",
+      "pass": true,
+      "detail": 1.1368683772161603e-13
+    },
+    {
+      "name": "actual impulse conservation head-on-medium",
+      "pass": true,
+      "detail": 3.6450773090749405e-12
+    },
+    {
+      "name": "actual impulse conservation sideswipe",
+      "pass": true,
+      "detail": 2.9558577807620168e-12
+    },
+    {
+      "name": "actual impulse conservation glancing-20deg",
+      "pass": true,
+      "detail": 1.9057386696477137e-12
+    },
+    {
+      "name": "no false impact overtake-clean",
+      "pass": true,
+      "detail": {
+        "id": 24,
+        "kind": "bmw",
+        "x": -13387.315292583415,
+        "z": -238.5348084132869,
+        "y": 307.864350886336,
+        "heading": -1.5247749288768553,
+        "s": 120,
+        "speed": 18,
+        "velocity": {
+          "x": -17.98094164251024,
+          "z": 0.8280927777980128,
+          "angular": 0
+        },
+        "brake": false,
+        "impact": null,
+        "lastImpact": null
+      }
+    },
+    {
+      "name": "actual impulse conservation small-impact",
+      "pass": true,
+      "detail": 1.3645380800150865e-12
+    },
+    {
+      "name": "actual impulse conservation rear-end-ferrari",
+      "pass": true,
+      "detail": 1.850687635408088e-12
+    },
+    {
+      "name": "actual impulse conservation light-i20-vs-ferrari",
+      "pass": true,
+      "detail": 3.639754730461873e-12
+    },
+    {
+      "name": "actual impulse conservation bmw-vs-ferrari",
+      "pass": true,
+      "detail": 1.8225386545374702e-12
+    },
+    {
+      "name": "actual impulse conservation severe-head-on",
+      "pass": true,
+      "detail": 7.275957614183426e-12
+    },
+    {
+      "name": "expected two-body response rear-end-slower",
+      "pass": true,
+      "detail": 21.21851175632348
+    },
+    {
+      "name": "expected two-body response parked-npc",
+      "pass": true,
+      "detail": 8.355230970193565
+    },
+    {
+      "name": "expected two-body response npc-hits-player",
+      "pass": true,
+      "detail": 8.781488243676524
+    },
+    {
+      "name": "expected two-body response sideswipe",
+      "pass": true,
+      "detail": 21.472836754449105
+    },
+    {
+      "name": "zero damage when no closing matched-speed-contact off",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "zero damage when no closing separating off",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "zero damage when no closing overtake-clean off",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "zero damage when no closing matched-speed-contact surface",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "zero damage when no closing separating surface",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "zero damage when no closing overtake-clean surface",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "zero damage when no closing matched-speed-contact full",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "zero damage when no closing separating full",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "zero damage when no closing overtake-clean full",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "post-step OBB clearance rear-end-moving off",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "actual swept contact rear-end-moving off",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "no forced reset rear-end-moving off",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "post-step OBB clearance rear-end-moving surface",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "actual swept contact rear-end-moving surface",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "no forced reset rear-end-moving surface",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "post-step OBB clearance rear-end-moving full",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "actual swept contact rear-end-moving full",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "post-step OBB clearance parked-moving off",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "actual swept contact parked-moving off",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "no forced reset parked-moving off",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "post-step OBB clearance parked-moving surface",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "actual swept contact parked-moving surface",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "no forced reset parked-moving surface",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "post-step OBB clearance parked-moving full",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "actual swept contact parked-moving full",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "post-step OBB clearance head-on-moving off",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "actual swept contact head-on-moving off",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "no forced reset head-on-moving off",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "post-step OBB clearance head-on-moving surface",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "actual swept contact head-on-moving surface",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "no forced reset head-on-moving surface",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "post-step OBB clearance head-on-moving full",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "actual swept contact head-on-moving full",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "post-step OBB clearance side-moving off",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "actual swept contact side-moving off",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "no forced reset side-moving off",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "post-step OBB clearance side-moving surface",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "actual swept contact side-moving surface",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "no forced reset side-moving surface",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "post-step OBB clearance side-moving full",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "actual swept contact side-moving full",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "post-step OBB clearance safe-overtake off",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "no phantom moving collision safe-overtake off",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "no forced reset safe-overtake off",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "post-step OBB clearance safe-overtake surface",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "no phantom moving collision safe-overtake surface",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "no forced reset safe-overtake surface",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "post-step OBB clearance safe-overtake full",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "no phantom moving collision safe-overtake full",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "post-step OBB clearance equal-speed off",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "no phantom moving collision equal-speed off",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "no forced reset equal-speed off",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "post-step OBB clearance equal-speed surface",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "no phantom moving collision equal-speed surface",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "no forced reset equal-speed surface",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "post-step OBB clearance equal-speed full",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "no phantom moving collision equal-speed full",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "post-step OBB clearance severe-moving off",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "no forced reset severe-moving off",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "post-step OBB clearance severe-moving surface",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "no forced reset severe-moving surface",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "post-step OBB clearance severe-moving full",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "post-step OBB clearance fast-cross off",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "actual swept contact fast-cross off",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "no forced reset fast-cross off",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "post-step OBB clearance fast-cross surface",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "actual swept contact fast-cross surface",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "no forced reset fast-cross surface",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "post-step OBB clearance fast-cross full",
+      "pass": true,
+      "detail": 0
+    },
+    {
+      "name": "actual swept contact fast-cross full",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "return to actual road lane rear-end-slower",
+      "pass": true,
+      "detail": {
+        "exit": 0.20833333333333334,
+        "gap": 0.04032574130829232
+      }
+    },
+    {
+      "name": "return to actual road lane sideswipe",
+      "pass": true,
+      "detail": {
+        "exit": 2.1083333333333334,
+        "gap": 4.263256414560601e-13
+      }
+    },
+    {
+      "name": "return to actual road lane matched-speed-contact",
+      "pass": true,
+      "detail": {
+        "exit": 0.20833333333333334,
+        "gap": 0.010803277685718747
+      }
+    },
+    {
+      "name": "geometry-only correction preserves motion matched-speed-contact",
+      "pass": true,
+      "detail": {
+        "min": 18,
+        "initial": 18
+      }
+    },
+    {
+      "name": "return to actual road lane separating",
+      "pass": true,
+      "detail": {
+        "exit": 0.20833333333333334,
+        "gap": 1.4210854715202004e-13
+      }
+    },
+    {
+      "name": "geometry-only correction preserves motion separating",
+      "pass": true,
+      "detail": {
+        "min": 18,
+        "initial": 18
+      }
+    },
+    {
+      "name": "Full damage genuine repair same world fast-cross",
+      "pass": true,
+      "detail": {
+        "id": "fast-cross",
+        "wreckAt": 0.06666666666666667,
+        "repairedAt": 3.0666666666666584,
+        "worldSame": true,
+        "trafficSame": true
+      }
+    },
+    {
+      "name": "Full damage genuine repair same world direct-severe",
+      "pass": true,
+      "detail": {
+        "id": "direct-severe",
+        "wrecked": true,
+        "wreckAt": 0,
+        "repairedAt": 2.999999999999992,
+        "worldSame": true,
+        "trafficSame": true
+      }
+    },
+    {
+      "name": "WRC exact off",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "WRC exact surface",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "WRC exact full",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "static barrier exact 20",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "static barrier exact 80",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "static barrier exact 175",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "input frame-rate invariance 30",
+      "pass": true,
+      "detail": 4.553445975830073e-08
+    },
+    {
+      "name": "input frame-rate invariance 60",
+      "pass": true,
+      "detail": 1.509707914237879e-08
+    },
+    {
+      "name": "No contact driving, NPC pose, weather/cameras unchanged",
+      "pass": true,
+      "detail": {
+        "matched": 20,
+        "total": 20
+      }
+    },
+    {
+      "name": "high energy true Full wreck",
+      "pass": true,
+      "detail": null
+    }
+  ],
+  "direct": [
+    {
+      "id": "rear-end-slower",
+      "oldA": -5.400000000000016,
+      "newA": 76.38664232276453,
+      "npcBefore": 54.0,
+      "npcAfter": 80.12164232276452,
+      "A_omega": -8.791583842529528e-14,
+      "B_omega": 6.423533301094634e-14,
+      "momentumError": 2.2737367544323206e-13,
+      "impulse": 11152.490069469184,
+      "impact": {
+        "age": 0,
+        "remaining": 0.008333333333333333,
+        "strength": 7.256011756323477,
+        "correctionOnly": false,
+        "target": null
+      },
+      "npcBrake": true,
+      "initialOverlap": 0.30199999999932814,
+      "directMidStepOverlap": 0.16282093130138353
+    },
+    {
+      "id": "matched-speed-contact",
+      "oldA": -3.240000000000017,
+      "newA": 64.8,
+      "npcBefore": 64.8,
+      "npcAfter": 64.8,
+      "A_omega": 0,
+      "B_omega": 0,
+      "momentumError": 0.0,
+      "impulse": null,
+      "impact": {
+        "age": 0,
+        "remaining": 0.008333333333333333,
+        "strength": 0,
+        "correctionOnly": true,
+        "target": null
+      },
+      "npcBrake": false,
+      "initialOverlap": 0.30199999999932814,
+      "directMidStepOverlap": 0
+    },
+    {
+      "id": "separating",
+      "oldA": -2.160000000000018,
+      "newA": 43.2,
+      "npcBefore": 64.8,
+      "npcAfter": 64.8,
+      "A_omega": 0,
+      "B_omega": 0,
+      "momentumError": 0.0,
+      "impulse": null,
+      "impact": {
+        "age": 0,
+        "remaining": 0.008333333333333333,
+        "strength": 0,
+        "correctionOnly": true,
+        "target": null
+      },
+      "npcBrake": false,
+      "initialOverlap": 0.30199999999932814,
+      "directMidStepOverlap": 0
+    },
+    {
+      "id": "parked-npc",
+      "oldA": -3.600000000000006,
+      "newA": 30.078831492696835,
+      "npcBefore": 0.0,
+      "npcAfter": 34.63883149269684,
+      "A_omega": -1.1663193420475996e-13,
+      "B_omega": 8.517105532275033e-14,
+      "momentumError": 3.637978807091713e-12,
+      "impulse": 14788.856667854172,
+      "impact": {
+        "age": 0,
+        "remaining": 0.008333333333333333,
+        "strength": 9.62189763686023,
+        "correctionOnly": false,
+        "target": null
+      },
+      "npcBrake": true,
+      "initialOverlap": 0.30199999999932814,
+      "directMidStepOverlap": 0.05562692475066644
+    },
+    {
+      "id": "npc-hits-player",
+      "oldA": 0.0,
+      "newA": 31.613357677235488,
+      "npcBefore": 54.0,
+      "npcAfter": 27.878357677235485,
+      "A_omega": -4.582598625646294e-14,
+      "B_omega": 2.394637583824503e-14,
+      "momentumError": 1.1368683772161603e-13,
+      "impulse": 11152.490069469184,
+      "impact": {
+        "age": 0,
+        "remaining": 0.008333333333333333,
+        "strength": 7.256011756323477,
+        "correctionOnly": false,
+        "target": null
+      },
+      "npcBrake": true,
+      "initialOverlap": 0.3169999999994033,
+      "directMidStepOverlap": 0
+    },
+    {
+      "id": "head-on-medium",
+      "oldA": -3.6000000000000063,
+      "newA": -10.002536515853208,
+      "npcBefore": 72.0,
+      "npcAfter": 4.242536515853229,
+      "A_omega": 5.95819026512311e-13,
+      "B_omega": -6.242091444182403e-13,
+      "momentumError": 3.6450773090749405e-12,
+      "impulse": 28928.672604203774,
+      "impact": {
+        "age": 0,
+        "remaining": 0.008333333333333333,
+        "strength": 18.821517634485215,
+        "correctionOnly": false,
+        "target": null
+      },
+      "npcBrake": true,
+      "initialOverlap": 0.30199999999932814,
+      "directMidStepOverlap": 0
+    },
+    {
+      "id": "sideswipe",
+      "oldA": 79.20000000000002,
+      "newA": 77.30221231601678,
+      "npcBefore": 64.8,
+      "npcAfter": 66.70540834644402,
+      "A_omega": 0.6809028036816419,
+      "B_omega": 0.5397474706043194,
+      "momentumError": 1.5916157281026244e-12,
+      "impulse": 2729.580713314886,
+      "impact": {
+        "age": 0,
+        "remaining": 0.008333333333333333,
+        "strength": 1.7759145825080584,
+        "correctionOnly": false,
+        "target": null
+      },
+      "npcBrake": true,
+      "initialOverlap": 0.15700000000000358,
+      "directMidStepOverlap": 0.008565323177535333
+    },
+    {
+      "id": "glancing-20deg",
+      "oldA": 67.0462918657959,
+      "newA": 74.38843748510732,
+      "npcBefore": 50.4,
+      "npcAfter": 52.571715296928815,
+      "A_omega": -1.7209228249452349,
+      "B_omega": -1.2631402081696754,
+      "momentumError": 4.0816583057258505e-12,
+      "impulse": 2936.91081925026,
+      "impact": {
+        "age": 0,
+        "remaining": 0.008333333333333333,
+        "strength": 1.9108072994471437,
+        "correctionOnly": false,
+        "target": null
+      },
+      "npcBrake": true,
+      "initialOverlap": 1.079928296620789,
+      "directMidStepOverlap": 0.017606614866728876
+    },
+    {
+      "id": "overtake-clean",
+      "oldA": 108.0,
+      "newA": 108.0,
+      "npcBefore": 64.8,
+      "npcAfter": 64.8,
+      "A_omega": 0,
+      "B_omega": 0,
+      "momentumError": 0.0,
+      "impulse": null,
+      "impact": null,
+      "npcBrake": false,
+      "initialOverlap": 0,
+      "directMidStepOverlap": 0
+    },
+    {
+      "id": "small-impact",
+      "oldA": -2.700000000000008,
+      "newA": 49.76188813680087,
+      "npcBefore": 46.800000000000004,
+      "npcAfter": 50.301888136800855,
+      "A_omega": -1.1759270637544516e-14,
+      "B_omega": 8.641123848868391e-15,
+      "momentumError": 5.685212234301173e-12,
+      "impulse": 1495.1116850730311,
+      "impact": {
+        "age": 0,
+        "remaining": 0.008333333333333333,
+        "strength": 0.9727467046669038,
+        "correctionOnly": false,
+        "target": null
+      },
+      "npcBrake": true,
+      "initialOverlap": 0.30199999999932814,
+      "directMidStepOverlap": 0.1011895558711009
+    },
+    {
+      "id": "rear-end-ferrari",
+      "oldA": -6.3000000000000265,
+      "newA": 92.95718228514981,
+      "npcBefore": 64.8,
+      "npcAfter": 97.04738228514984,
+      "A_omega": -1.483236555153936e-13,
+      "B_omega": 9.585721637031045e-14,
+      "momentumError": 3.653931044024875e-12,
+      "impulse": 13767.840714520913,
+      "impact": {
+        "age": 0,
+        "remaining": 0.008333333333333333,
+        "strength": 8.957606190319398,
+        "correctionOnly": false,
+        "target": null
+      },
+      "npcBrake": true,
+      "initialOverlap": 0.38499999999925816,
+      "directMidStepOverlap": 0.20117866269815377
+    },
+    {
+      "id": "light-i20-vs-ferrari",
+      "oldA": -5.040000000000026,
+      "newA": 66.62400000000001,
+      "npcBefore": 43.2,
+      "npcAfter": 70.54079999999999,
+      "A_omega": -3.677321100062764e-13,
+      "B_omega": 3.0277782056807554e-13,
+      "momentumError": 3.639754730461873e-12,
+      "impulse": 11392,
+      "impact": {
+        "age": 0,
+        "remaining": 0.008333333333333333,
+        "strength": 7.594666666666667,
+        "correctionOnly": false,
+        "target": null
+      },
+      "npcBrake": true,
+      "initialOverlap": 0.13500000000078582,
+      "directMidStepOverlap": 0.1402222222227385
+    },
+    {
+      "id": "bmw-vs-ferrari",
+      "oldA": -4.680000000000011,
+      "newA": 66.95620678300955,
+      "npcBefore": 43.2,
+      "npcAfter": 70.50100678300956,
+      "A_omega": -4.5961817995843474e-14,
+      "B_omega": 2.643207423148161e-14,
+      "momentumError": 1.8225386545374702e-12,
+      "impulse": 11375.419492920648,
+      "impact": {
+        "age": 0,
+        "remaining": 0.008333333333333333,
+        "strength": 7.583612995280432,
+        "correctionOnly": false,
+        "target": null
+      },
+      "npcBrake": true,
+      "initialOverlap": 0.28499999999936687,
+      "directMidStepOverlap": 0.1409912194049987
+    },
+    {
+      "id": "severe-head-on",
+      "oldA": -10.440000000000044,
+      "newA": 44.79492696829359,
+      "npcBefore": 79.2,
+      "npcAfter": 56.31492696829355,
+      "A_omega": 1.1920233311529486e-12,
+      "B_omega": -1.2480956032238993e-12,
+      "momentumError": 7.275957614183426e-12,
+      "impulse": 57857.34520840755,
+      "impact": {
+        "age": 0,
+        "remaining": 0.008333333333333333,
+        "strength": 37.64303526897043,
+        "correctionOnly": false,
+        "target": null
+      },
+      "npcBrake": true,
+      "initialOverlap": 0.30199999999932814,
+      "directMidStepOverlap": 0.08969196057443085
+    }
+  ],
+  "integrated": [
+    {
+      "id": "rear-end-moving",
+      "mode": "off",
+      "contactFrame": 35,
+      "overlapMax": 0,
+      "overlapEnd": 0,
+      "impacts": 1,
+      "wreckAt": null,
+      "A_before": 105.24017869879667,
+      "A_after": 75.18463917485221,
+      "B_before": 54.0,
+      "B_after": 78.71132156672496,
+      "closing": 14.211866627475345
+    },
+    {
+      "id": "rear-end-moving",
+      "mode": "surface",
+      "contactFrame": 35,
+      "overlapMax": 0,
+      "overlapEnd": 0,
+      "impacts": 1,
+      "wreckAt": null,
+      "A_before": 105.24017869879667,
+      "A_after": 75.18463917485221,
+      "B_before": 54.0,
+      "B_after": 78.71132156672496,
+      "closing": 14.211866627475345
+    },
+    {
+      "id": "rear-end-moving",
+      "mode": "full",
+      "contactFrame": 35,
+      "overlapMax": 0,
+      "overlapEnd": 0,
+      "impacts": 1,
+      "wreckAt": null,
+      "A_before": 105.24017869879667,
+      "A_after": 75.18463917485221,
+      "B_before": 54.0,
+      "B_after": 78.71132156672496,
+      "closing": 14.211866627475345
+    },
+    {
+      "id": "parked-moving",
+      "mode": "off",
+      "contactFrame": 25,
+      "overlapMax": 0,
+      "overlapEnd": 0,
+      "impacts": 1,
+      "wreckAt": null,
+      "A_before": 70.79913449641572,
+      "A_after": 29.54160302891638,
+      "B_before": 0.0,
+      "B_after": 34.048579305746145,
+      "closing": 19.653208365769242
+    },
+    {
+      "id": "parked-moving",
+      "mode": "surface",
+      "contactFrame": 25,
+      "overlapMax": 0,
+      "overlapEnd": 0,
+      "impacts": 1,
+      "wreckAt": null,
+      "A_before": 70.79913449641572,
+      "A_after": 29.54160302891638,
+      "B_before": 0.0,
+      "B_after": 34.048579305746145,
+      "closing": 19.653208365769242
+    },
+    {
+      "id": "parked-moving",
+      "mode": "full",
+      "contactFrame": 25,
+      "overlapMax": 0,
+      "overlapEnd": 0,
+      "impacts": 1,
+      "wreckAt": null,
+      "A_before": 70.79913449641572,
+      "A_after": 29.54160302891638,
+      "B_before": 0.0,
+      "B_after": 34.048579305746145,
+      "closing": 19.653208365769242
+    },
+    {
+      "id": "head-on-moving",
+      "mode": "off",
+      "contactFrame": 15,
+      "overlapMax": 0,
+      "overlapEnd": 0,
+      "impacts": 1,
+      "wreckAt": null,
+      "A_before": 71.25285346566692,
+      "A_after": 29.735965336011564,
+      "B_before": 0.0,
+      "B_after": 34.220696828418504,
+      "closing": 19.778714321452735
+    },
+    {
+      "id": "head-on-moving",
+      "mode": "surface",
+      "contactFrame": 15,
+      "overlapMax": 0,
+      "overlapEnd": 0,
+      "impacts": 1,
+      "wreckAt": null,
+      "A_before": 71.25285346566692,
+      "A_after": 29.735965336011564,
+      "B_before": 0.0,
+      "B_after": 34.220696828418504,
+      "closing": 19.778714321452735
+    },
+    {
+      "id": "head-on-moving",
+      "mode": "full",
+      "contactFrame": 15,
+      "overlapMax": 0,
+      "overlapEnd": 0,
+      "impacts": 1,
+      "wreckAt": null,
+      "A_before": 71.25285346566692,
+      "A_after": 29.735965336011564,
+      "B_before": 0.0,
+      "B_after": 34.220696828418504,
+      "closing": 19.778714321452735
+    },
+    {
+      "id": "side-moving",
+      "mode": "off",
+      "contactFrame": 6,
+      "overlapMax": 0,
+      "overlapEnd": 0,
+      "impacts": 1,
+      "wreckAt": null,
+      "A_before": 71.71045046913743,
+      "A_after": 70.73865891976706,
+      "B_before": 0.0,
+      "B_after": 3.1459113194282247,
+      "closing": 2.378473859042242
+    },
+    {
+      "id": "side-moving",
+      "mode": "surface",
+      "contactFrame": 6,
+      "overlapMax": 0,
+      "overlapEnd": 0,
+      "impacts": 1,
+      "wreckAt": null,
+      "A_before": 71.71045046913743,
+      "A_after": 70.73865891976706,
+      "B_before": 0.0,
+      "B_after": 3.1459113194282247,
+      "closing": 2.378473859042242
+    },
+    {
+      "id": "side-moving",
+      "mode": "full",
+      "contactFrame": 6,
+      "overlapMax": 0,
+      "overlapEnd": 0,
+      "impacts": 1,
+      "wreckAt": null,
+      "A_before": 71.71045046913743,
+      "A_after": 70.73865891976706,
+      "B_before": 0.0,
+      "B_after": 3.1459113194282247,
+      "closing": 2.378473859042242
+    },
+    {
+      "id": "safe-overtake",
+      "mode": "off",
+      "contactFrame": null,
+      "overlapMax": 0,
+      "overlapEnd": 0,
+      "impacts": 0,
+      "wreckAt": null
+    },
+    {
+      "id": "safe-overtake",
+      "mode": "surface",
+      "contactFrame": null,
+      "overlapMax": 0,
+      "overlapEnd": 0,
+      "impacts": 0,
+      "wreckAt": null
+    },
+    {
+      "id": "safe-overtake",
+      "mode": "full",
+      "contactFrame": null,
+      "overlapMax": 0,
+      "overlapEnd": 0,
+      "impacts": 0,
+      "wreckAt": null
+    },
+    {
+      "id": "equal-speed",
+      "mode": "off",
+      "contactFrame": null,
+      "overlapMax": 0,
+      "overlapEnd": 0,
+      "impacts": 0,
+      "wreckAt": null
+    },
+    {
+      "id": "equal-speed",
+      "mode": "surface",
+      "contactFrame": null,
+      "overlapMax": 0,
+      "overlapEnd": 0,
+      "impacts": 0,
+      "wreckAt": null
+    },
+    {
+      "id": "equal-speed",
+      "mode": "full",
+      "contactFrame": null,
+      "overlapMax": 0,
+      "overlapEnd": 0,
+      "impacts": 0,
+      "wreckAt": null
+    },
+    {
+      "id": "severe-moving",
+      "mode": "off",
+      "contactFrame": 7,
+      "overlapMax": 0,
+      "overlapEnd": 0,
+      "impacts": 1,
+      "wreckAt": null,
+      "A_before": 207.64006724551965,
+      "A_after": 89.32600660271393,
+      "B_before": 0.0,
+      "B_after": 97.46573485737244,
+      "closing": 57.63203949500628
+    },
+    {
+      "id": "severe-moving",
+      "mode": "surface",
+      "contactFrame": 7,
+      "overlapMax": 0,
+      "overlapEnd": 0,
+      "impacts": 1,
+      "wreckAt": null,
+      "A_before": 207.64006724551965,
+      "A_after": 89.32600660271393,
+      "B_before": 0.0,
+      "B_after": 97.46573485737244,
+      "closing": 57.63203949500628
+    },
+    {
+      "id": "severe-moving",
+      "mode": "full",
+      "contactFrame": 7,
+      "overlapMax": 0,
+      "overlapEnd": 0,
+      "impacts": 1,
+      "wreckAt": null,
+      "A_before": 207.64006724551965,
+      "A_after": 89.32600660271393,
+      "B_before": 0.0,
+      "B_after": 97.46573485737244,
+      "closing": 57.63203949500628
+    },
+    {
+      "id": "fast-cross",
+      "mode": "off",
+      "contactFrame": 7,
+      "overlapMax": 0,
+      "overlapEnd": 0,
+      "impacts": 1,
+      "wreckAt": null,
+      "A_before": 346.26608684144577,
+      "A_after": 150.75721596644257,
+      "B_before": 43.2,
+      "B_after": 165.5177804446104,
+      "closing": 96.06969192779414
+    },
+    {
+      "id": "fast-cross",
+      "mode": "surface",
+      "contactFrame": 7,
+      "overlapMax": 0,
+      "overlapEnd": 0,
+      "impacts": 1,
+      "wreckAt": 0.06666666666666667,
+      "A_before": 346.26608684144577,
+      "A_after": 150.75721596644257,
+      "B_before": 43.2,
+      "B_after": 165.5177804446104,
+      "closing": 96.06969192779414
+    },
+    {
+      "id": "fast-cross",
+      "mode": "full",
+      "contactFrame": 7,
+      "overlapMax": 0,
+      "overlapEnd": 0,
+      "impacts": 1,
+      "wreckAt": 0.06666666666666667,
+      "A_before": 346.26608684144577,
+      "A_after": 150.75721596644257,
+      "B_before": 43.2,
+      "B_after": 165.5177804446104,
+      "closing": 96.06969192779414
+    }
+  ],
+  "laneRecovery": [
+    {
+      "id": "rear-end-slower",
+      "exit": 0.20833333333333334,
+      "endGap": 0.04032574130829232,
+      "endHeadingErr": 0.0005658750061503515,
+      "endSpeed": 21.651666666666824,
+      "initialSpeed": 22.233019063205084,
+      "minSpeed": 18.809999999999988,
+      "brakingFrames": 6
+    },
+    {
+      "id": "sideswipe",
+      "exit": 2.1083333333333334,
+      "endGap": 4.263256414560601e-13,
+      "endHeadingErr": 0,
+      "endSpeed": 22,
+      "initialSpeed": 18.51316370621418,
+      "minSpeed": 18.00000032630664,
+      "brakingFrames": 0
+    },
+    {
+      "id": "matched-speed-contact",
+      "exit": 0.20833333333333334,
+      "endGap": 0.010803277685718747,
+      "endHeadingErr": 0.0001495377722671165,
+      "endSpeed": 21.271666666666814,
+      "initialSpeed": 18,
+      "minSpeed": 18,
+      "brakingFrames": 5
+    },
+    {
+      "id": "separating",
+      "exit": 0.20833333333333334,
+      "endGap": 1.4210854715202004e-13,
+      "endHeadingErr": 0,
+      "endSpeed": 22,
+      "initialSpeed": 18,
+      "minSpeed": 18,
+      "brakingFrames": 4
+    }
+  ],
+  "cpu": [
+    {
+      "mode": "empty",
+      "count": 2000,
+      "p50": 0.02111200000035751,
+      "p95": 0.02419599999939237,
+      "p99": 0.05487300000004325,
+      "mean": 0.022739556499990158
+    },
+    {
+      "mode": "nearby-no-contact",
+      "count": 2000,
+      "p50": 0.020881000000372296,
+      "p95": 0.030826000000161002,
+      "p99": 0.06966499999998632,
+      "mean": 0.024863037499988878
+    },
+    {
+      "mode": "contact",
+      "count": 2000,
+      "p50": 0.042524999999841384,
+      "p95": 0.06606000000010681,
+      "p99": 0.13439300000027288,
+      "mean": 0.04809847400001263
+    }
+  ],
+  "passed": 106,
+  "total": 106,
+  "failures": []
+}

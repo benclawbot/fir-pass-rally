@@ -1,0 +1,13 @@
+{
+  "sha": "33ea156c3991f474d5c39f8f4445c26ef128f9050e1cbcf8e567ac6ef2bf3d1c",
+  "count": 5000,
+  "hits": 491,
+  "misses": 4509,
+  "impulses": 233,
+  "zero": 258,
+  "maxLinear": 3.253907165344266e-11,
+  "maxAngular": 9.313225746154785e-10,
+  "maxEnergyGain": 0,
+  "maxMu": 0,
+  "errors": []
+}

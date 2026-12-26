@@ -4759,8 +4759,8 @@ function recordContact(car,e){
  const delta=Math.max(0,d-q.peak);q.peak=Math.max(q.peak,d);
  const k=e.zone||zone(e.localX,e.localY,e.localNX,e.localNY,'body',null,s.profile);
  // Keep a single bounded diagnostic, including zero-damage relative speed.
- const out={bodyA:s.id,bodyB:q.key,type:e.type,classification:e.massB?'kinematic':'static',
-  tick:e.tick,time:e.time,localX:e.localX,localY:e.localY,localZ:e.localZ,worldPoint:e.worldPoint,normal:e.normal,velocityA:e.velocityA,velocityB:e.velocityB,angular:e.angular,closing:e.closing,energy,factor:e.factor??1,impulse:null,solverImpulseDeltaV:e.impulse??null,contactHeightEstimated:!!e.contactHeightEstimated,
+ const out={bodyA:s.id,bodyB:q.key,type:e.type,classification:e.classification??(e.massB?'kinematic':'static'),
+  tick:e.tick,time:e.time,localX:e.localX,localY:e.localY,localZ:e.localZ,worldPoint:e.worldPoint,normal:e.normal,velocityA:e.velocityA,velocityB:e.velocityB,angular:e.angular,closing:e.closing,energy,factor:e.factor??1,impulse:e.impulseNs??null,tangentImpulse:e.tangentImpulseNs??null,angularB:e.angularB??null,solverImpulseDeltaV:e.impulse??null,contactHeightEstimated:!!e.contactHeightEstimated,
   zone:k,wheelEvidence:e.wheelEvidence??null,episode:q.id,severity:d,delta,preTotal:s.total,estimated:e.massB>0,physicalTransfer:e.physicalTransfer!==false,criticalImpact:(e.factor??1)*energy>=.5*s.profile.mass*(s.profile.vWreck/3.6)**2-1e-6};
  s.lastContact=out;
  out.postTotal=clamp(s.total+delta);if(delta>0)append(s,out,delta,{[k]:1});else if(out.criticalImpact&&['front','rear','left','right'].includes(k)&&!s.criticalImpact){s.criticalImpact=true;s.catastrophicZone=k;s.catastrophicSeverity=1;s.sequence++;setTime(s,out);}return out;
@@ -4809,7 +4809,7 @@ function worldObserve(car,p,contacts,heading){
  const run=getRun(car);if(!active(car)||!run?.episodes.length)return;
  for(const ep of run.episodes)if(!ep.separated&&ep.world&&ep.lastTime<car.t-1e-9){
   const o=contacts.find(o=>worldId(o)===ep.currentKey);
-  if(o){if(!worldNear(o,p,heading))ep.separated=true;}
+  if(o){if(!(o.kind==='traffic'?RallyTrafficContact.near(car,p,heading,o):worldNear(o,p,heading)))ep.separated=true;}
   else if(ep.currentKey.startsWith('traffic:')||worldGap(ep,p))ep.separated=true;
  }
 }
@@ -4827,6 +4827,256 @@ function worldContact(car,o,x,y,z,heading,along,nx,ny,penetration){
 return Object.freeze({get profile(){return selectedProfile()||profile},profiles,trafficMass,zones,severity,closing,zone,reset,state,active,activeMode,activateVehicle,setMode,getMode:()=>mode,mechanical,applyWreck,repairWorld,snapshot,bindReplay,eventTimed,recordContact,observe,stageGap,stageContact,worldContact,worldObserve,landing});
 })();
 globalThis.RallyDamagePrototype=RallyDamagePrototype;
+
+/* V80 moving-traffic contact. Planar finite-mass rigid-body impulses; original
+   static scenery and WRC contact solvers stay separate. SI units throughout. */
+globalThis.RallyTrafficContact=(()=>{
+'use strict';
+const EPS=1e-8,SKIN=.008,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));
+const dot=(x,y,nx,ny)=>x*nx+y*ny;
+const cross=(rx,rz,nx,nz)=>rz*nx-rx*nz;
+const massFor=id=>RallyDamagePrototype.profiles[id]?.mass||1500;
+function rect(x,z,h,w,f,b=f){
+ const s=Math.sin(h),c=Math.cos(h),d=(f-b)*.5;
+ return {x,z,h,rx:c,rz:-s,fx:s,fz:c,cx:x+s*d,cz:z+c*d,w,l:(f+b)*.5};
+}
+function radius(r,nx,nz){return r.w*Math.abs(dot(r.rx,r.rz,nx,nz))+r.l*Math.abs(dot(r.fx,r.fz,nx,nz));}
+function playerRect(car,x,z,h){
+ const d=RallyDamagePrototype.profiles[RallyStage.sedan.id]?.dims||[.937,2.367,2.382,1.712];
+ return rect(x,z,h,d[0],d[1],d[2]);
+}
+function npcRect(c,x=c.x,z=c.z,h=c.trafficHeading??c.heading){return rect(x,z,h,c.width!=null?c.width*.5:c.r,c.length*.5);}
+function sweep(A,B,dx,dz,bx=0,bz=0,pad=SKIN){
+ const px=A.cx-B.cx,pz=A.cz-B.cz,vx=dx-bx,vz=dz-bz;
+ let enter=-Infinity,exit=Infinity,minDepth=Infinity,ix=1,iz=0,hx=0,hz=0,inside=true;
+ for(const ax of [[A.rx,A.rz],[A.fx,A.fz],[B.rx,B.rz],[B.fx,B.fz]]){
+  const nx=ax[0],nz=ax[1],r=radius(A,nx,nz)+radius(B,nx,nz)+pad;
+  const p=dot(px,pz,nx,nz),v=dot(vx,vz,nx,nz),depth=r-Math.abs(p);
+  if(depth<0)inside=false;
+  if(depth<minDepth){minDepth=depth;const sign=Math.abs(p)>EPS?Math.sign(p):v>0?-1:1;ix=nx*sign;iz=nz*sign;}
+  if(Math.abs(v)<EPS){if(depth<0)return null;continue;}
+  let t0=(-r-p)/v,t1=(r-p)/v;if(t0>t1)[t0,t1]=[t1,t0];
+  if(t0>enter){enter=t0;hx=v>0?-nx:nx;hz=v>0?-nz:nz;}
+  exit=Math.min(exit,t1);if(enter>exit+EPS)return null;
+ }
+ if(inside)return {t:0,nx:ix,nz:iz,depth:Math.max(0,minDepth)};
+ if(enter>1+EPS||exit<0||enter<0)return null;
+ return {t:clamp(enter,0,1),nx:hx,nz:hz,depth:0};
+}
+function nearestSupportInterval(r,nx,nz,tx,tz,sign){
+ let lo=dot(r.cx,r.cz,tx,tz),hi=lo;
+ for(const [ux,uz,half] of [[r.rx,r.rz,r.w],[r.fx,r.fz,r.l]]){
+  const n=dot(ux,uz,nx,nz)*sign,t=dot(ux,uz,tx,tz)*half;
+  if(Math.abs(n)<.025){lo-=Math.abs(t);hi+=Math.abs(t);}
+  else {lo+=Math.sign(n)*t;hi+=Math.sign(n)*t;}
+ }return [lo,hi];
+}
+function witness(A,B,nx,nz){
+ const tx=-nz,tz=nx,ai=nearestSupportInterval(A,nx,nz,tx,tz,-1),bi=nearestSupportInterval(B,nx,nz,tx,tz,1);
+ const lo=Math.max(ai[0],bi[0]),hi=Math.min(ai[1],bi[1]);
+ const t=lo<=hi?(lo+hi)*.5:ai[1]<bi[0]?(ai[1]+bi[0])*.5:(bi[1]+ai[0])*.5;
+ const n=(dot(A.cx,A.cz,nx,nz)-radius(A,nx,nz)+dot(B.cx,B.cz,nx,nz)+radius(B,nx,nz))*.5;
+ return {x:nx*n+tx*t,z:nz*n+tz*t};
+}
+function inertia(m,r){return m*((2*r.w)**2+(2*r.l)**2)/12;}
+function body(r,m,vx,vz,omega){return {x:r.x,z:r.z,mass:m,inertia:inertia(m,r),vx,vz,omega};}
+function pointVelocity(a,rx,rz){return [a.vx+a.omega*rz,a.vz-a.omega*rx];}
+function impulse(A,B,p,nx,nz,mu=.25){
+ const ax=p.x-A.x,az=p.z-A.z,bx=p.x-B.x,bz=p.z-B.z;
+ const am=1/A.mass,bm=1/B.mass,ai=1/A.inertia,bi=1/B.inertia;
+ const preA=[A.vx,A.vz,A.omega],preB=[B.vx,B.vz,B.omega],av=pointVelocity(A,ax,az),bv=pointVelocity(B,bx,bz);
+ const vn=dot(av[0]-bv[0],av[1]-bv[1],nx,nz),closing=Math.max(0,-vn);
+ if(!(closing>1e-5))return {closing,normalImpulse:0,tangentImpulse:0,preA,preB,postA:preA.slice(),postB:preB.slice(),relativeNormal:vn};
+ const an=cross(ax,az,nx,nz),bn=cross(bx,bz,nx,nz);
+ const restitution=closing<.8?0:.075-.035*clamp((closing-10)/30,0,1);
+ const j=(1+restitution)*closing/(am+bm+an*an*ai+bn*bn*bi);
+ const apply=(jx,jz)=>{A.vx+=jx*am;A.vz+=jz*am;A.omega+=cross(ax,az,jx,jz)*ai;B.vx-=jx*bm;B.vz-=jz*bm;B.omega-=cross(bx,bz,jx,jz)*bi;};
+ apply(j*nx,j*nz);
+ const tx=-nz,tz=nx,at=cross(ax,az,tx,tz),bt=cross(bx,bz,tx,tz);
+ const a2=pointVelocity(A,ax,az),b2=pointVelocity(B,bx,bz);
+ const jt=clamp(-dot(a2[0]-b2[0],a2[1]-b2[1],tx,tz)/(am+bm+at*at*ai+bt*bt*bi),-mu*j,mu*j);
+ apply(jt*tx,jt*tz);
+ return {closing,normalImpulse:j,tangentImpulse:jt,preA,preB,postA:[A.vx,A.vz,A.omega],postB:[B.vx,B.vz,B.omega],relativeNormal:vn,restitution};
+}
+function motion(c){
+ const h=c.trafficHeading??c.heading;
+ return {vx:Number.isFinite(c.vx)?c.vx:(c.speed||0)*Math.sin(h),vz:Number.isFinite(c.vz)?c.vz:(c.speed||0)*Math.cos(h),omega:Number.isFinite(c.omega)?c.omega:0};
+}
+function near(car,p,h,o,pad=.25){return !!sweep(playerRect(car,p[0],p[1],h),npcRect(o),0,0,0,0,pad);}
+function beginNPC(npc,x,z,h,B,remaining,impact){
+ npc.x=x;npc.z=z;npc.heading=wrap(h);npc.vx=B.vx;npc.vz=B.vz;npc.omega=clamp(B.omega,-2.6,2.6);
+ npc.speed=Math.hypot(npc.vx,npc.vz);
+ if(impact.normalImpulse>0){
+  npc.brake=impact.normalImpulse/B.mass>.8;
+  const strength=impact.normalImpulse/B.mass;
+  npc.impact={age:0,remaining,strength,target:null,cache:null,gentle:strength<5&&Math.abs(npc.omega)<1.6,correctionOnly:false,lane:null};
+  npc.lastImpact=impact;
+ }else if(npc.impact)npc.impact.remaining=remaining;
+ else npc.impact={age:0,remaining,strength:0,target:null,cache:null,gentle:true,correctionOnly:true,lane:null};
+}
+function solve(car,contacts,traffic,dt){
+ if(!contacts.length||!(dt>0)||car.airborne&&car.air>1.8)return false;
+ const c=car.c,old=c.pose,sh=Math.sin(old.heading),ch=Math.cos(old.heading);
+ let x=old.x,z=old.y,h=old.heading;
+ const endX=x+sh*car.d+ch*car.lat,endZ=z+ch*car.d-sh*car.lat,endH=old.heading+car.yaw;
+ let dx=endX-x,dz=endZ-z,dh=wrap(endH-h),elapsed=0,remaining=dt;
+ let vx=car.vel*Math.sin(endH)+car.side*Math.cos(endH),vz=car.vel*Math.cos(endH)-car.side*Math.sin(endH),omega=car.slip||0;
+ let collided=false,anyImpulse=false,processed=[];const ma=massFor(RallyStage.sedan.id);
+ for(let iteration=0;iteration<4&&remaining>EPS;iteration++){
+  let best=null;
+  for(const o of contacts){
+   if(processed.includes(o.id))continue;
+   const v=motion(o),bh=o.trafficHeading??o.heading,bx=o.x+v.vx*elapsed,bz=o.z+v.vz*elapsed;
+   const Ah=h+.5*dh,Bh=bh+v.omega*(elapsed+remaining*.5);
+   if(Math.hypot(x-bx,z-bz)>6+Math.hypot(dx,dz)+Math.hypot(v.vx,v.vz)*remaining)continue;
+   const A=playerRect(car,x,z,Ah),B=npcRect(o,bx,bz,Bh);
+   const skin=SKIN+Math.hypot(A.w,A.l)*Math.abs(dh)*.5+Math.hypot(B.w,B.l)*Math.abs(v.omega*remaining)*.5;
+   const q=sweep(A,B,dx,dz,v.vx*remaining,v.vz*remaining,skin);
+   if(q&&(!best||q.t<best.q.t-EPS||Math.abs(q.t-best.q.t)<EPS&&q.depth>best.q.depth))best={o,q,v,bh,bx,bz};
+  }
+  if(!best)break;
+  const {o,q,v,bh,bx,bz}=best,nx=q.nx,nz=q.nz,t=q.t,duration=remaining*t;
+  const npc=traffic.cars().find(a=>a.id===o.id);if(!npc){processed.push(o.id);continue;}
+  x+=dx*t;z+=dz*t;h=wrap(h+dh*t);elapsed+=duration;remaining=Math.max(0,remaining-duration);
+  const bxHit=bx+v.vx*duration,bzHit=bz+v.vz*duration,bhHit=wrap(bh+v.omega*elapsed);
+  const ar=playerRect(car,x,z,h),br=npcRect(o,bxHit,bzHit,bhHit);
+  const p=witness(ar,br,nx,nz),A=body(ar,ma,vx,vz,omega),B=body(br,massFor(o.vehicleKind),v.vx,v.vz,v.omega);
+  const result=impulse(A,B,p,nx,nz,c.stage?.worldMaterial?.wet>.2?.18:.25);
+  const overlap=sweep(ar,br,0,0,0,0,SKIN),pen=(overlap?.depth??0)+.006;
+  const aShare=B.mass/(A.mass+B.mass),bShare=A.mass/(A.mass+B.mass);
+  x+=nx*pen*aShare;z+=nz*pen*aShare;
+  const newBX=bxHit-nx*pen*bShare,newBZ=bzHit-nz*pen*bShare;
+  const diagnostic={npcId:o.id,kind:o.vehicleKind,time:car.t,toi:elapsed,step:dt,point:[p.x,p.z],normal:[nx,nz],
+   massA:A.mass,massB:B.mass,closing:result.closing,normalImpulse:result.normalImpulse,tangentImpulse:result.tangentImpulse,
+   preA:result.preA,preB:result.preB,postA:result.postA,postB:result.postB,restitution:result.restitution??0,penetration:pen};
+  if(result.normalImpulse>0){
+   anyImpulse=true;
+   const s=Math.sin(h),co=Math.cos(h),ax=p.x-ar.x,az=p.z-ar.z;
+   if(RallyDamagePrototype.active(car))RallyDamagePrototype.recordContact(car,{bodyB:'traffic:'+o.id,shape:o,world:true,bound:[bxHit,bzHit,Math.hypot(o.r,o.length*.5)],
+    time:car.t,tick:Math.round(car.t*120),type:'traffic',classification:'dynamic-approx',localX:ax*co-az*s,localY:ax*s+az*co,localNX:nx*co-nz*s,localNY:nx*s+nz*co,
+    worldPoint:[p.x,p.z,RallyWorld.point(c,car.d,car.lat)[2]+.55],contactHeightEstimated:true,normal:[nx,nz,0],
+    velocityA:[result.preA[0],result.preA[1],0],velocityB:[result.preB[0],result.preB[1],0],angular:result.preA[2],angularB:result.preB[2],
+    closing:result.closing,massB:B.mass,factor:1,impulseNs:result.normalImpulse,tangentImpulseNs:result.tangentImpulse,impulse:result.normalImpulse/A.mass,physicalTransfer:true});
+   // Physics always processes closure, while sound/haptic event spam is
+   // bounded across a continuous bumper contact.
+   const prior=npc.lastFeedback;
+   if(result.closing>.30&&result.normalImpulse/A.mass>.10&&(!prior||car.t-prior.t>.15||result.closing>prior.closing*1.8)){
+    al(car,result.closing);car.impactSerial=(car.impactSerial||0)+1;car.lastImpactStrength=clamp(result.normalImpulse/A.mass/16,.04,1);car.lastImpactKind='traffic';npc.lastFeedback={t:car.t,closing:result.closing};
+   }
+   car.lastTrafficImpact=diagnostic;
+  }
+  vx=A.vx;vz=A.vz;omega=clamp(A.omega,-2.6,2.6);
+  beginNPC(npc,newBX,newBZ,bhHit,B,remaining,diagnostic);
+  if(result.normalImpulse>0){dx=vx*remaining;dz=vz*remaining;dh=omega*remaining;}
+  else {dx*=1-t;dz*=1-t;dh*=1-t;}
+  collided=true;processed.push(o.id);
+ }
+ if(!collided)return false;
+ x+=dx;z+=dz;h=wrap(h+dh);
+ car.d=(x-old.x)*sh+(z-old.y)*ch;car.lat=(x-old.x)*ch-(z-old.y)*sh;
+ if(anyImpulse){car.yaw=wrap(h-old.heading);car.slip=omega;const s=Math.sin(h),co=Math.cos(h);car.vel=vx*s+vz*co;car.side=vx*co-vz*s;}
+ return true;
+}
+function staticRect(o){if(o.bounds&&Number.isFinite(o.heading)){
+ const l=o.bounds[0],u=o.bounds[1],scale=o.scale??1,cs=Math.cos(o.heading),sn=Math.sin(o.heading),lx=(l[0]+u[0])*.5*scale,ly=(l[1]+u[1])*.5*scale;
+ return rect(o.x+cs*lx-sn*ly,o.z+sn*lx+cs*ly,-o.heading,(u[0]-l[0])*.5*scale,(u[1]-l[1])*.5*scale);
+ }const r=o.r??.3;return rect(o.x,o.z,0,r,r);}
+function obstacles(c,world){
+ const state=c.impact;if(typeof WorldRender==='undefined')return [];
+ if(!state.cache||Math.hypot(c.x-state.cache.x,c.z-state.cache.z)>3)state.cache={x:c.x,z:c.z,list:WorldRender.colliders(world,c.x,c.z,13)};
+ return state.cache.list;
+}
+function freePose(c,world,cars,player,x,z,h){
+ if(!Number.isFinite(x)||!Number.isFinite(z))return false;
+ const A=npcRect(c,x,z,h);
+ if(player&&Math.hypot(x-player.x,z-player.z)<7&&sweep(A,rect(player.x,player.z,player.heading??0,(player.width||1.85)*.5,(player.length||4.7)*.5),0,0,0,0,.22))return false;
+ if(cars.some(o=>o!==c&&Math.hypot(x-o.x,z-o.z)<7&&sweep(A,npcRect(o),0,0,0,0,.22)))return false;
+ if(typeof WorldRender!=='undefined'){
+  const obs=WorldRender.colliders(world,x,z,5);
+  if(obs.some(o=>sweep(A,staticRect(o),0,0,0,0,.12)))return false;
+ }
+ return true;
+}
+function selectLane(c,world,cars,player,nearest){
+ if(!nearest?.edge)return null;const edge=nearest.edge,dir=Math.cos(nearest.heading-c.heading)>=0?1:-1;
+ for(const ds of [0,4,-4,8,-8,16,-16,24,-24]){
+  const s=clamp(nearest.distanceAlong+ds,0,edge.length),p=RallyWorldTraffic.locate(edge,s,dir);
+  if(world.junctionAt?.(p.x,p.z,1)||!freePose(c,world,cars,player,p.x,p.z,p.heading))continue;
+  return {edge,dir,s,...p};
+ }return null;
+}
+function approach(v,target,delta){return v+clamp(target-v,-delta,delta);}
+function restoreLane(c,q){
+ c.x=q.x;c.z=q.z;c.y=q.y;c.heading=q.heading;c.pitch=q.pitch;c.edge=q.edge;c.dir=q.dir;c.s=q.s;
+ c.target=Math.min(RallyWorldTraffic.byType[c.kind].speed,q.edge.surface==='snow'||q.edge.surface==='sand'?10:q.edge.major?24:14);
+ c.speed=Math.max(0,c.vx*Math.sin(q.heading)+c.vz*Math.cos(q.heading));c.vx=c.speed*Math.sin(q.heading);c.vz=c.speed*Math.cos(q.heading);c.omega=0;c.plan=c.exitTurn=null;c.impact=null;
+}
+function advanceNPC(c,dt,world,cars,player){
+ const state=c.impact;if(!state)return false;
+ const pending=Number.isFinite(state.remaining),step=pending?Math.min(dt,Math.max(0,state.remaining)):dt;
+ state.remaining=null;if(step<EPS)return true;
+ state.age+=step;const speed=Math.hypot(c.vx,c.vz);
+ const nearest=state.age>.18&&state.age-(state.lastCheck??-Infinity)>.20?world.nearestRoad(c.x,c.z,65):null;
+ if(nearest){state.lastCheck=state.age;const dir=Math.cos(nearest.heading-c.heading)>=0?1:-1,p=RallyWorldTraffic.locate(nearest.edge,nearest.distanceAlong,dir);
+  state.lane={edge:nearest.edge,dir,s:nearest.distanceAlong,...p};
+  const side=c.vx*Math.cos(c.heading)-c.vz*Math.sin(c.heading),forward=c.vx*Math.sin(c.heading)+c.vz*Math.cos(c.heading);
+  if(Math.hypot(p.x-c.x,p.z-c.z)<.08&&Math.abs(wrap(p.heading-c.heading))<.06&&Math.abs(side)<.35&&Math.abs(c.omega)<.15&&forward>=0&&freePose(c,world,cars,player,p.x,p.z,p.heading)){
+   restoreLane(c,{edge:nearest.edge,dir,s:nearest.distanceAlong,...p});return true;
+  }
+  if(!state.gentle&&state.age>.70&&speed<3.4&&(!state.target||!freePose(c,world,cars,player,state.target.x,state.target.z,state.target.heading)))state.target=selectLane(c,world,cars,player,nearest);
+ }
+ const h=c.heading,cs=Math.cos(h),sn=Math.sin(h);
+ let dx=c.vx*step,dz=c.vz*step,dh=c.omega*step;
+ if(state.gentle&&state.lane&&state.age>.18){
+  const q=state.lane,ls=Math.sin(q.heading),lc=Math.cos(q.heading),traction=clamp(world.sample(c.x,c.z).grip??.8,.28,1);
+  const error=(q.x-c.x)*lc-(q.z-c.z)*ls,side=c.vx*lc-c.vz*ls,forward=c.vx*ls+c.vz*lc;
+  const nextSide=side+clamp(error*2.4-side*2.7,-3.6*traction,3.6*traction)*step;
+  const nextLong=state.correctionOnly?forward:approach(forward,c.target,1.6*traction*step);
+  c.vx=nextLong*ls+nextSide*lc;c.vz=nextLong*lc-nextSide*ls;
+  c.omega=approach(c.omega,clamp(wrap(q.heading-h)*2.6,-1.25,1.25),4.5*step);
+  dx=c.vx*step;dz=c.vz*step;dh=c.omega*step;
+  if(Math.abs(error)>3.0&&!state.correctionOnly)state.gentle=false;
+ }else if(state.correctionOnly&&!state.lane){
+  // Exact coasting until lane is sampled.
+ }else if(state.target&&state.age>.70&&speed<5.2){
+  const q=state.target,tx=q.x-c.x,tz=q.z-c.z,d=Math.hypot(tx,tz);
+  const desiredH=d>1.0?Math.atan2(tx,tz):q.heading,turn=clamp(wrap(desiredH-h)*3,-1.35,1.35);
+  const targetSpeed=Math.min(3.8,1.8*d)*(Math.abs(wrap(desiredH-h))>1.2?.25:1);
+  const vx=d>.035?targetSpeed*tx/d:0,vz=d>.035?targetSpeed*tz/d:0;
+  const dvx=vx-c.vx,dvz=vz-c.vz,scale=Math.min(1,2.8*step/Math.max(.0001,Math.hypot(dvx,dvz)));
+  c.vx+=dvx*scale;c.vz+=dvz*scale;c.omega=approach(c.omega,turn,5*step);
+  dx=c.vx*step;dz=c.vz*step;dh=c.omega*step;
+  if(d<.08&&speed<.35&&Math.abs(wrap(q.heading-h))<.06&&freePose(c,world,cars,player,q.x,q.z,q.heading)){restoreLane(c,q);return true;}
+ }else{
+  const surface=world.sample(c.x,c.z).grip??.8,traction=clamp(surface,.28,1);
+  let u=c.vx*sn+c.vz*cs,v=c.vx*cs-c.vz*sn;
+  u=approach(u,0,clamp(.8+.27*state.strength,1.0,5.4)*traction*step);
+  v=approach(v,0,(3.5+3.5*traction)*step);
+  c.vx=u*sn+v*cs;c.vz=u*cs-v*sn;c.omega*=Math.exp(-step*(2.2+2.6*traction));
+ }
+ const A=npcRect(c,c.x,c.z,h+dh*.5),sweepPad=SKIN+Math.hypot(A.w,A.l)*Math.abs(dh)*.5;
+ let hit=null;
+ const test=B=>{const q=sweep(A,B,dx,dz,0,0,sweepPad);if(q&&(!hit||q.t<hit.t||q.t===hit.t&&q.depth>hit.depth))hit=q;};
+ for(const o of obstacles(c,world))if(Math.hypot(c.x-o.x,c.z-o.z)<(o.r??1)+3.8+Math.hypot(dx,dz))test(staticRect(o));
+ for(const o of cars)if(o!==c&&Math.hypot(c.x-o.x,c.z-o.z)<6+Math.hypot(dx,dz))test(npcRect(o));
+ if(player&&state.target&&!pending&&Math.hypot(c.x-player.x,c.z-player.z)<6+Math.hypot(dx,dz))test(rect(player.x,player.z,player.heading,(player.width||1.85)*.5,(player.length||4.7)*.5));
+ if(hit){
+  const inward=dot(c.vx,c.vz,hit.nx,hit.nz);
+  if(hit.t===0&&hit.depth>0){c.x+=hit.nx*(hit.depth+.004);c.z+=hit.nz*(hit.depth+.004);}
+  dx*=Math.max(0,hit.t-.005);dz*=Math.max(0,hit.t-.005);
+  if(inward<0){c.vx-=hit.nx*inward;c.vz-=hit.nz*inward;}
+  c.omega*=.45;dh*=hit.t;state.target=null;
+ }
+ c.x+=dx;c.z+=dz;c.heading=wrap(h+dh);
+ c.speed=Math.hypot(c.vx,c.vz);c.brake=state.correctionOnly?c.brake:state.gentle?c.speed<speed-.02:!state.target||c.speed<speed-.02;c.roll+=c.speed*step/.34;
+ const height=typeof WorldRender!=='undefined'&&WorldRender.driveHeight?WorldRender.driveHeight(world,c.x,c.z):world.terrainHeight(c.x,c.z);
+ if(Number.isFinite(height))c.y=height;
+ c.turn=approach(c.turn,state.target?clamp(c.omega*.24,-.42,.42):0,step*3.5);
+ return true;
+}
+return {rect,sweep,witness,body,impulse,motion,near,solve,advanceNPC};
+})();
 
 const RallyWorld=(()=>{
  const enabled=()=>typeof location!=="undefined"&&new URLSearchParams(location.search).get("mode")==="world";
@@ -4852,10 +5102,14 @@ const RallyWorld=(()=>{
   try{car.tick(dt,input)}finally{car._worldInner=false;}
   const [x,y]=point(c,car.d,car.lat),heading=angle(old.heading+car.yaw),bounds=c.world.bounds,nx=clamp(x,bounds.minX,bounds.maxX),ny=clamp(y,bounds.minZ,bounds.maxZ);if(nx!==x||ny!==y){car.vel*=.25;car.side*=.25;car.slip*=.45;}car.worldDistance=(car.worldDistance||0)+Math.hypot(nx-old.x,ny-old.y);if(Greenvale.active&&!car.damageDNF)Greenvale.tick(car,old,nx,ny,dt);c.pose={x:nx,y:ny,heading};car.d=car.lat=car.yaw=0;updateMaterial(car);RallyWorldTraffic.active(c.world).update(dt,{x:nx,z:ny,heading,speed:Math.max(0,car.vel),length:4.7,width:1.85});car.heave=0;car.grade=0;car.crossfall=clamp((height(c,nx+Math.cos(heading)*.85,ny-Math.sin(heading)*.85)-height(c,nx-Math.cos(heading)*.85,ny+Math.sin(heading)*.85))/1.7,-.34,.34);RallyDamagePrototype.repairWorld(car);}
  function contact(car,dt){if(!dt||car.airborne&&car.air>1.8)return;const c=car.c,origin=point(c,car.d,car.lat),p=c.pose;let cache=c._contactCache;if(!cache||Math.hypot(origin[0]-cache.x,origin[1]-cache.y)>3)cache=c._contactCache={x:origin[0],y:origin[1],objects:typeof WorldRender!=="undefined"?WorldRender.colliders(c.world,origin[0],origin[1],18):[]};
- const trafficContacts=RallyWorldTraffic.active(c.world).contacts(origin[0],origin[1],origin[2],10).map(o=>({...o,heading:-o.heading,bounds:[[-o.r,-o.length*.5,0],[o.r,o.length*.5,1.8]],scale:1}));
- const contactObjects=[...(cache.objects||[]),...trafficContacts];
- if(RallyDamagePrototype.active(car))RallyDamagePrototype.worldObserve(car,origin,contactObjects,p.heading+car.yaw);
- for(const o of contactObjects){const [x,y]=point(c,car.d,car.lat),heading=p.heading+car.yaw,s=Math.sin(heading),co=Math.cos(heading);let hit=null;
+ const traffic=RallyWorldTraffic.active(c.world),trafficContacts=traffic.contacts(origin[0],origin[1],origin[2],10).map(o=>({...o,heading:-o.heading,bounds:[[-o.r,-o.length*.5,0],[o.r,o.length*.5,1.8]],scale:1}));
+ const objects=cache.objects||[];
+ if(RallyDamagePrototype.active(car))RallyDamagePrototype.worldObserve(car,origin,[...objects,...trafficContacts],p.heading+car.yaw);
+ staticContacts(car,c,p,origin,objects);
+ if(RallyTrafficContact.solve(car,trafficContacts,traffic,dt))staticContacts(car,c,p,point(c,car.d,car.lat),objects);
+ }
+ function staticContacts(car,c,p,origin,objects){
+ for(const o of objects){const [x,y]=point(c,car.d,car.lat),heading=p.heading+car.yaw,s=Math.sin(heading),co=Math.cos(heading);let hit=null;
  if((o.kind==="house"||o.kind==="traffic"||o.kind==="guardrail"||o.kind==="prop-solid")&&o.bounds){const cs=Math.cos(o.heading),sn=Math.sin(o.heading),scale=o.scale,lo=o.bounds[0].map(v=>v*scale),hi=o.bounds[1].map(v=>v*scale);for(const along of [-1.30,0,1.30]){const wx=x+along*s-o.x,wy=y+along*co-o.z,lx=wx*cs+wy*sn,ly=-wx*sn+wy*cs,qx=clamp(lx,lo[0],hi[0]),qy=clamp(ly,lo[1],hi[1]),ax=lx-qx,ay=ly-qy,d=Math.hypot(ax,ay);let nx,ny,pen;if(d>.00001){if(d>=.91)continue;nx=ax/d;ny=ay/d;pen=.91-d}else{const edges=[[lx-lo[0],-1,0],[hi[0]-lx,1,0],[ly-lo[1],0,-1],[hi[1]-ly,0,1]].sort((a,b)=>a[0]-b[0]);[pen,nx,ny]=edges[0];pen+=.91}if(!hit||hit.pen<pen)hit={ux:nx*cs-ny*sn,uy:nx*sn+ny*cs,pen,along}}}
  else{const dx=x-o.x,dy=y-o.z,along=clamp(-(dx*s+dy*co),-1.25,1.25),ax=dx+along*s,ay=dy+along*co,d=Math.hypot(ax,ay),min=.91+o.r;if(d<min&&d>.00001)hit={ux:ax/d,uy:ay/d,pen:min-d,along}}
  if(!hit)continue;const {ux,uy,pen,along}=hit;if(RallyDamagePrototype.active(car))RallyDamagePrototype.worldContact(car,o,x,y,origin[2],heading,along,ux,uy,pen);car.lat+=pen*(ux*Math.cos(p.heading)-uy*Math.sin(p.heading));car.d+=pen*(ux*Math.sin(p.heading)+uy*Math.cos(p.heading));const f=car.vel*s+car.side*co,g=car.vel*co-car.side*s,v=f*ux+g*uy;if(v<0){const push=-v*1.05,fx=f+push*ux,fy=g+push*uy;car.vel=fx*s+fy*co;car.side=fx*co-fy*s;car.slip=clamp(car.slip+push*along*(co*ux-s*uy)*.24,-2.6,2.6);if(v<-.3){al(car,-v);car.impactSerial=(car.impactSerial||0)+1;car.lastImpactStrength=clamp(-v/22,.05,1);car.lastImpactKind=o.kind;}}}}
@@ -5200,9 +5454,9 @@ globalThis.RallyWorldTraffic=(()=>{
    if(player&&spawnClock<=0){spawnClock=.8;const r=(opts.radius??650)+180;cars=cars.filter(c=>Math.hypot(c.x-player.x,c.z-player.z)<r);spawn(player);}
    // A node remains reserved until its owner leaves the shared turn
    // footprint. This prevents opposing cars occupying the tapered center.
-   for(const [node,claim] of holds){const c=cars.find(o=>o.id===claim.id),p=world.nodes[node];if(!c||Math.hypot(c.x-p.x,c.z-p.z)>claim.radius+c.length*.5+2)holds.delete(node);}
+   for(const [node,claim] of holds){const c=cars.find(o=>o.id===claim.id),p=world.nodes[node];if(!c||c.impact||Math.hypot(c.x-p.x,c.z-p.z)>claim.radius+c.length*.5+2)holds.delete(node);}
    const candidates=new Map();
-   for(const c of cars){const end=c.dir>0?c.edge.length-c.s:c.s,node=c.dir>0?c.edge.b:c.edge.a,radius=conflictRadius(node,c.edge);
+   for(const c of cars){if(c.impact)continue;const end=c.dir>0?c.edge.length-c.s:c.s,node=c.dir>0?c.edge.b:c.edge.a,radius=conflictRadius(node,c.edge);
     if(end<radius+c.length*.5+2&&(!candidates.has(node)||end<candidates.get(node).end))candidates.set(node,{id:c.id,end,radius});
    }
    for(const [node,claim] of candidates)if(!holds.has(node))holds.set(node,claim);
@@ -5211,10 +5465,12 @@ globalThis.RallyWorldTraffic=(()=>{
    previous.length=cars.length;
    for(let i=0;i<cars.length;i++){
     const c=cars[i],o=previous[i]??={};
-    o.id=c.id;o.edge=c.edge;o.dir=c.dir;o.s=c.s;o.x=c.x;o.z=c.z;
+    o.id=c.id;o.edge=c.impact?null:c.edge;o.dir=c.dir;o.s=c.s;o.x=c.x;o.z=c.z;o.impacting=!!c.impact;o.vx=c.vx;o.vz=c.vz;
     o.length=c.length;o.width=c.width;o.heading=c.heading;o.speed=c.speed;
    }
    for(const c of cars){
+    if(c.impact&&RallyTrafficContact.advanceNPC(c,dt,world,cars,player))continue;
+    const oldX=c.x,oldZ=c.z,oldHeading=c.heading;
     let desired=c.target;const end=c.dir>0?c.edge.length-c.s:c.s,node=c.dir>0?c.edge.b:c.edge.a;
     if(end<52){c.plan??=planTurn(c,route(c));
       const turn=c.plan.angle;
@@ -5234,7 +5490,7 @@ globalThis.RallyWorldTraffic=(()=>{
      }
      const clearance=(c.length+(o.length||4.6))*.5+3;
      if(along>0&&along<Math.max(24,c.speed*2.3)&&lateral<(c.width+(o.width||1.8))*.5+.6){
-       const front=o.heading===undefined?0:Math.cos(wrap(o.heading-c.heading))*(o.speed||0);
+       const front=o.impacting&&Number.isFinite(o.vx)&&Number.isFinite(o.vz)?o.vx*Math.sin(c.heading)+o.vz*Math.cos(c.heading):o.heading===undefined?0:Math.cos(wrap(o.heading-c.heading))*(o.speed||0);
        desired=Math.min(desired,Math.max(0,front)+Math.sqrt(Math.max(0,along-clearance-c.speed*.25)*4.2));
        if(along<clearance)desired=0;
      }
@@ -5273,13 +5529,14 @@ globalThis.RallyWorldTraffic=(()=>{
     const wheel=Math.atan(2.68*yaw/Math.max(.01,c.speed*dt));
     c.turn+=(clamp(wheel,-.52,.52)-c.turn)*(1-Math.exp(-dt*8));
     c.heading=wrap(c.heading+yaw);c.x=p.x;c.z=p.z;c.y=p.y;
+    c.vx=(c.x-oldX)/dt;c.vz=(c.z-oldZ)/dt;c.omega=wrap(c.heading-oldHeading)/dt;
     c.pitch+=(p.pitch-c.pitch)*(1-Math.exp(-dt*9));
 
    }
   }
   function visible(x,z,radius=210,limit=10){return cars.filter(c=>Math.hypot(c.x-x,c.z-z)<radius).sort((a,b)=>(a.x-x)**2+(a.z-z)**2-((b.x-x)**2+(b.z-z)**2)).slice(0,limit);}
   // Return oriented capsule collision contacts; integration uses existing impact physics.
-  function contacts(x,z,y=0,radius=8){return cars.filter(c=>Math.hypot(c.x-x,c.z-z)<radius+c.length*.5&&Math.abs(c.y-y)<2.7).map(c=>({kind:'traffic',id:c.id,vehicleKind:c.kind,trafficHeading:c.heading,x:c.x,z:c.z,heading:c.heading,r:c.width*.5,length:c.length,speed:c.speed}));}
+  function contacts(x,z,y=0,radius=8){return cars.filter(c=>Math.hypot(c.x-x,c.z-z)<radius+c.length*.5&&Math.abs(c.y-y)<2.7).map(c=>({kind:'traffic',id:c.id,vehicleKind:c.kind,trafficHeading:c.heading,x:c.x,z:c.z,heading:c.heading,r:c.width*.5,length:c.length,width:c.width,speed:c.speed,...RallyTrafficContact.motion(c)}));}
   return {update,visible,contacts,spawn,add,cars:()=>cars,stats:()=>({cars:cars.length,transitions,spawns,clock})};
  }
  let instance,owner;
