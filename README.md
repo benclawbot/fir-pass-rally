@@ -4,9 +4,25 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play V69](https://fir-pass-rally.benclawbot.chatgpt.site/?v=69)** · Desktop and mobile
+**[Play V70](https://fir-pass-rally.benclawbot.chatgpt.site/?v=70)** · Desktop and mobile
 
 Explore a 576 km² open world based on the supplied map's traced road network, or race eight timed WRC-inspired stages from Welsh mud to Swedish snow. Formerly Fir Pass Rally; the original public URL remains valid.
+
+## V70 • Greenvale, GPS and sound
+
+Open the [Greenvale Sprint](https://fir-pass-rally.benclawbot.chatgpt.site/?v=70&mode=world&event=greenvale&view=chase&car=bmw&graphics=auto&start=1). Press N or click the minimap to plan a trip. Choose A and B, then Start route. Reset and Free drive leave the timed event.
+
+- Lake bank geometry now merges beneath both terrain detail grids.
+- Adaptive graphics, sharper Low, simpler terrain shading and a lower chase camera.
+- Rotating minimap, fastest estimated road route, turn guidance and chase tachometer.
+- Six RPM-driven engine profiles and surface, weather, jump, landing and collision audio.
+- Timed 1.54 km sprint, ten gates and personal bests.
+
+![Chase view](docs/world/v70/moving.jpg)
+
+![GPS route planner](docs/world/v70/planned.jpg)
+
+Matched Chrome hardware tests on Intel Iris Xe at a 2560 × 1600 viewport recorded stationary Greenvale Auto at 60 FPS (previously 6.7), Low at 60.2 FPS (previously 23.3), moving Auto at 49.8 FPS and native High at 18.5 FPS. These are short warmed samples. See [geometry and routing results](docs/world/v70/verified.log).
 
 ## V69: Graphics presets and mobile performance
 
@@ -589,3 +605,4 @@ With Playwright and Chrome installed, run `node tools/test_views_browser.cjs` fo
 [Poly Haven](https://polyhaven.com/license) supplied CC0 sky panoramas and scanned terrain materials. See the [per-stage asset list](tools/stages/SCENERY.md).
 
 Menu music: **Nightly Build Sprint** by Neon Husky, produced by Kristian Arvidsson with Mureka, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Track and license](https://neonhusky.dev/tracks/nightly-build-sprint/) · [Asset attribution](dist/assets/MENU-MUSIC-LICENSE.txt). Game code and assets are published here by their owner; no blanket third-party license is implied.
+

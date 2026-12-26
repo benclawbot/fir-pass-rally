@@ -1,0 +1,10 @@
+Event gates, reverse and out-of-order rejection, elapsed time, restart and record persistence passed.
+{
+  lakes: 12,
+  shore: 16644,
+  triangles: 366168,
+  minClearance: 21.1929942227858
+}
+Shared border components checked: 6720
+{ road: 67987, worst: -0.3745999975263817 }
+GPS same point, reverse, fastest detour and real route continuity passed. 8164.930744433638 347.67297589527425

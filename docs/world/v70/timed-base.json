@@ -1,0 +1,52 @@
+{
+  "mode": "base",
+  "meanFPS": 5.2811290689733665,
+  "median": 190.29999999701977,
+  "p95": 211.79999999701977,
+  "report": {
+    "fps": 5.005005005005114,
+    "frameMs": 199.79999999999563,
+    "cpuRenderMs": 77.30000001192093,
+    "gpuMs": null,
+    "physicsMs": 3.3999999910593033,
+    "lastFrameMs": 216.70000000000437,
+    "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "profile": "desktop",
+    "renderWidth": 1536,
+    "width": 2560,
+    "renderHeight": 960,
+    "height": 1600,
+    "msaa": 0,
+    "hdr": true,
+    "worldTiles": 954,
+    "worldPending": 0,
+    "worldDraws": 305,
+    "worldBytes": 95812412,
+    "worldDrawRange": 4100,
+    "worldResidentRange": 4470,
+    "opticalFaces": 56,
+    "opticalFullResets": 1,
+    "lakeCaptures": 0
+  },
+  "info": {
+    "begin": 0.000052,
+    "shadow": 4.444947,
+    "ground": 171.053697,
+    "plants": 6.911822,
+    "lake": 0.000052,
+    "traffic": 0.172968,
+    "sky": 2.078125,
+    "filter": 0.410781,
+    "output": 5.463802
+  },
+  "stats": {
+    "eye": [
+      -36.271697001011425,
+      -1.5044940885499445,
+      275.1077201862952,
+      0
+    ],
+    "roof": true,
+    "chase": true
+  }
+}

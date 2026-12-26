@@ -1,0 +1,31 @@
+{
+  "mode": "base",
+  "meanFPS": 60.172860216753094,
+  "median": 16.5,
+  "p95": 20.30000001192093,
+  "report": {
+    "fps": 59.880239520962,
+    "frameMs": 16.69999999999891,
+    "cpuRenderMs": 6.199999988079071,
+    "gpuMs": 10.996614,
+    "physicsMs": 0.5,
+    "lastFrameMs": 16.600000000000364,
+    "renderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "profile": "desktop",
+    "renderWidth": 1280,
+    "width": 1280,
+    "renderHeight": 800,
+    "height": 800,
+    "msaa": 0,
+    "hdr": true,
+    "worldTiles": 292,
+    "worldPending": 0,
+    "worldDraws": 72,
+    "worldBytes": 46650652,
+    "worldDrawRange": 2100,
+    "worldResidentRange": 2470,
+    "opticalFaces": 24,
+    "opticalFullResets": 1,
+    "lakeCaptures": 0
+  }
+}

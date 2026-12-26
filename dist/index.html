@@ -305,13 +305,54 @@ td:last-child,#pad{color:var(--gold)}
 #graphics-apply{background:var(--gold);color:#15191b;border:0}
 @media(max-height:500px) and (orientation:landscape){.graphics-card{padding:11px 16px}.graphics-heading{margin-bottom:5px}.graphics-choices{grid-template-columns:repeat(3,1fr);gap:5px}.graphics-choices button:first-child{grid-column:auto}.graphics-choices button{min-height:48px;padding:5px 8px}#graphics-note{margin:5px 0}.graphics-actions button{min-height:34px}}
 
+
+#hud{--size:clamp(135px,min(17vw,27vh),314px);--gap:clamp(13px,2.2vw,42px);--base:clamp(14px,3vh,50px)}
+#mini-wrap,#tach{position:absolute;inset:auto;bottom:var(--base);width:var(--size);height:var(--size);border-radius:50%;background:radial-gradient(ellipse,#111f2938,#0b17266e);filter:drop-shadow(0 2px 3px #0006)}
+#mini-wrap{left:var(--gap);border:1.5px solid #fff8;overflow:visible}
+#mini-road{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+#nav-line{position:absolute;top:-.2em;left:50%;transform:translateX(-50%);color:#91fff5;background:#081921df;white-space:nowrap;padding:.32em .78em;font:bold clamp(10px,1vw,16px) var(--mono);border-radius:4px}
+#tach{right:var(--gap);background:radial-gradient(ellipse,#13191f46 0%,#080e133d 45%,transparent 72%)}
+#hud.free footer{display:block;left:50%;transform:translateX(-50%);right:auto;width:max-content;bottom:var(--base);text-shadow:1px 1px 4px #000}
+#hud.free #stat{display:flex;flex-direction:row;align-items:center;gap:16px}
+#hud.free #clock,#hud.free #hints,#hud.free.with-dial #instruments{display:none}
+#hud.free #instruments{position:fixed;bottom:0;left:calc(50% + 50vw - var(--gap));transform:translateX(-100%)}
+#hud.free #distance,#hud.free #world-time{font-size:clamp(10px,1vw,15px)}
+#nav-select{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+#world-map-panel #nav-select button{font-size:13px;padding:8px 13px;min-height:35px}
+#nav-select #nav-from[aria-pressed=true]{background:#ffda65;color:#14222b}
+#nav-select #nav-to[aria-pressed=true]{background:#53ede4;color:#14222b}
+#nav-info{font-size:clamp(12px,1.1vw,16px);font-weight:600;color:#8df6f1}
+#world-map-panel footer{flex-wrap:wrap}
+#world-map-panel footer>div:first-child{flex:1}
+#world-map-panel #world-map-actions{max-width:100%}
+#world-map-panel .atlas-frame{container-type:size}
+#world-map-panel #world-map-canvas{width:min(100cqw,177.77778cqh);height:auto;aspect-ratio:16/9}
+#world-map-panel #world-map-spawn:disabled{opacity:.45}
+@media(pointer:coarse),(max-width:800px){
+ #hud.free:has(#touch:not([hidden])){--base:124px;--size:min(27vw,25vh,174px)}
+ #hud.free #stat{display:none}
+ #hud.free #instruments{gap:8px}
+ #world-map-panel header{gap:6px;flex-wrap:wrap}
+ #world-map-panel #world-map-stats,#world-map-panel .atlas-kicker,#world-map-panel footer p,#world-map-panel h1{display:none}
+ #world-map-panel #nav-select button,#world-map-panel button{min-height:32px;padding:6px;font-size:12px}
+ #world-map-panel #world-map-actions{justify-content:center;gap:5px}
+ #world-map-panel #world-map-car{max-width:145px;min-height:32px}
+ #world-map-panel footer{gap:5px}
+ #world-map-panel #nav-info,#world-map-panel #world-map-location{font-size:10px}
+ #hud.free .tools{gap:3px}
+}
+@media(max-width:510px){#hud.free .brand{display:none}#hud.free .tools{margin-left:auto}#world-map-panel #nav-select{gap:3px}#world-map-panel #world-map-car{max-width:49vw}}
+@media(max-height:500px){#world-map-panel h1,#world-map-panel #world-map-stats,#world-map-panel footer p{display:none}#hud.free:has(#touch:not([hidden])){--base:110px;--size:min(27vw,25vh,130px)}}
+
+#hud.with-dial:not(.free) #instruments{visibility:hidden}#hud.with-dial:not(.free) #stat{margin-right:calc(var(--size) + 1em)}
+
 </style></head>
 <body><audio id="menu-track" preload="auto" loop src="assets/nightly-build-sprint-7b55dc3ddca6999b.mp3"></audio><canvas id="road" aria-label="Rally World 3D driving simulator"></canvas>
 <div id="boot"><section><div class="stamp">OPEN WORLD &nbsp; / &nbsp; WRC STAGES</div><h1>Rally World</h1><div id="load"><i></i></div><p id="message">Loading Rally World…</p></section></div>
-<main id="hud" hidden>
+<main id="hud" hidden><button hidden id="mini-wrap" title="Open map (N)" aria-label="Open navigation map"><canvas id="mini-road" width="384" height="384"></canvas><span id="nav-line" hidden></span></button><canvas id="tach" aria-label="Tachometer and speed in kilometres per hour" width="396" height="396" hidden></canvas>
 <header><div class="brand"><b>Rally World</b><span class="mono">OPEN WORLD &nbsp; / &nbsp; WRC STAGES</span></div>
 <div class="tools">
-<button id="mode" title="Gearbox (G)">AUTO</button>
+<button hidden type="button" class="icon" id="nav-open" title="Map and route (N)" aria-label="Map and route"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15"/></svg></button><button id="mode" title="Gearbox (G)">AUTO</button>
 <button class="icon" id="camera" title="Change view (C)" aria-label="Change view"><svg viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4v14H3z"/><circle cx="12" cy="13" r="4"/></svg></button>
 <button class="icon" id="camera-adjust" title="Adjust this camera" aria-label="Adjust this camera" aria-expanded="false" aria-controls="camera-tune-panel"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M9 5l3-3 3 3m-6 14 3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3"/></svg></button>
 <button class="icon" id="sound" title="Mute driving sound (M)" aria-label="Mute driving sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/><path id="mute" style="display:none" d="m16 9 6 6m0-6-6 6"/></svg></button>
@@ -420,9 +461,9 @@ td:last-child,#pad{color:var(--gold)}
     <div class="graphics-choices">
       <button id="graphics-auto" type="button" aria-pressed="true"><strong>Auto</strong><small>Adaptive resolution · phone: 30 FPS target · desktop: 60</small></button>
       <button id="graphics-low" type="button" aria-pressed="false"><strong>Low</strong><small>Fastest · simplified effects and distant detail</small></button>
-      <button id="graphics-medium" type="button" aria-pressed="false"><strong>Medium</strong><small>Reduced resolution · full scenery and effects</small></button>
-      <button id="graphics-high" type="button" aria-pressed="false"><strong>High</strong><small>Original game detail and reflections</small></button>
-      <button id="graphics-ultra" type="button" aria-pressed="false"><strong>Ultra</strong><small>Maximum resolution and supported antialiasing</small></button>
+      <button id="graphics-medium" type="button" aria-pressed="false"><strong>Medium</strong><small>Balanced textures and shorter scenery range</small></button>
+      <button id="graphics-high" type="button" aria-pressed="false"><strong>High</strong><small>Long range and detailed reflections</small></button>
+      <button id="graphics-ultra" type="button" aria-pressed="false"><strong>Ultra</strong><small>Full materials and supported antialiasing</small></button>
     </div>
     <p id="graphics-note"></p><div class="graphics-actions"><button id="graphics-cancel" type="button">Cancel</button><button id="graphics-apply" type="button">Apply</button></div>
   </div>
@@ -476,9 +517,9 @@ td:last-child,#pad{color:var(--gold)}
 </div>
 <!-- END_STAGE_TOUR -->
 <section id="world-map-panel" role="dialog" aria-modal="true" aria-labelledby="world-map-title" hidden>
- <header><div><div class="atlas-kicker">RALLY WORLD / FREE DRIVE</div><h1 id="world-map-title">Explore the world.</h1></div><span id="world-map-stats"></span><button type="button" id="world-map-back">← Back</button></header>
- <div class="atlas-frame"><div id="world-map-zoom"><button id="world-map-zoom-out" type="button" aria-label="Zoom out" disabled>−</button><span id="world-map-zoom-level">1×</span><button id="world-map-zoom-in" type="button" aria-label="Zoom in">+</button></div><canvas id="world-map-canvas" width="1280" height="720" tabindex="0" aria-label="World map. Select any point to drive there. Use arrow keys to move the marker and Enter to spawn."></canvas></div>
- <footer><div><strong id="world-map-location"></strong><p>Pick a car, then tap the map or drive at the marker. Controller: LB/RB selects car, A drives.</p></div><div id="world-map-actions"><label for="world-map-car">CAR <select id="world-map-car"><optgroup label="Rally cars"><option value="works">Subaru Impreza 22B STi</option><option value="i20">Hyundai i20 WRC</option><option value="gr">Toyota GR Yaris Rally1</option><option value="a3">Audi A3 Sportback</option></optgroup><optgroup label="Road cars"><option value="bmw">BMW M4 F82</option><option value="ferrari">LaFerrari concept</option></optgroup></select></label><button id="world-map-spawn" type="button">Drive at marker</button></div></footer>
+ <header><div><div class="atlas-kicker">RALLY WORLD / FREE DRIVE</div><h1 id="world-map-title">Route planner</h1></div><div id="nav-select"><button id="nav-from" type="button">A · Start</button><button id="nav-to" type="button">B · Destination</button><button id="nav-reset" type="button">Reset</button></div><span id="world-map-stats"></span><button type="button" id="world-map-back">← Back</button></header>
+ <div class="atlas-frame"><div id="world-map-zoom"><button id="world-map-zoom-out" type="button" aria-label="Zoom out" disabled>−</button><span id="world-map-zoom-level">1×</span><button id="world-map-zoom-in" type="button" aria-label="Zoom in">+</button></div><canvas id="world-map-canvas" width="1280" height="720" tabindex="0" aria-label="World map. Use arrows to move, Space to set a point, Enter to drive."></canvas></div>
+ <footer><div><div id="nav-info" role="status"></div><strong id="world-map-location"></strong><p>Click the map to set A or B. Space places a point. Enter drives.</p></div><div id="world-map-actions"><label for="world-map-car">CAR <select id="world-map-car"><optgroup label="Rally cars"><option value="works">Subaru Impreza 22B STi</option><option value="i20">Hyundai i20 WRC</option><option value="gr">Toyota GR Yaris Rally1</option><option value="a3">Audi A3 Sportback</option></optgroup><optgroup label="Road cars"><option value="bmw">BMW M4 F82</option><option value="ferrari">LaFerrari concept</option></optgroup></select></label><button id="gv-start" type="button" style="border-color:#ffa955;color:#ffcc84">Greenvale Sprint</button><button id="world-map-spawn" type="button">Drive at marker</button></div></footer>
 </section>
-<script src="rally-3f6a6d949b46d363.js"></script>
+<script src="rally-baa3e12fcc8efc18.js"></script>
 </body></html>
