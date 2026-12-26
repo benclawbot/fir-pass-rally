@@ -4,9 +4,17 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play Rally World](https://fir-pass-rally.benclawbot.chatgpt.site/?v=78)** · Desktop and mobile
+**[Play Rally World](https://fir-pass-rally.benclawbot.chatgpt.site/?v=79)** · Desktop and mobile
 
 Explore a 576 km² open world based on the supplied map's traced road network, or race eight timed WRC-inspired stages from Welsh mud to Swedish snow. Formerly Fir Pass Rally; the original public URL remains valid.
+
+## V79 — Night traffic and vehicle headlights
+
+All six player vehicles and the current NPC traffic models use their original optical surfaces for visible lamps. Headlight intensity follows the existing dusk/night/weather state; nearby traffic projects dipped light onto the actual road with a two-car illumination budget. Tail/running and brake lights remain distinct. Daylight renders are unchanged in matched native QA.
+
+![Six actual model headlights](docs/lamps-v79/six-car-front-proof.jpg)
+
+[Source optical audit, road light comparisons and native results](docs/lamps-v79/README.md).
 
 ## V78 — Weather in motion
 

@@ -1,0 +1,17 @@
+[
+  {
+    "frame": "day-baseline-0000-front.jpg",
+    "pixelsExact": true,
+    "diff": 0
+  },
+  {
+    "frame": "day-baseline-0001-rear.jpg",
+    "pixelsExact": true,
+    "diff": 0
+  },
+  {
+    "frame": "day-baseline-0002-braked-rear.jpg",
+    "pixelsExact": true,
+    "diff": 0
+  }
+]

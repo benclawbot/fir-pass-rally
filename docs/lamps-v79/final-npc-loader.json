@@ -1,0 +1,26 @@
+{
+  "fetches": [
+    "assets/world-traffic/bmw.json",
+    "assets/world-traffic/ferrari.json",
+    "assets/world-traffic/bmw-npc-source-normals-455f30c1f421.bin.gz",
+    "assets/world-traffic/bmw-npcFar-source-normals-29b13cdc62d6.bin.gz",
+    "assets/world-traffic/bmw-author-close-8861ce4fda33.bin.gz",
+    "assets/world-traffic/ferrari-npc-body-budget-a9b642a188ce.bin.gz",
+    "assets/world-traffic/ferrari-npcFar-materials-8d83df124a49.bin.gz",
+    "assets/world-traffic/ferrari-npc-balanced-close-49ae65939195.bin.gz",
+    "assets/world-traffic/npc-optics-atlas-710ecc26b373.png"
+  ],
+  "atlas": true,
+  "lod": {
+    "bmw": {
+      "near": 1307508,
+      "far": 429708,
+      "close": 7443280
+    },
+    "ferrari": {
+      "near": 1385864,
+      "far": 203004,
+      "close": 2333212
+    }
+  }
+}
