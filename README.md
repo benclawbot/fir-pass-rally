@@ -4,9 +4,16 @@
 
 *Hero illustration is photorealistic concept art; the gameplay and garage images below are actual engine renders.*
 
-**[Play Rally World](https://fir-pass-rally.benclawbot.chatgpt.site/?v=75)** · Desktop and mobile
+**[Play Rally World](https://fir-pass-rally.benclawbot.chatgpt.site/?v=76)** · Desktop and mobile
 
 Explore a 576 km² open world based on the supplied map's traced road network, or race eight timed WRC-inspired stages from Welsh mud to Swedish snow. Formerly Fir Pass Rally; the original public URL remains valid.
+
+## V76 — Surface damage hardware test (all six vehicles)
+
+- Body dents, localized paint abrasion, and cosmetic lens fractures accumulate in genuine contacts, using existing geometry, original wheel roles, paint and controlled GPU deformation. No new car mesh, per-impact mesh upload or handling change. Choose **Damage: Surface / Off** from the menu; Open World toggles repair the current damage state in-place, and WRC choices take effect on the next run.
+- Actual pre-response contact telemetry uses closing speed along the contact normal, vehicle profile and a bounded per-object impact episode. Real and relative traffic collisions plus hard landings are tracked without modifying the established physics. Six car profiles and four rally chassis × eight stages × three update rates were tested.
+- Subaru A/B on native software GLES, final visible material variant: same-context 192 Off / 192 damaged frames, mean 44.62 → 45.73 ms (+1.11 ms, 2.49%). Geometry, render submissions, and upload bytes matched. A physical Windows GPU benchmark is still required. See [damage QA and limitations](docs/damage-v76/README.md).
+- This is the first cosmetic release: Full mechanical failures, detached parts, localized windshield cracks, cockpit damage rendering and time-indexed replay damage are not yet implemented. The clean original cockpit and replay remain available.
 
 ## V75 — PC frame stability and car upgrades
 

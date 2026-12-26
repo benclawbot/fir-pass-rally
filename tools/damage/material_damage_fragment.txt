@@ -1,0 +1,56 @@
+function damageFragmentV2(source){
+ return source.replace('void main(){','centroid in float damageScuff;\nuniform vec4 damageZones,damageCageScale;\nvoid main(){')
+  .replace('rough=clamp(rough+mud*.53+(fine.r-.5)*.055,.15,.98);',
+  `// Local collision damage is expressed on the source panel, never as a
+  // uniform dirt overlay. Abraded paint follows the actual dent field.
+  float damageBareMetal=0.;
+  vec3 dc=rest/vec3(damageCageScale.x,rest.y>=0.?damageCageScale.y:damageCageScale.z,damageCageScale.w);
+  vec2 abrasionUV=vec2(abs(dc.y)>1.13?rest.x:rest.y,rest.z)*vec2(5.8,36.);
+  abrasionUV.y+=.70*sin(abrasionUV.x*.64);
+  vec2 abrasionDX=dFdx(abrasionUV),abrasionDY=dFdy(abrasionUV);
+  float aaScar=max(.0018,max(length(dFdx(dc.xz)),length(dFdy(dc.xz))));
+  float dent=smoothstep(.055,.54,damageScuff);
+  float deep=smoothstep(.23,.77,damageScuff);
+  float crease=smoothstep(.085,.24,damageScuff)*(1.-smoothstep(.26,.48,damageScuff));
+  if(dent>.001 && (paint||part==1||metal) && !lens && !glass){
+    // Dented metal collects dark material transfer at the folded edges.
+    // Broad broken coating, narrow abrasion lines, and raw satin metal.
+    float lengthwise=textureGrad(grit,abrasionUV,abrasionDX,abrasionDY).g;
+    float chipped=smoothstep(.29,.70,.65*cloud.g+.35*fine.r);
+    float striation=smoothstep(.33,.66,lengthwise);
+    float tears=smoothstep(.47,.68,.66*lengthwise+.34*fine.b);
+    float transfer=crease*(.38+.62*chipped)*.54+deep*.18*(1.-tears);
+    tint=mix(tint,vec3(.059,.067,.075),clamp(transfer,0.,.75));
+    if(paint){
+      float exposed=dent*(.25+.75*chipped)*(.38+.62*striation)+deep*.24;
+      exposed*=1.-.36*mud;
+      vec3 primer=mix(vec3(.24,.25,.25),vec3(.43,.43,.42),chipped);
+      vec3 bare=mix(primer,vec3(.69,.70,.67),tears*(.48+.52*deep));
+      tint=mix(tint,bare,clamp(exposed*.93,0.,.88));
+      damageBareMetal=clamp(exposed*tears*.64,0.,.64);
+      rough=mix(rough,.64+.16*chipped,clamp(dent*.85,0.,.92));
+    }else{
+      tint=mix(tint,vec3(.21,.20,.19)*(1.+.35*striation),deep*(.50+.40*chipped));
+      rough=mix(rough,.83,dent*.80);
+    }
+  }
+  // Only end-mounted optical housings in the deformed volume get broken-
+  // looking lenses. Three localized branching fracture lines, smoky
+  // fractured coating and rough surface, without suppressing safe lighting.
+  float endZone=dc.y>0.?damageZones.x:damageZones.y;
+  if((lens||glass)&&abs(dc.y)>1.46&&dc.z<1.035&&damageScuff>.085&&endZone>.32){
+    vec2 l=vec2(abs(dc.x)-.62,dc.z-.72);
+    float lensDamage=smoothstep(.32,.70,endZone)*smoothstep(.08,.40,damageScuff);
+    float envelope=1.-smoothstep(.08,.23,length(l));
+    float c0=abs(.91*l.x+.41*l.y+.006*sin(l.x*62.));
+    float c1=abs(-.56*l.x+.83*l.y+.039+.005*sin(l.y*71.));
+    float c2=abs(.25*l.x+.97*l.y-.032);
+    float line=(1.-smoothstep(.0025,.006+aaScar*.65,min(c0,min(c1,c2))));
+    float fractured=envelope*line*lensDamage;
+    tint=mix(tint,tint*.24+vec3(.026,.029,.033),lensDamage*.56*(.62+.38*cloud.r));
+    tint=mix(tint,vec3(.58,.61,.59),fractured*.64);
+    rough=mix(rough,.69,lensDamage*.85);
+  }
+  rough=clamp(rough+mud*.53+(fine.r-.5)*.055,.15,.98);`)
+  .replace(/float metalness=([^;]+);/,'float metalness=max($1,damageBareMetal);');
+}

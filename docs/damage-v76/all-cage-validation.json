@@ -1,0 +1,668 @@
+[
+  {
+    "car": "works",
+    "sourceVertices": 65520,
+    "sourceTriangles": 74546,
+    "bodyTriangles": 61672,
+    "wheelVertices": 13436,
+    "scale": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "cases": [
+      {
+        "zones": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "affected": 0,
+        "maxDisplacement": 0.0,
+        "minJacobian": 1.0,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 1,
+        "part2Moved": 0,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          0.5,
+          0.5,
+          0.3,
+          0.3
+        ],
+        "affected": 20019,
+        "maxDisplacement": 0.10575788200909611,
+        "minJacobian": 0.7399917667965832,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.7219392239739979,
+        "part2Moved": 889,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "affected": 9422,
+        "maxDisplacement": 0.2016146334447118,
+        "minJacobian": 0.5192552384232207,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.6213950174120632,
+        "part2Moved": 524,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "affected": 7172,
+        "maxDisplacement": 0.21151576401819222,
+        "minJacobian": 0.5294875475852772,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.5375659061883016,
+        "part2Moved": 365,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "affected": 3453,
+        "maxDisplacement": 0.08387027583279748,
+        "minJacobian": 0.5242207596512896,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.6597420070020779,
+        "part2Moved": 0,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "affected": 20047,
+        "maxDisplacement": 0.21151576401819222,
+        "minJacobian": 0.5192552384232207,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.5375659061883016,
+        "part2Moved": 889,
+        "wheelChanged": 0
+      }
+    ]
+  },
+  {
+    "car": "i20",
+    "sourceVertices": 36672,
+    "sourceTriangles": 37647,
+    "bodyTriangles": 30787,
+    "wheelVertices": 7156,
+    "scale": [
+      0.9930249,
+      0.92818,
+      0.8720255,
+      0.9387927
+    ],
+    "cases": [
+      {
+        "zones": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "affected": 0,
+        "maxDisplacement": 0.0,
+        "minJacobian": 1.0,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 1,
+        "part2Moved": 0,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          0.5,
+          0.5,
+          0.3,
+          0.3
+        ],
+        "affected": 19012,
+        "maxDisplacement": 0.09350615034474496,
+        "minJacobian": 0.6105035649126797,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.5892145114727282,
+        "part2Moved": 1820,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "affected": 10922,
+        "maxDisplacement": 0.18701230068948993,
+        "minJacobian": 0.4466400996694551,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.5218401759255897,
+        "part2Moved": 860,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "affected": 7286,
+        "maxDisplacement": 0.18547510202995882,
+        "minJacobian": 0.31967451011511133,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.27237158889447427,
+        "part2Moved": 960,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "affected": 806,
+        "maxDisplacement": 0.06927972127447933,
+        "minJacobian": 0.42821644381560364,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.7300449664261605,
+        "part2Moved": 0,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "affected": 19014,
+        "maxDisplacement": 0.18701230068948993,
+        "minJacobian": 0.31967451011511133,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.27237158889447427,
+        "part2Moved": 1820,
+        "wheelChanged": 0
+      }
+    ]
+  },
+  {
+    "car": "a3",
+    "sourceVertices": 173225,
+    "sourceTriangles": 225142,
+    "bodyTriangles": 162822,
+    "wheelVertices": 46276,
+    "scale": [
+      0.9911901,
+      1.0090604,
+      0.9795334,
+      0.9530088
+    ],
+    "cases": [
+      {
+        "zones": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "affected": 0,
+        "maxDisplacement": 0.0,
+        "minJacobian": 1.0,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 1,
+        "part2Moved": 0,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          0.5,
+          0.5,
+          0.3,
+          0.3
+        ],
+        "affected": 71721,
+        "maxDisplacement": 0.10391535618562905,
+        "minJacobian": 0.603786779213262,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.6779621030788988,
+        "part2Moved": 2154,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "affected": 29295,
+        "maxDisplacement": 0.2033608945980228,
+        "minJacobian": 0.5867000755347519,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.5485276865056,
+        "part2Moved": 693,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "affected": 34419,
+        "maxDisplacement": 0.2078307123712581,
+        "minJacobian": 0.30960917039879804,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.4138854998778604,
+        "part2Moved": 1461,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "affected": 8090,
+        "maxDisplacement": 0.09428600723919199,
+        "minJacobian": 0.428248346148287,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.26917424729958556,
+        "part2Moved": 0,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "affected": 71804,
+        "maxDisplacement": 0.2078307123712581,
+        "minJacobian": 0.30960917039879804,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.26917424729958556,
+        "part2Moved": 2154,
+        "wheelChanged": 0
+      }
+    ]
+  },
+  {
+    "car": "gr",
+    "sourceVertices": 124543,
+    "sourceTriangles": 146734,
+    "bodyTriangles": 113642,
+    "wheelVertices": 28892,
+    "scale": [
+      0.9967953,
+      1.0155698,
+      0.8788227,
+      1.0344631
+    ],
+    "cases": [
+      {
+        "zones": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "affected": 0,
+        "maxDisplacement": 0.0,
+        "minJacobian": 1.0,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 1,
+        "part2Moved": 0,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          0.5,
+          0.5,
+          0.3,
+          0.3
+        ],
+        "affected": 58851,
+        "maxDisplacement": 0.08592548232977343,
+        "minJacobian": 0.6748476468931878,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.6870932316216452,
+        "part2Moved": 1755,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "affected": 25805,
+        "maxDisplacement": 0.17185096465954686,
+        "minJacobian": 0.6181523739468691,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.37432249698585435,
+        "part2Moved": 1078,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "affected": 27176,
+        "maxDisplacement": 0.15714654028163969,
+        "minJacobian": 0.41403048206634535,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.46478326703731104,
+        "part2Moved": 679,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "affected": 5940,
+        "maxDisplacement": 0.07052584659828945,
+        "minJacobian": 0.5240376557662726,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.672904282643132,
+        "part2Moved": 0,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "affected": 58921,
+        "maxDisplacement": 0.17185096465954686,
+        "minJacobian": 0.41403048206634535,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.37432249698585435,
+        "part2Moved": 1757,
+        "wheelChanged": 0
+      }
+    ]
+  },
+  {
+    "car": "bmw",
+    "sourceVertices": 281643,
+    "sourceTriangles": 334322,
+    "bodyTriangles": 191450,
+    "wheelVertices": 141936,
+    "scale": [
+      0.9051878,
+      1.0241859,
+      1.0761261,
+      0.8563498
+    ],
+    "cases": [
+      {
+        "zones": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "affected": 0,
+        "maxDisplacement": 0.0,
+        "minJacobian": 1.0,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 1,
+        "part2Moved": 0,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          0.5,
+          0.5,
+          0.3,
+          0.3
+        ],
+        "affected": 105858,
+        "maxDisplacement": 0.09520992055712704,
+        "minJacobian": 0.8031380867212312,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.6507711956392473,
+        "part2Moved": 6481,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "affected": 77758,
+        "maxDisplacement": 0.17343836396505216,
+        "minJacobian": 0.6153867135074407,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.5788096125587738,
+        "part2Moved": 3994,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "affected": 26050,
+        "maxDisplacement": 0.19041984111425408,
+        "minJacobian": 0.6262994942363758,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.35845961478168237,
+        "part2Moved": 2489,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "affected": 2063,
+        "maxDisplacement": 0.08150555147046114,
+        "minJacobian": 0.5540415726759659,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.7616959184002684,
+        "part2Moved": 0,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "affected": 105871,
+        "maxDisplacement": 0.19041984111425408,
+        "minJacobian": 0.5540415726759659,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.35845961478168237,
+        "part2Moved": 6483,
+        "wheelChanged": 0
+      }
+    ]
+  },
+  {
+    "car": "ferrari",
+    "sourceVertices": 147280,
+    "sourceTriangles": 181740,
+    "bodyTriangles": 68948,
+    "wheelVertices": 109536,
+    "scale": [
+      1.1758355,
+      1.1963548,
+      0.9240966,
+      0.7997822
+    ],
+    "cases": [
+      {
+        "zones": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "affected": 0,
+        "maxDisplacement": 0.0,
+        "minJacobian": 1.0,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 1,
+        "part2Moved": 0,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          0.5,
+          0.5,
+          0.3,
+          0.3
+        ],
+        "affected": 25591,
+        "maxDisplacement": 0.0752882856113046,
+        "minJacobian": 0.7665223905910598,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.550834247455509,
+        "part2Moved": 251,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "affected": 12086,
+        "maxDisplacement": 0.1505765712226092,
+        "minJacobian": 0.6529489775164723,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.10472295236785274,
+        "part2Moved": 217,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "affected": 11579,
+        "maxDisplacement": 0.12273548567968678,
+        "minJacobian": 0.5635325613537483,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.5400135451302155,
+        "part2Moved": 34,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "affected": 1936,
+        "maxDisplacement": 0.08327296279149896,
+        "minJacobian": 0.6418788272249416,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.5745083460160456,
+        "part2Moved": 0,
+        "wheelChanged": 0
+      },
+      {
+        "zones": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "affected": 25601,
+        "maxDisplacement": 0.1505765712226092,
+        "minJacobian": 0.5635325613537483,
+        "flipped": 0,
+        "collapsed": 0,
+        "minAreaRatio": 0.10472295236785274,
+        "part2Moved": 251,
+        "wheelChanged": 0
+      }
+    ]
+  }
+]

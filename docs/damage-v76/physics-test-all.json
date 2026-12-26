@@ -1,0 +1,1455 @@
+WRC exact baseline/Off/Surface parity: 96 runs on 8 genuine packed stages and 4 rally chassis [{"id":"fir-pass","byHz":[{"model":"works","hz":30,"hits":1,"events":1,"total":0.5601873368344572,"kind":"fir-fence/post","zone":"front","closingKmh":100.39938834723756},{"model":"works","hz":60,"hits":1,"events":1,"total":0.5579074153204955,"kind":"fir-fence/post","zone":"front","closingKmh":100.20299464955208},{"model":"works","hz":120,"hits":1,"events":1,"total":0.5567883182001423,"kind":"fir-fence/post","zone":"front","closingKmh":100.10645403018958},{"model":"a3","hz":30,"hits":1,"events":1,"total":0.551979220484277,"kind":"fir-fence/post","zone":"front","closingKmh":99.69052577837226},{"model":"a3","hz":60,"hits":1,"events":1,"total":0.5538397459951928,"kind":"fir-fence/post","zone":"front","closingKmh":99.8516440064806},{"model":"a3","hz":120,"hits":1,"events":1,"total":0.5547736466481531,"kind":"fir-fence/post","zone":"front","closingKmh":99.93242023527742},{"model":"gr","hz":30,"hits":1,"events":1,"total":0.5528728987674979,"kind":"fir-fence/post","zone":"front","closingKmh":99.7679492156793},{"model":"gr","hz":60,"hits":1,"events":1,"total":0.5546338452491676,"kind":"fir-fence/post","zone":"front","closingKmh":99.92033249497129},{"model":"gr","hz":120,"hits":1,"events":1,"total":0.5555172773072317,"kind":"fir-fence/post","zone":"front","closingKmh":99.9966927046538},{"model":"i20","hz":30,"hits":1,"events":1,"total":0.550825637153713,"kind":"fir-fence/post","zone":"front","closingKmh":99.5904965848457},{"model":"i20","hz":60,"hits":1,"events":1,"total":0.5528143861855604,"kind":"fir-fence/post","zone":"front","closingKmh":99.76288184132656},{"model":"i20","hz":120,"hits":1,"events":1,"total":0.5511910296216327,"kind":"fir-fence/post","zone":"front","closingKmh":99.62219126209689}]},{"id":"ouninpohja","byHz":[{"model":"works","hz":30,"hits":1,"events":1,"total":0.5520506555933359,"kind":"bale","zone":"front","closingKmh":99.69671673958398},{"model":"works","hz":60,"hits":1,"events":1,"total":0.5520506555933359,"kind":"bale","zone":"front","closingKmh":99.69671673958398},{"model":"works","hz":120,"hits":1,"events":1,"total":0.5520506555933359,"kind":"bale","zone":"front","closingKmh":99.69671673958398},{"model":"a3","hz":30,"hits":1,"events":1,"total":0.5533438755899583,"kind":"bale","zone":"front","closingKmh":99.80872792594083},{"model":"a3","hz":60,"hits":1,"events":1,"total":0.5533438755899583,"kind":"bale","zone":"front","closingKmh":99.80872792594083},{"model":"a3","hz":120,"hits":1,"events":1,"total":0.5533438755899583,"kind":"bale","zone":"front","closingKmh":99.80872792594083},{"model":"gr","hz":30,"hits":1,"events":1,"total":0.5542042211678204,"kind":"bale","zone":"front","closingKmh":99.88317647021412},{"model":"gr","hz":60,"hits":1,"events":1,"total":0.5542042211678204,"kind":"bale","zone":"front","closingKmh":99.88317647021412},{"model":"gr","hz":120,"hits":1,"events":1,"total":0.5542042211678204,"kind":"bale","zone":"front","closingKmh":99.88317647021412},{"model":"i20","hz":30,"hits":1,"events":1,"total":0.546564362205558,"kind":"bale","zone":"front","closingKmh":99.22011982915583},{"model":"i20","hz":60,"hits":1,"events":1,"total":0.546564362205558,"kind":"bale","zone":"front","closingKmh":99.22011982915583},{"model":"i20","hz":120,"hits":1,"events":1,"total":0.546564362205558,"kind":"bale","zone":"front","closingKmh":99.22011982915583}]},{"id":"fafe","byHz":[{"model":"works","hz":30,"hits":1,"events":1,"total":0.5571143244214671,"kind":"guardrail","zone":"front","closingKmh":100.13458706162898},{"model":"works","hz":60,"hits":1,"events":1,"total":0.5571143244214671,"kind":"guardrail","zone":"front","closingKmh":100.13458706162898},{"model":"works","hz":120,"hits":1,"events":1,"total":0.5571143244214671,"kind":"guardrail","zone":"front","closingKmh":100.13458706162898},{"model":"a3","hz":30,"hits":1,"events":1,"total":0.5571852875872851,"kind":"guardrail","zone":"front","closingKmh":100.14070985123027},{"model":"a3","hz":60,"hits":1,"events":1,"total":0.5571852875872851,"kind":"guardrail","zone":"front","closingKmh":100.14070985123027},{"model":"a3","hz":120,"hits":1,"events":1,"total":0.5571852875872851,"kind":"guardrail","zone":"front","closingKmh":100.14070985123027},{"model":"gr","hz":30,"hits":1,"events":1,"total":0.557699615315949,"kind":"guardrail","zone":"front","closingKmh":100.18507549859709},{"model":"gr","hz":60,"hits":1,"events":1,"total":0.557699615315949,"kind":"guardrail","zone":"front","closingKmh":100.18507549859709},{"model":"gr","hz":120,"hits":1,"events":1,"total":0.557699615315949,"kind":"guardrail","zone":"front","closingKmh":100.18507549859709},{"model":"i20","hz":30,"hits":1,"events":1,"total":0.5567572807681842,"kind":"guardrail","zone":"front","closingKmh":100.10377521189808},{"model":"i20","hz":60,"hits":1,"events":1,"total":0.5567572807681842,"kind":"guardrail","zone":"front","closingKmh":100.10377521189808},{"model":"i20","hz":120,"hits":1,"events":1,"total":0.5567572807681842,"kind":"guardrail","zone":"front","closingKmh":100.10377521189808}]},{"id":"monte-lerno","byHz":[{"model":"works","hz":30,"hits":1,"events":1,"total":0.5564880328825413,"kind":"wall","zone":"front","closingKmh":100.08053361273767},{"model":"works","hz":60,"hits":1,"events":1,"total":0.5564880328825413,"kind":"wall","zone":"front","closingKmh":100.08053361273767},{"model":"works","hz":120,"hits":1,"events":1,"total":0.5564880328825413,"kind":"wall","zone":"front","closingKmh":100.08053361273767},{"model":"a3","hz":30,"hits":1,"events":1,"total":0.5565444126015895,"kind":"wall","zone":"front","closingKmh":100.08540078230924},{"model":"a3","hz":60,"hits":1,"events":1,"total":0.5565444126015895,"kind":"wall","zone":"front","closingKmh":100.08540078230924},{"model":"a3","hz":120,"hits":1,"events":1,"total":0.5565444126015895,"kind":"wall","zone":"front","closingKmh":100.08540078230924},{"model":"gr","hz":30,"hits":1,"events":1,"total":0.5569600639188325,"kind":"wall","zone":"front","closingKmh":100.12127598326653},{"model":"gr","hz":60,"hits":1,"events":1,"total":0.5569600639188325,"kind":"wall","zone":"front","closingKmh":100.12127598326653},{"model":"gr","hz":120,"hits":1,"events":1,"total":0.5569600639188325,"kind":"wall","zone":"front","closingKmh":100.12127598326653},{"model":"i20","hz":30,"hits":1,"events":1,"total":0.5561269971744189,"kind":"wall","zone":"front","closingKmh":100.04936037363738},{"model":"i20","hz":60,"hits":1,"events":1,"total":0.5561269971744189,"kind":"wall","zone":"front","closingKmh":100.04936037363738},{"model":"i20","hz":120,"hits":1,"events":1,"total":0.5561269971744189,"kind":"wall","zone":"front","closingKmh":100.04936037363738}]},{"id":"turini-entrevaux","byHz":[{"model":"works","hz":30,"hits":1,"events":1,"total":0.5567241932954946,"kind":"guardrail","zone":"front","closingKmh":100.10091937712733},{"model":"works","hz":60,"hits":1,"events":1,"total":0.5567241932954946,"kind":"guardrail","zone":"front","closingKmh":100.10091937712733},{"model":"works","hz":120,"hits":1,"events":1,"total":0.5567241932954946,"kind":"guardrail","zone":"front","closingKmh":100.10091937712733},{"model":"a3","hz":30,"hits":1,"events":1,"total":0.5570299324358645,"kind":"guardrail","zone":"front","closingKmh":100.12730512947874},{"model":"a3","hz":60,"hits":1,"events":1,"total":0.5570299324358645,"kind":"guardrail","zone":"front","closingKmh":100.12730512947874},{"model":"a3","hz":120,"hits":1,"events":1,"total":0.5570299324358645,"kind":"guardrail","zone":"front","closingKmh":100.12730512947874},{"model":"gr","hz":30,"hits":1,"events":1,"total":0.5576134687824994,"kind":"guardrail","zone":"front","closingKmh":100.17764591245688},{"model":"gr","hz":60,"hits":1,"events":1,"total":0.5576134687824994,"kind":"guardrail","zone":"front","closingKmh":100.17764591245688},{"model":"gr","hz":120,"hits":1,"events":1,"total":0.5576134687824994,"kind":"guardrail","zone":"front","closingKmh":100.17764591245688},{"model":"i20","hz":30,"hits":1,"events":1,"total":0.5565238695494039,"kind":"guardrail","zone":"front","closingKmh":100.08362736139064},{"model":"i20","hz":60,"hits":1,"events":1,"total":0.5565238695494039,"kind":"guardrail","zone":"front","closingKmh":100.08362736139064},{"model":"i20","hz":120,"hits":1,"events":1,"total":0.5565238695494039,"kind":"guardrail","zone":"front","closingKmh":100.08362736139064}]},{"id":"vargasen","byHz":[{"model":"works","hz":30,"hits":1,"events":1,"total":0.5244777867109728,"kind":"trunk","zone":"front","closingKmh":97.27782971656805},{"model":"works","hz":60,"hits":1,"events":1,"total":0.5244777867109728,"kind":"trunk","zone":"front","closingKmh":97.27782971656805},{"model":"works","hz":120,"hits":1,"events":1,"total":0.5244777867109728,"kind":"trunk","zone":"front","closingKmh":97.27782971656805},{"model":"a3","hz":30,"hits":1,"events":1,"total":0.5212027824007722,"kind":"trunk","zone":"front","closingKmh":96.98651493834255},{"model":"a3","hz":60,"hits":1,"events":1,"total":0.5212027824007722,"kind":"trunk","zone":"front","closingKmh":96.98651493834255},{"model":"a3","hz":120,"hits":1,"events":1,"total":0.5212027824007722,"kind":"trunk","zone":"front","closingKmh":96.98651493834255},{"model":"gr","hz":30,"hits":1,"events":1,"total":0.5221650413822322,"kind":"trunk","zone":"front","closingKmh":97.07219949648288},{"model":"gr","hz":60,"hits":1,"events":1,"total":0.5221650413822322,"kind":"trunk","zone":"front","closingKmh":97.07219949648288},{"model":"gr","hz":120,"hits":1,"events":1,"total":0.5221650413822322,"kind":"trunk","zone":"front","closingKmh":97.07219949648288},{"model":"i20","hz":30,"hits":1,"events":1,"total":0.5167045696752329,"kind":"trunk","zone":"front","closingKmh":96.58496241127821},{"model":"i20","hz":60,"hits":1,"events":1,"total":0.5167045696752329,"kind":"trunk","zone":"front","closingKmh":96.58496241127821},{"model":"i20","hz":120,"hits":1,"events":1,"total":0.5167045696752329,"kind":"trunk","zone":"front","closingKmh":96.58496241127821}]},{"id":"panzerplatte","byHz":[{"model":"works","hz":30,"hits":1,"events":1,"total":0.5586811317275365,"kind":"block","zone":"front","closingKmh":100.26968612822037},{"model":"works","hz":60,"hits":1,"events":1,"total":0.5586811317275365,"kind":"block","zone":"front","closingKmh":100.26968612822037},{"model":"works","hz":120,"hits":1,"events":1,"total":0.5586811317275365,"kind":"block","zone":"front","closingKmh":100.26968612822037},{"model":"a3","hz":30,"hits":1,"events":1,"total":0.5587928071576022,"kind":"block","zone":"front","closingKmh":100.27930847230333},{"model":"a3","hz":60,"hits":1,"events":1,"total":0.5587928071576022,"kind":"block","zone":"front","closingKmh":100.27930847230333},{"model":"a3","hz":120,"hits":1,"events":1,"total":0.5587928071576022,"kind":"block","zone":"front","closingKmh":100.27930847230333},{"model":"gr","hz":30,"hits":1,"events":1,"total":0.5596075512900589,"kind":"block","zone":"front","closingKmh":100.34948174401408},{"model":"gr","hz":60,"hits":1,"events":1,"total":0.5596075512900589,"kind":"block","zone":"front","closingKmh":100.34948174401408},{"model":"gr","hz":120,"hits":1,"events":1,"total":0.5596075512900589,"kind":"block","zone":"front","closingKmh":100.34948174401408},{"model":"i20","hz":30,"hits":1,"events":1,"total":0.5580196976578141,"kind":"block","zone":"front","closingKmh":100.21267572281974},{"model":"i20","hz":60,"hits":1,"events":1,"total":0.5580196976578141,"kind":"block","zone":"front","closingKmh":100.21267572281974},{"model":"i20","hz":120,"hits":1,"events":1,"total":0.5580196976578141,"kind":"block","zone":"front","closingKmh":100.21267572281974}]},{"id":"sweet-lamb","byHz":[{"model":"works","hz":30,"hits":1,"events":1,"total":0.5549678004874276,"kind":"timber","zone":"front","closingKmh":99.94920506148485},{"model":"works","hz":60,"hits":1,"events":1,"total":0.5549678004874276,"kind":"timber","zone":"front","closingKmh":99.94920506148485},{"model":"works","hz":120,"hits":1,"events":1,"total":0.5549678004874276,"kind":"timber","zone":"front","closingKmh":99.94920506148485},{"model":"a3","hz":30,"hits":1,"events":1,"total":0.5549390107370843,"kind":"timber","zone":"front","closingKmh":99.94671633193767},{"model":"a3","hz":60,"hits":1,"events":1,"total":0.5549390107370843,"kind":"timber","zone":"front","closingKmh":99.94671633193767},{"model":"a3","hz":120,"hits":1,"events":1,"total":0.5549390107370843,"kind":"timber","zone":"front","closingKmh":99.94671633193767},{"model":"gr","hz":30,"hits":1,"events":1,"total":0.5554073915584419,"kind":"timber","zone":"front","closingKmh":99.98719781116917},{"model":"gr","hz":60,"hits":1,"events":1,"total":0.5554073915584419,"kind":"timber","zone":"front","closingKmh":99.98719781116917},{"model":"gr","hz":120,"hits":1,"events":1,"total":0.5554073915584419,"kind":"timber","zone":"front","closingKmh":99.98719781116917},{"model":"i20","hz":30,"hits":1,"events":1,"total":0.5543998077978853,"kind":"timber","zone":"front","closingKmh":99.90009348718078},{"model":"i20","hz":60,"hits":1,"events":1,"total":0.5543998077978853,"kind":"timber","zone":"front","closingKmh":99.90009348718078},{"model":"i20","hz":120,"hits":1,"events":1,"total":0.5543998077978853,"kind":"timber","zone":"front","closingKmh":99.90009348718078}]}]
+World guardrail {"kind":"guardrail","x":3894.5391709193595,"z":-1542.5129366717842,"y":477.2899396366096,"a":{"x":3896.0715263256043,"z":-1541.0783575970297,"y":477.198260483626,"dx":-0.7206101397992861,"dz":-0.6933404837584873,"s":152},"b":{"x":3893.006815513115,"z":-1543.9475157465386,"y":477.3816187895931,"dx":-0.7376658834589963,"dz":-0.6751659384037811,"s":156},"heading":-2.389137906489603,"scale":1,"bounds":[[-2.099078419871616,-0.105,0],[2.099078419871616,0.105,0.84]],"r":2.2790784198716163,"side":1}
+{
+  "math": 24,
+  "stage": [
+    {
+      "id": "fir-pass",
+      "byHz": [
+        {
+          "model": "works",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5601873368344572,
+          "kind": "fir-fence/post",
+          "zone": "front",
+          "closingKmh": 100.39938834723756
+        },
+        {
+          "model": "works",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5579074153204955,
+          "kind": "fir-fence/post",
+          "zone": "front",
+          "closingKmh": 100.20299464955208
+        },
+        {
+          "model": "works",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5567883182001423,
+          "kind": "fir-fence/post",
+          "zone": "front",
+          "closingKmh": 100.10645403018958
+        },
+        {
+          "model": "a3",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.551979220484277,
+          "kind": "fir-fence/post",
+          "zone": "front",
+          "closingKmh": 99.69052577837226
+        },
+        {
+          "model": "a3",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5538397459951928,
+          "kind": "fir-fence/post",
+          "zone": "front",
+          "closingKmh": 99.8516440064806
+        },
+        {
+          "model": "a3",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5547736466481531,
+          "kind": "fir-fence/post",
+          "zone": "front",
+          "closingKmh": 99.93242023527742
+        },
+        {
+          "model": "gr",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5528728987674979,
+          "kind": "fir-fence/post",
+          "zone": "front",
+          "closingKmh": 99.7679492156793
+        },
+        {
+          "model": "gr",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5546338452491676,
+          "kind": "fir-fence/post",
+          "zone": "front",
+          "closingKmh": 99.92033249497129
+        },
+        {
+          "model": "gr",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5555172773072317,
+          "kind": "fir-fence/post",
+          "zone": "front",
+          "closingKmh": 99.9966927046538
+        },
+        {
+          "model": "i20",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.550825637153713,
+          "kind": "fir-fence/post",
+          "zone": "front",
+          "closingKmh": 99.5904965848457
+        },
+        {
+          "model": "i20",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5528143861855604,
+          "kind": "fir-fence/post",
+          "zone": "front",
+          "closingKmh": 99.76288184132656
+        },
+        {
+          "model": "i20",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5511910296216327,
+          "kind": "fir-fence/post",
+          "zone": "front",
+          "closingKmh": 99.62219126209689
+        }
+      ]
+    },
+    {
+      "id": "ouninpohja",
+      "byHz": [
+        {
+          "model": "works",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5520506555933359,
+          "kind": "bale",
+          "zone": "front",
+          "closingKmh": 99.69671673958398
+        },
+        {
+          "model": "works",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5520506555933359,
+          "kind": "bale",
+          "zone": "front",
+          "closingKmh": 99.69671673958398
+        },
+        {
+          "model": "works",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5520506555933359,
+          "kind": "bale",
+          "zone": "front",
+          "closingKmh": 99.69671673958398
+        },
+        {
+          "model": "a3",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5533438755899583,
+          "kind": "bale",
+          "zone": "front",
+          "closingKmh": 99.80872792594083
+        },
+        {
+          "model": "a3",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5533438755899583,
+          "kind": "bale",
+          "zone": "front",
+          "closingKmh": 99.80872792594083
+        },
+        {
+          "model": "a3",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5533438755899583,
+          "kind": "bale",
+          "zone": "front",
+          "closingKmh": 99.80872792594083
+        },
+        {
+          "model": "gr",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5542042211678204,
+          "kind": "bale",
+          "zone": "front",
+          "closingKmh": 99.88317647021412
+        },
+        {
+          "model": "gr",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5542042211678204,
+          "kind": "bale",
+          "zone": "front",
+          "closingKmh": 99.88317647021412
+        },
+        {
+          "model": "gr",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5542042211678204,
+          "kind": "bale",
+          "zone": "front",
+          "closingKmh": 99.88317647021412
+        },
+        {
+          "model": "i20",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.546564362205558,
+          "kind": "bale",
+          "zone": "front",
+          "closingKmh": 99.22011982915583
+        },
+        {
+          "model": "i20",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.546564362205558,
+          "kind": "bale",
+          "zone": "front",
+          "closingKmh": 99.22011982915583
+        },
+        {
+          "model": "i20",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.546564362205558,
+          "kind": "bale",
+          "zone": "front",
+          "closingKmh": 99.22011982915583
+        }
+      ]
+    },
+    {
+      "id": "fafe",
+      "byHz": [
+        {
+          "model": "works",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5571143244214671,
+          "kind": "guardrail",
+          "zone": "front",
+          "closingKmh": 100.13458706162898
+        },
+        {
+          "model": "works",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5571143244214671,
+          "kind": "guardrail",
+          "zone": "front",
+          "closingKmh": 100.13458706162898
+        },
+        {
+          "model": "works",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5571143244214671,
+          "kind": "guardrail",
+          "zone": "front",
+          "closingKmh": 100.13458706162898
+        },
+        {
+          "model": "a3",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5571852875872851,
+          "kind": "guardrail",
+          "zone": "front",
+          "closingKmh": 100.14070985123027
+        },
+        {
+          "model": "a3",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5571852875872851,
+          "kind": "guardrail",
+          "zone": "front",
+          "closingKmh": 100.14070985123027
+        },
+        {
+          "model": "a3",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5571852875872851,
+          "kind": "guardrail",
+          "zone": "front",
+          "closingKmh": 100.14070985123027
+        },
+        {
+          "model": "gr",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.557699615315949,
+          "kind": "guardrail",
+          "zone": "front",
+          "closingKmh": 100.18507549859709
+        },
+        {
+          "model": "gr",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.557699615315949,
+          "kind": "guardrail",
+          "zone": "front",
+          "closingKmh": 100.18507549859709
+        },
+        {
+          "model": "gr",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.557699615315949,
+          "kind": "guardrail",
+          "zone": "front",
+          "closingKmh": 100.18507549859709
+        },
+        {
+          "model": "i20",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5567572807681842,
+          "kind": "guardrail",
+          "zone": "front",
+          "closingKmh": 100.10377521189808
+        },
+        {
+          "model": "i20",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5567572807681842,
+          "kind": "guardrail",
+          "zone": "front",
+          "closingKmh": 100.10377521189808
+        },
+        {
+          "model": "i20",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5567572807681842,
+          "kind": "guardrail",
+          "zone": "front",
+          "closingKmh": 100.10377521189808
+        }
+      ]
+    },
+    {
+      "id": "monte-lerno",
+      "byHz": [
+        {
+          "model": "works",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5564880328825413,
+          "kind": "wall",
+          "zone": "front",
+          "closingKmh": 100.08053361273767
+        },
+        {
+          "model": "works",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5564880328825413,
+          "kind": "wall",
+          "zone": "front",
+          "closingKmh": 100.08053361273767
+        },
+        {
+          "model": "works",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5564880328825413,
+          "kind": "wall",
+          "zone": "front",
+          "closingKmh": 100.08053361273767
+        },
+        {
+          "model": "a3",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5565444126015895,
+          "kind": "wall",
+          "zone": "front",
+          "closingKmh": 100.08540078230924
+        },
+        {
+          "model": "a3",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5565444126015895,
+          "kind": "wall",
+          "zone": "front",
+          "closingKmh": 100.08540078230924
+        },
+        {
+          "model": "a3",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5565444126015895,
+          "kind": "wall",
+          "zone": "front",
+          "closingKmh": 100.08540078230924
+        },
+        {
+          "model": "gr",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5569600639188325,
+          "kind": "wall",
+          "zone": "front",
+          "closingKmh": 100.12127598326653
+        },
+        {
+          "model": "gr",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5569600639188325,
+          "kind": "wall",
+          "zone": "front",
+          "closingKmh": 100.12127598326653
+        },
+        {
+          "model": "gr",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5569600639188325,
+          "kind": "wall",
+          "zone": "front",
+          "closingKmh": 100.12127598326653
+        },
+        {
+          "model": "i20",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5561269971744189,
+          "kind": "wall",
+          "zone": "front",
+          "closingKmh": 100.04936037363738
+        },
+        {
+          "model": "i20",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5561269971744189,
+          "kind": "wall",
+          "zone": "front",
+          "closingKmh": 100.04936037363738
+        },
+        {
+          "model": "i20",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5561269971744189,
+          "kind": "wall",
+          "zone": "front",
+          "closingKmh": 100.04936037363738
+        }
+      ]
+    },
+    {
+      "id": "turini-entrevaux",
+      "byHz": [
+        {
+          "model": "works",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5567241932954946,
+          "kind": "guardrail",
+          "zone": "front",
+          "closingKmh": 100.10091937712733
+        },
+        {
+          "model": "works",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5567241932954946,
+          "kind": "guardrail",
+          "zone": "front",
+          "closingKmh": 100.10091937712733
+        },
+        {
+          "model": "works",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5567241932954946,
+          "kind": "guardrail",
+          "zone": "front",
+          "closingKmh": 100.10091937712733
+        },
+        {
+          "model": "a3",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5570299324358645,
+          "kind": "guardrail",
+          "zone": "front",
+          "closingKmh": 100.12730512947874
+        },
+        {
+          "model": "a3",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5570299324358645,
+          "kind": "guardrail",
+          "zone": "front",
+          "closingKmh": 100.12730512947874
+        },
+        {
+          "model": "a3",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5570299324358645,
+          "kind": "guardrail",
+          "zone": "front",
+          "closingKmh": 100.12730512947874
+        },
+        {
+          "model": "gr",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5576134687824994,
+          "kind": "guardrail",
+          "zone": "front",
+          "closingKmh": 100.17764591245688
+        },
+        {
+          "model": "gr",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5576134687824994,
+          "kind": "guardrail",
+          "zone": "front",
+          "closingKmh": 100.17764591245688
+        },
+        {
+          "model": "gr",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5576134687824994,
+          "kind": "guardrail",
+          "zone": "front",
+          "closingKmh": 100.17764591245688
+        },
+        {
+          "model": "i20",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5565238695494039,
+          "kind": "guardrail",
+          "zone": "front",
+          "closingKmh": 100.08362736139064
+        },
+        {
+          "model": "i20",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5565238695494039,
+          "kind": "guardrail",
+          "zone": "front",
+          "closingKmh": 100.08362736139064
+        },
+        {
+          "model": "i20",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5565238695494039,
+          "kind": "guardrail",
+          "zone": "front",
+          "closingKmh": 100.08362736139064
+        }
+      ]
+    },
+    {
+      "id": "vargasen",
+      "byHz": [
+        {
+          "model": "works",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5244777867109728,
+          "kind": "trunk",
+          "zone": "front",
+          "closingKmh": 97.27782971656805
+        },
+        {
+          "model": "works",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5244777867109728,
+          "kind": "trunk",
+          "zone": "front",
+          "closingKmh": 97.27782971656805
+        },
+        {
+          "model": "works",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5244777867109728,
+          "kind": "trunk",
+          "zone": "front",
+          "closingKmh": 97.27782971656805
+        },
+        {
+          "model": "a3",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5212027824007722,
+          "kind": "trunk",
+          "zone": "front",
+          "closingKmh": 96.98651493834255
+        },
+        {
+          "model": "a3",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5212027824007722,
+          "kind": "trunk",
+          "zone": "front",
+          "closingKmh": 96.98651493834255
+        },
+        {
+          "model": "a3",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5212027824007722,
+          "kind": "trunk",
+          "zone": "front",
+          "closingKmh": 96.98651493834255
+        },
+        {
+          "model": "gr",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5221650413822322,
+          "kind": "trunk",
+          "zone": "front",
+          "closingKmh": 97.07219949648288
+        },
+        {
+          "model": "gr",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5221650413822322,
+          "kind": "trunk",
+          "zone": "front",
+          "closingKmh": 97.07219949648288
+        },
+        {
+          "model": "gr",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5221650413822322,
+          "kind": "trunk",
+          "zone": "front",
+          "closingKmh": 97.07219949648288
+        },
+        {
+          "model": "i20",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5167045696752329,
+          "kind": "trunk",
+          "zone": "front",
+          "closingKmh": 96.58496241127821
+        },
+        {
+          "model": "i20",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5167045696752329,
+          "kind": "trunk",
+          "zone": "front",
+          "closingKmh": 96.58496241127821
+        },
+        {
+          "model": "i20",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5167045696752329,
+          "kind": "trunk",
+          "zone": "front",
+          "closingKmh": 96.58496241127821
+        }
+      ]
+    },
+    {
+      "id": "panzerplatte",
+      "byHz": [
+        {
+          "model": "works",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5586811317275365,
+          "kind": "block",
+          "zone": "front",
+          "closingKmh": 100.26968612822037
+        },
+        {
+          "model": "works",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5586811317275365,
+          "kind": "block",
+          "zone": "front",
+          "closingKmh": 100.26968612822037
+        },
+        {
+          "model": "works",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5586811317275365,
+          "kind": "block",
+          "zone": "front",
+          "closingKmh": 100.26968612822037
+        },
+        {
+          "model": "a3",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5587928071576022,
+          "kind": "block",
+          "zone": "front",
+          "closingKmh": 100.27930847230333
+        },
+        {
+          "model": "a3",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5587928071576022,
+          "kind": "block",
+          "zone": "front",
+          "closingKmh": 100.27930847230333
+        },
+        {
+          "model": "a3",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5587928071576022,
+          "kind": "block",
+          "zone": "front",
+          "closingKmh": 100.27930847230333
+        },
+        {
+          "model": "gr",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5596075512900589,
+          "kind": "block",
+          "zone": "front",
+          "closingKmh": 100.34948174401408
+        },
+        {
+          "model": "gr",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5596075512900589,
+          "kind": "block",
+          "zone": "front",
+          "closingKmh": 100.34948174401408
+        },
+        {
+          "model": "gr",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5596075512900589,
+          "kind": "block",
+          "zone": "front",
+          "closingKmh": 100.34948174401408
+        },
+        {
+          "model": "i20",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5580196976578141,
+          "kind": "block",
+          "zone": "front",
+          "closingKmh": 100.21267572281974
+        },
+        {
+          "model": "i20",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5580196976578141,
+          "kind": "block",
+          "zone": "front",
+          "closingKmh": 100.21267572281974
+        },
+        {
+          "model": "i20",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5580196976578141,
+          "kind": "block",
+          "zone": "front",
+          "closingKmh": 100.21267572281974
+        }
+      ]
+    },
+    {
+      "id": "sweet-lamb",
+      "byHz": [
+        {
+          "model": "works",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5549678004874276,
+          "kind": "timber",
+          "zone": "front",
+          "closingKmh": 99.94920506148485
+        },
+        {
+          "model": "works",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5549678004874276,
+          "kind": "timber",
+          "zone": "front",
+          "closingKmh": 99.94920506148485
+        },
+        {
+          "model": "works",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5549678004874276,
+          "kind": "timber",
+          "zone": "front",
+          "closingKmh": 99.94920506148485
+        },
+        {
+          "model": "a3",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5549390107370843,
+          "kind": "timber",
+          "zone": "front",
+          "closingKmh": 99.94671633193767
+        },
+        {
+          "model": "a3",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5549390107370843,
+          "kind": "timber",
+          "zone": "front",
+          "closingKmh": 99.94671633193767
+        },
+        {
+          "model": "a3",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5549390107370843,
+          "kind": "timber",
+          "zone": "front",
+          "closingKmh": 99.94671633193767
+        },
+        {
+          "model": "gr",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5554073915584419,
+          "kind": "timber",
+          "zone": "front",
+          "closingKmh": 99.98719781116917
+        },
+        {
+          "model": "gr",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5554073915584419,
+          "kind": "timber",
+          "zone": "front",
+          "closingKmh": 99.98719781116917
+        },
+        {
+          "model": "gr",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5554073915584419,
+          "kind": "timber",
+          "zone": "front",
+          "closingKmh": 99.98719781116917
+        },
+        {
+          "model": "i20",
+          "hz": 30,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5543998077978853,
+          "kind": "timber",
+          "zone": "front",
+          "closingKmh": 99.90009348718078
+        },
+        {
+          "model": "i20",
+          "hz": 60,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5543998077978853,
+          "kind": "timber",
+          "zone": "front",
+          "closingKmh": 99.90009348718078
+        },
+        {
+          "model": "i20",
+          "hz": 120,
+          "hits": 1,
+          "events": 1,
+          "total": 0.5543998077978853,
+          "kind": "timber",
+          "zone": "front",
+          "closingKmh": 99.90009348718078
+        }
+      ]
+    }
+  ],
+  "world": [
+    {
+      "type": "real guardrail",
+      "model": "works",
+      "total": 0.5548380024318648,
+      "events": [
+        {
+          "bodyA": 4,
+          "bodyB": "world:guardrail:3894539:-1542513",
+          "type": "guardrail",
+          "classification": "static",
+          "tick": 1,
+          "time": 0.008333333333333333,
+          "localX": -2.220446049250313e-16,
+          "localY": 2.21,
+          "worldPoint": [
+            3894.408404301619,
+            -1542.3732574187004,
+            477.46668842453334
+          ],
+          "normal": [
+            0.683432815645909,
+            -0.7300134152865309,
+            0
+          ],
+          "velocityA": [
+            -18.97247164397812,
+            20.265574763420766,
+            0
+          ],
+          "velocityB": [
+            0,
+            0,
+            0
+          ],
+          "angular": 0,
+          "closing": 27.76055116119546,
+          "energy": 489361.60749107756,
+          "factor": 1,
+          "impulse": null,
+          "solverImpulseDeltaV": null,
+          "contactHeightEstimated": true,
+          "zone": "front",
+          "episode": 1,
+          "severity": 0.5548380024318648,
+          "delta": 0.5548380024318648,
+          "preTotal": 0,
+          "estimated": false,
+          "physicalTransfer": true,
+          "postTotal": 0.5548380024318648,
+          "total": 0.5548380024318648,
+          "sequence": 1,
+          "seed": 2711419398
+        }
+      ]
+    },
+    {
+      "type": "real guardrail",
+      "model": "a3",
+      "total": 0.5548399904545014,
+      "events": [
+        {
+          "bodyA": 11,
+          "bodyB": "world:guardrail:3894539:-1542513",
+          "type": "guardrail",
+          "classification": "static",
+          "tick": 1,
+          "time": 0.008333333333333333,
+          "localX": -2.220446049250313e-16,
+          "localY": 2.21,
+          "worldPoint": [
+            3894.408404029715,
+            -1542.373257128264,
+            477.4666884406348
+          ],
+          "normal": [
+            0.683432815645909,
+            -0.7300134152865309,
+            0
+          ],
+          "velocityA": [
+            -18.97250427250272,
+            20.265609615801473,
+            0
+          ],
+          "velocityB": [
+            0,
+            0,
+            0
+          ],
+          "angular": 0,
+          "closing": 27.760598903305368,
+          "energy": 539455.5960291395,
+          "factor": 1,
+          "impulse": null,
+          "solverImpulseDeltaV": null,
+          "contactHeightEstimated": true,
+          "zone": "front",
+          "episode": 1,
+          "severity": 0.5548399904545014,
+          "delta": 0.5548399904545014,
+          "preTotal": 0,
+          "estimated": false,
+          "physicalTransfer": true,
+          "postTotal": 0.5548399904545014,
+          "total": 0.5548399904545014,
+          "sequence": 1,
+          "seed": 2711419398
+        }
+      ]
+    },
+    {
+      "type": "real guardrail",
+      "model": "gr",
+      "total": 0.5548433038331598,
+      "events": [
+        {
+          "bodyA": 18,
+          "bodyB": "world:guardrail:3894539:-1542513",
+          "type": "guardrail",
+          "classification": "static",
+          "tick": 1,
+          "time": 0.008333333333333333,
+          "localX": -2.220446049250313e-16,
+          "localY": 2.21,
+          "worldPoint": [
+            3894.408403576541,
+            -1542.3732566442031,
+            477.46668846747053
+          ],
+          "normal": [
+            0.683432815645909,
+            -0.7300134152865309,
+            0
+          ],
+          "velocityA": [
+            -18.972558653377053,
+            20.265667703102654,
+            0
+          ],
+          "velocityB": [
+            0,
+            0,
+            0
+          ],
+          "angular": 0,
+          "closing": 27.760678473488547,
+          "energy": 485512.81966429856,
+          "factor": 1,
+          "impulse": null,
+          "solverImpulseDeltaV": null,
+          "contactHeightEstimated": true,
+          "zone": "front",
+          "episode": 1,
+          "severity": 0.5548433038331598,
+          "delta": 0.5548433038331598,
+          "preTotal": 0,
+          "estimated": false,
+          "physicalTransfer": true,
+          "postTotal": 0.5548433038331598,
+          "total": 0.5548433038331598,
+          "sequence": 1,
+          "seed": 2711419398
+        }
+      ]
+    },
+    {
+      "type": "real guardrail",
+      "model": "i20",
+      "total": 0.5548380024318648,
+      "events": [
+        {
+          "bodyA": 25,
+          "bodyB": "world:guardrail:3894539:-1542513",
+          "type": "guardrail",
+          "classification": "static",
+          "tick": 1,
+          "time": 0.008333333333333333,
+          "localX": -2.220446049250313e-16,
+          "localY": 2.21,
+          "worldPoint": [
+            3894.408404301619,
+            -1542.3732574187004,
+            477.46668842453334
+          ],
+          "normal": [
+            0.683432815645909,
+            -0.7300134152865309,
+            0
+          ],
+          "velocityA": [
+            -18.97247164397812,
+            20.265574763420766,
+            0
+          ],
+          "velocityB": [
+            0,
+            0,
+            0
+          ],
+          "angular": 0,
+          "closing": 27.76055116119546,
+          "energy": 462388.9204640103,
+          "factor": 1,
+          "impulse": null,
+          "solverImpulseDeltaV": null,
+          "contactHeightEstimated": true,
+          "zone": "front",
+          "episode": 1,
+          "severity": 0.5548380024318648,
+          "delta": 0.5548380024318648,
+          "preTotal": 0,
+          "estimated": false,
+          "physicalTransfer": true,
+          "postTotal": 0.5548380024318648,
+          "total": 0.5548380024318648,
+          "sequence": 1,
+          "seed": 2711419398
+        }
+      ]
+    },
+    {
+      "type": "real guardrail",
+      "model": "bmw",
+      "total": 0.4342325064833925,
+      "events": [
+        {
+          "bodyA": 32,
+          "bodyB": "world:guardrail:3894539:-1542513",
+          "type": "guardrail",
+          "classification": "static",
+          "tick": 1,
+          "time": 0.008333333333333333,
+          "localX": -2.220446049250313e-16,
+          "localY": 2.21,
+          "worldPoint": [
+            3894.4083335753594,
+            -1542.3731818719643,
+            477.46669261362143
+          ],
+          "normal": [
+            0.683432815645909,
+            -0.7300134152865309,
+            0
+          ],
+          "velocityA": [
+            -18.98095879517061,
+            20.274640371753062,
+            0
+          ],
+          "velocityB": [
+            0,
+            0,
+            0
+          ],
+          "angular": 0,
+          "closing": 27.772969574532063,
+          "energy": 592773.1292621886,
+          "factor": 1,
+          "impulse": null,
+          "solverImpulseDeltaV": null,
+          "contactHeightEstimated": true,
+          "zone": "front",
+          "episode": 1,
+          "severity": 0.4342325064833925,
+          "delta": 0.4342325064833925,
+          "preTotal": 0,
+          "estimated": false,
+          "physicalTransfer": true,
+          "postTotal": 0.4342325064833925,
+          "total": 0.4342325064833925,
+          "sequence": 1,
+          "seed": 2711419398
+        }
+      ]
+    },
+    {
+      "type": "real guardrail",
+      "model": "ferrari",
+      "total": 0.43421652035985536,
+      "events": [
+        {
+          "bodyA": 39,
+          "bodyB": "world:guardrail:3894539:-1542513",
+          "type": "guardrail",
+          "classification": "static",
+          "tick": 1,
+          "time": 0.008333333333333333,
+          "localX": -2.220446049250313e-16,
+          "localY": 2.21,
+          "worldPoint": [
+            3894.408336370454,
+            -1542.373184857564,
+            477.4666924480357
+          ],
+          "normal": [
+            0.683432815645909,
+            -0.7300134152865309,
+            0
+          ],
+          "velocityA": [
+            -18.980623383794768,
+            20.274282099808254,
+            0
+          ],
+          "velocityB": [
+            0,
+            0,
+            0
+          ],
+          "angular": 0,
+          "closing": 27.77247880006504,
+          "energy": 578482.9340250465,
+          "factor": 1,
+          "impulse": null,
+          "solverImpulseDeltaV": null,
+          "contactHeightEstimated": true,
+          "zone": "front",
+          "episode": 1,
+          "severity": 0.43421652035985536,
+          "delta": 0.43421652035985536,
+          "preTotal": 0,
+          "estimated": false,
+          "physicalTransfer": true,
+          "postTotal": 0.43421652035985536,
+          "total": 0.43421652035985536,
+          "sequence": 1,
+          "seed": 2711419398
+        }
+      ]
+    },
+    {
+      "type": "actual route-following BMW",
+      "low": {
+        "bodyA": 46,
+        "bodyB": "traffic:0",
+        "type": "traffic",
+        "classification": "kinematic",
+        "tick": 120,
+        "time": 1,
+        "localX": 0,
+        "localY": 2.21,
+        "worldPoint": [
+          4105.0690655198705,
+          -1439.6026770800395,
+          469.87703180455884
+        ],
+        "normal": [
+          -0.20723220964438382,
+          0.9782917822847671,
+          0
+        ],
+        "velocityA": [
+          3.1084831446657573,
+          -14.674376734271506,
+          0
+        ],
+        "velocityB": [
+          2.9012509350213733,
+          -13.69608495198674,
+          0
+        ],
+        "angular": 0,
+        "closing": 1.0000000000000004,
+        "energy": 173.8501959387248,
+        "factor": 1,
+        "impulse": null,
+        "solverImpulseDeltaV": null,
+        "contactHeightEstimated": true,
+        "zone": "front",
+        "episode": 1,
+        "severity": 0,
+        "delta": 0,
+        "preTotal": 0,
+        "estimated": true,
+        "physicalTransfer": true,
+        "postTotal": 0
+      },
+      "headOn": {
+        "bodyA": 48,
+        "bodyB": "traffic:0",
+        "type": "traffic",
+        "classification": "kinematic",
+        "tick": 120,
+        "time": 1,
+        "localX": -3.3306690738754696e-16,
+        "localY": 2.2100000000000004,
+        "worldPoint": [
+          4105.272153085321,
+          -1440.5614030266784,
+          470.1661746148136
+        ],
+        "normal": [
+          0.20723220964438382,
+          -0.9782917822847671,
+          0
+        ],
+        "velocityA": [
+          -5.180805241109587,
+          24.45729455711918,
+          0
+        ],
+        "velocityB": [
+          2.9012509350213733,
+          -13.69608495198674,
+          0
+        ],
+        "angular": 0,
+        "closing": 39,
+        "energy": 264426.14802280016,
+        "factor": 1,
+        "impulse": null,
+        "solverImpulseDeltaV": null,
+        "contactHeightEstimated": true,
+        "zone": "front",
+        "episode": 1,
+        "severity": 0.28916619991027726,
+        "delta": 0.28916619991027726,
+        "preTotal": 0,
+        "estimated": true,
+        "physicalTransfer": true,
+        "postTotal": 0.28916619991027726
+      }
+    }
+  ],
+  "landings": [
+    {
+      "requestedApproach": 7,
+      "actualRelative": 7.138767400609156,
+      "total": 0,
+      "events": 0
+    },
+    {
+      "requestedApproach": 12,
+      "actualRelative": 12.08147342007588,
+      "total": 0.4534970466750978,
+      "events": 1
+    },
+    {
+      "requestedApproach": 18,
+      "actualRelative": 18.054417741926766,
+      "total": 1,
+      "events": 1
+    }
+  ],
+  "notes": [
+    "All six live Open World mode transitions and repaired vehicle swap preserve exact world identity and motion."
+  ]
+}

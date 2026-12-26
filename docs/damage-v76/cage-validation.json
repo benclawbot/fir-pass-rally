@@ -1,0 +1,149 @@
+{
+  "compressedSHA256": "11621cdce8bed3bb5522f788369986ee0fd2618645ae9d2a89a3c8892a8aebc2",
+  "sourceVertices": 65520,
+  "sourceTriangles": 74546,
+  "bodyTriangles": 61672,
+  "sampledDenseCagePoints": 646800,
+  "denseCageMaxDisplacement": 0.212436138131954,
+  "denseCageMinJacobian": 0.29646711830560185,
+  "cases": [
+    {
+      "zones": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "affected": 0,
+      "maximumDisplacement": 0.0,
+      "minimumJacobian": 1.0,
+      "flippedTriangleCount": 0,
+      "degeneratedTriangleCount": 0,
+      "minAreaRatio": 1,
+      "unaffectedWheelCount": 13436,
+      "affectedRoles": {
+        "1": 0,
+        "2": 0,
+        "9": 0,
+        "17": 0,
+        "19": 0,
+        "20": 0
+      }
+    },
+    {
+      "zones": [
+        0.5,
+        0.5,
+        0.3,
+        0.3
+      ],
+      "affected": 24960,
+      "maximumDisplacement": 0.10575788200909611,
+      "minimumJacobian": 0.7434777910820252,
+      "flippedTriangleCount": 0,
+      "degeneratedTriangleCount": 0,
+      "minAreaRatio": 0.7219392239739979,
+      "unaffectedWheelCount": 13436,
+      "affectedRoles": {
+        "1": 1522,
+        "2": 928,
+        "9": 138,
+        "17": 21598,
+        "19": 770,
+        "20": 4
+      }
+    },
+    {
+      "zones": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "affected": 9564,
+      "maximumDisplacement": 0.2016146334447118,
+      "minimumJacobian": 0.5243614276029755,
+      "flippedTriangleCount": 0,
+      "degeneratedTriangleCount": 0,
+      "minAreaRatio": 0.6287290638728945,
+      "unaffectedWheelCount": 13436,
+      "affectedRoles": {
+        "1": 0,
+        "2": 524,
+        "9": 0,
+        "17": 9040,
+        "19": 0,
+        "20": 0
+      }
+    },
+    {
+      "zones": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "affected": 7172,
+      "maximumDisplacement": 0.21151576401819222,
+      "minimumJacobian": 0.5294875475852772,
+      "flippedTriangleCount": 0,
+      "degeneratedTriangleCount": 0,
+      "minAreaRatio": 0.5375659061883016,
+      "unaffectedWheelCount": 13436,
+      "affectedRoles": {
+        "1": 78,
+        "2": 365,
+        "9": 138,
+        "17": 5817,
+        "19": 770,
+        "20": 4
+      }
+    },
+    {
+      "zones": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "affected": 8266,
+      "maximumDisplacement": 0.08561300584549882,
+      "minimumJacobian": 0.5149748218790892,
+      "flippedTriangleCount": 0,
+      "degeneratedTriangleCount": 0,
+      "minAreaRatio": 0.5536156565456934,
+      "unaffectedWheelCount": 13436,
+      "affectedRoles": {
+        "1": 1459,
+        "2": 39,
+        "9": 0,
+        "17": 6768,
+        "19": 0,
+        "20": 0
+      }
+    },
+    {
+      "zones": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "affected": 25002,
+      "maximumDisplacement": 0.21151576401819222,
+      "minimumJacobian": 0.5149748218790892,
+      "flippedTriangleCount": 0,
+      "degeneratedTriangleCount": 0,
+      "minAreaRatio": 0.5375659061883016,
+      "unaffectedWheelCount": 13436,
+      "affectedRoles": {
+        "1": 1537,
+        "2": 928,
+        "9": 138,
+        "17": 21625,
+        "19": 770,
+        "20": 4
+      }
+    }
+  ]
+}
